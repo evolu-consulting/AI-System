@@ -40,6 +40,15 @@ export function signatureOf(text: string, args: readonly unknown[]): string {
   return `${args.map(inferredType).join(",")}\u0000${text}`;
 }
 
+/**
+ * Schema của các gói (khoá = schema = tiền tố role `<k>_rw`, khớp `PACK_DIRS` — có test chống lệch). Câu đụng schema này chạy dưới
+ * role gói trong tx; kết nối mượn ở đây là `hub_api` (không USAGE) ⇒ describe luôn bị 42501 và Postgres ghi `ERROR: permission denied
+ * for schema …` mỗi câu mỗi lần khởi động (prod ~127 dòng/6 giờ). Không gửi ngay từ đầu; gói lạ (ngoài danh sách) vẫn qua đường 42501.
+ */
+export const PACK_SCHEMAS = ["pkdemo", "contracts", "knowledge", "community", "dlc"] as const;
+const PACK_SQL = new RegExp(String.raw`(?<![\w.])(?:${PACK_SCHEMAS.join("|")})\.\w`);
+export const touchesPackSchema = (text: string): boolean => PACK_SQL.test(text);
+
 /** SQLSTATE 42501 = insufficient_privilege (vd `permission denied for schema contracts`). */
 export const isPermissionDenied = (err: unknown): boolean =>
   (err as { code?: string } | null)?.code === "42501";
@@ -110,7 +119,7 @@ export function createSpread(
   };
   return {
     see(text, args) {
-      if (args.length === 0 || seen.size >= SPREAD_CAP) return;
+      if (args.length === 0 || seen.size >= SPREAD_CAP || touchesPackSchema(text)) return;
       const key = signatureOf(text, args);
       if (seen.has(key)) return;
       seen.add(key);

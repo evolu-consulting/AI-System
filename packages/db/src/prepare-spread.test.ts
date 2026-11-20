@@ -1,7 +1,14 @@
 // CR-093 Luật 4c · T19-perf vòng 3 · `createSpread`: chữ ký mới ⇒ describe trên `n` kết nối mượn lần lượt (mỗi lúc một),
 // chữ ký đã thấy / câu không tham số ⇒ không phát; kiểu tham số khác ⇒ chữ ký khác; lỗi describe chỉ báo, vẫn trả kết nối.
 import { describe, expect, test } from "bun:test";
-import { createSpread, inferredType, type SpreadConn, signatureOf } from "./prepare-spread";
+import { PACK_DIRS } from "./migrate-packs";
+import {
+  createSpread,
+  inferredType,
+  PACK_SCHEMAS,
+  type SpreadConn,
+  signatureOf,
+} from "./prepare-spread";
 
 function fakePool(fail?: string) {
   const log: string[] = [];
@@ -61,8 +68,8 @@ describe("CR-093 · T19-perf vòng 3 · prepare-spread · 42501, kiểu tham s�
         unsafe: (q) => ({
           describe: async () => {
             calls.push(q);
-            if (q.includes("contracts."))
-              throw Object.assign(new Error("permission denied for schema contracts"), {
+            if (q.includes("extpack."))
+              throw Object.assign(new Error("permission denied for schema extpack"), {
                 code: "42501",
               });
           },
@@ -78,14 +85,14 @@ describe("CR-093 · T19-perf vòng 3 · prepare-spread · 42501, kiểu tham s�
       (e) => errs.push(e),
       () => denied++,
     );
-    s.see("select * from contracts.a where x = $1", [1]);
-    s.see("select * from contracts.b where x = $1", [1]);
+    s.see("select * from extpack.a where x = $1", [1]);
+    s.see("select * from extpack.b where x = $1", [1]);
     s.see("select * from hub.t where x = $1", [1]);
     await s.idle();
     expect(errs).toEqual([]);
     expect(denied).toBe(1);
     // câu bị từ chối chỉ describe 1 lần (không lặp trên n kết nối); câu hợp lệ trên cả 3 kết nối
-    expect(calls.filter((q) => q.includes("contracts.")).length).toBe(2);
+    expect(calls.filter((q) => q.includes("extpack.")).length).toBe(2);
     expect(calls.filter((q) => q.includes("hub.t")).length).toBe(3);
   });
 
@@ -120,5 +127,40 @@ describe("CR-093 · T19-perf vòng 3 · prepare-spread · lỗi", () => {
     s.see("select $1", [1]);
     await s.idle();
     expect(errs).toHaveLength(1);
+  });
+});
+
+describe("FIX-GRANT · prepare-spread không gửi câu của schema gói (log Postgres sạch)", () => {
+  test("câu đụng schema gói (contracts, community…) KHÔNG được describe bằng role gốc, câu hub vẫn phát", async () => {
+    const f = fakePool();
+    let denied = 0;
+    const s = createSpread(
+      f.pool,
+      2,
+      () => {},
+      () => denied++,
+    );
+    s.see(
+      "select jsonb_build_object('name', contracts.tenant_name()) from contracts.company_settings s where s.tenant_id = $1::uuid",
+      ["t"],
+    );
+    s.see(
+      "select least((select count(*)::int from contracts.msg_members m where m.user_id = $1::uuid), 999)",
+      ["u"],
+    );
+    s.see("select 1 from community.posts p where p.id = $1", [1]);
+    s.see("select 1 from knowledge.docs d where d.id = $1", [1]);
+    s.see("select 1 from hub.t where x = $1", [1]);
+    await s.idle();
+    expect(f.log.filter((l) => /\b(?:contracts|community|knowledge)\./.test(l))).toEqual([]);
+    expect(f.log).toEqual([
+      "1:select 1 from hub.t where x = $1:1:true",
+      "2:select 1 from hub.t where x = $1:1:true",
+    ]);
+    expect(denied).toBe(0);
+  });
+
+  test("PACK_SCHEMAS khớp PACK_DIRS (không lệch khi thêm gói)", () => {
+    expect([...PACK_SCHEMAS].sort()).toEqual(PACK_DIRS.map((p) => p.key).sort());
   });
 });
