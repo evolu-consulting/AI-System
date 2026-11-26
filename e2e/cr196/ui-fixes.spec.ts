@@ -21,12 +21,9 @@ test("điện thoại: nút đóng hộp thoại cao và rộng ≥ 44px", async
   await loginAs(page, CO.slice, WHO.an);
   await goCompany(page, "/company/staff?tab=members");
   await page.getByTestId("staff-add").click();
-  const box = await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Đóng" })
-    .first()
-    .boundingBox();
-  expect(box?.width ?? 0).toBeGreaterThanOrEqual(44);
-  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  const btn = page.getByRole("dialog").getByRole("button", { name: "Đóng" }).first();
+  // Chờ hiệu ứng phóng to của hộp thoại xong rồi mới đo (đang chạy thì nhỏ hơn 44px một chút).
+  await expect.poll(async () => (await btn.boundingBox())?.width ?? 0).toBeGreaterThanOrEqual(44);
+  await expect.poll(async () => (await btn.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
   await page.context().close();
 });
