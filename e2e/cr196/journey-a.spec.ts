@@ -230,10 +230,25 @@ test("A10 · An cho Quân nghỉ, người nhận lại = Bình: hợp đồng Q
 
   await quanPage.goto("/contracts/list");
   await expect(quanPage).toHaveURL(/\/login/, { timeout: 30_000 });
-  await binhPage.goto("/contracts/list");
-  await expect(binhPage.getByText(`Phụ trách: ${BINH_NAME}`).first()).toBeVisible({
-    timeout: 30_000,
-  });
+  // Từ CR-184 người phụ trách chỉ hiện bằng ảnh đại diện (không có chữ) ⇒ kiểm qua API hợp đồng: trường owner phải là Bình.
+  const detail = await api(
+    CO.journey,
+    WHO.binh,
+    "GET",
+    `/pack/contracts/contracts/${contractId}`,
+    undefined,
+    "hub",
+  );
+  expect(detail.status).toBe(200);
+  const ownerKeys = Object.keys(detail.json).filter((k) => /owner/i.test(k));
+  expect(
+    ownerKeys,
+    `không thấy trường owner trong: ${Object.keys(detail.json).join(",")}`,
+  ).not.toEqual([]);
+  const binhId = await userIdOf(CO.journey, WHO.binh);
+  expect(ownerKeys.map((k) => JSON.stringify(detail.json[k]))).toEqual(
+    expect.arrayContaining([expect.stringContaining(binhId)]),
+  );
   expect(contractId).toBeTruthy();
 });
 
