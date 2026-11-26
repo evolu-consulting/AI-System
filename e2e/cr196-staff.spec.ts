@@ -50,7 +50,8 @@ test("chuyển phòng ban: chọn phòng mới, Chuyển, hiện thông báo", a
 
 test("cấp lại mật khẩu tạm: hiện một lần kèm nút Chép", async ({ page }) => {
   await open(page, "binh");
-  await page.getByTestId("staff-menu-an").click();
+  await page.getByRole("button", { name: /^Chưa đăng nhập/ }).click();
+  await page.locator("[data-testid^=staff-menu-]").first().click();
   await page.getByRole("menuitem", { name: "Cấp lại mật khẩu tạm" }).click();
   await expect(page.getByTestId("temp-password")).toBeVisible();
   await expect(page.getByRole("button", { name: "Chép" })).toBeVisible();

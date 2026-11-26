@@ -23,8 +23,8 @@ Không đổi contract. Chạm `ww/features/company/staff/*`, `packages/i18n/loc
 `bun test apps/workspace-web/src/features/company/staff`; e2e viết, không chạy.
 
 ## Quyết định trong lúc làm
-1. Menu «Cấp lại mật khẩu tạm» hiện cho mọi dòng đang làm/khoá (API chưa trả «chưa đăng nhập»); đã đăng nhập ⇒ 400 `already_logged_in` hiện lời giải thích. Đề xuất backend-lead: thêm `never_logged_in` vào StaffRow.
-2. Workspace-web chỉ cho người công ty; không có ô lý do hỗ trợ trừ khi `me.role = platform_admin` (A17/A14b).
+1. `locked` = «Chưa đăng nhập» (staff.repo.ts:12): chỉ khi đó có «Cấp lại mật khẩu tạm»; chip và nhãn trạng thái ghi «Chưa đăng nhập».
+2. Người Evolu (platform) không dùng workspace-web; ô lý do hỗ trợ chỉ là phòng hờ khi `me.role = platform_admin`.
 
 ## Delta (so với docs/current)
 Trạng thái gộp: chưa gộp

@@ -79,7 +79,7 @@
       "chips": {
         "all": "Tất cả",
         "active": "Đang làm",
-        "locked": "Đã khoá",
+        "locked": "Chưa đăng nhập",
         "left": "Đã nghỉ"
       },
       "filter": {
@@ -100,7 +100,7 @@
       },
       "status": {
         "active": "Đang làm",
-        "locked": "Đã khoá",
+        "locked": "Chưa đăng nhập",
         "left": "Đã nghỉ"
       },
       "empty": "Chưa có nhân viên nào.",

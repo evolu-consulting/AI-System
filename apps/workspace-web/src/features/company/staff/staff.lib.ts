@@ -25,7 +25,9 @@ export type MenuAction = "move" | "reset" | "offboard" | "reopen";
 export function menuActions(row: StaffRow, canStaffAdmin: boolean, selfId: string): MenuAction[] {
   if (!canStaffAdmin) return [];
   if (row.status === "left") return ["reopen"];
-  return row.user_id === selfId ? ["move"] : ["move", "reset", "offboard"];
+  if (row.user_id === selfId) return ["move"];
+  // `locked` = «Chưa đăng nhập» (còn mật khẩu tạm): chỉ khi đó mới cấp lại mật khẩu tạm.
+  return row.status === "locked" ? ["move", "reset", "offboard"] : ["move", "offboard"];
 }
 
 /** Chip trạng thái → tham số `status` của API (Tất cả ⇒ không lọc). */

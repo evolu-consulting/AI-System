@@ -79,7 +79,7 @@
       "chips": {
         "all": "All",
         "active": "Active",
-        "locked": "Locked",
+        "locked": "Not signed in yet",
         "left": "Left"
       },
       "filter": {
@@ -100,7 +100,7 @@
       },
       "status": {
         "active": "Active",
-        "locked": "Locked",
+        "locked": "Not signed in yet",
         "left": "Left"
       },
       "empty": "No staff yet.",

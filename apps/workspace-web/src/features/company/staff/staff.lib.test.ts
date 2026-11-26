@@ -44,7 +44,13 @@ describe("staff.lib", () => {
   test("quyền: cột email và menu ⋯ chỉ cho quản trị", () => {
     expect(showEmailCol(false)).toBe(false);
     expect(menuActions(row({}), false, "x")).toEqual([]);
-    expect(menuActions(row({}), true, "x")).toEqual(["move", "reset", "offboard"]);
+    expect(menuActions(row({}), true, "x")).toEqual(["move", "offboard"]);
+    expect(menuActions(row({ status: "locked" }), true, "x")).toEqual([
+      "move",
+      "reset",
+      "offboard",
+    ]);
+    expect(STATUS_META.locked.key).toBe("company.staff.status.locked");
     expect(menuActions(row({ status: "left" }), true, "x")).toEqual(["reopen"]);
     expect(menuActions(row({}), true, "u1")).toEqual(["move"]);
   });
