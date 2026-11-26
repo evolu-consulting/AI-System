@@ -1,7 +1,7 @@
 // CR-196 A7 · BR-NQ-2..7, BR-QT-2/4: API nhóm quyền qua HTTP (requireArea thật) + group Hợp đồng + users.role suy ra + khoá đồng thời.
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { generateKeyPairSync } from "node:crypto";
-import { createDb, runMigrations } from "@ai/db";
+import { createDb, runMigrations, withScope } from "@ai/db";
 import { runHubMigrations } from "@ai/db/migrate-hub";
 import { resetTestDb } from "@ai/db/test-db";
 import { Hono } from "hono";
@@ -12,6 +12,7 @@ import { type JwtKeys, loadJwtKeys, signAccessToken } from "../../lib/jwt";
 import { createRole as createAppRole } from "../app-roles/app-roles.service";
 import { enablePack } from "../packs/packs.service";
 import { companyRoutes } from "./company.routes";
+import { addUsersToContractsGroups, linkContractsRoles } from "./public";
 
 const OWNER = process.env.TEST_DATABASE_URL;
 const API = process.env.TEST_ADMIN_API_DATABASE_URL;
@@ -85,7 +86,12 @@ beforeAll(async () => {
   await mk(X2, C, "x2", rid.cr2 as string);
   await owner`insert into admin.users (id, tenant_id, username, password_hash, display_name, role)
     values (${PU}, ${PT}, 'evolu', 'h', 'E', 'platform_admin')`;
-  await enablePack(platform(), A, "contracts", undefined, { grantTenantAdmins: true });
+  await enablePack(platform(), A, "contracts");
+  // grantTenantAdmins cần schema packs (hub); gọi thẳng bước đưa người vào group của A5.
+  await withScope(db, { kind: "platform" }, async (tx) => {
+    await linkContractsRoles(tx, [A]);
+    await addUsersToContractsGroups(tx, { tenantId: A, actorId: PU });
+  });
   const { privateKey, publicKey } = generateKeyPairSync("ed25519");
   keys = await loadJwtKeys({
     JWT_PRIVATE_KEY: privateKey.export({ type: "pkcs8", format: "pem" }).toString(),
