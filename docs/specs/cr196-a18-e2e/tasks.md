@@ -54,7 +54,7 @@ Trạng thái gộp: chưa gộp
 - Admin-web, tenant_admin (BR-QT-1/7 bỏ có chủ ý) làm 4 ca cũ đỏ trên evotest (run root@1): `e2e/access-user-tab.spec.ts` (ADM-FR-36 · lan: bảng «Users»), `e2e/groups-list.spec.ts` (ADM-FR-62 · M3-R24: tab «Thành viên» không còn), `e2e/partners.spec.ts` (ADM-FR-74: mục con «Đối tác»), `e2e/users.spec.ts` (ADM-FR-04 · BR-09: bảng «Users»). Không phải lỗi sản phẩm: ca viết cho hành vi đã gỡ; chưa sửa (xem «Việc còn lại»).
 
 ## Việc còn lại
-- `cr196` evotest 2e0817968/8beb09f10: 26 pass / 2 fail (trước đó 0/6). 2 ca đỏ đã sửa phía test nhưng CHƯA chạy lại (hết lượt): A5 (tải lại danh sách trước khi tìm hàng Trang) và «bị chặn» của offboard (Quân phải có hợp đồng nháp thì mới bị chặn; trước đó không có việc nào cần chuyển nên không có hộp chặn). Chạy lại `-Filter cr196`.
+- `cr196` evotest abf1f9c78: XANH (job cr196 xanh hết). Việc còn lại duy nhất của lát: ảnh nền shell-* contracts-web do điều phối chụp.
 - Root `users.spec` (ca phiên hết hạn) xanh: 10 pass. Các spec root khác sửa ở lượt trước: 25 pass.
 - Ảnh nền contracts-web `shell-light|dark|sidebar-collapsed|account-menu` CHƯA chụp lại: `run-tests.ps1 -Step e2e -Capture cw` bị evotest chặn (không -Filter ⇒ cả 703 spec; `-Filter contracts-web` ⇒ 74 spec > 60, cần `-Wave` do điều phối). Điều phối chạy `-Step e2e -Capture cw -Wave` rồi commit 4 ảnh + json shell-* trong `e2e/contracts-web/baseline/linux/`; sau đó `-Filter contracts-web-cr196` (đang 43 pass / 4 fail đúng 4 ảnh này).
 - Spec CÔNG TY vẫn mở trang bằng `goCompany` (thanh bên + tab); có thể đổi lại `page.goto` vì lỗi chặn `/company` đã sửa.
