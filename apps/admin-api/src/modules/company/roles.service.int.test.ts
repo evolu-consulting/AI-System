@@ -1,9 +1,8 @@
 // CR-196 A7 · BR-NQ-2..7, BR-QT-2/4: API nhóm quyền qua HTTP (requireArea thật) + group Hợp đồng + users.role suy ra + khoá đồng thời.
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { generateKeyPairSync } from "node:crypto";
-import { createDb, runMigrations, withScope } from "@ai/db";
-import { runHubMigrations } from "@ai/db/migrate-hub";
-import { resetTestDb } from "@ai/db/test-db";
+import { createDb, withScope } from "@ai/db";
+import { cloneMigratedTestDb, migrateFullTest } from "@ai/db/test-db";
 import { Hono } from "hono";
 import postgres from "postgres";
 import type { AppVars } from "../../lib/auth-middleware";
@@ -22,7 +21,7 @@ const id = (n: number) => `01900000-0000-7000-8000-00000000a7${String(10 + n)}`;
 const A = id(0);
 const B = id(1);
 const C = id(2);
-const PT = id(3);
+let PT = id(3);
 const M1 = id(4);
 const M2 = id(5);
 const M3 = id(6);
@@ -49,10 +48,11 @@ const platform = () => ({
 });
 
 beforeAll(async () => {
-  await resetTestDb(OWNER as string);
-  await runMigrations({ url: OWNER as string, appEnv: "test" });
-  await runHubMigrations({ url: OWNER as string, appEnv: "test" });
-  await owner`insert into admin.tenants (id, key, name) values (${A}, 'ta', 'A'), (${B}, 'tb', 'B'), (${C}, 'tc', 'C'), (${PT}, 'platform', 'P')`;
+  // DB đủ schema (gồm packs.grant_agents mà bật gói gọi).
+  await cloneMigratedTestDb(OWNER as string, { key: "full", migrate: migrateFullTest });
+  await owner`insert into admin.tenants (id, key, name) values (${A}, 'ta', 'A'), (${B}, 'tb', 'B'), (${C}, 'tc', 'C')`;
+  await owner`insert into admin.tenants (id, key, name) values (${PT}, 'platform', 'P') on conflict do nothing`;
+  PT = (await owner`select id from admin.tenants where key = 'platform'`)[0]?.id;
   await owner`insert into admin.features (key, name) values ('contracts-read', '{"vi":"r"}'::jsonb),
     ('contracts-write', '{"vi":"w"}'::jsonb), ('contracts-admin', '{"vi":"a"}'::jsonb) on conflict do nothing`;
   for (const t of [A, B, C]) await owner`select admin.seed_company_roles(${t}::uuid)`;
