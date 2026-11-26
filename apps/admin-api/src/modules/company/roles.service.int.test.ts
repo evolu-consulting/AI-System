@@ -85,7 +85,7 @@ beforeAll(async () => {
   await mk(X2, C, "x2", rid.cr2 as string);
   await owner`insert into admin.users (id, tenant_id, username, password_hash, display_name, role)
     values (${PU}, ${PT}, 'evolu', 'h', 'E', 'platform_admin')`;
-  await enablePack(platform(), A, "contracts");
+  await enablePack(platform(), A, "contracts", undefined, { grantTenantAdmins: true });
   const { privateKey, publicKey } = generateKeyPairSync("ed25519");
   keys = await loadJwtKeys({
     JWT_PRIVATE_KEY: privateKey.export({ type: "pkcs8", format: "pem" }).toString(),
