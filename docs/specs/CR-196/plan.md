@@ -55,7 +55,7 @@ Luật: tối đa 4 song song; lát chung file chạy nối tiếp. A1 viết **
 | A5 | Seed: tạo công ty/onboard → Quản lý; enablePack nối role + compile; createUser nhận company_role_id | Sonnet | aa/modules/packs/packs.service.ts, packs.repo.ts, tenants.service, onboard.repo.ts, users.service.ts (createUserIn) | A4 | – | int packs.first-admin.int.test.ts, users.service.int.test.ts | 20 | ✔ |
 | A6 | Gác `requireArea`, guardAreaAdmins, `/auth/me` mức, khung route company | Sonnet | aa/lib/area-guard.ts, aa/modules/company/company.rules.ts, company.routes.ts, auth.me.routes.ts | A1 | – | unit company.rules.test.ts; int aa/lib/area-guard.int.test.ts (N2) | 20 | ✔ |
 | A7 | API nhóm quyền: list, CRUD, gán người + đồng bộ group + audit + chuông | Opus | aa/modules/company/roles.{routes,service,repo}.ts | A5, A6 | – | int roles.service.int.test.ts (BR-NQ-2..7, khoá đồng thời, vượt trần 422) | 35 | ✔ |
-| A8 | API chức danh: CRUD, xoá có thay thế, chính + kiêm nhiệm; setJobTitle → danh sách | Sonnet | aa/modules/company/titles.*, org.service.ts (chỉ setJobTitle) | A2, A6 | – | int titles.service.int.test.ts (BR-CD-1..5) | 20 | |
+| A8 | API chức danh: CRUD, xoá có thay thế, chính + kiêm nhiệm; setJobTitle → danh sách; thu hồi UPDATE(job_title) của admin_rw; kiểm người dùng thuộc đúng công ty | Sonnet | aa/modules/company/titles.*, org.service.ts (chỉ setJobTitle), migrations-hub/0174 | A2, A6 | hub 0174 | int titles.service.int.test.ts (BR-CD-1..5) | 20 | |
 | A9 | API nhân viên: danh sách 1 SQL, tạo (mật khẩu tạm, gợi ý username, trùng/mở lại), đổi gác users/org, ROLE_DERIVED | Sonnet high | aa/modules/company/staff.*, users.routes.ts, users.service.ts, org.routes.ts | A5, A7, A8 | – | int staff.service.int.test.ts; perf staff.perf.int.test.ts (500 người, số câu cố định) | 20 | ✔ |
 | A10 | Cho nghỉ: xem trước + thực hiện, cổng đóng góp, HĐ + review task, chuông gộp | Opus | db/migrations/0043, ha/modules/staff-offboard/*, contracts offboard contributor | A6 | admin 0043 | int ha/modules/staff-offboard/offboard.int.test.ts (lỗi giữa chừng ⇒ không đổi gì; người nhận nghỉ; admin cuối; chính mình) | 40 | ✔ |
 | A11a | Health check luật 1, 6, 7 | Sonnet | ha/modules/ops/adapters/checks/app-roles.check.ts | A4 | – | unit+int app-roles.check.test.ts | 15 | |
@@ -70,6 +70,11 @@ Luật: tối đa 4 song song; lát chung file chạy nối tiếp. A1 viết **
 | A18 | e2e hành trình đợt A + sửa e2e cũ theo nhãn mới | Sonnet | ww/e2e/cr196-journey-a.spec.ts, spec e2e cũ dùng nhãn cũ | tất cả | – | e2e cr196-journey-a.spec.ts (điều phối chạy một lần) | 20 | Soát UI |
 
 Thứ tự (≤ 4 cùng lúc): ① A2, A3, A1 ② A1 → A4, A6 ③ A5, A8, A11a, A13 ④ A7, A11b, A15 ⑤ A9, A10, A12, A16 ⑥ A14a → A14b → A17, rồi A18.
+
+## 3b. Ghi chú từ soát Opus (bắt buộc với lát sau)
+- A7: thứ tự khoá `company_roles` (FOR SHARE/UPDATE) → `users`; int test hạ `perm_level` của nhóm admin cuối ⇒ 409 LAST_PERM_ADMIN (trigger 2 không qua checkLastAdmin).
+- A4 và A9 nên cùng một đợt deploy (đường PATCH role cũ); trigger 1 đã suy lại role khi ghi tay.
+- Mọi FK trong hub/admin mới phải gồm `tenant_id` (FK bỏ qua RLS).
 
 ## 4. Câu hỏi đã chốt
 - **Q4** (26/11): tenant_admin ⇔ Phân quyền: Quản trị. V3 kiểm theo quy tắc này.
