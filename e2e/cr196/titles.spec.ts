@@ -64,7 +64,7 @@ test("xoá chức danh đang dùng: bắt chọn chức danh thay thế", async 
   const dlg = page.getByRole("alertdialog");
   await expect(dlg).toContainText("1 người đang giữ chức danh này");
   await expect(dlg.getByRole("button", { name: "Xoá chức danh" })).toBeDisabled();
-  await dlg.getByRole("combobox", { name: /Chức danh thay thế/ }).click();
+  await dlg.getByRole("combobox").click();
   await page.getByRole("option", { name: "Thực tập" }).click();
   await dlg.getByRole("button", { name: "Xoá chức danh" }).click();
   await expect(toast(page, "Đã xoá chức danh")).toBeVisible();

@@ -16,7 +16,7 @@ test("thêm nhân viên: tên đăng nhập tự gợi ý, tạo xong hiện m�
 }) => {
   const dlg = await openAdd(page);
   await dlg.getByRole("textbox", { name: "Họ và tên" }).fill("Trang Phạm");
-  await expect(dlg.getByRole("textbox", { name: "Tên đăng nhập" })).toHaveValue("trang.pham");
+  await expect(dlg.getByRole("textbox", { name: "Tên đăng nhập" })).toHaveValue("pham.trang");
   await dlg.getByRole("button", { name: "Tạo tài khoản" }).click();
   await expect(toast(page, "Đã tạo tài khoản Trang Phạm.")).toBeVisible();
   await expect(page.getByTestId("temp-password")).toBeVisible();

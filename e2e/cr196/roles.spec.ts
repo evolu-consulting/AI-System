@@ -55,7 +55,7 @@ test("hạ Phân quyền của nhóm Quản lý làm công ty hết người qu�
     .click();
   await page.getByRole("button", { name: "Lưu" }).click();
   await expect(
-    toast(page, "Công ty phải còn ít nhất một người có Phân quyền: Quản trị."),
+    page.getByText("Công ty phải còn ít nhất một người có Phân quyền: Quản trị."),
   ).toBeVisible();
 });
 

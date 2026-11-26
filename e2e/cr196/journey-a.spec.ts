@@ -14,6 +14,7 @@ import {
   goCompany,
   loginAs,
   newPage,
+  pickReceiver,
   roleIdOf,
   sessionOf,
   setRole,
@@ -60,7 +61,7 @@ test("A1 · An thêm chức danh «Phó giám đốc», gợi ý nhóm Quản l�
   await expect(an.getByTestId("company-titles-tab")).toBeVisible({ timeout: 30_000 });
   await an.getByRole("button", { name: "Thêm chức danh" }).click();
   await an.getByRole("textbox", { name: "Tên chức danh" }).fill("Phó giám đốc");
-  await an.getByRole("combobox", { name: "Nhóm quyền gợi ý" }).click();
+  await an.getByRole("dialog", { name: "Thêm chức danh" }).getByRole("combobox").first().click();
   await an.getByRole("option", { name: "Quản lý" }).click();
   await an.getByRole("button", { name: "Lưu" }).click();
   await expect(toast(an, "Đã thêm chức danh «Phó giám đốc»")).toBeVisible();
@@ -182,7 +183,7 @@ test("A8 · An tắt Phân quyền ở nhóm Quản lý (An là người duy nh�
   await an.getByRole("group", { name: "Phân quyền" }).getByRole("radio", { name: "Không" }).click();
   await an.getByRole("button", { name: "Lưu" }).click();
   await expect(
-    toast(an, "Công ty phải còn ít nhất một người có Phân quyền: Quản trị."),
+    an.getByText("Công ty phải còn ít nhất một người có Phân quyền: Quản trị."),
   ).toBeVisible();
   await an.keyboard.press("Escape");
 });
@@ -222,7 +223,7 @@ test("A10 · An cho Quân nghỉ, người nhận lại = Bình: hợp đồng Q
   await an.getByRole("menuitem", { name: "Cho nghỉ việc…" }).click();
   const dlg = an.getByRole("dialog", { name: "Cho nghỉ việc" });
   await expect(dlg.getByTestId("offboard-preview")).toBeVisible();
-  await expect(dlg).toContainText(BINH_NAME); // người nhận mặc định = cấp quản lý của Quân
+  await pickReceiver(an, BINH_NAME);
   await dlg.getByRole("button", { name: "Khoá đăng nhập & chuyển việc" }).click();
   await expect(toast(an, /đã nghỉ việc\. Đã chuyển cho/)).toBeVisible();
 

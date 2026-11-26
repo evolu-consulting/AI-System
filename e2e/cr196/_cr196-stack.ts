@@ -4,7 +4,7 @@
 //   · `cr196` (hành trình A1–A12): nhóm «Kế toán» + chức danh «Kế toán trưởng» (gợi ý nhóm Kế toán) + «Kế toán viên» — để A3/A4 chạy như kịch bản.
 // An = giám đốc (Quản lý, người duy nhất có Phân quyền) · Bình/Quân/Khoa = nhóm Nhân viên. Xong ⇒ mở cổng "sẵn sàng" `CR196_READY_PORT`.
 import postgres from "postgres";
-import { API, api, CO, envOf, HUB, WHO } from "./_cr196-kit";
+import { api, CO, envOf, HUB, WHO } from "./_cr196-kit";
 
 const READY = Number(process.env.CR196_READY_PORT);
 const log = (s: string): void => console.log(`[cr196] ${s}`);

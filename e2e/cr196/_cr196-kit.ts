@@ -115,3 +115,10 @@ export async function goCompany(page: Page, url: string): Promise<void> {
   const tab = u.searchParams.get("tab");
   if (tab) await page.getByTestId(`company-tab-${tab}`).click();
 }
+
+/** Hộp «Cho nghỉ việc»: chọn «Người nhận lại» (công ty seed chưa có cấp quản lý ⇒ không có mặc định). */
+export async function pickReceiver(page: Page, name: string): Promise<void> {
+  const dlg = page.getByRole("dialog", { name: "Cho nghỉ việc" });
+  await dlg.getByRole("button", { name: "Người nhận lại" }).click();
+  await page.getByRole("option", { name }).click();
+}

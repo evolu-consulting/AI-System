@@ -1,7 +1,17 @@
 // CR-196 A17 · HÀNH TRÌNH hộp «Cho nghỉ việc». Người làm: quản trị `binh`; người nghỉ `an` (khác người tạo — N2).
 //
 import { expect, type Page, test } from "@playwright/test";
-import { api, CO, goCompany, loginAs, roleIdOf, setRole, toast, WHO } from "./_cr196-kit";
+import {
+  api,
+  CO,
+  goCompany,
+  loginAs,
+  pickReceiver,
+  roleIdOf,
+  setRole,
+  toast,
+  WHO,
+} from "./_cr196-kit";
 
 test.describe.configure({ mode: "serial" });
 
@@ -28,6 +38,7 @@ test("bị chặn: hiện danh sách chặn kèm cách xử lý, không đóng h
   });
   await setRole(CO.off, WHO.binh, "Không dùng Hợp đồng");
   const dlg = await openOffboard(page, WHO.quan);
+  await pickReceiver(page, "E2E Trưởng phòng Kinh doanh");
   await dlg.getByRole("button", { name: "Khoá đăng nhập & chuyển việc" }).click();
   // Người nhận mặc định không nhận được hợp đồng (fixture) ⇒ OFFBOARD_BLOCKED.
   await expect(dlg.getByTestId("offboard-blocked")).toContainText("Chưa cho nghỉ được");
@@ -40,6 +51,7 @@ test("cho nghỉ thành công: toast số việc đã chuyển, người đó sa
   page,
 }) => {
   const dlg = await openOffboard(page, WHO.quan);
+  await pickReceiver(page, "E2E Trưởng phòng Kinh doanh");
   await dlg.getByRole("button", { name: "Khoá đăng nhập & chuyển việc" }).click();
   await expect(toast(page, /đã nghỉ việc\. Đã chuyển cho/)).toBeVisible();
   await page.getByRole("button", { name: /^Đã nghỉ/ }).click();
