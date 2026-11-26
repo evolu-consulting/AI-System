@@ -212,6 +212,11 @@
         "inUse": "{{count}} people hold this title. Pick a replacement.",
         "replaceWith": "Replacement title",
         "submit": "Delete job title"
+      },
+      "toast": {
+        "created": "Added job title \"{{name}}\".",
+        "updated": "Saved job title \"{{name}}\".",
+        "deleted": "Deleted job title \"{{name}}\"."
       }
     },
     "roles": {

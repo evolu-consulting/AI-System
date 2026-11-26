@@ -212,6 +212,11 @@
         "inUse": "{{count}} người đang giữ chức danh này. Chọn chức danh thay thế.",
         "replaceWith": "Chức danh thay thế",
         "submit": "Xoá chức danh"
+      },
+      "toast": {
+        "created": "Đã thêm chức danh «{{name}}».",
+        "updated": "Đã lưu chức danh «{{name}}».",
+        "deleted": "Đã xoá chức danh «{{name}}»."
       }
     },
     "roles": {
