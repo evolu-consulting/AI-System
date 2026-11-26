@@ -27,9 +27,9 @@ const DEFAULT_KEY: Record<string, string> = { "Nhân viên": "staff", "Quản l�
 
 async function roleId(co: string, name: string): Promise<string> {
   const j = (await must(co, "GET", "/admin/company/roles")) as {
-    items: { id: string; name: string; key: string }[];
+    items: { id: string; name: { vi: string }; key: string }[];
   };
-  const id = j.items.find((r) => r.name === name || r.key === DEFAULT_KEY[name])?.id;
+  const id = j.items.find((r) => r.name.vi === name || r.key === DEFAULT_KEY[name])?.id;
   if (!id) throw new Error(`công ty ${co}: chưa có nhóm quyền «${name}»`);
   return id;
 }
@@ -84,7 +84,7 @@ async function main(): Promise<void> {
   );
   // cr196: nhóm Kế toán + hai chức danh
   const ketoan = (await must(CO.journey, "POST", "/admin/company/roles", {
-    name: "Kế toán",
+    name: { vi: "Kế toán", en: "Accountant" },
     levels: { contracts: "read", staff: "view", perm: "none", task: "own" },
   })) as { id: string };
   await must(CO.journey, "POST", "/admin/company/titles", {

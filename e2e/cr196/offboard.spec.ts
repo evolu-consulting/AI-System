@@ -23,7 +23,7 @@ test("xem trước số việc: hiện danh sách việc sẽ chuyển và ô Ng
 test("bị chặn: hiện danh sách chặn kèm cách xử lý, không đóng hộp", async ({ page }) => {
   // Người nhận mặc định (trưởng phòng Bình) chuyển sang nhóm không dùng Hợp đồng ⇒ không nhận được hợp đồng của Quân.
   await api(CO.off, WHO.an, "POST", "/admin/company/roles", {
-    name: "Không dùng Hợp đồng",
+    name: { vi: "Không dùng Hợp đồng", en: "No contracts" },
     levels: { contracts: "none", staff: "view", perm: "none", task: "own" },
   });
   await setRole(CO.off, WHO.binh, "Không dùng Hợp đồng");
