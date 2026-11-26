@@ -27,14 +27,14 @@ auth.rules.test.ts; auth.service.int.test.ts; packages/contracts/src/auth.test.t
 ## Delta (so với docs/current)
 Trạng thái gộp: chưa gộp
 
-### MODIFIED auth/dang-nhap.md
+### ADDED admin/dang-nhap.md
 #### Yêu cầu: Đăng nhập bằng tên đăng nhập hoặc email
 Ô đăng nhập nhận tên đăng nhập hoặc email; sai email, sai tên, sai mật khẩu cùng một thông báo.
-- Kịch bản: khi nhập email (hoa thường lẫn lộn) đúng mật khẩu thì vào được [test: apps/admin-api/src/modules/auth/auth.service.int.test.ts » email viết hoa thường lẫn lộn → vào được; username vẫn như cũ]
-- Kịch bản: khi email thuộc công ty khác hoặc không tồn tại thì INVALID_CREDENTIALS [test: apps/admin-api/src/modules/auth/auth.service.int.test.ts » email của người công ty khác → INVALID_CREDENTIALS; email lạ cũng cùng mã]
+- Kịch bản: khi nhập email (hoa thường lẫn lộn) đúng mật khẩu thì vào được [test: apps/admin-api/src/modules/auth/auth.service.int.test.ts » email viết hoa thường lẫn lộn → vào được]
+- Kịch bản: khi email thuộc công ty khác hoặc không tồn tại thì INVALID_CREDENTIALS [test: apps/admin-api/src/modules/auth/auth.service.int.test.ts » email của người công ty khác → INVALID_CREDENTIALS]
 - Kịch bản: khi tài khoản đang khoá tạm đăng nhập bằng email thì TEMP_LOCKED [test: apps/admin-api/src/modules/auth/auth.service.int.test.ts » user bị khoá tạm đăng nhập bằng email → TEMP_LOCKED]
 - Kịch bản: khi người dùng không có email thì đăng nhập bằng tên như cũ [test: apps/admin-api/src/modules/auth/auth.service.int.test.ts » user không có email: username không đổi, '@' không khớp ai]
-- Kịch bản: có "@" → email, không → tên [test: apps/admin-api/src/modules/auth/auth.rules.test.ts » có @ → email; không → username]
+- Kịch bản: có "@" → email, không → tên [test: apps/admin-api/src/modules/auth/auth.rules.test.ts » có @ → email]
 
 ## Việc còn lại
-Chạy int auth.service.int.test.ts trên evotest (run-tests.ps1 từ worktree này báo XANH giả 0 test: đẩy mirror lỗi 128, tgz dự phòng hỏng).
+Đã chạy int trên evotest (điều phối, PowerShell): 18 pass. Nợ: khoá rate-limit theo chuỗi định danh nên tên và email đếm hai ngăn (ghi TECH-DEBT).
