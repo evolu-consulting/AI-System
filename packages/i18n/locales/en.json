@@ -301,7 +301,7 @@
     "title": "Overview",
     "subtitle": "{tenant} · {month}",
     "kpi": {
-      "activeUsers": "Active users",
+      "activeUsers": "Active staff",
       "groups": "Groups",
       "runsMonth": "Runs this month",
       "delta": "{sign}{pct}% vs last month",
@@ -313,9 +313,10 @@
       "empty": "This tenant has no quota set."
     },
     "neverLoggedIn": {
-      "title": "New users who haven't signed in",
+      "title": "New staff who haven't signed in",
       "item": "created {relative}",
-      "empty": "All new users have signed in.",
+      "empty": "All new staff have signed in.",
+      "reset": "Reset password",
       "all": "View all"
     },
     "recent": {
@@ -1007,6 +1008,7 @@
       "processRunsHint": "From 1 to 1000. Runs waiting for review still count."
     },
     "movedBanner": "Staff, job titles and permission groups are now managed under COMPANY in the workspace",
+    "openCompany": "Open COMPANY",
     "tab": {
       "profile": "Profile",
       "apps": "Apps",
@@ -1075,7 +1077,7 @@
       "address": "Address",
       "staffSize": "Number of staff",
       "staffCount": "{count} staff",
-      "memberCount": "{count} members using the system",
+      "memberCount": "{count} staff currently working",
       "contactName": "Contact person",
       "contactEmail": "Contact email",
       "contactPhone": "Phone number",
@@ -2789,7 +2791,7 @@
     },
     "entity": {
       "tenant": "tenant",
-      "user": "user",
+      "user": "staff",
       "twofa": "2FA",
       "group": "group",
       "grant": "access",
@@ -2817,7 +2819,7 @@
       "totpOffSelf": "{actor} turned off 2FA",
       "totpOn": "{actor} turned on 2FA",
       "totpRegen": "{actor} regenerated backup codes",
-      "members": "{actor} changed members of {name} ({a} added · {r} removed)",
+      "members": "{actor} changed staff of group {name} ({a} added · {r} removed)",
       "passwordReset": "{actor} reset the password of {subject}",
       "quota": "{actor} changed quota {name}",
       "entitlement": "{actor} changed feature access {name} for {subject}"

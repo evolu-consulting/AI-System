@@ -51,7 +51,7 @@ export function NeverLoggedIn({ users, total, loading, error }: Props) {
                 search={{ drawer: "edit", user: u.id }}
                 className="shrink-0 rounded-md border border-border px-3 py-1 text-label font-medium hover:bg-accent"
               >
-                {t("users.menu.resetPassword")}
+                {t("overview.neverLoggedIn.reset")}
               </Link>
             </li>
           ))}

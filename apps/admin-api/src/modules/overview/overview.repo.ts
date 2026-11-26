@@ -21,16 +21,20 @@ export async function tenantHead(tx: Tx, id: string): Promise<TenantHead | null>
   return rows[0] ?? null;
 }
 
+/** CR-196 #8 · G1: cùng định nghĩa với workspace (`company/staff.repo` STATUS_SQL): nhân viên = kind internal;
+ * «Chưa đăng nhập» = còn làm, phải đổi mật khẩu và chưa từng đăng nhập. */
+const NEVER_SQL = sql`active and must_change_password and last_login_at is null`;
+
 export type TenantCounts = { active_users: number; groups: number; never_total: number };
 
 export async function tenantCounts(tx: Tx, id: string): Promise<TenantCounts> {
   const rows = await run<TenantCounts>(
     tx,
     sql`select
-      (select count(*)::int from admin.users where tenant_id = ${id} and active) as active_users,
+      (select count(*)::int from admin.users where tenant_id = ${id} and kind = 'internal' and active) as active_users,
       (select count(*)::int from admin.groups where tenant_id = ${id}) as groups,
       (select count(*)::int from admin.users
-        where tenant_id = ${id} and active and last_login_at is null) as never_total`,
+        where tenant_id = ${id} and kind = 'internal' and ${NEVER_SQL}) as never_total`,
   );
   return rows[0] ?? { active_users: 0, groups: 0, never_total: 0 };
 }
@@ -41,7 +45,7 @@ export async function neverLoggedIn(tx: Tx, id: string, limit: number): Promise<
   return run<NeverRow>(
     tx,
     sql`select id, username, display_name, created_at from admin.users
-    where tenant_id = ${id} and active and last_login_at is null
+    where tenant_id = ${id} and kind = 'internal' and ${NEVER_SQL}
     order by created_at desc, id limit ${limit}`,
   );
 }

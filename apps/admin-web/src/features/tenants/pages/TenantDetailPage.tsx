@@ -21,6 +21,7 @@ import { ApiError } from "@/lib/http";
 import { setLastTenant } from "@/lib/last-tenant";
 import { useTr } from "@/lib/use-translate";
 import { useTenantDetail } from "../api";
+import { OpenCompanyButton } from "../components/OpenCompanyButton";
 import { TenantProfileTab } from "../components/profile/TenantProfileTab";
 import { useLockFlow } from "../hooks/use-lock-flow";
 import { useTenantConflict } from "../hooks/use-tenant-conflict";
@@ -156,13 +157,14 @@ export function TenantDetailPage() {
         }
       />
       {isPlatform ? null : (
-        <p
+        <div
           role="note"
           data-testid="tenant-admin-moved-banner"
-          className="mb-3 rounded-md border border-border bg-muted px-3 py-2 text-body text-muted-foreground"
+          className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-muted px-3 py-2 text-body text-muted-foreground"
         >
-          {t("tenants.movedBanner")}
-        </p>
+          <span>{t("tenants.movedBanner")}</span>
+          <OpenCompanyButton />
+        </div>
       )}
       <Tabs
         value={current}

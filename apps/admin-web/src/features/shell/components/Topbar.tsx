@@ -31,8 +31,16 @@ function Breadcrumbs() {
     <nav aria-label={t("nav.breadcrumb")} className="min-w-0 text-label text-muted-foreground">
       <ol className="flex items-center gap-2">
         {crumbs.map((c, i) => (
-          <li key={c.labelKey} className="flex items-center gap-2 truncate">
-            {i > 0 ? <span aria-hidden>/</span> : null}
+          // CR-196 #18 · điện thoại: chỉ giữ mục cuối (không cắt «Công t…», không lặp tên công ty)
+          <li
+            key={c.labelKey}
+            className={`items-center gap-2 truncate ${i < crumbs.length - 1 ? "hidden sm:flex" : "flex"}`}
+          >
+            {i > 0 ? (
+              <span aria-hidden className="hidden sm:inline">
+                /
+              </span>
+            ) : null}
             {c.to ? (
               <Link to={c.to} className="hover:text-foreground">
                 {t(c.labelKey)}

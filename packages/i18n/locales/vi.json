@@ -301,7 +301,7 @@
     "title": "Tổng quan",
     "subtitle": "{tenant} · tháng {month}",
     "kpi": {
-      "activeUsers": "Người dùng đang hoạt động",
+      "activeUsers": "Nhân viên đang hoạt động",
       "groups": "Nhóm / phòng ban",
       "runsMonth": "Lượt chạy tháng này",
       "delta": "{sign}{pct}% so với tháng trước",
@@ -313,9 +313,10 @@
       "empty": "Tenant chưa đặt quota."
     },
     "neverLoggedIn": {
-      "title": "Người dùng mới chưa đăng nhập",
+      "title": "Nhân viên mới chưa đăng nhập",
       "item": "tạo {relative}",
-      "empty": "Mọi người dùng mới đều đã đăng nhập.",
+      "empty": "Mọi nhân viên mới đều đã đăng nhập.",
+      "reset": "Đặt lại mật khẩu",
       "all": "Xem tất cả"
     },
     "recent": {
@@ -1007,6 +1008,7 @@
       "processRunsHint": "Từ 1 đến 1000. Lượt đang chờ duyệt vẫn được tính."
     },
     "movedBanner": "Nhân viên, chức danh, nhóm quyền giờ quản lý ở mục CÔNG TY trong trang làm việc",
+    "openCompany": "Mở CÔNG TY",
     "tab": {
       "profile": "Hồ sơ",
       "apps": "Ứng dụng",
@@ -1075,7 +1077,7 @@
       "address": "Địa chỉ",
       "staffSize": "Số nhân viên",
       "staffCount": "{count} nhân viên",
-      "memberCount": "{count} thành viên đang dùng hệ thống",
+      "memberCount": "{count} nhân viên đang làm",
       "contactName": "Người liên hệ",
       "contactEmail": "Email liên hệ",
       "contactPhone": "Số điện thoại",
@@ -2789,9 +2791,9 @@
     },
     "entity": {
       "tenant": "tenant",
-      "user": "user",
+      "user": "nhân viên",
       "twofa": "2FA",
-      "group": "group",
+      "group": "nhóm",
       "grant": "quyền",
       "entitlement": "quyền feature",
       "feature": "feature",
@@ -2817,7 +2819,7 @@
       "totpOffSelf": "{actor} đã tắt 2FA",
       "totpOn": "{actor} đã bật 2FA",
       "totpRegen": "{actor} đã tạo lại mã dự phòng",
-      "members": "{actor} đã đổi thành viên {name} (Thêm {a} · Bớt {r})",
+      "members": "{actor} đã đổi nhân viên trong nhóm {name} (Thêm {a} · Bớt {r})",
       "passwordReset": "{actor} đã đặt lại mật khẩu của {subject}",
       "quota": "{actor} đã đổi quota {name}",
       "entitlement": "{actor} đã đổi quyền dùng tính năng {name} của {subject}"
