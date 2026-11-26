@@ -48,6 +48,8 @@ export const proxy = {
   // `/company/signature-` thu hẹp đúng tiền tố API (không nuốt route SPA `/company…` nếu sau này có).
   "/me/signature": HUB_URL,
   "/company/signature-": HUB_URL,
+  // CR-196 A17 · cho nghỉ việc: `/company/staff/:id/offboard*` là API hub; trang SPA `/company/staff` (không có dấu `/` sau) vẫn do web phục vụ.
+  "/company/staff/": HUB_URL,
   // CR-182 · đối tác ký qua link riêng: API công khai `/sign-link/:token/*` của hub (không JWT). Trang SPA là `/ky/:token` (không trùng tiền tố).
   "/sign-link": HUB_URL,
   "/notifications": spaNavigation,

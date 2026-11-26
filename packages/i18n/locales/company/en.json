@@ -22,8 +22,6 @@
       "search": "Search by name or username",
       "loading": "Loading…",
       "loadError": "Could not load data. Try again.",
-      "noAccess": "You do not have permission to do this.",
-      "conflict": "Someone else just changed this. Reload and try again.",
       "viewOnly": "You have view-only access.",
       "none": "—",
       "you": "You"
@@ -105,9 +103,6 @@
         "locked": "Locked",
         "left": "Left"
       },
-      "badge": {
-        "head": "Department head"
-      },
       "empty": "No staff yet.",
       "emptyFiltered": "No staff match the filter.",
       "titleEmpty": "No job title",
@@ -161,21 +156,16 @@
         "manager": "New manager"
       },
       "reset": {
-        "title": "Reissue temporary password",
-        "body": "{{name}}'s old password will stop working.",
-        "submit": "Issue temporary password",
         "doneTitle": "New temporary password for {{name}}"
       },
       "toast": {
         "created": "Account {{name}} created.",
         "moved": "{{name}} moved to {{department}}.",
-        "roleChanged": "Permission group of {{name}} changed.",
         "titleChanged": "Job title of {{name}} changed.",
-        "offboarded": "{{name}} has left. Work moved to {{receiver}}.",
+        "offboarded": "{{name}} has left. Handed over to {{receiver}}: {{moved}}.",
         "reopened": "Account {{name}} reopened.",
         "passwordReset": "Temporary password reissued for {{name}}."
       },
-      "you": "This is your account",
       "err": {
         "already_logged_in": "This person has already signed in; a temporary password cannot be reissued.",
         "member_is_head": "This person heads their department. Change the head first.",

@@ -15,6 +15,7 @@ import { useSuggestRoles, useTitles } from "../titles";
 import { localName } from "../titles/titles-logic";
 import { AddStaffDialog } from "./AddStaffDialog";
 import { MoveDialog } from "./MoveDialog";
+import { OffboardDialog } from "./OffboardDialog";
 import { StaffFilters } from "./StaffFilters";
 import { StaffList } from "./StaffList";
 import { type Chip, chipStatus, type MenuAction, showEmailCol } from "./staff.lib";
@@ -36,6 +37,7 @@ export function StaffTab() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [moving, setMoving] = useState<StaffRow | null>(null);
+  const [leaving, setLeaving] = useState<StaffRow | null>(null);
   const [adding, setAdding] = useState(false);
   const isPlatform = useSession((s) => s.me?.role === "platform_admin");
   const [temp, setTemp] = useState<TempPassword | null>(null);
@@ -73,6 +75,7 @@ export function StaffTab() {
   const { reset, reopen } = useStaffActions(setTemp, reload);
   const onAction = (a: MenuAction, r: StaffRow) => {
     if (a === "move") setMoving(r);
+    else if (a === "offboard") setLeaving(r);
     else if (a === "reset") reset.mutate(r);
     else if (a === "reopen") reopen.mutate(r);
   };
@@ -169,6 +172,12 @@ export function StaffTab() {
           });
           reload();
         }}
+      />
+      <OffboardDialog
+        row={leaving}
+        needReason={isPlatform}
+        onClose={() => setLeaving(null)}
+        onChanged={reload}
       />
       <MoveDialog row={moving} onClose={() => setMoving(null)} onChanged={reload} />
       <TempPasswordDialog value={temp} onClose={() => setTemp(null)} />

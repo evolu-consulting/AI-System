@@ -95,4 +95,18 @@ describe("kit prod · nginx web 8081 không đụng /contracts/*", () => {
     expect(hits("/my-signature")).toEqual([]);
     expect(keys.some((k) => "/my-signature".startsWith(k))).toBe(false);
   });
+
+  test("CR-196 A17: /company/staff/:id/offboard* tới hub ở nginx và proxy rsbuild, còn trang SPA /company/staff thì không", () => {
+    const api = [
+      "/company/staff/00000000-0000-0000-0000-000000000001/offboard-preview",
+      "/company/staff/00000000-0000-0000-0000-000000000001/offboard",
+    ];
+    const keys = Object.keys(proxy);
+    for (const p of api) {
+      expect(hits(p).length).toBeGreaterThan(0);
+      expect(keys.some((k) => p.startsWith(k))).toBe(true);
+    }
+    expect(hits("/company/staff")).toEqual([]);
+    expect(keys.some((k) => "/company/staff".startsWith(k))).toBe(false);
+  });
 });

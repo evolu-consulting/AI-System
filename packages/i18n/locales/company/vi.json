@@ -22,8 +22,6 @@
       "search": "Tìm theo tên hoặc tên đăng nhập",
       "loading": "Đang tải…",
       "loadError": "Không tải được dữ liệu. Thử lại.",
-      "noAccess": "Bạn không có quyền thực hiện thao tác này.",
-      "conflict": "Dữ liệu vừa được người khác sửa. Tải lại rồi làm lại.",
       "viewOnly": "Bạn chỉ có quyền xem.",
       "none": "—",
       "you": "Bạn"
@@ -105,9 +103,6 @@
         "locked": "Đã khoá",
         "left": "Đã nghỉ"
       },
-      "badge": {
-        "head": "Trưởng phòng"
-      },
       "empty": "Chưa có nhân viên nào.",
       "emptyFiltered": "Không có nhân viên khớp bộ lọc.",
       "titleEmpty": "Chưa có chức danh",
@@ -161,21 +156,16 @@
         "manager": "Cấp quản lý mới"
       },
       "reset": {
-        "title": "Cấp lại mật khẩu tạm",
-        "body": "Mật khẩu cũ của {{name}} sẽ không dùng được nữa.",
-        "submit": "Cấp mật khẩu tạm",
         "doneTitle": "Mật khẩu tạm mới của {{name}}"
       },
       "toast": {
         "created": "Đã tạo tài khoản {{name}}.",
         "moved": "Đã chuyển {{name}} sang {{department}}.",
-        "roleChanged": "Đã đổi nhóm quyền của {{name}}.",
         "titleChanged": "Đã đổi chức danh của {{name}}.",
-        "offboarded": "{{name}} đã nghỉ việc. Việc đã chuyển cho {{receiver}}.",
+        "offboarded": "{{name}} đã nghỉ việc. Đã chuyển cho {{receiver}}: {{moved}}.",
         "reopened": "Đã mở lại tài khoản {{name}}.",
         "passwordReset": "Đã cấp lại mật khẩu tạm cho {{name}}."
       },
-      "you": "Đây là tài khoản của bạn",
       "err": {
         "already_logged_in": "Người này đã đăng nhập, không cấp lại mật khẩu tạm được.",
         "member_is_head": "Người này đang là trưởng phòng. Đổi trưởng phòng trước rồi chuyển.",
