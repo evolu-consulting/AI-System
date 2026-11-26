@@ -24,7 +24,8 @@ describe("CR-196 A7 · roles.rules", () => {
       roleId: "c",
       level: "admin",
     });
-    expect(planContractsLink("none", custom)).toEqual({ kind: "bucket", key: null });
+    expect(planContractsLink("none", custom)).toEqual({ kind: "keep" });
+    expect(planContractsLink("none", null)).toEqual({ kind: "bucket", key: null });
     expect(planContractsLink("read", { ...custom, refs: 2 })).toEqual({
       kind: "bucket",
       key: "viewer",

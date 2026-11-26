@@ -13,6 +13,8 @@
 //     (tenant_admin ⇔ perm_level='admin', còn lại member). Thiếu nhóm (company_role_id NULL) cũng tính.
 //  7. (cảnh báo) CR-196: nhóm Sổ Hợp Tác của người dùng không khớp `contracts_level` của Nhóm quyền: thiếu nhóm kỳ vọng
 //     (`contracts_role_id`) hoặc thuộc nhóm contracts mức cao hơn mức cho phép. Chỉ cảnh báo (backfill cố ý để dư thành viên).
+//     Nhóm mức Không vẫn nối vai tuỳ biến 1:1 (CR-196 A7: giữ id group cho luồng HĐ) với group rỗng người của nhóm ⇒ hợp lệ
+//     (chỉ xét «thiếu group kỳ vọng» khi mức khác Không).
 //  Quy tắc 6, 7 chỉ xuất số đếm + id công ty (không tên/email).
 // Một câu SQL tập hợp (Luật 4c), không lặp theo tenant: mỗi quy tắc là một nhánh `viol`, gom `count` + 5 mẫu.
 import { sql } from "drizzle-orm";

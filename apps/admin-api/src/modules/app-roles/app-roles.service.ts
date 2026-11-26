@@ -190,7 +190,8 @@ export async function setCustomRoleLevel(
   a: { tenantId: string; roleId: string; level: AppRoleLevel; actorId: string },
 ): Promise<void> {
   const cur = await repo.findRole(w.tx, a.tenantId, a.roleId, "no key update");
-  if (!cur || cur.is_default) throw roleError("DEFAULT_ROLE_PROTECTED");
+  if (cur?.pack !== "contracts") throw appError("NOT_FOUND");
+  if (cur.is_default) throw roleError("DEFAULT_ROLE_PROTECTED");
   if (cur.level === a.level) return;
   await repo.bumpRole(
     w.tx,

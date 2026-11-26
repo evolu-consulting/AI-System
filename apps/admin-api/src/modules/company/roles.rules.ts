@@ -23,18 +23,20 @@ export const CONTRACTS_BUCKET: Record<ContractsLevel, string | null> = {
 export type LinkedAppRole = { id: string; isDefault: boolean; refs: number };
 export type ContractsLinkPlan =
   | { kind: "bucket"; key: string | null }
-  | { kind: "custom"; roleId: string; level: "read" | "write" | "admin" };
+  | { kind: "custom"; roleId: string; level: "read" | "write" | "admin" }
+  | { kind: "keep" };
 
 /**
- * Đổi mức Hợp đồng của nhóm: vai tuỳ biến chỉ nhóm này dùng (1:1, CR-112) ⇒ đổi mức vai đó (giữ id Group); còn lại
- * (vai mặc định, chưa nối, vai dùng chung, hoặc mức mới là Không) ⇒ trỏ sang bucket mặc định của mức mới.
+ * Đổi mức Hợp đồng của nhóm. Vai tuỳ biến chỉ nhóm này dùng (1:1, CR-112) ⇒ KHÔNG bao giờ bỏ nối (luồng HĐ trỏ id group của
+ * nó): về Không ⇒ giữ nối (`keep`, người rời group); mức khác ⇒ đổi mức vai đó (`custom`, giữ id group). Còn lại (vai mặc
+ * định, chưa nối, vai dùng chung) ⇒ trỏ sang bucket mặc định của mức mới (Không ⇒ bỏ nối).
  */
 export function planContractsLink(
   next: ContractsLevel,
   linked: LinkedAppRole | null,
 ): ContractsLinkPlan {
-  if (next !== "none" && linked && !linked.isDefault && linked.refs === 1)
-    return { kind: "custom", roleId: linked.id, level: next };
+  if (linked && !linked.isDefault && linked.refs === 1)
+    return next === "none" ? { kind: "keep" } : { kind: "custom", roleId: linked.id, level: next };
   return { kind: "bucket", key: CONTRACTS_BUCKET[next] };
 }
 

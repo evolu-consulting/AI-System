@@ -41,6 +41,7 @@ WHERE u.kind = 'internal' AND u.role <> 'platform_admin'
   AND u.role IS DISTINCT FROM (CASE WHEN cr.perm_level = 'admin' THEN 'tenant_admin' ELSE 'member' END);
 
 -- V4 = 0: contracts_level của nhóm ≠ mức thực group→grant (công ty có Hợp đồng), chỉ người đang làm (khớp P1).
+-- Nhóm mức Không còn nối vai tuỳ biến 1:1 (A7 giữ group) ⇒ người không ở group đó ⇒ mức thực 0 = Không: hợp lệ, không đếm.
 -- V4_inactive: cùng phép so cho người đã nghỉ — chỉ báo cáo (người nghỉ không được ép khớp).
 SELECT 'V4' AS chk, count(*) AS n FROM admin.users u
 JOIN admin.company_roles cr ON cr.tenant_id = u.tenant_id AND cr.id = u.company_role_id

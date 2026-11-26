@@ -50,6 +50,7 @@ export async function contractsEntitledKeys(tx: Tx, t: string): Promise<string[]
 
 export type LockedRole = RoleRow & {
   contracts_role_id: string | null;
+  ar_group_id: string | null;
   ar_default: boolean | null;
   ar_refs: number;
 };
@@ -58,7 +59,7 @@ export type LockedRole = RoleRow & {
 export async function lockRole(tx: Tx, t: string, id: string): Promise<LockedRole | null> {
   const [r] = await run<LockedRole>(
     tx,
-    sql`select ${COLS}, cr.contracts_role_id, ar.is_default as ar_default,
+    sql`select ${COLS}, cr.contracts_role_id, ar.group_id as ar_group_id, ar.is_default as ar_default,
         (select count(*) from admin.company_roles o where o.tenant_id = cr.tenant_id
           and o.contracts_role_id = cr.contracts_role_id)::int as ar_refs
       from admin.company_roles cr
@@ -173,33 +174,43 @@ export async function setMemberRole(
     where tenant_id = ${t}::uuid and id = ${userId}::uuid`);
 }
 
+export type SyncTarget = { roleId: string; oldGroupId: string | null } | { userId: string };
+
 /**
- * Đồng bộ group Hợp đồng cho người của MỘT nhóm (`roleId`) hoặc MỘT người (`userId`): rời mọi group vai Hợp đồng khác group
- * của nhóm mình, vào group đó (nếu có). Một câu (CTE xoá + chèn), không đụng người nhóm khác. Trả số hàng đổi.
+ * Đồng bộ group Hợp đồng theo nhóm quyền, MỘT câu (CTE xoá + chèn), không đụng người nhóm khác. Group mong muốn = group vai
+ * Hợp đồng của nhóm (mức Không ⇒ không group).
+ * - `roleId` (đổi mức nhóm): người của nhóm chỉ rời group CŨ của nhóm (`oldGroupId`) — group dư từ backfill giữ nguyên.
+ * - `userId` (đổi nhóm của người): rời mọi group vai Hợp đồng khác group mong muốn (dọn phần dư, plan §5.3).
+ * Xoá xét mọi người; chèn chỉ người đang làm, chưa nghỉ, không bị công ty khoá (như A5 `addUsersToContractsGroups`).
  */
 export async function syncContractsMembership(
   tx: Tx,
   t: string,
   actorId: string,
-  who: { roleId?: string; userId?: string },
+  who: SyncTarget,
 ): Promise<{ removed: number; added: number }> {
+  const role = "roleId" in who ? who : null;
+  const userId = "userId" in who ? who.userId : null;
   const [r] = await run<{ removed: number; added: number }>(
     tx,
     sql`with m as (
-        select u.id, ar.group_id as want from admin.users u
+        select u.id, case when cr.contracts_level = 'none' then null else ar.group_id end as want,
+          (u.active and u.deactivated_at is null and not u.locked_by_tenant) as live
+        from admin.users u
         left join admin.company_roles cr on cr.tenant_id = u.tenant_id and cr.id = u.company_role_id
         left join admin.app_roles ar on ar.tenant_id = cr.tenant_id and ar.id = cr.contracts_role_id
           and ar.pack = 'contracts'
         where u.tenant_id = ${t}::uuid and u.kind = 'internal'
-          and (u.company_role_id = ${who.roleId ?? null}::uuid or u.id = ${who.userId ?? null}::uuid)),
+          and (u.company_role_id = ${role?.roleId ?? null}::uuid or u.id = ${userId}::uuid)),
       del as (
         delete from admin.group_members gm using m, admin.app_roles x
         where gm.tenant_id = ${t}::uuid and gm.user_id = m.id and x.tenant_id = ${t}::uuid
           and x.pack = 'contracts' and x.group_id = gm.group_id and gm.group_id is distinct from m.want
+          and (${role === null}::boolean or gm.group_id = ${role?.oldGroupId ?? null}::uuid)
         returning 1),
       ins as (
         insert into admin.group_members (tenant_id, group_id, user_id, added_by)
-        select ${t}::uuid, m.want, m.id, ${actorId}::uuid from m where m.want is not null
+        select ${t}::uuid, m.want, m.id, ${actorId}::uuid from m where m.want is not null and m.live
         order by m.want, m.id
         on conflict (group_id, user_id) do nothing
         returning 1)

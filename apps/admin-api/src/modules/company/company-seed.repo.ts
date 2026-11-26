@@ -83,6 +83,7 @@ export async function addUsersToContractsGroups(
         from admin.users u
         join admin.company_roles cr on cr.tenant_id = u.tenant_id and cr.id = u.company_role_id
         join admin.app_roles ar on ar.tenant_id = cr.tenant_id and ar.id = cr.contracts_role_id and ar.pack = 'contracts'
+          and cr.contracts_level <> 'none'
         where u.tenant_id = ${g.tenantId}::uuid and u.kind = 'internal' and u.active and u.deactivated_at is null
           and not u.locked_by_tenant ${only}
           and exists (select 1 from admin.feature_entitlements e join admin.features f on f.id = e.feature_id

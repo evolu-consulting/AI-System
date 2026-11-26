@@ -145,7 +145,7 @@ export function createRole(
   });
 }
 
-/** Mức Hợp đồng đổi ⇒ nối lại vai app + chuyển người của nhóm (bucket) hoặc đổi mức vai tuỳ biến 1:1 (giữ group). */
+/** Mức Hợp đồng đổi ⇒ nối lại bucket mặc định, hoặc đổi mức vai tuỳ biến 1:1 (giữ group, về Không vẫn giữ nối); rồi chuyển người. */
 async function applyLevels(
   w: { tx: Tx; ch: ConfigSink; t: string; actorId: string },
   cur: repo.LockedRole,
@@ -162,13 +162,14 @@ async function applyLevels(
   await nameGuard(
     repo.updateRole(w.tx, w.t, cur.id, { name: input.name, levels: input.levels, link }),
   );
-  if (plan?.kind === "custom") {
+  if (plan === null) return { moved: null };
+  if (plan.kind === "custom") {
     const a = { tenantId: w.t, roleId: plan.roleId, level: plan.level, actorId: w.actorId };
     await setCustomRoleLevel(w, a);
-    return { moved: null };
   }
-  if (plan?.kind !== "bucket") return { moved: null };
-  const moved = await repo.syncContractsMembership(w.tx, w.t, w.actorId, { roleId: cur.id });
+  // Mọi đổi mức Hợp đồng: người của nhóm rời group CŨ của nhóm (nếu khác group mới), vào group mới (người đang làm).
+  const target = { roleId: cur.id, oldGroupId: cur.ar_group_id };
+  const moved = await repo.syncContractsMembership(w.tx, w.t, w.actorId, target);
   if (moved.added + moved.removed > 0) w.ch.changed({ entity: "group", tenantId: w.t });
   return { moved };
 }
@@ -201,7 +202,7 @@ export function updateRole(
         contracts_members: moved,
       }),
     );
-    // TODO(CR-196 A7): chuông «Nhóm quyền của bạn đã đổi thành …» — admin_rw không ghi được hub.notifications (0040 REVOKE).
+    // TODO(CR-196 A19): chuông «Nhóm quyền của bạn đã đổi thành …» — admin_rw không ghi được hub.notifications (0040 REVOKE).
     return readRole(tx, t, id);
   });
 }
@@ -257,7 +258,7 @@ export function assignRole(
         },
       }),
     );
-    // TODO(CR-196 A7): chuông «Nhóm quyền của bạn đã đổi thành …» — admin_rw không ghi được hub.notifications (0040 REVOKE).
+    // TODO(CR-196 A19): chuông «Nhóm quyền của bạn đã đổi thành …» — admin_rw không ghi được hub.notifications (0040 REVOKE).
     return { user_id: userId, role_id: role.id };
   });
 }
