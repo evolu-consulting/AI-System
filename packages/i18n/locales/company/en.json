@@ -259,6 +259,17 @@
         "created": "Permission group {{name}} created.",
         "saved": "Permission group {{name}} saved.",
         "deleted": "Permission group {{name}} deleted."
+      },
+      "viewOnly": "View only. Your group does not have Permissions: Admin.",
+      "note": "Department head is not a permission group. A job title is only text on the profile and grants no permission. Besides the group, a contract owner, a step approver, and the person who assigns or receives a task automatically have rights on that contract or task.",
+      "aboveCeiling": "Above what Evolu allows",
+      "inUseLeft": "(+{{count}} left)",
+      "inUseLeftHint": "People who have left still count toward the group, so it cannot be deleted yet.",
+      "edit": "Edit permission group {{name}}",
+      "select": {
+        "label": "Permission group of {{name}}",
+        "self": "You cannot change your own group.",
+        "saved": "Changed {{name}}'s permission group to {{role}}."
       }
     },
     "errors": {

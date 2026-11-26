@@ -259,6 +259,17 @@
         "created": "Đã tạo nhóm quyền {{name}}.",
         "saved": "Đã lưu nhóm quyền {{name}}.",
         "deleted": "Đã xoá nhóm quyền {{name}}."
+      },
+      "viewOnly": "Chỉ xem. Nhóm của bạn không có Phân quyền: Quản trị.",
+      "note": "Trưởng phòng không phải nhóm quyền. Chức danh chỉ là chữ trên hồ sơ, không cho thêm quyền. Ngoài nhóm quyền, người phụ trách hợp đồng, người duyệt ở một bước, người giao hoặc nhận việc tự có quyền trên đúng hợp đồng, việc đó.",
+      "aboveCeiling": "Vượt mức Evolu cho phép",
+      "inUseLeft": "(+{{count}} đã nghỉ)",
+      "inUseLeftHint": "Người đã nghỉ vẫn tính vào nhóm nên chưa xoá được nhóm.",
+      "edit": "Sửa nhóm quyền {{name}}",
+      "select": {
+        "label": "Nhóm quyền của {{name}}",
+        "self": "Bạn không thể đổi nhóm của chính mình.",
+        "saved": "Đã đổi nhóm quyền của {{name}} sang {{role}}."
       }
     },
     "errors": {

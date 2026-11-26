@@ -4,7 +4,5 @@ export const COMPANY_I18N_PENDING = [
   "company.common.",
   "company.staff.",
   "company.offboard.",
-  "company.roles.",
-  "company.levels.",
   "company.errors.",
 ] as const;
