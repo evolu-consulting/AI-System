@@ -300,14 +300,14 @@ export function lockUser(c: Call, id: string): Promise<User> {
     const seen = await mustFindUser(tx, c.actor, id);
     fail(checkSelfAction(c.actor, seen.id, "lock"));
     if (!seen.active) return toUser(seen);
-    await lockAreaAdmins(tx, seen.tenantId);
+    if (roleIsDerived(seen)) await lockAreaAdmins(tx, seen.tenantId);
     const u = await lockTarget(tx, c.actor, seen);
     await afterLock(c.ctx.hooks, "user.save", "locked");
     if (!u.active) return toUser(u);
     await guardLastAdmin(tx, u, { active: false });
     await repo.updateUser(tx, u, { active: false }, { by: c.actor.userId });
     await revokeUserSessions(tx, { tenantId: u.tenantId, userId: u.id, reason: "user_locked" });
-    await assertAreaAdmins(tx, u.tenantId);
+    if (roleIsDerived(u)) await assertAreaAdmins(tx, u.tenantId);
     ch.changed({ entity: "user", tenantId: u.tenantId });
     await afterLock(c.ctx.hooks, "user.save", "rows");
     return rereadAudited(tx, ch, "lock", u);

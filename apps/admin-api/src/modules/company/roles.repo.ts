@@ -138,16 +138,17 @@ export async function shareRole(
   tx: Tx,
   t: string,
   id: string,
-): Promise<{ id: string; name: Record<string, string> } | null> {
-  const [r] = await run<{ id: string; name: Record<string, string> }>(
+): Promise<{ id: string; name: Record<string, string>; perm_level: string } | null> {
+  const [r] = await run<{ id: string; name: Record<string, string>; perm_level: string }>(
     tx,
-    sql`select id, name from admin.company_roles where tenant_id = ${t}::uuid and id = ${id}::uuid for share`,
+    sql`select id, name, perm_level from admin.company_roles where tenant_id = ${t}::uuid and id = ${id}::uuid for share`,
   );
   return r ?? null;
 }
 
 export type MemberRow = {
   username: string;
+  email: string | null;
   role_id: string | null;
   role_name: Record<string, string> | null;
 };
@@ -156,7 +157,7 @@ export type MemberRow = {
 export async function lockMember(tx: Tx, t: string, userId: string): Promise<MemberRow | null> {
   const [r] = await run<MemberRow>(
     tx,
-    sql`select u.username, u.company_role_id as role_id, cr.name as role_name
+    sql`select u.username, u.email, u.company_role_id as role_id, cr.name as role_name
       from admin.users u
       left join admin.company_roles cr on cr.tenant_id = u.tenant_id and cr.id = u.company_role_id
       where u.tenant_id = ${t}::uuid and u.id = ${userId}::uuid and u.kind = 'internal' and u.active
@@ -223,4 +224,14 @@ export async function syncContractsMembership(
       select (select count(*) from del)::int as removed, (select count(*) from ins)::int as added`,
   );
   return { removed: r?.removed ?? 0, added: r?.added ?? 0 };
+}
+
+/** Số người của nhóm (kể cả đã nghỉ cũng tính khi còn đăng nhập được: chỉ người đang làm) chưa có email — M1-R16 khi nhóm thành quản trị. */
+export async function countMembersWithoutEmail(tx: Tx, t: string, roleId: string): Promise<number> {
+  const [r] = await run<{ n: number }>(
+    tx,
+    sql`select count(*)::int as n from admin.users where tenant_id = ${t}::uuid and company_role_id = ${roleId}::uuid
+      and kind = 'internal' and active and (email is null or btrim(email) = '')`,
+  );
+  return r?.n ?? 0;
 }

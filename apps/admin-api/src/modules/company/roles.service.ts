@@ -147,6 +147,12 @@ export function createRole(
   });
 }
 
+/** M1-R16: nâng nhóm lên perm=admin khi còn người đang làm chưa có email ⇒ EMAIL_REQUIRED kèm số người. */
+async function assertMembersHaveEmail(tx: Tx, t: string, roleId: string): Promise<void> {
+  const n = await repo.countMembersWithoutEmail(tx, t, roleId);
+  if (n > 0) throw appError("EMAIL_REQUIRED", { count: n });
+}
+
 /** Mức Hợp đồng đổi ⇒ nối lại bucket mặc định, hoặc đổi mức vai tuỳ biến 1:1 (giữ group, về Không vẫn giữ nối); rồi chuyển người. */
 async function applyLevels(
   w: { tx: Tx; ch: ConfigSink; t: string; actorId: string },
@@ -192,6 +198,8 @@ export async function updateRole(
     if (cur.version !== input.version) throw appError("VERSION_CONFLICT");
     if (cur.is_default && input.name && !sameName(input.name, cur.name))
       throw companyError("DEFAULT_ROLE_PROTECTED");
+    if (input.levels?.perm === "admin" && cur.perm !== "admin")
+      await assertMembersHaveEmail(tx, t, id);
     const { moved } = await applyLevels({ tx, ch, t, actorId: c.actor.userId }, cur, input);
     await assertAreaAdmins(tx, t);
     const before = { contracts: cur.contracts, staff: cur.staff, perm: cur.perm, task: cur.task };
@@ -251,6 +259,7 @@ export async function assignRole(
     const m = await repo.lockMember(tx, t, userId);
     if (!m) throw appError("NOT_FOUND");
     if (m.role_id === role.id) return { user_id: userId, role_id: role.id };
+    if (role.perm_level === "admin" && !m.email?.trim()) throw appError("EMAIL_REQUIRED");
     await repo.setMemberRole(tx, t, { userId, roleId: role.id, actorId: c.actor.userId });
     const moved = await repo.syncContractsMembership(tx, t, c.actor.userId, { userId });
     await assertAreaAdmins(tx, t);
