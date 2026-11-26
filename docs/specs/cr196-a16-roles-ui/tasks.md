@@ -13,7 +13,7 @@ Màn «Nhóm quyền» (/company/roles): bảng/thẻ + hộp sửa, RoleSelect 
 - [x] roles-logic.ts (+test): bảng mức, khoá trần Evolu, đổi lỗi API, đếm «đang dùng».
 - [x] api.ts, use-roles.ts, LevelPicker, RoleRows, RoleDialog, RoleMembers, DeleteRoleDialog, RolesPage, RoleSelect.
 - [x] Khoá chữ mới `company.roles.*` (vi/en); bỏ `company.roles.`, `company.levels.` khỏi i18n-pending.
-- [x] e2e/cr196-roles.spec.ts (viết, chưa chạy).
+- [x] e2e/cr196/roles.spec.ts (viết, chưa chạy).
 
 ## Không làm / Chạm
 Không làm bảng nhân viên (A14a), backend. Chạm: ww/features/company/roles/*, packages/i18n/locales/company/*.json.
@@ -31,10 +31,10 @@ Trạng thái gộp: chưa gộp
 ### ADDED web/cong-ty-nhom-quyen.md
 #### Yêu cầu: Màn Nhóm quyền
 Người có Phân quyền: Quản trị tạo, sửa mức, xoá nhóm; người khác chỉ xem kèm ghi chú.
-- Kịch bản: khi tạo nhóm quyền thì hiện trong bảng với nhãn Công ty tạo [test: e2e/cr196-roles.spec.ts » tạo nhóm quyền: nhập tên]
-- Kịch bản: khi sửa mức thì bảng hiện mức mới và nhóm mặc định khoá tên [test: e2e/cr196-roles.spec.ts » sửa mức nhóm: đổi Việc]
-- Kịch bản: khi hạ mức làm hết người quản trị thì báo lỗi và không lưu [test: e2e/cr196-roles.spec.ts » hạ Phân quyền của nhóm Quản lý]
-- Kịch bản: khi người chỉ xem mở màn thì không có nút tạo, sửa, xoá [test: e2e/cr196-roles.spec.ts » người chỉ có quyền xem]
+- Kịch bản: khi tạo nhóm quyền thì hiện trong bảng với nhãn Công ty tạo [test: e2e/cr196/roles.spec.ts » tạo nhóm quyền: nhập tên]
+- Kịch bản: khi sửa mức thì bảng hiện mức mới và nhóm mặc định khoá tên [test: e2e/cr196/roles.spec.ts » sửa mức nhóm: đổi Việc]
+- Kịch bản: khi hạ mức làm hết người quản trị thì báo lỗi và không lưu [test: e2e/cr196/roles.spec.ts » hạ Phân quyền của nhóm Quản lý]
+- Kịch bản: khi người chỉ xem mở màn thì không có nút tạo, sửa, xoá [test: e2e/cr196/roles.spec.ts » người chỉ có quyền xem]
 - Kịch bản: mức Hợp đồng vượt trần Evolu bị khoá, lỗi API đổi sang câu chữ, đếm đang dùng/đã nghỉ [test: apps/workspace-web/src/features/company/roles/roles-logic.test.ts » levelDisabled]
 
 ## Việc còn lại

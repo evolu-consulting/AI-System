@@ -10,7 +10,7 @@ test.beforeAll(() => {
 const nav = (page: import("@playwright/test").Page) =>
   page.getByRole("navigation", { name: "Điều hướng chính" });
 
-test("ADM-FR-77 · tenant_admin binh (CR-121 c10): sidebar phẳng Tổng quan · Công ty · Hệ thống, không nhóm NỀN TẢNG; Công ty → thẳng công ty acme; /users → tab Thành viên của acme, công ty khác ⇒ Không tìm thấy", async ({
+test("ADM-FR-77 · tenant_admin binh (CR-121 c10): sidebar phẳng Tổng quan · Công ty · Hệ thống, không nhóm NỀN TẢNG; Công ty → thẳng công ty acme; /users → công ty acme (tab Hồ sơ, tenant_admin không còn tab Thành viên), công ty khác ⇒ Không tìm thấy", async ({
   page,
 }) => {
   await loginAs(page, "acme", "binh");
@@ -22,11 +22,12 @@ test("ADM-FR-77 · tenant_admin binh (CR-121 c10): sidebar phẳng Tổng quan �
   await nav(page).getByRole("link", { name: "Công ty", exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/tenants/${TENANT_ID.acme}`));
   await page.goto("/users");
-  await expect(page).toHaveURL(new RegExp(`/tenants/${TENANT_ID.acme}\\?.*tab=members`));
-  await expect(page.getByRole("tab", { name: "Thành viên", selected: true })).toBeVisible();
-  // CR-121 c14 (Q6): tenant_admin thấy ĐỦ 5 tab; Quota rút gọn (chỉ đọc) nằm trong tab Cài đặt.
-  for (const n of ["Hồ sơ", "Ứng dụng", "Quy trình", "Thành viên", "Cài đặt"])
+  await expect(page).toHaveURL(new RegExp(`/tenants/${TENANT_ID.acme}`));
+  await expect(page.getByRole("tab", { name: "Hồ sơ", selected: true })).toBeVisible();
+  // CR-196 A12: tenant_admin thấy 4 tab (nhân viên/nhóm quyền chuyển sang CÔNG TY ở Sổ Hợp Tác); Quota rút gọn nằm trong tab Cài đặt.
+  for (const n of ["Hồ sơ", "Ứng dụng", "Quy trình", "Cài đặt"])
     await expect(page.getByRole("tab", { name: n, exact: true })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Thành viên", exact: true })).toHaveCount(0);
   await expect(page.getByRole("tab", { name: "Quota" })).toHaveCount(0);
   await page.goto(`/tenants/${TENANT_ID.globex}`);
   await expect(page.getByRole("heading", { name: "Không tìm thấy" })).toBeVisible();

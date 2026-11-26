@@ -5,21 +5,15 @@ import { loginAdmin, loginAs, TENANT_ID } from "./support/helpers";
 
 const TABS = ["Hồ sơ", "Ứng dụng", "Quy trình", "Thành viên", "Cài đặt"];
 
-test("tenant_admin mở công ty mình: đúng 5 tab theo thứ tự, không còn tab Nhóm/Đối tác/Phân quyền/Agents/Quota", async ({
+test("tenant_admin mở công ty mình: đúng 4 tab theo thứ tự (CR-196 A12: không còn Thành viên), không còn tab Nhóm/Đối tác/Phân quyền/Agents/Quota", async ({
   page,
 }) => {
   await loginAs(page, "acme", "binh");
   await page.goto(`/tenants/${TENANT_ID.acme}`);
   const tabs = page.getByRole("tablist").first().getByRole("tab");
-  await expect(tabs).toHaveText(TABS);
-  for (const gone of ["Nhóm", "Đối tác", "Phân quyền", "Agents", "Quota"])
+  await expect(tabs).toHaveText(TABS.filter((t) => t !== "Thành viên"));
+  for (const gone of ["Thành viên", "Nhóm", "Đối tác", "Phân quyền", "Agents", "Quota"])
     await expect(page.getByRole("tab", { name: gone, exact: true })).toHaveCount(0);
-  // Nhóm · Đối tác · Phân quyền · Agents là mục con của Thành viên
-  await page.getByRole("tab", { name: "Thành viên" }).click();
-  for (const v of ["users", "groups", "partners", "access", "agents"])
-    await expect(page.getByTestId(`members-view-${v}`)).toBeVisible();
-  await page.getByTestId("members-view-groups").click();
-  await expect(page).toHaveURL(/view=groups/);
   // Quota nằm trong Cài đặt
   await page.getByRole("tab", { name: "Cài đặt" }).click();
   await expect(page.getByRole("heading", { name: "Quota", exact: true })).toBeVisible();

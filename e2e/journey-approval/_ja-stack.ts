@@ -185,6 +185,9 @@ async function main(): Promise<void> {
         "ms",
         "fsc",
         "par",
+        "cr196",
+        "cr196s",
+        "cr196o", // CR-196 đợt A (e2e/cr196/_cr196-stack.ts)
         "dot2", // CR-182 · hành trình đợt 2 (vai + giao việc + đối tác ký qua link), cấu hình bởi e2e/cr181/_cr181-stack.ts
       ] as const)
         await provisionExtraJourneyTenant(admin, hubDb, {
