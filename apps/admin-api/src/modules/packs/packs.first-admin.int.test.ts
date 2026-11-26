@@ -169,8 +169,8 @@ describe("CR-196 A5 · công ty mới và bật contracts", () => {
     await owner`select admin.seed_company_roles(${CT}::uuid)`;
     await owner`insert into admin.company_roles (tenant_id, key, name, contracts_level)
       values (${CT}, 'khong-hd', '{"vi":"Không HĐ"}'::jsonb, 'none')`;
-    await owner`insert into admin.users (id, tenant_id, username, password_hash, display_name, email, kind, company_role_id)
-      select v.id::uuid, ${CT}, v.u, 'h', v.u, v.u || '@x.test', 'internal', cr.id
+    await owner`insert into admin.users (id, tenant_id, username, password_hash, display_name, email, kind, role, company_role_id)
+      select v.id::uuid, ${CT}, v.u, 'h', v.u, v.u || '@x.test', 'internal', 'member', cr.id
       from (values (${CA}, 'ca', 'manager'), (${CB}, 'cb', 'staff'), (${CC}, 'cc', 'viewer'), (${CD}, 'cd', 'khong-hd')) v(id, u, k)
       join admin.company_roles cr on cr.tenant_id = ${CT} and cr.key = v.k`;
     await enablePack(platform(), CT, "contracts", undefined, { grantTenantAdmins: true });

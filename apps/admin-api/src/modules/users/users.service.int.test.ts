@@ -174,4 +174,11 @@ describe("CR-196 A5 · createUser nhận nhóm quyền", () => {
     await create({ username: "n8", role: "member" });
     expect(await roleOf("n8")).toEqual({ role: "member", key: "staff" });
   });
+
+  test("A5 · PATCH role kiểu cũ trên người nội bộ ⇒ chuyển sang nhóm Quản lý", async () => {
+    await create({ username: "n9", email: "n9@x.test" });
+    const [u] = await owner`select id, version from admin.users where username = 'n9'`;
+    await updateUser(as(A1), u?.id, { version: u?.version, role: "tenant_admin" });
+    expect(await roleOf("n9")).toEqual({ role: "tenant_admin", key: "manager" });
+  });
 });

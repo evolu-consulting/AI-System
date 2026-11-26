@@ -268,6 +268,8 @@ export type UserSet = Partial<{
   displayName: string;
   email: string | null;
   role: Role;
+  /** CR-196: đổi `role` kiểu cũ ⇒ chuyển nhóm Quản lý/Nhân viên (trigger suy role từ nhóm). */
+  companyRoleId: string;
   locale: Locale;
   active: boolean;
   failedLogins: number;

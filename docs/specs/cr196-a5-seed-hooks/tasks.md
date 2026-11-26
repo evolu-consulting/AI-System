@@ -30,6 +30,7 @@ int `packs.first-admin.int.test.ts`, `users.service.int.test.ts`; chạy lại i
 - `createUserIn` luôn gọi seed (idempotent, một câu) để công ty tạo bằng SQL thô vẫn có nhóm; người ngoài và platform_admin không có nhóm.
 - Có `company_role_id` thì bỏ qua `role` gửi lên; role thật do trigger suy (`perm_level=admin` ⇒ tenant_admin); email vẫn bắt buộc với quản trị.
 - `company_role_id` khác công ty / không tồn tại ⇒ 400 `INVALID_REFERENCE` (không lộ công ty khác).
+- PATCH `role` kiểu cũ trên người nội bộ ⇒ đổi sang nhóm Quản lý/Nhân viên (giữ tương thích onboarding yaml «lên quản trị»; A9 thay bằng ROLE_DERIVED). Không đổi group contracts khi đổi nhóm theo đường này (health luật 7 sẽ báo).
 - Import: quản trị ⇒ Quản lý, vai gói viewer ⇒ Chỉ xem, còn lại ⇒ Nhân viên; group vẫn do đường import cũ gán.
 
 ## Delta (so với docs/current)
@@ -46,6 +47,7 @@ Công ty mới có 3 nhóm mặc định; người đầu tiên là «Quản lý
 - Kịch bản: khi chọn nhóm Chỉ xem thì vào group viewer, nhóm mức Không thì không group [test: apps/admin-api/src/modules/users/users.service.int.test.ts » company_role_id Chỉ xem ⇒ group viewer]
 - Kịch bản: khi chọn nhóm của công ty khác thì bị từ chối và không tạo người [test: apps/admin-api/src/modules/users/users.service.int.test.ts » company_role_id của công ty khác ⇒ INVALID_REFERENCE]
 - Kịch bản: khi gọi kiểu cũ role=tenant_admin thì là Quản lý, role=member thì là Nhân viên [test: apps/admin-api/src/modules/users/users.service.int.test.ts » tham số role kiểu cũ]
+- Kịch bản: khi PATCH role kiểu cũ lên tenant_admin thì người đó chuyển sang nhóm Quản lý [test: apps/admin-api/src/modules/users/users.service.int.test.ts » PATCH role kiểu cũ trên người nội bộ]
 
 ## Việc còn lại
 - Chạy int trên evotest.

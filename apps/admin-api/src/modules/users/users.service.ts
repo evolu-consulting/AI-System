@@ -31,7 +31,7 @@ import { canResetTotpFor } from "../auth/totp/totp.rules";
 import { adminResetTotp } from "../auth/totp/totp.service";
 import { companyRoleIdByKey, seedCompanyRoles } from "../company/company-seed.repo";
 import { PLATFORM_TENANT_KEY } from "../tenants/tenants.rules";
-import { companyRoleFor, joinContractsGroup } from "./users.company-role";
+import { companyRoleFor, followLegacyRole, joinContractsGroup } from "./users.company-role";
 import { mapUserConflict, toUser, userAudit } from "./users.dto";
 import type { UserRow } from "./users.repo";
 import * as repo from "./users.repo";
@@ -273,6 +273,7 @@ export function updateUser(c: Call, id: string, input: UserUpdateRequest): Promi
     checkUpdate(c, u, set);
     if (Object.keys(set).length === 0) return toUser(u);
     if (set.role) await guardLastAdmin(tx, u, { role: set.role });
+    if (set.role) await followLegacyRole(tx, u, set);
     const by = { by: c.actor.userId };
     await tx.transaction((sp) => repo.updateUser(sp, u, set, by)).catch(mapUserConflict);
     ch.changed({ entity: "user", tenantId: u.tenantId });
