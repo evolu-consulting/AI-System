@@ -188,7 +188,13 @@ describe("ADM-FR-63 · ràng buộc users", () => {
     await clean();
     await tenant(T1, "acme");
     const id = (n: number) => `01900000-0000-7000-8000-0000000001${String(n).padStart(2, "0")}`;
-    expect((await fail(user(id(1), T1, "r1", { role: "superuser" })))?.code).toBe("23514");
+    // CR-196 admin 0044: người nội bộ của công ty thường được trigger suy role từ nhóm quyền (role lạ ⇒ «Nhân viên» = member);
+    // CHECK role vẫn chặn ở nơi trigger bỏ qua (tenant platform).
+    expect(await fail(user(id(1), T1, "r1", { role: "superuser" }))).toBeNull();
+    const [r1] = await sql`select role from admin.users where id = ${id(1)}`;
+    expect(r1?.role).toBe("member");
+    await tenant(T2, "platform");
+    expect((await fail(user(id(8), T2, "r8", { role: "superuser" })))?.code).toBe("23514");
     expect(await fail(user(id(2), T1, "r2", { role: "tenant_admin" }))).toBeNull();
     expect(
       await fail(user(id(3), T1, "r3", { role: "tenant_admin", email: "a@x.test" })),

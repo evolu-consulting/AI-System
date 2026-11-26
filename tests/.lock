@@ -1060,7 +1060,7 @@ f69d6bcc8608c6a0af601e2937d5ef1b03335f0e2a87ec810c3a041f88f1e732  tests/acceptan
 f558922a04d113789f6fbc53fbf931da38f5e7fb7678a92d2039571e5965d2c5  tests/acceptance/M1/auth-refresh.int.test.ts
 e7d208302c2d5d4d61999ffd0335832778a9c7bf32e46dc64f42dedc84e2f790  tests/acceptance/M1/db-guard.int.test.ts
 2015ee5425077533c0edc20c187efe426b221f96ad90d1788aa18dda15ae1866  tests/acceptance/M1/db-rls.int.test.ts
-629e7cbaa956cb4f14179121bcee5435a8b6d489e1a52acf127f53158b42d023  tests/acceptance/M1/db-schema.int.test.ts
+47a9556500c7c4d097706cb03757719520a4c72ea0479f4ad1cdb0eb2ac68b7d  tests/acceptance/M1/db-schema.int.test.ts
 093a758743e4bfd786ef4e2b959a9d98083c046d22b23a6ea425eca57201019e  tests/acceptance/M1/error-codes.int.test.ts
 feb373e4afc599776d6d59f1d8768518f15c1e59dca33d1236c9538ac8bc652b  tests/acceptance/M1/i18n-labels.test.ts
 bd8995a571e99c58579ec28dbe726abf34c0b369464313f5e04cbe1c99c2d94c  tests/acceptance/M1/middleware.int.test.ts
