@@ -155,9 +155,9 @@ describe("CR-196 A6 · requireArea", () => {
     expect(await m.json()).toEqual({ support: false });
   });
 
-  test("người ngoài và người đã nghỉ ⇒ 403", async () => {
+  test("người ngoài ⇒ 403; người đã nghỉ/bị khoá (token còn hạn) ⇒ 401 như middleware đăng nhập", async () => {
     expect((await get("/stub/ext")).status).toBe(403);
-    expect((await get("/stub/gone")).status).toBe(403);
+    expect((await get("/stub/gone")).status).toBe(401);
   });
 
   test("đổi mức có hiệu lực ở request kế, không cần token mới", async () => {

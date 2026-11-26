@@ -25,6 +25,8 @@ export function requireArea(
     const row = await withScope(d.db, { kind: "tenant", tenantId: actor.tenantId }, (tx) =>
       findGuardRow(tx, actor.tenantId, actor.userId),
     );
+    // Người vừa bị khoá/cho nghỉ (token còn hạn) ⇒ 401 như middleware đăng nhập (M1-R09), không phải 403: khoá chéo đồng thời cho 401/409.
+    if (row && !row.active) throw appError("UNAUTHORIZED");
     if (!row || !canEnterAreas(row) || !meetsLevel(area, row.levels?.[area], min)) {
       throw appError("FORBIDDEN");
     }
