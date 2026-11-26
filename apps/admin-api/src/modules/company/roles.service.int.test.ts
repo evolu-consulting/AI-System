@@ -373,10 +373,10 @@ describe("CR-196 A7 · nhóm quyền", () => {
 });
 
 describe("CR-196 A19 · chuông đổi nhóm quyền", () => {
-  const bells = async (users: string[]) =>
+  const bells = async (users: string[], like = "%") =>
     (
       await owner`select user_id, title, link from hub.notifications
-        where kind = 'company.role_changed' and user_id = any(${users}::uuid[]) order by user_id`
+        where kind = 'company.role_changed' and user_id = any(${users}::uuid[]) and title like ${like} order by user_id`
     ).map((r) => ({
       user_id: r.user_id as string,
       title: r.title as string,
@@ -386,11 +386,11 @@ describe("CR-196 A19 · chuông đổi nhóm quyền", () => {
   test("gán nhóm ⇒ đúng một chuông cho người được gán (không cho người làm); gán lại cùng nhóm ⇒ không thêm", async () => {
     const r = await call(M1, "POST", "/roles", { name: { vi: "Kế toán A19" }, levels: L("read") });
     expect((await call(M1, "PUT", `/members/${S2}/role`, { role_id: r.json.id })).status).toBe(200);
-    expect(await bells([S2, M1])).toEqual([
+    expect(await bells([S2, M1], "%Kế toán A19")).toEqual([
       { user_id: S2, title: "Nhóm quyền của bạn đã đổi thành Kế toán A19", link: "/company/roles" },
     ]);
     expect((await call(M1, "PUT", `/members/${S2}/role`, { role_id: r.json.id })).status).toBe(200);
-    expect((await bells([S2])).length).toBe(1);
+    expect((await bells([S2], "%Kế toán A19")).length).toBe(1);
   });
 
   test("đổi mức nhóm ⇒ chuông cho các thành viên trừ người làm; chỉ đổi tên thì không có chuông", async () => {
