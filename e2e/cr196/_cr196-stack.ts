@@ -23,11 +23,13 @@ async function must(
   return r.json;
 }
 
+const DEFAULT_KEY: Record<string, string> = { "Nhân viên": "staff", "Quản lý": "manager" };
+
 async function roleId(co: string, name: string): Promise<string> {
   const j = (await must(co, "GET", "/admin/company/roles")) as {
-    items: { id: string; name: string }[];
+    items: { id: string; name: string; key: string }[];
   };
-  const id = j.items.find((r) => r.name === name)?.id;
+  const id = j.items.find((r) => r.name === name || r.key === DEFAULT_KEY[name])?.id;
   if (!id) throw new Error(`công ty ${co}: chưa có nhóm quyền «${name}»`);
   return id;
 }
@@ -45,6 +47,8 @@ async function seedCompanyRoles(): Promise<void> {
       from admin.tenants t, admin.company_roles cr
       where t.key = any(${keys}) and u.tenant_id = t.id and cr.tenant_id = t.id and u.company_role_id is null
         and cr.key = case when u.role = 'tenant_admin' then 'manager' else 'staff' end`;
+    // Giao diện tiếng Việt: seed tạo người dùng với locale mặc định 'en' (CR-052), nhóm mặc định hiện «Staff» thay vì «Nhân viên».
+    await sql`update admin.users u set locale = 'vi' from admin.tenants t where t.key = any(${keys}) and u.tenant_id = t.id`;
   } finally {
     await sql.end();
   }

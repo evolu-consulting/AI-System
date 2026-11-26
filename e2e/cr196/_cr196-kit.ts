@@ -75,9 +75,10 @@ export async function userIdOf(co: string, username: string): Promise<string> {
 /** id nhóm quyền (theo tên). */
 export async function roleIdOf(co: string, name: string): Promise<string> {
   const j = (await api(co, WHO.an, "GET", "/admin/company/roles")).json as {
-    items: { id: string; name: string }[];
+    items: { id: string; name: string; key: string }[];
   };
-  const id = j.items.find((x) => x.name === name)?.id;
+  const key = ({ "Nhân viên": "staff", "Quản lý": "manager" } as Record<string, string>)[name];
+  const id = j.items.find((x) => x.name === name || (key !== undefined && x.key === key))?.id;
   if (!id) throw new Error(`công ty ${co}: không thấy nhóm «${name}»`);
   return id;
 }
