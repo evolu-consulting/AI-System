@@ -101,3 +101,6 @@ Thứ tự (≤ 4 cùng lúc): ① A2, A3, A1 ② A1 → A4, A6 ③ A5, A8, A11a
 15. Đổi nhãn «Thành viên», «Chức vụ», «Toàn quyền» làm vỡ e2e/ảnh cũ — A18 sửa cùng lát.
 16. Cho nghỉ: chuyển người phụ trách các HĐ draft/processing/done chưa bị thay (người phụ trách quyết định nhắc hạn và quyền xem); HĐ bị từ chối và phiên bản cũ giữ nguyên (BR-NG-4 áp cho lịch sử, sự kiện, chữ ký). Người nhận có Hợp đồng: Không ⇒ chặn. Hub migration 0175 = index review_tasks(claimed_by).
 17. Nhãn «Thao tác hỗ trợ của Evolu» chỉ cho sửa nội bộ công ty; bỏ cho entity tenant, quota, entitlement, feature (A12).
+18. DTO danh sách nhóm quyền có thêm `contracts_ceiling` (trần Evolu cho Hợp đồng) — chỉ thêm trường, CR chưa phát hành.
+19. Đổi mức một nhóm không làm mất quyền thừa từ backfill; hạ nhóm có vai Hợp đồng riêng xuống Không vẫn giữ liên kết và id group (luồng ký trỏ group id). Người đã nghỉ/bị khoá không được thêm vào group khi đồng bộ.
+20. e2e mới (cr196-*.spec.ts) phải được QC khoá (`tests/.lock`) ở A18 — `test:lock:verify` đang báo UNLOCKED.
