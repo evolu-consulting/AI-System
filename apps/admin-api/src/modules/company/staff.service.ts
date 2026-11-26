@@ -6,6 +6,7 @@ import type {
   StaffCreateResponse,
   StaffListQuery,
   StaffListResponse,
+  StaffRejectReason,
   StaffResetResponse,
   StaffUpdate,
   UsernameSuggestResponse,
