@@ -30,6 +30,7 @@ beforeEach(async () => {
   await env.owner`delete from admin.users where kind = 'external'`;
   await env.owner`delete from admin.external_orgs`;
   await env.reset();
+  await grantManagerRoles(env.owner);
 });
 
 const errCode = (r: Res) => r.json?.error?.code as string | undefined;

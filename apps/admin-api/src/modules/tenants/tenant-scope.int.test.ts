@@ -24,7 +24,10 @@ beforeAll(async () => {
 afterAll(async () => {
   await env.close();
 });
-beforeEach(() => env.reset());
+beforeEach(async () => {
+  await env.reset();
+  await grantManagerRoles(env.owner);
+});
 
 /** [method, đường dẫn con] — tenant_admin được phép trên tenant mình. */
 const ALLOWED: [string, string][] = [

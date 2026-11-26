@@ -26,6 +26,7 @@ afterAll(async () => {
 });
 beforeEach(async () => {
   await env.reset();
+  await grantManagerRoles(env.owner);
 });
 
 const code = (r: { json?: { error?: { code?: string } } }) => r.json?.error?.code;

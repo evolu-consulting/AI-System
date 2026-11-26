@@ -28,6 +28,7 @@ beforeEach(async () => {
   await env.owner`delete from admin.users where kind = 'external'`;
   await env.owner`delete from admin.external_orgs`;
   await env.reset();
+  await grantManagerRoles(env.owner);
   await env.owner`insert into admin.app_catalog (key, name, url, audience, required_feature, sso, sort_order)
     values ('community', ${env.owner.json({ vi: "Cộng đồng" })}, 'https://community.test', 'all', null, true, 50)
     on conflict (key) do update set url = excluded.url, enabled = true, sso = true`;
