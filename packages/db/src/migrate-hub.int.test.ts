@@ -79,6 +79,7 @@ const HUB_TABLES = [
   "evidence", // CR-127 hub 0131 · bằng chứng bất biến
   "flow_events", // CR-122 hub 0105 · sự kiện flow (outbox gói → engine)
   "flows",
+  "job_titles", // CR-196 · hub 0173 · chức danh công ty
   "jobs",
   "kh_connections",
   "kh_jobs",
@@ -98,6 +99,7 @@ const HUB_TABLES = [
   "partner_mailbox",
   "partner_sign_sessions", // CR-127 · P1 hub 0132 · phiên ký chung
   "people_profiles", // CR-147b · hub 0142 · avatar, ảnh bìa, chức vụ
+  "person_titles", // CR-196 · hub 0173 · chức danh chính + kiêm nhiệm
   "platform_settings", // CR-122 p22 hub 0115 · cài đặt nền tảng (process.stages_max)
   "pmsg_eligible_v", // CR-169 · hub 0152 · VIEW «người hợp lệ» (chỉ hàm DEFINER đọc)
   "pmsg_files", // CR-169 · hub 0149 · tệp tin nhắn người–người giữa công ty kết nối
