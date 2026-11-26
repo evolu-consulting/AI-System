@@ -323,6 +323,13 @@
       "when": 1807800000000,
       "tag": "0045_cr196_offboard_perm_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1807900000000,
+      "tag": "0046_cr196_tenant_seed_roles",
+      "breakpoints": true
     }
   ]
 }
