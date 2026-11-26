@@ -1086,6 +1086,13 @@
       "when": 1806991300000,
       "tag": "0175_cr196_offboard_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 155,
+      "version": "7",
+      "when": 1806991400000,
+      "tag": "0176_cr196_notify_role_changed",
+      "breakpoints": true
     }
   ]
 }

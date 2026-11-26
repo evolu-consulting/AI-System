@@ -371,3 +371,45 @@ describe("CR-196 A7 · nhóm quyền", () => {
     expect(await cgroups(GONE)).toEqual([]);
   });
 });
+
+describe("CR-196 A19 · chuông đổi nhóm quyền", () => {
+  const bells = async (users: string[]) =>
+    (
+      await owner`select user_id, title, link from hub.notifications
+        where kind = 'company.role_changed' and user_id = any(${users}::uuid[]) order by user_id`
+    ).map((r) => ({ user_id: r.user_id as string, title: r.title as string }));
+
+  test("gán nhóm ⇒ đúng một chuông cho người được gán (không cho người làm); gán lại cùng nhóm ⇒ không thêm", async () => {
+    const r = await call(M1, "POST", "/roles", { name: { vi: "Kế toán A19" }, levels: L("read") });
+    expect((await call(M1, "PUT", `/members/${S2}/role`, { role_id: r.json.id })).status).toBe(200);
+    expect(await bells([S2, M1])).toEqual([
+      { user_id: S2, title: "Nhóm quyền của bạn đã đổi thành Kế toán A19" },
+    ]);
+    expect((await call(M1, "PUT", `/members/${S2}/role`, { role_id: r.json.id })).status).toBe(200);
+    expect((await bells([S2])).length).toBe(1);
+  });
+
+  test("đổi mức nhóm ⇒ chuông cho các thành viên trừ người làm; chỉ đổi tên thì không có chuông", async () => {
+    const mgr = rid.manager ?? "";
+    const members = (
+      await owner`select id from admin.users where tenant_id = ${A} and company_role_id = ${mgr}
+        and kind = 'internal' and active and id <> ${M1} order by id`
+    ).map((r) => r.id as string);
+    expect(members.length).toBeGreaterThan(0);
+    const cur = await roleOf(mgr);
+    const up = await call(M1, "PATCH", `/roles/${mgr}`, {
+      version: cur.version,
+      levels: L("edit", cur.levels.staff, cur.levels.perm, cur.levels.task),
+    });
+    expect(up.status).toBe(200);
+    const got = await bells([M1, ...members]);
+    expect(got.map((b) => b.user_id).sort()).toEqual([...members].sort());
+    expect(got[0]?.title).toStartWith("Nhóm quyền của bạn đã đổi thành ");
+    const same = await call(M1, "PATCH", `/roles/${mgr}`, {
+      version: up.json.version,
+      levels: L("edit", cur.levels.staff, cur.levels.perm, cur.levels.task),
+    });
+    expect(same.status).toBe(200);
+    expect((await bells(members)).length).toBe(members.length);
+  });
+});

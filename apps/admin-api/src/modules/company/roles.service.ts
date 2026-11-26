@@ -22,6 +22,7 @@ import { ceilingOf, generatedRoleKey } from "../app-roles/app-roles.rules";
 import { setCustomRoleLevel } from "../app-roles/app-roles.service";
 import { type Actor, resolveTenantScope } from "../users/users.rules";
 import { assertAreaAdmins, lockAreaAdmins } from "./company.service";
+import { activeMemberIds, sendRoleBell } from "./roles.bell";
 import * as repo from "./roles.repo";
 import {
   aboveCeiling,
@@ -176,14 +177,15 @@ async function applyLevels(
 }
 
 /** BR-NQ-2: nhóm mặc định không đổi tên (mức sửa được). `version` lệch ⇒ 409. Hạ quản trị cuối ⇒ 409 LAST_*. */
-export function updateRole(
+export async function updateRole(
   c: RoleCall,
   q: string | undefined,
   id: string,
   input: CompanyRoleUpdate,
 ): Promise<CompanyRole> {
   const t = tenantOf(c, q, "write");
-  return configWrite(c, "group.save", async (tx, ch) => {
+  let bell = null as { userIds: string[]; roleName: string } | null;
+  const res = await configWrite(c, "group.save", async (tx, ch) => {
     await lockAreaAdmins(tx, t);
     const cur = await repo.lockRole(tx, t, id);
     if (!cur) throw appError("NOT_FOUND");
@@ -203,9 +205,15 @@ export function updateRole(
         contracts_members: moved,
       }),
     );
-    // TODO(CR-196 A19): chuông «Nhóm quyền của bạn đã đổi thành …» — admin_rw không ghi được hub.notifications (0040 REVOKE).
+    if (changedAreas(before, after).length > 0)
+      bell = {
+        userIds: await activeMemberIds(tx, t, id, c.actor.userId),
+        roleName: input.name?.vi ?? cur.name.vi ?? cur.key,
+      };
     return readRole(tx, t, id);
   });
+  if (bell) await sendRoleBell(c.ctx.db, c.scope, { tenantId: t, ...bell });
+  return res;
 }
 
 /** BR-NQ-2, BR-NQ-5: chỉ nhóm công ty tạo và không còn ai (kể cả người đã nghỉ — FK RESTRICT). */
@@ -225,14 +233,15 @@ export function deleteRole(c: RoleCall, q: string | undefined, id: string): Prom
 }
 
 /** `PUT /members/:user_id/role` (BR-NQ-1, BR-NQ-3, BR-NQ-4): người nội bộ đang làm cùng công ty; không đổi nhóm mình. */
-export function assignRole(
+export async function assignRole(
   c: RoleCall,
   q: string | undefined,
   userId: string,
   input: CompanyRoleAssign,
 ): Promise<{ user_id: string; role_id: string }> {
   const t = tenantOf(c, q, "write");
-  return configWrite(c, "group.save", async (tx, ch) => {
+  let bell = null as { userIds: string[]; roleName: string } | null;
+  const res = await configWrite(c, "group.save", async (tx, ch) => {
     if (userId === c.actor.userId) throw companyError("SELF_ROLE_CHANGE");
     await lockAreaAdmins(tx, t);
     const role = await repo.shareRole(tx, t, input.role_id);
@@ -259,7 +268,9 @@ export function assignRole(
         },
       }),
     );
-    // TODO(CR-196 A19): chuông «Nhóm quyền của bạn đã đổi thành …» — admin_rw không ghi được hub.notifications (0040 REVOKE).
+    bell = { userIds: [userId], roleName: role.name.vi ?? "" };
     return { user_id: userId, role_id: role.id };
   });
+  if (bell) await sendRoleBell(c.ctx.db, c.scope, { tenantId: t, ...bell });
+  return res;
 }

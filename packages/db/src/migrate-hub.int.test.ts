@@ -387,3 +387,43 @@ describe("HUB-FR-75 · runs CHECK (int)", () => {
     expect(r?.locale).toBe("vi");
   });
 });
+
+describe("CR-196 A19 · hub.notify_company_role_changed (int)", () => {
+  test("A19 · admin_rw EXECUTE được nhưng không INSERT hub.notifications; chỉ ghi chuông cho người đúng tenant", async () => {
+    await migrateAll("test");
+    const priv = await sql<{ fn: boolean; ins: boolean; pub: boolean }[]>`
+      select has_function_privilege('admin_rw', 'hub.notify_company_role_changed(uuid, uuid[], text)', 'EXECUTE') as fn,
+             has_table_privilege('admin_rw', 'hub.notifications', 'INSERT') as ins,
+             has_function_privilege('hub_api', 'hub.notify_company_role_changed(uuid, uuid[], text)', 'EXECUTE') as pub`;
+    expect(priv[0]).toEqual({ fn: true, ins: false, pub: false });
+    const ts = await sql<{ id: string }[]>`
+      insert into admin.tenants (key, name) values ('a19-a', 'A'), ('a19-b', 'B') returning id`;
+    const [ta, tb] = [ts[0]?.id ?? "", ts[1]?.id ?? ""];
+    const us = await sql<{ id: string }[]>`
+      insert into admin.users (tenant_id, username, password_hash, display_name, role)
+      values (${ta}, 'a19a', 'x', 'A', 'member'), (${tb}, 'a19b', 'x', 'B', 'member') returning id`;
+    const [ua, ub] = [us[0]?.id ?? "", us[1]?.id ?? ""];
+    const call = (ids: string[], name = "Kế toán") =>
+      sql.begin(async (tx) => {
+        await tx`set local role admin_rw`;
+        const [r] = await tx<{ n: number }[]>`
+          select hub.notify_company_role_changed(${ta}::uuid, ${ids}::uuid[], ${name}) as n`;
+        return r?.n;
+      });
+    expect(await call([ua, ub])).toBe(1); // người tenant khác bị bỏ qua
+    const rows = await sql<{ user_id: string; title: string }[]>`
+      select user_id, title from hub.notifications where kind = 'company.role_changed'`;
+    expect([...rows]).toEqual([{ user_id: ua, title: "Nhóm quyền của bạn đã đổi thành Kế toán" }]);
+    expect(await code(call(Array.from({ length: 1001 }, () => ua)))).toBe("22023");
+    expect(await code(call([ua], ""))).toBe("22023");
+    expect(
+      await code(
+        sql.begin(async (tx) => {
+          await tx`set local role admin_rw`;
+          await tx`insert into hub.notifications (tenant_id, user_id, source, kind, title, dedup_key)
+        values (${ta}, ${ua}, 'company', 'x.y', 't', 'k')`;
+        }),
+      ),
+    ).toBe("42501");
+  });
+});
