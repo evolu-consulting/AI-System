@@ -22,6 +22,9 @@ export const fontCss = (key: FontKey, px: number): string => {
   return `${f.weight} ${px}px "${f.family}", "Segoe Script", cursive`;
 };
 
+/** Phông tải quá hạn này ⇒ bỏ chờ, dùng phông dự phòng (tải treo không được làm đứng nút «Lưu»). */
+export const FONT_WAIT_MS = 2500;
+
 const loading = new Map<FontKey, Promise<void>>();
 /** Nạp một phông (một lần cho mỗi phông); lỗi ⇒ dùng chữ viết tay hệ thống, không chặn tạo chữ ký. */
 export function loadSignatureFont(key: FontKey = DEFAULT_FONT): Promise<void> {
@@ -31,7 +34,11 @@ export function loadSignatureFont(key: FontKey = DEFAULT_FONT): Promise<void> {
     p = (async () => {
       try {
         const face = new FontFace(f.family, `url(/fonts/${f.file})`, { weight: "400 700" });
-        document.fonts.add(await face.load());
+        const loaded = await Promise.race([
+          face.load(),
+          new Promise<null>((ok) => setTimeout(() => ok(null), FONT_WAIT_MS)),
+        ]);
+        if (loaded) document.fonts.add(loaded);
       } catch {
         /* dùng phông dự phòng */
       }
