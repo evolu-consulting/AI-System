@@ -61,7 +61,9 @@ describe("CR-196 A7 · nhóm quyền", () => {
       "staff",
       "viewer",
     ]);
-    expect(r.json.items.find((x: { key: string }) => x.key === "staff").member_count).toBe(3);
+    const staff = r.json.items.find((x: { key: string }) => x.key === "staff");
+    // GONE đã nghỉ: tính vào member_count (chặn xoá), không vào active_count.
+    expect([staff.member_count, staff.active_count]).toEqual([3, 2]);
     expect(
       (await call(V1, "POST", "/roles", { name: { vi: "X" }, levels: L("none") })).status,
     ).toBe(403);

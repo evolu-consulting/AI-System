@@ -20,11 +20,14 @@ export type RoleRow = {
   version: number;
   updated_at: Date | string;
   member_count: number;
+  active_count: number;
 };
 
 const COLS = sql`cr.id, cr.key, cr.name, cr.is_default, cr.contracts_level as contracts, cr.staff_level as staff,
   cr.perm_level as perm, cr.task_level as task, cr.version, cr.updated_at,
-  (select count(*) from admin.users u where u.tenant_id = cr.tenant_id and u.company_role_id = cr.id)::int as member_count`;
+  (select count(*) from admin.users u where u.tenant_id = cr.tenant_id and u.company_role_id = cr.id)::int as member_count,
+  (select count(*) from admin.users u where u.tenant_id = cr.tenant_id and u.company_role_id = cr.id and u.kind = 'internal'
+    and u.active and u.deactivated_at is null and not u.locked_by_tenant)::int as active_count`;
 
 /** Danh sách (hoặc một nhóm khi có `id`): mặc định trước, rồi theo tên. Đếm người dùng index users_company_role_idx. */
 export function selectRoles(tx: Tx, t: string, max: number, id?: string): Promise<RoleRow[]> {

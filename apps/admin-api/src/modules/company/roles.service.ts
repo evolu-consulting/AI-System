@@ -55,6 +55,7 @@ function toRole(r: repo.RoleRow): CompanyRole {
     is_default: r.is_default,
     levels: { contracts: r.contracts, staff: r.staff, perm: r.perm, task: r.task },
     member_count: r.member_count,
+    active_count: r.active_count,
     version: r.version,
     updated_at: iso(r.updated_at),
   };

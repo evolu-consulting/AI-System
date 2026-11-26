@@ -51,6 +51,8 @@ export const CompanyRoleSchema = z.strictObject({
   is_default: z.boolean(),
   levels: AreaLevelsSchema,
   member_count: z.number().int().min(0),
+  /** Người đang làm (nội bộ, chưa nghỉ, không bị công ty khoá) — «Đang dùng»; `member_count` gồm cả người đã nghỉ (chặn xoá). */
+  active_count: z.number().int().min(0),
   version: z.number().int().min(1),
   updated_at: z.string(),
 });
