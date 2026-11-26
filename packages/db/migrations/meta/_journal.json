@@ -288,6 +288,13 @@
       "when": 1807300000000,
       "tag": "0040_tenant_tombstone_ck",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1807400000000,
+      "tag": "0041_cr196_company_roles",
+      "breakpoints": true
     }
   ]
 }

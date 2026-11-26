@@ -1,5 +1,4 @@
-// ADM-NFR-06/07, ADM-FR-63 · schema `admin` M1 (spec M1 §4): tenants, users, refresh_tokens, features. M3: `users_tenant_id_uq`, quyền ở `permissions.ts`.
-// ADM-FR-51 · M4: `updated_by` (M4-R17), vận hành ở `ops.ts`. ADM-FR-10/20/30/31/50 · + 6 bảng catalog M2 và `features.updated_by` (spec M2 §4).
+// ADM-NFR-06/07, ADM-FR-63 · schema `admin` M1 (spec M1 §4): tenants, users, refresh_tokens, features. M3: `users_tenant_id_uq`, quyền ở `permissions.ts`. · ADM-FR-51 M4 `updated_by`, vận hành ở `ops.ts`; 6 bảng catalog M2 + `features.updated_by`.
 // RLS, policy, role `admin_api`, hàm SECURITY DEFINER nằm ở migration custom 0002_admin_rls (không khai ở đây).
 import { sql } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
@@ -131,6 +130,7 @@ export const users = admin.table(
     externalOrgId: uuid("external_org_id"),
     /** CR-102a (0028): vô hiệu (không xoá cứng) ⇒ `active=false`, không mở khoá lại. */
     deactivatedAt: tsz("deactivated_at"),
+    companyRoleId: uuid("company_role_id"), // CR-196 0041 (index/FK/trigger ở SQL)
   },
   (t) => [
     uniqueIndex("users_tenant_username_uq").on(t.tenantId, t.username),

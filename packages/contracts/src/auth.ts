@@ -13,6 +13,7 @@ import {
   UsernameSchema,
   UuidSchema,
 } from "./common";
+import { CompanyMeSchema } from "./company";
 import { BACKUP_CODE_COUNT, TotpRequiredSchema } from "./totp";
 import { UserKindSchema } from "./user-kind";
 
@@ -66,6 +67,8 @@ export const MeSchema = z.strictObject({
   /** CR-102a · vắng (server/mock cũ) ⇒ `internal`; `ext_org_id` = công ty đối tác của user ngoài. */
   kind: UserKindSchema.optional(),
   ext_org_id: UuidSchema.nullable().optional(),
+  /** CR-196 · Nhóm quyền + mức 4 khu vực; vắng với người ngoài / người chưa có nhóm. */
+  company: CompanyMeSchema.optional(),
 });
 export type Me = z.infer<typeof MeSchema>;
 

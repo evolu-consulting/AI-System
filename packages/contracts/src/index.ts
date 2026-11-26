@@ -15,6 +15,7 @@ export * from "./capabilities";
 export * from "./command-test";
 export * from "./commands";
 export * from "./common";
+export * from "./company";
 export * from "./config";
 export * from "./daily-limits";
 export { dropEmptyEnv } from "./env-source";

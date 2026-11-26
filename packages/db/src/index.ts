@@ -32,6 +32,7 @@ export {
   users,
   workflows,
 } from "./schema/admin";
+export { companyRoles } from "./schema/company-roles";
 export { tenantDailyLimits } from "./schema/daily-limits";
 export { externalOrgs } from "./schema/external-orgs";
 export { agentGrants, agentWorkflows, hub, usageLogs } from "./schema/hub-readonly";

@@ -38,6 +38,7 @@
     "./light": "./src/light.ts",
     "./modules": "./src/modules/index.ts",
     "./notify": "./src/notify.ts",
+    "./company": "./src/company.ts",
     "./org": "./src/org.ts",
     "./people": "./src/people.ts",
     "./overview": "./src/overview.ts",
