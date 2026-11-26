@@ -10,7 +10,7 @@ import type {
   StaffUpdate,
   UsernameSuggestResponse,
 } from "@ai/contracts/company";
-import { type Db, type DbScope, hashPassword, type Tx, withScope } from "@ai/db";
+import { type ConfigSink, type Db, type DbScope, hashPassword, type Tx, withScope } from "@ai/db";
 import { auditOf } from "../../lib/audit/audit.write";
 import { configWrite } from "../../lib/config/config-write";
 import { appError, companyError } from "../../lib/errors";
@@ -111,14 +111,13 @@ async function applyTitles(tx: Tx, t: string, userId: string, input: StaffCreate
 
 async function applyOrg(
   tx: Tx,
-  ch: Parameters<typeof setManagerIn>[1],
-  w: { t: string; actorId: string },
-  userId: string,
+  ch: ConfigSink,
+  w: { t: string; actorId: string; userId: string },
   o: { department_id?: string | null; manager_id?: string | null },
 ): Promise<void> {
   if (o.department_id !== undefined) {
     const r = await repo.setUserDepartment(tx, w.t, {
-      userId,
+      userId: w.userId,
       groupId: o.department_id,
       actorId: w.actorId,
     });
@@ -126,9 +125,7 @@ async function applyOrg(
     if (!r) throw appError("NOT_FOUND");
     ch.changed({ entity: "group", tenantId: w.t });
   }
-  if (o.manager_id !== undefined) {
-    await setManagerIn(tx, ch, w, userId, { manager_id: o.manager_id });
-  }
+  if (o.manager_id !== undefined) await setManagerIn(tx, ch, w, { manager_id: o.manager_id });
 }
 
 export async function createStaff(
@@ -166,7 +163,7 @@ export async function createStaff(
       )
       .catch(mapUserConflict);
     await applyTitles(tx, t, newId, input);
-    await applyOrg(tx, ch, w, newId, input);
+    await applyOrg(tx, ch, { ...w, userId: newId }, input);
     await joinContractsGroup(tx, ch, { tenantId: t, actorId: c.actor.userId, userId: newId });
     await assertAreaAdmins(tx, t);
     const row = await users.findUserRow(tx, t, newId);
@@ -228,7 +225,7 @@ export async function resetStaffPassword(
 ): Promise<StaffResetResponse> {
   const t = tenantOf(c, q, "write");
   const row = await withScope(c.ctx.db, c.scope, (tx) => users.findUserRow(tx, t, id));
-  if (!row || row.kind !== "internal") throw appError("NOT_FOUND");
+  if (row?.kind !== "internal") throw appError("NOT_FOUND");
   if (!row.active) throw appError("VALIDATION_ERROR", { reason: "staff_left" });
   return resetPassword(c as UsersCall, id);
 }
@@ -246,7 +243,7 @@ export function updateStaff(
     await lockOrgTree(tx, t);
     const u = await titles.lockInternalUser(tx, t, id);
     if (!u) throw appError("NOT_FOUND");
-    await applyOrg(tx, ch, w, id, input);
+    await applyOrg(tx, ch, { ...w, userId: id }, input);
     if (input.department_id !== undefined)
       ch.audit(
         auditOf("update", "user", {

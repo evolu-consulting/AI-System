@@ -84,19 +84,29 @@ export function setManager(
 ): Promise<{ user_id: string; manager_id: string | null }> {
   const t = tenantOf(c, q, "write");
   return configWrite(c, "group.save", (tx, ch) =>
-    setManagerIn(tx, ch, { t, actorId: c.actor.userId }, userId, input),
+    setManagerIn(tx, ch, { t, actorId: c.actor.userId, userId }, input),
   );
+}
+
+/** FK/CHECK của `user_managers` → mã lỗi nghiệp vụ (trigger 0029 cho đối tác, vòng/tự quản lý). */
+function mapManagerError(err: unknown): never {
+  if (foreignKeyViolation(err) === "user_managers_manager_fk") throw appError("NOT_FOUND");
+  const ck = checkViolation(err);
+  // CR-102a · com-c2 (TB-1): trigger 0029 — đối tác không quản lý/được quản lý.
+  if (ck === "user_managers_internal_ck") throw extOrgError("EXTERNAL_USER_NOT_ALLOWED");
+  if (ck === "user_managers_cycle_ck" || ck === "user_managers_self_ck")
+    throw appError("VALIDATION_ERROR", { reason: "manager_cycle" });
+  throw err;
 }
 
 /** Phần ghi của `setManager` trong tx của người gọi (A9: tạo/sửa nhân viên dùng chung, một nguồn luật quản lý). */
 export async function setManagerIn(
   tx: Tx,
   ch: ConfigSink,
-  w: { t: string; actorId: string },
-  userId: string,
+  w: { t: string; actorId: string; userId: string },
   input: ManagerSetRequest,
 ): Promise<{ user_id: string; manager_id: string | null }> {
-  const t = w.t;
+  const { t, userId } = w;
   // M1c (review A-10): quản lý cũ đọc cùng tx (khoá hàng user) ⇒ audit có `summary.before`.
   const u = (await tx.execute(sql`select u.username, m.manager_id from admin.users u
       left join admin.user_managers m on m.user_id = u.id and m.tenant_id = u.tenant_id
@@ -117,15 +127,7 @@ export async function setManagerIn(
             on conflict (user_id) do update set manager_id = excluded.manager_id, updated_at = now(),
               updated_by = excluded.updated_by`),
       )
-      .catch((err) => {
-        if (foreignKeyViolation(err) === "user_managers_manager_fk") throw appError("NOT_FOUND");
-        const ck = checkViolation(err);
-        // CR-102a · com-c2 (TB-1): trigger 0029 — đối tác không quản lý/được quản lý.
-        if (ck === "user_managers_internal_ck") throw extOrgError("EXTERNAL_USER_NOT_ALLOWED");
-        if (ck === "user_managers_cycle_ck" || ck === "user_managers_self_ck")
-          throw appError("VALIDATION_ERROR", { reason: "manager_cycle" });
-        throw err;
-      });
+      .catch(mapManagerError);
     // CR-189 BR-189-5: gán MỚI chỉ cho trưởng phòng (kiểm sau các ràng buộc khác; throw ⇒ cả tx lùi, bản ghi cũ giữ nguyên).
     // Gán lại đúng người đang là quản lý = không đổi ⇒ không kiểm (dữ liệu cũ giữ).
     if (u[0].manager_id !== input.manager_id) {

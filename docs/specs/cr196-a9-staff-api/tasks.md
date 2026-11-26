@@ -1,0 +1,59 @@
+---
+id: cr196-a9-staff-api
+lát: cr196-a9-staff-api
+cr: CR-196
+làn: nhanh
+migration: không
+phụ thuộc: A5, A7, A8
+---
+## Plan (ngắn)
+API nhân viên của công ty (`/admin/company/staff*`) + đổi gác `/admin/users*`, `/admin/org*` sang khu vực Nhân viên. Plan §1.6, §3 A9, §5.12, §5.13, §5.19.
+
+## Làm
+- [x] `staff.{routes,service,repo,rules}.ts`: danh sách một SQL, gợi ý tên đăng nhập, tạo, mở lại, cấp lại mật khẩu tạm, PATCH phòng/quản lý.
+- [x] `users.routes.ts`, `org.routes.ts`: gác `requireArea('staff')` (GET ≥ Xem, còn lại Quản trị); PATCH role người nội bộ ⇒ 422 ROLE_DERIVED.
+- [x] `org.service.setManagerIn`: tách phần ghi để tạo/sửa nhân viên dùng chung luật quản lý.
+
+## Không làm / Chạm
+Không frontend, không cho nghỉ (A10), không migration. Chạm `users.service.ts` (chỉ bớt dòng), `users.company-role.ts` (bỏ followLegacyRole).
+
+## Test tối thiểu
+int `staff.service.int.test.ts`, perf `staff.perf.int.test.ts`, unit `staff.rules.test.ts`.
+
+## Quyết định trong lúc làm
+- Trạng thái DTO `locked` = «Chưa đăng nhập» (must_change_password và last_login_at null); `left` = active=false; không đổi contract.
+- Người không có Phân quyền: Quản trị tạo nhân viên: nhóm = gợi ý của chức danh chính, không có ⇒ «Nhân viên»; `role_id` gửi lên bị bỏ qua.
+- PATCH phòng/quản lý không gọi lockAreaAdmins (không đổi quản trị; tránh đảo thứ tự khoá với advisory của cơ cấu).
+- Lỗi nghiệp vụ không có mã riêng (nhân viên chưa nghỉ khi mở lại, đã nghỉ khi cấp lại mật khẩu, trưởng phòng bị chuyển) ⇒ 400 VALIDATION_ERROR kèm `details.reason`.
+- Tìm q: ilike tên/tên đăng nhập (chưa có unaccent trong DB).
+- Cấp lại mật khẩu dùng `users.service.resetPassword`: nhật ký chưa mang lý do hỗ trợ của người Evolu.
+
+## Delta (so với docs/current)
+Trạng thái gộp: chưa gộp
+
+### ADDED company/nhan-vien-api.md
+#### Yêu cầu: Danh sách nhân viên
+Một lời gọi trả tên, tên đăng nhập, phòng ban, chức danh chính + kiêm nhiệm, quản lý, nhóm quyền, trạng thái, số theo trạng thái; email chỉ hiện cho người có Nhân viên: Quản trị.
+- Kịch bản: khi người có Nhân viên: Xem mở danh sách thì thấy đủ người nhưng không có email, người Quản trị thấy email [test: apps/admin-api/src/modules/company/staff.service.int.test.ts » Nhân viên Xem thấy danh sách nhưng không có email]
+- Kịch bản: khi 500 người thì danh sách vẫn đúng một câu SQL và p95 dưới 150 ms [test: apps/admin-api/src/modules/company/staff.perf.int.test.ts » 500 người: một câu SQL]
+#### Yêu cầu: Quyền ghi
+Thêm, mở lại, cấp lại mật khẩu, đổi phòng/quản lý cần Nhân viên: Quản trị; người Evolu phải có lý do.
+- Kịch bản: khi người không có Nhân viên: Quản trị ghi thì bị 403 [test: apps/admin-api/src/modules/company/staff.service.int.test.ts » ⇒ 403 khi ghi]
+- Kịch bản: khi người Evolu ghi không kèm lý do thì bị 422 REASON_REQUIRED [test: apps/admin-api/src/modules/company/staff.service.int.test.ts » người Evolu ghi mà không có lý do]
+#### Yêu cầu: Thêm nhân viên
+Tạo tài khoản mật khẩu tạm hiện một lần, kèm phòng, chức danh, quản lý, nhóm quyền; vào group Hợp đồng theo mức. Trùng người đang làm ⇒ 409; trùng người đã nghỉ ⇒ 409 STAFF_LEFT_EXISTS kèm id.
+- Kịch bản: khi thêm người mới thì đủ phòng, chức danh, quản lý, nhóm, group Hợp đồng và trùng bị chặn [test: apps/admin-api/src/modules/company/staff.service.int.test.ts » tạo: phòng + chức danh]
+- Kịch bản: khi người thêm không có Phân quyền: Quản trị thì nhóm theo chức danh gợi ý hoặc Nhân viên [test: apps/admin-api/src/modules/company/staff.service.int.test.ts » lấy nhóm gợi ý của chức danh]
+- Kịch bản: khi gõ họ tên có dấu thì gợi ý tên đăng nhập không dấu, trùng thì thêm số [test: apps/admin-api/src/modules/company/staff.service.int.test.ts » gợi ý tên đăng nhập]
+#### Yêu cầu: Mở lại và cấp lại mật khẩu
+- Kịch bản: khi mở lại người đã nghỉ thì thành Nhân viên đang làm với mật khẩu tạm mới và group Hợp đồng trở lại [test: apps/admin-api/src/modules/company/staff.service.int.test.ts » mở lại: Nhân viên đang làm]
+- Kịch bản: khi người khác người tạo cấp lại mật khẩu tạm thì mật khẩu cũ bị huỷ [test: apps/admin-api/src/modules/company/staff.service.int.test.ts » N2: người khác người tạo]
+#### Yêu cầu: Đổi phòng ban và quản lý
+- Kịch bản: khi đổi phòng và quản lý thì danh sách hiện đúng; phòng lạ ⇒ 404 [test: apps/admin-api/src/modules/company/staff.service.int.test.ts » PATCH phòng ban + quản lý]
+### ADDED admin/gac-nhan-vien.md
+#### Yêu cầu: Gác `/admin/users*` và `/admin/org*` theo khu vực Nhân viên
+Đọc cần Nhân viên ≥ Xem, ghi cần Nhân viên: Quản trị; người Evolu qua. Đổi `role` của người nội bộ ⇒ 422 ROLE_DERIVED.
+- Kịch bản: khi PATCH role người nội bộ thì 422 ROLE_DERIVED và không đổi gì [test: apps/admin-api/src/modules/users/users.service.int.test.ts » PATCH role trên người nội bộ]
+
+## Việc còn lại
+- Fixture acceptance (tests/acceptance, QC khoá) nào tạo tenant_admin bằng SQL thẳng không kèm nhóm quyền sẽ 403 ở `/admin/users*`, `/admin/org*`: QC cập nhật.

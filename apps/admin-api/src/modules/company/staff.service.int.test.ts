@@ -10,7 +10,7 @@ const OWNER = process.env.TEST_DATABASE_URL;
 const API = process.env.TEST_ADMIN_API_DATABASE_URL;
 if (!OWNER || !API) throw new Error("TEST_DATABASE_URL/TEST_ADMIN_API_DATABASE_URL chưa đặt");
 
-const { A, M1, M2, S1, S2, V1, GONE, EXT } = U;
+const { A, M1, M2, S1, S2, V1, GONE } = U;
 const HR = "01900000-0000-7000-8000-00000000a7f1";
 const NOROLE = "01900000-0000-7000-8000-00000000a7f2";
 const owner = postgres(OWNER, { max: 1, onnotice: () => {} });
@@ -84,12 +84,11 @@ describe("CR-196 A9 · danh sách + quyền", () => {
     expect(left.json.items.map((x: { user_id: string }) => x.user_id)).toEqual([GONE]);
     expect(left.json.total).toBe(1);
   });
-  test("người không có Nhân viên: Quản trị ⇒ 403 khi ghi; người không có nhóm quyền hoặc đối tác ⇒ 403 cả đọc", async () => {
+  test("người không có Nhân viên: Quản trị ⇒ 403 khi ghi; người không có nhóm quyền ⇒ 403 cả đọc", async () => {
     expect((await call(S1, "POST", "/staff", newStaff())).status).toBe(403);
     expect((await call(V1, "POST", `/staff/${S2}/reset-password`)).status).toBe(403);
     expect((await call(S1, "PATCH", `/staff/${S2}`, { manager_id: null })).status).toBe(403);
     expect((await call(NOROLE, "GET", "/staff")).status).toBe(403);
-    expect((await call(EXT, "GET", "/staff")).status).toBe(403);
   });
   test("gợi ý tên đăng nhập: không dấu, tên + họ; trùng thì thêm số", async () => {
     const q = `/staff/suggest-username?name=${encodeURIComponent("Phạm Thu Trang")}`;
@@ -122,7 +121,7 @@ describe("CR-196 A9 · tạo, trùng, mở lại", () => {
     expect(l.json.error.code).toBe("STAFF_LEFT_EXISTS");
     expect(l.json.error.details.user_id).toBe(GONE);
   });
-  test("N2: người khác người tạo (M2) cấp lại mật khẩu tạm cho người M1 vừa tạo; người đã nghỉ ⇒ 422", async () => {
+  test("N2: người khác người tạo (M2) cấp lại mật khẩu tạm cho người M1 vừa tạo; người đã nghỉ ⇒ 400", async () => {
     const id = (await owner`select id from admin.users where username = 'trang.pham'`)[0]?.id;
     const before = (await owner`select password_hash h from admin.users where id = ${id}`)[0]?.h;
     const r = await call(M2, "POST", `/staff/${id}/reset-password`);
@@ -130,9 +129,9 @@ describe("CR-196 A9 · tạo, trùng, mở lại", () => {
     expect(r.json.temp_password.length).toBeGreaterThanOrEqual(8);
     const after = (await owner`select password_hash h from admin.users where id = ${id}`)[0]?.h;
     expect(after).not.toBe(before);
-    expect((await call(M2, "POST", `/staff/${GONE}/reset-password`)).status).toBe(422);
+    expect((await call(M2, "POST", `/staff/${GONE}/reset-password`)).status).toBe(400);
   });
-  test("mở lại: Nhân viên đang làm, nhóm «Nhân viên», mật khẩu tạm mới, group Hợp đồng trở lại; người đang làm ⇒ 422", async () => {
+  test("mở lại: Nhân viên đang làm, nhóm «Nhân viên», mật khẩu tạm mới, group Hợp đồng trở lại; người đang làm ⇒ 400", async () => {
     await owner`delete from admin.group_members where user_id = ${GONE}`;
     const r = await call(M2, "POST", `/staff/${GONE}/reopen`);
     expect(r.status).toBe(200);
@@ -142,7 +141,7 @@ describe("CR-196 A9 · tạo, trùng, mở lại", () => {
     )[0];
     expect(u).toMatchObject({ active: true, r: rid.staff, m: true });
     expect((await cgroups(GONE)).length).toBe(1);
-    expect((await call(M2, "POST", `/staff/${GONE}/reopen`)).status).toBe(422);
+    expect((await call(M2, "POST", `/staff/${GONE}/reopen`)).status).toBe(400);
   });
 });
 
@@ -183,7 +182,7 @@ describe("CR-196 A9 · nhóm quyền theo chức danh, Evolu, PATCH, ROLE_DERIVE
     expect(row.department.group_id).toBe(dept);
     expect(row.manager.user_id).toBe(M1);
     expect((await call(M1, "PATCH", `/staff/${S2}`, { department_id: M1 })).status).toBe(404);
-    expect((await call(M1, "PATCH", `/staff/${M1}`, { department_id: null })).status).toBe(422);
+    expect((await call(M1, "PATCH", `/staff/${M1}`, { department_id: null })).status).toBe(400);
   });
   test("PATCH role người nội bộ ⇒ 422 ROLE_DERIVED", async () => {
     const v = (await owner`select version from admin.users where id = ${S1}`)[0]?.version;

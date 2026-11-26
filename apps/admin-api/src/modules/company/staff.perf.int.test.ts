@@ -39,7 +39,10 @@ async function run(limit: number, q?: string) {
     const spy = new Proxy(tx, {
       get: (o, k) =>
         k === "execute"
-          ? (...a: Parameters<typeof o.execute>) => (n++, o.execute(...a))
+          ? (...a: Parameters<typeof o.execute>) => {
+              n++;
+              return o.execute(...a);
+            }
           : Reflect.get(o, k),
     });
     return listStaff(spy, T, { limit, offset: 0, q }, true);

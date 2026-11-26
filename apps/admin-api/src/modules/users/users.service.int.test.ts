@@ -183,11 +183,13 @@ describe("CR-196 A5 · createUser nhận nhóm quyền", () => {
     expect(await roleOf("n8")).toEqual({ role: "member", key: "staff" });
   });
 
-  test("A5 · PATCH role kiểu cũ trên người nội bộ ⇒ chuyển sang nhóm Quản lý", async () => {
+  test("A9 · PATCH role trên người nội bộ ⇒ 422 ROLE_DERIVED, không đổi gì", async () => {
     await create({ username: "n9", email: "n9@x.test" });
     const [u] = await owner`select id, version from admin.users where username = 'n9'`;
-    await updateUser(as(A1), u?.id, { version: u?.version, role: "tenant_admin" });
-    expect(await roleOf("n9")).toEqual({ role: "tenant_admin", key: "manager" });
+    expect(
+      await code(updateUser(as(A1), u?.id, { version: u?.version, role: "tenant_admin" })),
+    ).toBe("ROLE_DERIVED");
+    expect(await roleOf("n9")).toEqual({ role: "member", key: "staff" });
   });
 });
 
@@ -205,7 +207,7 @@ describe("CR-196 A5 · gác tương thích", () => {
     expect(await code(ext)).toBe("INVALID_REFERENCE");
   });
 
-  test("A5 · PATCH role kiểu cũ hạ người Quản lý duy nhất có Nhân viên: Quản trị ⇒ 409 LAST_STAFF_ADMIN, không đổi gì", async () => {
+  test("A9 · PATCH role hạ người Quản lý duy nhất cũng ⇒ ROLE_DERIVED (đổi nhóm đi qua API nhóm quyền), không đổi gì", async () => {
     await owner`select admin.seed_company_roles(${ACME}::uuid)`;
     await owner`insert into admin.company_roles (tenant_id, key, name, perm_level, staff_level)
       values (${ACME}, 'perm-only', '{"vi":"Chỉ phân quyền"}'::jsonb, 'admin', 'view')`;
@@ -214,7 +216,7 @@ describe("CR-196 A5 · gác tương thích", () => {
     const [u] = await owner`select version from admin.users where id = ${A1}`;
     const as2 = { ...as(A2), actor: { userId: A2, tenantId: ACME, role: "tenant_admin" as const } };
     expect(await code(updateUser(as2, A1, { version: u?.version, role: "member" }))).toBe(
-      "LAST_STAFF_ADMIN",
+      "ROLE_DERIVED",
     );
     expect(await roleOf("a1")).toEqual({ role: "tenant_admin", key: "manager" });
   });
