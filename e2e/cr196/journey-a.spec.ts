@@ -265,8 +265,24 @@ test("A12 · An mở lại tài khoản Quân: Quân đăng nhập lại, nhóm 
   await an.getByTestId(`staff-menu-${WHO.quan}`).click();
   await an.getByRole("menuitem", { name: "Mở lại tài khoản" }).click();
   await expect(toast(an, /Đã mở lại tài khoản/)).toBeVisible();
+  // Mở lại cấp mật khẩu tạm (hiện một lần): Quân đăng nhập bằng mật khẩu tạm rồi đặt mật khẩu mới.
+  const temp = (
+    (await an.getByTestId("temp-password").innerText())
+      .split(/s+/)
+      .sort((x, y) => y.length - x.length)[0] ?? ""
+  ).trim();
+  expect(temp.length).toBeGreaterThanOrEqual(8);
   const again = await newPage(browser);
-  await loginAs(again, CO.journey, WHO.quan);
+  await again.goto(`${E.cw}/login`);
+  await again.getByRole("textbox", { name: "Mã công ty" }).fill(E.tenantKey);
+  await again.getByRole("textbox", { name: "Tên đăng nhập hoặc email" }).fill(WHO.quan);
+  await again.getByLabel("Mật khẩu", { exact: true }).fill(temp);
+  await again.getByRole("button", { name: "Đăng nhập", exact: true }).click();
+  await expect(again.getByRole("heading", { name: "Đặt mật khẩu mới" })).toBeVisible();
+  await again.getByLabel("Mật khẩu mới", { exact: true }).fill(`${E.pw}-Moi2`);
+  await again.getByLabel("Nhập lại mật khẩu mới").fill(`${E.pw}-Moi2`);
+  await again.getByRole("button", { name: "Lưu mật khẩu" }).click();
+  await expect(again).not.toHaveURL(/change-password|\/login/);
   expect((await staffOf(WHO.quan))?.role?.name).toBe("Nhân viên");
   await again.context().close();
 });
