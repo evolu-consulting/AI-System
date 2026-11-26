@@ -18,6 +18,7 @@ import { configWrite } from "../../lib/config/config-write";
 import { appError, extOrgError } from "../../lib/errors";
 import { checkViolation, foreignKeyViolation } from "../../lib/pg-errors";
 import { likeArg } from "../../lib/sql";
+import { setPrimaryTitleByName } from "../company/titles.service";
 import { assertNameFree, lockOrgTree, type OrgCall, tenantOf } from "./org.shared";
 
 export type { OrgCall };
@@ -242,7 +243,8 @@ export function setDepartment(
 
 /**
  * CR-147b ý 9 · chức vụ nhân viên (quản trị công ty nhập ở «Cơ cấu»; hiện ở hồ sơ cá nhân + thẻ người `/people`). Lưu ở
- * `hub.people_profiles.job_title` (admin_rw chỉ có quyền cột này). User ngoài tenant ⇒ 404; null/rỗng ⇒ xoá.
+ * CR-196 A8: đặt chức danh CHÍNH theo tên qua `hub.person_titles` (tìm-hoặc-tạo, không phân hoa/thường); `job_title` chỉ là
+ * bản sao do trigger ghi. User ngoài tenant ⇒ 404; null/rỗng ⇒ bỏ chức danh (cả kiêm nhiệm).
  */
 export function setJobTitle(
   c: OrgCall,
@@ -259,9 +261,7 @@ export function setJobTitle(
       job_title: string | null;
     }[];
     if (!u[0]) throw appError("NOT_FOUND");
-    await tx.execute(sql`insert into hub.people_profiles (tenant_id, user_id, job_title)
-      values (${t}::uuid, ${userId}::uuid, ${input.job_title})
-      on conflict (tenant_id, user_id) do update set job_title = excluded.job_title, updated_at = now()`);
+    await setPrimaryTitleByName(tx, t, userId, input.job_title); // CR-196 A8: một người ghi (person_titles → trigger bản sao)
     ch.changed({ entity: "user", tenantId: t });
     ch.audit(
       auditOf("update", "user", {
