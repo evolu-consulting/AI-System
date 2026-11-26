@@ -1,11 +1,15 @@
 // CR-196 A17 · HÀNH TRÌNH hộp «Cho nghỉ việc». Người làm: quản trị `binh`; người nghỉ `an` (khác người tạo — N2).
 //
 import { expect, type Page, test } from "@playwright/test";
+import { uploadPdfAndOpen } from "../cr127/_cr127-kit";
+import { createSignatureIfAsked, samplePdf } from "../cr181/_cr181-kit";
 import {
   api,
   CO,
+  envOf,
   goCompany,
   loginAs,
+  newPage,
   pickReceiver,
   roleIdOf,
   setRole,
@@ -30,7 +34,19 @@ test("xem trước số việc: hiện danh sách việc sẽ chuyển và ô Ng
   await expect(dlg.getByRole("button", { name: "Khoá đăng nhập & chuyển việc" })).toBeVisible();
 });
 
-test("bị chặn: hiện danh sách chặn kèm cách xử lý, không đóng hộp", async ({ page }) => {
+test("bị chặn: hiện danh sách chặn kèm cách xử lý, không đóng hộp", async ({ page, browser }) => {
+  // Quân (người bị cho nghỉ) có một hợp đồng nháp; người nhận (Bình) sang nhóm không dùng Hợp đồng ⇒ không nhận được.
+  const quan = await newPage(browser);
+  await loginAs(quan, CO.off, WHO.quan);
+  await createSignatureIfAsked(quan, "E2E Nhân viên Kinh doanh");
+  await uploadPdfAndOpen(
+    quan,
+    envOf(CO.off),
+    Date.now().toString(36),
+    91_000_000,
+    await samplePdf(),
+  );
+  await quan.context().close();
   // Người nhận mặc định (trưởng phòng Bình) chuyển sang nhóm không dùng Hợp đồng ⇒ không nhận được hợp đồng của Quân.
   await api(CO.off, WHO.an, "POST", "/admin/company/roles", {
     name: { vi: "Không dùng Hợp đồng", en: "No contracts" },

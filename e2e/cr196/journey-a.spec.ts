@@ -126,6 +126,7 @@ test("A5 · Trang đăng nhập bằng email + mật khẩu tạm, đổi mật 
   await trang.getByLabel("Nhập lại mật khẩu mới").fill(`${E.pw}-Moi1`);
   await trang.getByRole("button", { name: "Lưu mật khẩu" }).click();
   await expect(trang).not.toHaveURL(/change-password|\/login/);
+  await an.reload(); // danh sách đã tải lúc thêm Trang: tải lại để thấy người mới
   await members(an);
   await expect(row(an, TRANG.username)).toContainText("Đang làm");
   await trang.context().close();

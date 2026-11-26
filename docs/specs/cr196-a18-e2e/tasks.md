@@ -49,12 +49,12 @@ Trạng thái gộp: chưa gộp
 
 ## Lỗi sản phẩm
 - (đã sửa ở staging 7fbfcb8b5: module company vào capsOf)
-- NGHI LỖI SẢN PHẨM (chưa khoanh vùng): quản trị công ty (An, nhóm «Quản lý», Nhân viên Quản trị) mở `/company/staff` thấy «Bạn chỉ có quyền xem.», không có nút «Thêm nhân viên»/«Thêm chức danh»/«Tạo nhóm quyền» (evotest b4fd63d1b, cả 6 spec `cr196` đỏ vì thế). Sidebar vẫn hiện «… · Quản lý» và bảng hiện nhóm Quản lý = «Nhân viên Quản trị», nên máy chủ đúng (`company.repo.ts:34 findMeCompany`); nghi `me.company` không tới `useCompanyLevels` (`features/company/lib/use-company-levels.ts`, `company-levels.ts` fail-closed ⇒ NO_LEVELS) — kiểm `useSession().me.company` sau đăng nhập workspace-web. Tái hiện: đăng nhập `e2e-giamdoc` công ty seed bằng script, mở Nhân viên & sơ đồ › Nhân viên.
+- (đã sửa ở staging f0e0c9ccd: useCompanyLevels đọc /auth/me khi phiên thiếu `company`)
 - (A20 đã gieo nhóm quyền khi tạo công ty; stack e2e không còn gieo bằng SQL, chỉ đặt locale vi.)
 - Admin-web, tenant_admin (BR-QT-1/7 bỏ có chủ ý) làm 4 ca cũ đỏ trên evotest (run root@1): `e2e/access-user-tab.spec.ts` (ADM-FR-36 · lan: bảng «Users»), `e2e/groups-list.spec.ts` (ADM-FR-62 · M3-R24: tab «Thành viên» không còn), `e2e/partners.spec.ts` (ADM-FR-74: mục con «Đối tác»), `e2e/users.spec.ts` (ADM-FR-04 · BR-09: bảng «Users»). Không phải lỗi sản phẩm: ca viết cho hành vi đã gỡ; chưa sửa (xem «Việc còn lại»).
 
 ## Việc còn lại
-- Job `cr196` (6 spec): chặn bởi nghi lỗi ở trên; sau khi sửa chạy lại `-Filter cr196`, đỏ còn lại là selector của spec (chưa từng chạy qua ca đầu) ⇒ qc sửa + `test:lock:write`. Spec mở trang CÔNG TY bằng `goCompany` (thanh bên + tab), có thể đổi lại `page.goto`.
-- Root admin-web (users, partners, groups-list, access-user-tab): 25 pass; ca «phiên hết hạn» của users đã sửa (mật khẩu admin seed) nhưng chưa chạy lại.
-- contracts-web-cr196 (tập con mới `e2e/contracts-web/playwright.cr196.config.ts`: legacy-routes, mobile-rules, cr189-avatar-list, cr193-uat-visual, scenes): 43 pass, 4 fail = ảnh nền `shell-light|dark|sidebar-collapsed|account-menu` (thanh bên có nhóm CÔNG TY, mất «Sơ đồ tổ chức»). Cần chụp lại ảnh nền linux (`CW_MODE=capture` trên evotest) — chưa làm. Ảnh nền `s01-login-*` đã khớp sau khi sửa json. Đã bỏ `org-visibility.cw.ts` (màn Cài đặt › Thành viên đã gỡ) và 2 màn khỏi `mobile-rules.cw.ts`; `deployed/02-contracts-pages` sửa nhưng không chạy (cần bản deploy).
-- Các job contracts-web còn lại (cả 69 spec) chưa chạy lại: evotest chặn > 60 spec không có `-Wave`.
+- `cr196` evotest 2e0817968/8beb09f10: 26 pass / 2 fail (trước đó 0/6). 2 ca đỏ đã sửa phía test nhưng CHƯA chạy lại (hết lượt): A5 (tải lại danh sách trước khi tìm hàng Trang) và «bị chặn» của offboard (Quân phải có hợp đồng nháp thì mới bị chặn; trước đó không có việc nào cần chuyển nên không có hộp chặn). Chạy lại `-Filter cr196`.
+- Root `users.spec` (ca phiên hết hạn) xanh: 10 pass. Các spec root khác sửa ở lượt trước: 25 pass.
+- Ảnh nền contracts-web `shell-light|dark|sidebar-collapsed|account-menu` CHƯA chụp lại: `run-tests.ps1 -Step e2e -Capture cw` bị evotest chặn (không -Filter ⇒ cả 703 spec; `-Filter contracts-web` ⇒ 74 spec > 60, cần `-Wave` do điều phối). Điều phối chạy `-Step e2e -Capture cw -Wave` rồi commit 4 ảnh + json shell-* trong `e2e/contracts-web/baseline/linux/`; sau đó `-Filter contracts-web-cr196` (đang 43 pass / 4 fail đúng 4 ảnh này).
+- Spec CÔNG TY vẫn mở trang bằng `goCompany` (thanh bên + tab); có thể đổi lại `page.goto` vì lỗi chặn `/company` đã sửa.
