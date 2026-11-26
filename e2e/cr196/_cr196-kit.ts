@@ -99,3 +99,19 @@ export async function setRole(co: string, username: string, roleName: string): P
   );
   if (r.status !== 200) throw new Error(`setRole ${username}→${roleName}: ${r.status}`);
 }
+
+/**
+ * Mở trang CÔNG TY bằng thanh bên + tab (điều hướng trong app), KHÔNG `goto` thẳng: `page.goto("/company/…")` bị `requireSession` đẩy về Tổng quan
+ * vì `capsOf` (login-machine.ts) chỉ biết contracts/community, không biết module `company` (lỗi sản phẩm — tasks.md «Lỗi sản phẩm»).
+ */
+export async function goCompany(page: Page, url: string): Promise<void> {
+  const u = new URL(url, "http://x");
+  const nav = page.getByRole("navigation", { name: "Điều hướng chính" });
+  if (u.pathname === "/company/roles") {
+    await nav.getByRole("link", { name: "Nhóm quyền", exact: true }).click();
+    return;
+  }
+  await nav.getByRole("link", { name: "Nhân viên & sơ đồ", exact: true }).click();
+  const tab = u.searchParams.get("tab");
+  if (tab) await page.getByTestId(`company-tab-${tab}`).click();
+}

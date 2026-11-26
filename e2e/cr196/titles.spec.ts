@@ -2,7 +2,7 @@
 // Người làm: quản trị công ty `binh` (Nhân viên: Quản trị); người chỉ xem `an` (khác người tạo — N2). Dữ liệu dựng bằng API (quản trị nền tảng).
 //
 import { expect, type Page, test } from "@playwright/test";
-import { api, CO, loginAs, toast, WHO } from "./_cr196-kit";
+import { api, CO, goCompany, loginAs, toast, WHO } from "./_cr196-kit";
 
 test.describe.configure({ mode: "serial" });
 
@@ -10,7 +10,7 @@ const rowOf = (page: Page, name: string) => page.getByRole("row", { name: new Re
 
 async function open(page: Page, user: string) {
   await loginAs(page, CO.slice, user);
-  await page.goto("/company/staff?tab=titles");
+  await goCompany(page, "/company/staff?tab=titles");
   await expect(page.getByTestId("company-titles-tab")).toBeVisible({ timeout: 30_000 });
 }
 
@@ -51,7 +51,7 @@ test("đổi tên chức danh: người đang giữ đổi theo", async ({ page 
   await page.getByRole("textbox", { name: "Tên chức danh" }).fill("Trưởng phòng kế toán");
   await page.getByRole("button", { name: "Lưu" }).click();
   await expect(rowOf(page, "Trưởng phòng kế toán")).toContainText("1 người");
-  await page.goto("/company/staff?tab=members");
+  await goCompany(page, "/company/staff?tab=members");
   await expect(page.getByText("Trưởng phòng kế toán").first()).toBeVisible();
 });
 

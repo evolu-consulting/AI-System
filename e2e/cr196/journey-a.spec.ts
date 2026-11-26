@@ -11,6 +11,7 @@ import {
   CO,
   envOf,
   expect,
+  goCompany,
   loginAs,
   newPage,
   roleIdOf,
@@ -31,7 +32,7 @@ const TRANG = {
 const BINH_NAME = "E2E Trưởng phòng Kinh doanh";
 const row = (p: Page, u: string) => p.getByTestId(`staff-row-${u}`);
 const members = async (p: Page) => {
-  await p.goto("/company/staff?tab=members");
+  await goCompany(p, "/company/staff?tab=members");
   await expect(p.getByTestId("company-staff-tab")).toBeVisible({ timeout: 30_000 });
 };
 type StaffRow = {
@@ -55,7 +56,7 @@ test.beforeAll(async ({ browser }) => {
 });
 
 test("A1 · An thêm chức danh «Phó giám đốc», gợi ý nhóm Quản lý", async () => {
-  await an.goto("/company/staff?tab=titles");
+  await goCompany(an, "/company/staff?tab=titles");
   await expect(an.getByTestId("company-titles-tab")).toBeVisible({ timeout: 30_000 });
   await an.getByRole("button", { name: "Thêm chức danh" }).click();
   await an.getByRole("textbox", { name: "Tên chức danh" }).fill("Phó giám đốc");
@@ -78,7 +79,7 @@ test("A2 · An gán Bình kiêm nhiệm «Phó giám đốc»: dòng Bình hiệ
 });
 
 test("A3 · An đổi tên «Kế toán viên» thành «Chuyên viên kế toán»: Khoa đổi theo", async () => {
-  await an.goto("/company/staff?tab=titles");
+  await goCompany(an, "/company/staff?tab=titles");
   await an
     .getByRole("row", { name: /Kế toán viên/ })
     .getByRole("button", { name: /^Sửa/ })
@@ -144,7 +145,7 @@ test("A6 · An tạo nhóm «Kinh doanh cấp cao» (Hợp đồng Sửa, Việc
   binhToken = (await sessionOf(CO.journey, WHO.binh)).token;
   expect(await binhLevels()).not.toContain('"all"');
 
-  await an.goto("/company/roles");
+  await goCompany(an, "/company/roles");
   await expect(an.getByTestId("company-roles-page")).toBeVisible({ timeout: 30_000 });
   await an.getByRole("button", { name: "Tạo nhóm quyền" }).click();
   await an.getByRole("textbox", { name: "Tên nhóm quyền" }).fill("Kinh doanh cấp cao");
@@ -164,7 +165,7 @@ test("A6 · An tạo nhóm «Kinh doanh cấp cao» (Hợp đồng Sửa, Việc
 });
 
 test("A7 · Bình mở Nhóm quyền chỉ xem; gọi thẳng API đổi nhóm của Quân bị từ chối", async () => {
-  await binhPage.goto("/company/roles");
+  await goCompany(binhPage, "/company/roles");
   await expect(binhPage.getByTestId("roles-view-only")).toContainText("Chỉ xem.");
   await expect(binhPage.getByRole("button", { name: "Tạo nhóm quyền" })).toHaveCount(0);
   const quan = await userIdOf(CO.journey, WHO.quan);
@@ -176,7 +177,7 @@ test("A7 · Bình mở Nhóm quyền chỉ xem; gọi thẳng API đổi nhóm c
 });
 
 test("A8 · An tắt Phân quyền ở nhóm Quản lý (An là người duy nhất có): bị từ chối, báo cần ít nhất một người", async () => {
-  await an.goto("/company/roles");
+  await goCompany(an, "/company/roles");
   await an.getByRole("button", { name: "Sửa nhóm quyền Quản lý" }).click();
   await an.getByRole("group", { name: "Phân quyền" }).getByRole("radio", { name: "Không" }).click();
   await an.getByRole("button", { name: "Lưu" }).click();

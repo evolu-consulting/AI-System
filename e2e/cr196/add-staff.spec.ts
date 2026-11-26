@@ -1,12 +1,12 @@
 // CR-196 A14b · HÀNH TRÌNH hộp «Thêm nhân viên». Người làm: quản trị công ty `binh`; `an` chỉ xem (không có nút Thêm).
 import { expect, type Page, test } from "@playwright/test";
-import { CO, loginAs, toast, WHO } from "./_cr196-kit";
+import { CO, goCompany, loginAs, toast, WHO } from "./_cr196-kit";
 
 test.describe.configure({ mode: "serial" });
 
 async function openAdd(page: Page) {
   await loginAs(page, CO.slice, WHO.an);
-  await page.goto("/company/staff?tab=members");
+  await goCompany(page, "/company/staff?tab=members");
   await page.getByRole("button", { name: "Thêm nhân viên" }).click();
   return page.getByRole("dialog", { name: "Thêm nhân viên" });
 }
@@ -42,7 +42,7 @@ test("sửa tên đăng nhập sai định dạng: báo lỗi VI", async ({ page
 
 test("người chỉ xem `an`: không có nút Thêm nhân viên", async ({ page }) => {
   await loginAs(page, CO.slice, WHO.quan);
-  await page.goto("/company/staff?tab=members");
+  await goCompany(page, "/company/staff?tab=members");
   await expect(page.getByTestId("company-staff-tab")).toBeVisible();
   await expect(page.getByRole("button", { name: "Thêm nhân viên" })).toHaveCount(0);
 });

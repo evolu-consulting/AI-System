@@ -134,17 +134,7 @@ test("ADM-FR-05 · M1-R09 · 'Đăng xuất mọi thiết bị' lan → alertdia
   await expect(dialog).toBeHidden();
 });
 
-test("ADM-BR-08 · M1-AC05 · hoa (globex) mở drawer sửa chính mình: role bị khoá (disabled)", async ({
-  page,
-}) => {
-  await loginToShell(page, "globex", "hoa", PW);
-  await page.goto("/users");
-  await rowMenu(page, "hoa (bạn)", "Sửa");
-  const drawer = page.getByRole("dialog", { name: /hoa · Hoa Dang/ });
-  await expect(drawer.getByRole("radio", { name: "tenant_admin" })).toBeDisabled();
-  await expect(drawer.getByRole("radio", { name: "member" })).toBeDisabled();
-});
-
+// CR-196 A12: ca «tenant_admin sửa chính mình: role khoá» chuyển sang `e2e/cr196/staff.spec.ts` (dòng của chính mình: nhóm quyền chỉ đọc).
 test("ADM-BR-08 · M1-AC05 · admin khoá hoa (tenant_admin duy nhất) → 'Công ty phải còn ít nhất một quản trị công ty đang hoạt động'", async ({
   page,
 }) => {

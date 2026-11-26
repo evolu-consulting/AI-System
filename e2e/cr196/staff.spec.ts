@@ -1,13 +1,13 @@
 // CR-196 A14a · HÀNH TRÌNH tab «Nhân viên» (CÔNG TY › Nhân viên & sơ đồ › Nhân viên).
 // Người làm: quản trị công ty `binh` (Nhân viên: Quản trị); người chỉ xem `an` (khác người tạo — N2).
 import { expect, test } from "@playwright/test";
-import { CO, loginAs, toast, WHO } from "./_cr196-kit";
+import { CO, goCompany, loginAs, toast, WHO } from "./_cr196-kit";
 
 test.describe.configure({ mode: "serial" });
 
 async function open(page: import("@playwright/test").Page, user: string) {
   await loginAs(page, CO.slice, user);
-  await page.goto("/company/staff?tab=members");
+  await goCompany(page, "/company/staff?tab=members");
   await expect(page.getByTestId("company-staff-tab")).toBeVisible({ timeout: 30_000 });
 }
 

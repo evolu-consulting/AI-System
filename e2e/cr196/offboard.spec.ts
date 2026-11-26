@@ -1,13 +1,13 @@
 // CR-196 A17 · HÀNH TRÌNH hộp «Cho nghỉ việc». Người làm: quản trị `binh`; người nghỉ `an` (khác người tạo — N2).
 //
 import { expect, type Page, test } from "@playwright/test";
-import { api, CO, loginAs, roleIdOf, setRole, toast, WHO } from "./_cr196-kit";
+import { api, CO, goCompany, loginAs, roleIdOf, setRole, toast, WHO } from "./_cr196-kit";
 
 test.describe.configure({ mode: "serial" });
 
 async function openOffboard(page: Page, username: string) {
   await loginAs(page, CO.off, WHO.an);
-  await page.goto("/company/staff?tab=members");
+  await goCompany(page, "/company/staff?tab=members");
   await page.getByTestId(`staff-menu-${username}`).click();
   await page.getByRole("menuitem", { name: "Cho nghỉ việc…" }).click();
   return page.getByRole("dialog", { name: "Cho nghỉ việc" });
@@ -48,7 +48,7 @@ test("cho nghỉ thành công: toast số việc đã chuyển, người đó sa
 
 test("không có Cho nghỉ việc ở dòng của mình", async ({ page }) => {
   await loginAs(page, CO.off, WHO.an);
-  await page.goto("/company/staff?tab=members");
+  await goCompany(page, "/company/staff?tab=members");
   await page.getByTestId(`staff-menu-${WHO.an}`).click();
   await expect(page.getByRole("menuitem", { name: "Cho nghỉ việc…" })).toHaveCount(0);
 });

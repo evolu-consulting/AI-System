@@ -2,7 +2,7 @@
 // Người làm: quản trị công ty `binh` (Phân quyền: Quản trị); người chỉ xem `an` (khác người tạo — N2).
 //
 import { expect, type Page, test } from "@playwright/test";
-import { CO, loginAs, toast, WHO } from "./_cr196-kit";
+import { CO, goCompany, loginAs, toast, WHO } from "./_cr196-kit";
 
 test.describe.configure({ mode: "serial" });
 
@@ -10,7 +10,7 @@ const rowOf = (page: Page, name: string) => page.getByRole("row", { name: new Re
 
 async function open(page: Page, user: string) {
   await loginAs(page, CO.slice, user);
-  await page.goto("/company/roles");
+  await goCompany(page, "/company/roles");
   await expect(page.getByTestId("company-roles-page")).toBeVisible({ timeout: 30_000 });
 }
 
