@@ -108,17 +108,6 @@ test("ADM-BR-12 · M3-R12 · platform xem khang (globex): 'Hiện feature không
   await expect(page.getByRole("link", { name: "Mở feature Kế toán" })).toBeVisible();
 });
 
-test("ADM-BR-12 · M3-R12 · tenant_admin xem lan: lý do no_entitlement (Pháp chế) KHÔNG có link 'Mở feature…' (chỉ platform có)", async ({
-  page,
-}) => {
-  await openCheck(page, "lan");
-  await page.getByRole("button", { name: /Hiện feature không dùng được/ }).click();
-  await expect(
-    page.getByText("Feature Pháp chế chưa được mở cho công ty. Liên hệ nền tảng để mở."),
-  ).toBeVisible();
-  await expect(page.getByRole("link", { name: /Mở feature/ })).toHaveCount(0);
-});
-
 test("ADM-FR-34 · M3-R12 · lan: bao-cao thiếu thành viên beta → nút 'Thêm lan vào beta-testers' → lan vào beta-testers (DB) → bao-cao hiệu lực 'qua group beta-testers'", async ({
   page,
 }) => {

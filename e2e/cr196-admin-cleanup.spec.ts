@@ -28,6 +28,25 @@ test("CR-196 #7 · tenant_admin: banner có nút «Mở CÔNG TY», bấm mở t
       return {} as Window; // khác null ⇒ nút không chuyển tab hiện tại
     };
   });
+  // Danh mục app và mã SSO giả: fixture admin-web không có web Sổ Hợp Tác; kiểm nút gọi đúng đường dẫn đích.
+  await page.route("**/auth/me/apps", (r) =>
+    r.fulfill({
+      json: {
+        items: [
+          {
+            key: "contracts",
+            name: { vi: "Sổ Hợp Tác" },
+            icon: "x",
+            url: "http://ws.test",
+            sso: true,
+          },
+        ],
+      },
+    }),
+  );
+  await page.route("**/auth/sso/code", (r) =>
+    r.fulfill({ json: { code: "c0de", target_url: "http://ws.test" } }),
+  );
   await loginAs(page, "acme", "binh");
   await page.goto(`/tenants/${TENANT_ID.acme}`);
   const btn = page.getByTestId("tenant-admin-open-company");

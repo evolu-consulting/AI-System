@@ -251,39 +251,4 @@ test("ADM-FR-80 · 409 VERSION_CONFLICT: vai đổi ở nơi khác trong lúc s�
   await expect(roleRow(page, "Quản lý HĐ")).not.toContainText("Đã sửa");
   expect((await dbRole("quan-ly"))?.level).toBe("read");
 });
-
-test("ADM-FR-77 · ADM-FR-80 · ADM-FR-82 · tenant_admin (binh, acme): thấy vai công ty mình không cần chọn tenant; gán thu vào vai tuỳ biến → Lưu; xoá vai tuỳ biến còn người bị khoá, vai trống xoá được; chỉ người dùng nội bộ (kind=internal)", async ({
-  page,
-}) => {
-  const userCalls: string[] = [];
-  page.on("request", (r) => {
-    if (new URL(r.url()).pathname === "/admin/users") userCalls.push(r.url());
-  });
-  await loginAs(page, "acme", "binh");
-  await page.goto("/access");
-  await expect(roleRow(page, "Quản lý HĐ")).toBeVisible();
-  await expect(page.getByRole("combobox", { name: "Tenant" })).toHaveCount(0);
-
-  await userRow(page, "thu")
-    .getByRole("combobox", { name: "Gán vai cho thu" })
-    .selectOption({ label: "Quản lý HĐ · Hợp đồng" });
-  await expect(status(page, "1 thay đổi chưa lưu")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Xoá vai Quản lý HĐ" })).toBeDisabled();
-  await saveBtn(page).click();
-  await expect(toast(page, "Đã lưu 1 thay đổi")).toBeVisible();
-  expect(await memberIds(G.custom)).toEqual([USER_ID.thu]);
-  expect(userCalls.some((u) => new URL(u).searchParams.get("kind") === "internal")).toBe(true);
-
-  await expect(page.getByRole("button", { name: "Xoá vai Quản lý HĐ" })).toBeDisabled(); // còn 1 người đã lưu
-  await userRow(page, "thu")
-    .getByRole("button", { name: /Gỡ thu khỏi vai Quản lý HĐ/ })
-    .click();
-  await expect(page.getByRole("button", { name: "Xoá vai Quản lý HĐ" })).toBeEnabled();
-  await page.getByRole("button", { name: "Xoá vai Quản lý HĐ" }).click();
-  await expect(roleRow(page, "Quản lý HĐ")).toContainText("Sẽ xoá");
-  await expect(status(page, "2 thay đổi chưa lưu")).toBeVisible();
-  await saveBtn(page).click(); // gỡ người rồi mới xoá vai (không dính 409 ROLE_HAS_MEMBERS)
-  await expect(toast(page, "Đã lưu 2 thay đổi")).toBeVisible();
-  await expect(roleRow(page, "Quản lý HĐ")).toHaveCount(0);
-  expect(await dbRole("quan-ly")).toBeUndefined();
-});
+// CR-196 A12: ca «tenant_admin thấy vai công ty mình» bỏ — tenant_admin không còn màn Phân quyền ở admin-web (quản lý ở CÔNG TY).
