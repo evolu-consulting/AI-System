@@ -2,6 +2,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "bun:test";
 import { SignJWT } from "jose";
 import {
+  companyRoleId,
   createEnv,
   type Env,
   expectErr,
@@ -83,10 +84,15 @@ describe("ADM-FR-05 · middleware đọc lại DB mỗi request", () => {
     expectErr(await me(s.token), "UNAUTHORIZED");
   });
 
-  it("ADM-BR-05 · M1-R12 · owner hạ role binh tenant_admin→member (token vẫn claim tenant_admin) → /admin/users 403", async () => {
+  // CR-196 (plan §1.2, QC tranh chấp A9): role suy ra từ nhóm quyền bằng trigger ⇒ «hạ role» = chuyển binh sang nhóm
+  // «Nhân viên» (không Phân quyền, Nhân viên: Xem); ghi thẳng users.role bị trigger suy lại nên không còn là cách hạ.
+  it("ADM-BR-05 · M1-R12 · owner chuyển binh từ «Quản lý» sang «Nhân viên» (token vẫn claim tenant_admin) → /admin/users 403", async () => {
     const s = await env.session("acme", "binh", PW);
     expect((await env.get("/admin/users", { token: s.token })).status).toBe(200);
-    await env.owner`update admin.users set role = 'member' where id = ${USER_ID.binh}`;
+    const staff = await companyRoleId(env.owner, TENANT_ID.acme, "staff");
+    await env.owner`update admin.users set company_role_id = ${staff} where id = ${USER_ID.binh}`;
+    const [u] = await env.owner`select role from admin.users where id = ${USER_ID.binh}`;
+    expect(u?.role).toBe("member");
     expectErr(await env.get("/admin/users", { token: s.token }), "FORBIDDEN");
   });
 

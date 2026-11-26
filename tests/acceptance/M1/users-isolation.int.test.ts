@@ -3,8 +3,10 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "bun:test";
 import { UserSchema } from "@ai/contracts/users";
 import {
+  companyRoleId,
   createEnv,
   type Env,
+  expectCompanyErr,
   expectErr,
   insertRefresh,
   insertUsers,
@@ -93,24 +95,40 @@ describe("ADM-BR-09 · AC-A09 · cách ly tenant", () => {
 });
 
 describe("ADM-BR-08 · M1-AC05 · không tự khoá/hạ role", () => {
-  it("ADM-BR-08 · M1-AC05 · hoa (tenant_admin duy nhất) tự khoá → 403 SELF_ACTION_FORBIDDEN; tự hạ role → 403", async () => {
+  // CR-196 plan §1.6: role người nội bộ suy ra từ nhóm quyền ⇒ PATCH role (kể cả tự hạ) = 422 ROLE_DERIVED, không đổi gì.
+  it("ADM-BR-08 · M1-AC05 · hoa (tenant_admin duy nhất) tự khoá → 403 SELF_ACTION_FORBIDDEN; tự hạ role → 422 ROLE_DERIVED, vẫn tenant_admin", async () => {
     const hoa = await env.token("globex", "hoa");
     expectErr(await act(hoa, USER_ID.hoa, "lock"), "SELF_ACTION_FORBIDDEN");
-    expectErr(
-      await patch(hoa, USER_ID.hoa, { version: 1, role: "member" }),
-      "SELF_ACTION_FORBIDDEN",
-    );
-    expect((await userRow(USER_ID.hoa))?.active).toBe(true);
+    expectCompanyErr(await patch(hoa, USER_ID.hoa, { version: 1, role: "member" }), "ROLE_DERIVED");
+    const row = await userRow(USER_ID.hoa);
+    expect([row?.active, row?.role, row?.version]).toEqual([true, "tenant_admin", 1]);
   });
 });
 
 describe("ADM-BR-08 · M1-AC05 · luôn còn ≥ 1 admin", () => {
-  it("ADM-BR-08 · M1-AC05 · admin lock/hạ role hoa (tenant_admin cuối) → 409 LAST_ADMIN {scope:'tenant'}; có admin thứ hai rồi thì lock thành công", async () => {
+  // CR-196: hạ quyền đi qua nhóm quyền (PUT /admin/company/members/:id/role) ⇒ người có Phân quyền: Quản trị cuối
+  // không bị chuyển sang nhóm thường: 409 LAST_PERM_ADMIN (BR-NQ-4 ≡ ADM-BR-08). PATCH role ⇒ 422 ROLE_DERIVED.
+  it("ADM-BR-08 · M1-AC05 · admin lock hoa (tenant_admin cuối) → 409 LAST_ADMIN {scope:'tenant'}; chuyển hoa sang «Nhân viên» → 409 LAST_PERM_ADMIN; PATCH role → 422 ROLE_DERIVED; có admin thứ hai rồi thì lock thành công", async () => {
     const admin = await env.token("platform", "admin");
     const lock = await act(admin, USER_ID.hoa, "lock");
     expectErr(lock, "LAST_ADMIN");
     expect(lock.json.error.details).toEqual({ scope: "tenant" });
-    expectErr(await patch(admin, USER_ID.hoa, { version: 1, role: "member" }), "LAST_ADMIN");
+    expectCompanyErr(
+      await patch(admin, USER_ID.hoa, { version: 1, role: "member" }),
+      "ROLE_DERIVED",
+    );
+    const staff = await companyRoleId(env.owner, TENANT_ID.globex, "staff");
+    const demote = await env.call(
+      "PUT",
+      `/admin/company/members/${USER_ID.hoa}/role?tenant_id=${TENANT_ID.globex}`,
+      {
+        token: admin,
+        body: { role_id: staff },
+        headers: { "x-support-reason": encodeURIComponent("Hỗ trợ") },
+      },
+    );
+    expectCompanyErr(demote, "LAST_PERM_ADMIN");
+    expect((await userRow(USER_ID.hoa))?.role).toBe("tenant_admin");
     const created = await env.post(`/admin/users?tenant_id=${TENANT_ID.globex}`, {
       token: admin,
       body: {
@@ -124,10 +142,17 @@ describe("ADM-BR-08 · M1-AC05 · luôn còn ≥ 1 admin", () => {
     expect((await act(admin, USER_ID.hoa, "lock")).status).toBe(200);
   });
 
-  it("ADM-BR-08 · M1-R11 · tenant đang khoá vẫn áp: admin lock/hạ zoe (tenant_admin duy nhất của zeta) → 409 LAST_ADMIN", async () => {
+  // CR-196: hạ zoe qua PATCH role nay là 422 ROLE_DERIVED; luật «còn ≥ 1 Phân quyền: Quản trị» khi đổi nhóm/đổi mức
+  // được giữ ở ca trên (hoa) và apps/admin-api/src/modules/company/roles.service.int.test.ts (BR-NQ-4, LAST_PERM_ADMIN).
+  it("ADM-BR-08 · M1-R11 · tenant đang khoá vẫn áp: admin lock zoe (tenant_admin duy nhất của zeta) → 409 LAST_ADMIN; PATCH role → 422 ROLE_DERIVED", async () => {
     const admin = await env.token("platform", "admin");
     expectErr(await act(admin, USER_ID.zoe, "lock"), "LAST_ADMIN");
-    expectErr(await patch(admin, USER_ID.zoe, { version: 1, role: "member" }), "LAST_ADMIN");
+    expectCompanyErr(
+      await patch(admin, USER_ID.zoe, { version: 1, role: "member" }),
+      "ROLE_DERIVED",
+    );
+    const row = await userRow(USER_ID.zoe);
+    expect([row?.active, row?.role]).toEqual([true, "tenant_admin"]);
   });
 
   it("ADM-BR-08 · M1-R11 · acme có binh + chi: binh lock chi → 200; admin lock binh → 409; unlock chi rồi lock binh → 200", async () => {
@@ -223,9 +248,10 @@ describe("ADM-BR-05 · M1-AC07 · member không quản trị", () => {
     const binh = await env.token("acme", "binh");
     const body = { username: "px", display_name: "Px", role: "platform_admin" };
     expectErr(await env.post("/admin/users", { token: binh, body }), "ROLE_NOT_ALLOWED");
-    expectErr(
+    // CR-196 plan §1.6: mọi giá trị role trên người nội bộ (kể cả platform_admin) ⇒ 422 ROLE_DERIVED.
+    expectCompanyErr(
       await patch(binh, USER_ID.an, { version: 1, role: "platform_admin" }),
-      "ROLE_NOT_ALLOWED",
+      "ROLE_DERIVED",
     );
     const rows =
       await env.owner`select t.key from admin.users u join admin.tenants t on t.id = u.tenant_id

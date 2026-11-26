@@ -4,6 +4,7 @@
 import { expect } from "bun:test";
 import { createHash, generateKeyPairSync } from "node:crypto";
 import { API_ERRORS, type ErrorCode } from "@ai/contracts/common";
+import { COMPANY_AREA_ERRORS, type CompanyAreaErrorCode } from "@ai/contracts/company";
 import { ErrorResponseSchema } from "@ai/contracts/errors";
 import { createDb, type Db } from "@ai/db";
 import { cloneMigratedTestDb, migrateAdminTest } from "@ai/db/test-db";
@@ -172,6 +173,19 @@ export function expectErr(res: Res, code: ErrorCode): void {
   const body = ErrorResponseSchema.parse(res.json);
   expect(body.error.code).toBe(code);
   expect(res.headers.get("x-request-id")).toBeTruthy();
+}
+
+/** CR-196 · mã lỗi khu vực CÔNG TY (ROLE_DERIVED 422, LAST_PERM_ADMIN 409…). */
+export function expectCompanyErr(res: Res, code: CompanyAreaErrorCode): void {
+  expect([res.status, res.json?.error?.code]).toEqual([COMPANY_AREA_ERRORS[code], code]);
+}
+
+/** CR-196 · id nhóm quyền mặc định của công ty theo key («manager» = Quản lý, «staff» = Nhân viên). */
+export async function companyRoleId(owner: Sql, tenantId: string, key: string): Promise<string> {
+  const [r] =
+    await owner`select id from admin.company_roles where tenant_id = ${tenantId} and key = ${key}`;
+  if (!r) throw new Error(`fixture: thiếu nhóm quyền ${key} của tenant ${tenantId}`);
+  return r.id as string;
 }
 
 export type Session = {

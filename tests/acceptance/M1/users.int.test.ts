@@ -9,8 +9,10 @@ import {
 } from "@ai/contracts/users";
 import { versionConflictDetailsSchema } from "@ai/contracts/version-conflict";
 import {
+  companyRoleId,
   createEnv,
   type Env,
+  expectCompanyErr,
   expectErr,
   PW,
   TEMP_PW,
@@ -252,48 +254,61 @@ describe("ADM-FR-04 · xem và sửa user", () => {
     expectErr(await patch(binh, USER_ID.an, { version: 1, username: "moi" }), "VALIDATION_ERROR");
   });
 
-  it("ADM-FR-04 · M1-R16 · email:null: member ok; tenant_admin → 400 EMAIL_REQUIRED; member→tenant_admin cần email", async () => {
+  // CR-196 plan §1.6: member→tenant_admin không còn qua PATCH role (422 ROLE_DERIVED, không lưu cả email gửi kèm).
+  it("ADM-FR-04 · M1-R16 · email:null: member ok; tenant_admin → 400 EMAIL_REQUIRED; PATCH role → 422 ROLE_DERIVED, không đổi gì", async () => {
     const lan = await getUser(binh, USER_ID.lan);
     expect((await patch(binh, USER_ID.lan, { version: lan.version, email: null })).status).toBe(
       200,
     );
     expectErr(await patch(binh, USER_ID.chi, { version: 1, email: null }), "EMAIL_REQUIRED");
-    expectErr(
+    expectCompanyErr(
       await patch(binh, USER_ID.an, { version: 1, role: "tenant_admin" }),
-      "EMAIL_REQUIRED",
+      "ROLE_DERIVED",
     );
-    const ok = await patch(binh, USER_ID.an, {
-      version: 1,
-      role: "tenant_admin",
-      email: "an@acme.test",
-    });
-    expect(ok.status).toBe(200);
-    expect(UserSchema.parse(ok.json).role).toBe("tenant_admin");
+    expectCompanyErr(
+      await patch(binh, USER_ID.an, { version: 1, role: "tenant_admin", email: "an@acme.test" }),
+      "ROLE_DERIVED",
+    );
+    const an = await getUser(binh, USER_ID.an);
+    expect([an.role, an.email, an.version]).toEqual(["member", null, 1]);
   });
 
   it("ADM-FR-04 · M1-R16 · đổi sang email đã dùng trong tenant → 409 EMAIL_TAKEN", async () => {
     expectErr(await patch(binh, USER_ID.an, { version: 1, email: "LAN@acme.test" }), "EMAIL_TAKEN");
   });
 
-  it("ADM-BR-08 · M1-R11 · binh tự đổi role → 403 SELF_ACTION_FORBIDDEN; binh hạ chi → 200 (acme còn binh)", async () => {
-    expectErr(
+  // CR-196: hạ quyền = chuyển nhóm quyền (PUT /admin/company/members/:id/role); PATCH role ⇒ 422 ROLE_DERIVED.
+  it("ADM-BR-08 · M1-R11 · binh tự đổi role → 422 ROLE_DERIVED; binh chuyển chi sang «Nhân viên» → 200, chi thành member (acme còn binh)", async () => {
+    expectCompanyErr(
       await patch(binh, USER_ID.binh, { version: 1, role: "member" }),
-      "SELF_ACTION_FORBIDDEN",
+      "ROLE_DERIVED",
     );
-    const res = await patch(binh, USER_ID.chi, { version: 1, role: "member" });
+    expectCompanyErr(
+      await patch(binh, USER_ID.chi, { version: 1, role: "member" }),
+      "ROLE_DERIVED",
+    );
+    const staff = await companyRoleId(env.owner, TENANT_ID.acme, "staff");
+    const res = await env.call("PUT", `/admin/company/members/${USER_ID.chi}/role`, {
+      token: binh,
+      body: { role_id: staff },
+    });
     expect(res.status).toBe(200);
-    expect(UserSchema.parse(res.json).role).toBe("member");
+    expect((await getUser(binh, USER_ID.binh)).role).toBe("tenant_admin");
+    const [c] = await env.owner`select role from admin.users where id = ${USER_ID.chi}`;
+    expect(c?.role).toBe("member");
   });
 
-  it("ADM-BR-05 · M1-R12 · admin đổi role admin2 → 400 ROLE_NOT_ALLOWED; admin đặt an thành platform_admin → 400 ROLE_NOT_ALLOWED", async () => {
+  it("ADM-BR-05 · M1-R12 · admin đổi role admin2 → 400 ROLE_NOT_ALLOWED; admin đặt an thành platform_admin → 422 ROLE_DERIVED", async () => {
     expectErr(
       await patch(admin, USER_ID.admin2, { version: 1, role: "member" }),
       "ROLE_NOT_ALLOWED",
     );
-    expectErr(
+    // CR-196 plan §1.6: an là người nội bộ ⇒ mọi role gửi lên = 422 ROLE_DERIVED (vẫn không thành platform_admin).
+    expectCompanyErr(
       await patch(admin, USER_ID.an, { version: 1, role: "platform_admin" }),
-      "ROLE_NOT_ALLOWED",
+      "ROLE_DERIVED",
     );
+    expect((await getUser(admin, USER_ID.an)).role).toBe("member");
   });
 
   it("ADM-FR-04 · spec §3 · đăng nhập/failed_logins không làm version đổi", async () => {
