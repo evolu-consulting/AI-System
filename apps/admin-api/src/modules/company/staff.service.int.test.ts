@@ -1,0 +1,194 @@
+// CR-196 A9 · BR-NV-1..7, BR-CD-5, §5.12/5.13: API nhân viên qua HTTP (requireArea thật) trên công ty A của roles.int-fixture.
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { createDb } from "@ai/db";
+import { cloneMigratedTestDb, migrateFullTest } from "@ai/db/test-db";
+import postgres from "postgres";
+import { updateUser } from "../users/users.service";
+import { type Client, makeClient, platformCall, seedRoles, U } from "./roles.int-fixture";
+
+const OWNER = process.env.TEST_DATABASE_URL;
+const API = process.env.TEST_ADMIN_API_DATABASE_URL;
+if (!OWNER || !API) throw new Error("TEST_DATABASE_URL/TEST_ADMIN_API_DATABASE_URL chưa đặt");
+
+const { A, M1, M2, S1, S2, V1, GONE, EXT } = U;
+const HR = "01900000-0000-7000-8000-00000000a7f1";
+const NOROLE = "01900000-0000-7000-8000-00000000a7f2";
+const owner = postgres(OWNER, { max: 1, onnotice: () => {} });
+const db = createDb(API, { max: 4 });
+let rid: Record<string, string> = {};
+let pt = "";
+let client: Client;
+let dept = "";
+let titleId = "";
+
+beforeAll(async () => {
+  await cloneMigratedTestDb(OWNER, { key: "full", migrate: migrateFullTest });
+  ({ rid, pt } = await seedRoles(owner, db));
+  client = await makeClient(db, pt);
+  await owner`update admin.users set must_change_password = false, last_login_at = now() where id in (${M1}, ${S1}, ${V1})`;
+  await owner`update admin.users set email = 'm1@a.test' where id = ${M1}`;
+  await owner`insert into admin.company_roles (tenant_id, key, name, staff_level, perm_level, contracts_level)
+    values (${A}, 'hr', '{"vi":"Nhân sự"}'::jsonb, 'admin', 'none', 'none')`;
+  const hr = (
+    await owner`select id from admin.company_roles where tenant_id = ${A} and key = 'hr'`
+  )[0]?.id;
+  await owner`insert into admin.users (id, tenant_id, username, password_hash, display_name, role, company_role_id)
+    values (${HR}, ${A}, 'hr1', 'h', 'HR', 'member', ${hr}), (${NOROLE}, ${A}, 'norole', 'h', 'No', 'member', null)`;
+  const g = (
+    await owner`insert into admin.groups (tenant_id, key, name) values (${A}, 'kt', '{"vi":"Kế toán"}') returning id`
+  )[0];
+  dept = g?.id;
+  await owner`insert into admin.departments (tenant_id, group_id, head_user_id) values (${A}, ${dept}, ${M1})`;
+  titleId = (await client.call(M1, "POST", "/titles", { name: "Kế toán trưởng" })).json.id;
+});
+afterAll(async () => {
+  await db.close();
+  await owner.end();
+});
+
+const call = (who: string, method: string, path: string, body?: unknown) =>
+  client.call(who, method, path, body);
+const newStaff = (o: Record<string, unknown> = {}) => ({
+  display_name: "Phạm Thu Trang",
+  username: "trang.pham",
+  email: "trang@a.test",
+  role_id: rid.staff,
+  department_id: dept,
+  manager_id: M1,
+  titles: { primary: titleId, extras: [] },
+  ...o,
+});
+const cgroups = async (u: string) =>
+  (
+    await owner`select g.key from admin.group_members gm join admin.groups g on g.id = gm.group_id
+      join admin.app_roles ar on ar.tenant_id = g.tenant_id and ar.group_id = g.id and ar.pack = 'contracts'
+      where gm.user_id = ${u} order by g.key`
+  ).map((r) => r.key as string);
+// biome-ignore lint/suspicious/noExplicitAny: thân JSON của test
+const rowOf = async (who: string, u: string): Promise<any> =>
+  (await call(who, "GET", "/staff?limit=200")).json.items.find(
+    (x: { user_id: string }) => x.user_id === u,
+  );
+
+describe("CR-196 A9 · danh sách + quyền", () => {
+  test("Nhân viên Xem thấy danh sách nhưng không có email; Quản trị thấy email; trạng thái Đang làm/Chưa đăng nhập/Đã nghỉ", async () => {
+    const v = await call(S1, "GET", "/staff?limit=200");
+    expect(v.status).toBe(200);
+    expect(v.json.items.every((x: { email: unknown }) => x.email === null)).toBe(true);
+    expect((await rowOf(M1, M1)).email).toBe("m1@a.test");
+    expect((await rowOf(M1, M1)).status).toBe("active");
+    expect((await rowOf(M1, M2)).status).toBe("locked");
+    expect((await rowOf(M1, GONE)).status).toBe("left");
+    expect(v.json.counts.left).toBeGreaterThanOrEqual(1);
+    const left = await call(M1, "GET", "/staff?status=left");
+    expect(left.json.items.map((x: { user_id: string }) => x.user_id)).toEqual([GONE]);
+    expect(left.json.total).toBe(1);
+  });
+  test("người không có Nhân viên: Quản trị ⇒ 403 khi ghi; người không có nhóm quyền hoặc đối tác ⇒ 403 cả đọc", async () => {
+    expect((await call(S1, "POST", "/staff", newStaff())).status).toBe(403);
+    expect((await call(V1, "POST", `/staff/${S2}/reset-password`)).status).toBe(403);
+    expect((await call(S1, "PATCH", `/staff/${S2}`, { manager_id: null })).status).toBe(403);
+    expect((await call(NOROLE, "GET", "/staff")).status).toBe(403);
+    expect((await call(EXT, "GET", "/staff")).status).toBe(403);
+  });
+  test("gợi ý tên đăng nhập: không dấu, tên + họ; trùng thì thêm số", async () => {
+    const q = `/staff/suggest-username?name=${encodeURIComponent("Phạm Thu Trang")}`;
+    expect((await call(M1, "GET", q)).json.username).toBe("trang.pham");
+    await owner`insert into admin.users (tenant_id, username, password_hash, display_name, role)
+      values (${A}, 'trang.pham', 'h', 'x', 'member'), (${A}, 'trang.pham2', 'h', 'y', 'member')`;
+    expect((await call(M1, "GET", q)).json.username).toBe("trang.pham3");
+    await owner`delete from admin.users where tenant_id = ${A} and username like 'trang.pham%'`;
+  });
+});
+
+describe("CR-196 A9 · tạo, trùng, mở lại", () => {
+  test("tạo: phòng + chức danh + quản lý + nhóm + group Hợp đồng; trùng ⇒ 409; trùng người đã nghỉ ⇒ STAFF_LEFT_EXISTS", async () => {
+    const r = await call(M1, "POST", "/staff", newStaff());
+    expect(r.status).toBe(201);
+    expect(r.json.temp_password.length).toBeGreaterThanOrEqual(8);
+    const row = await rowOf(M1, r.json.user_id);
+    expect(row.department.name).toBe("Kế toán");
+    expect(row.title_primary.name).toBe("Kế toán trưởng");
+    expect(row.manager.user_id).toBe(M1);
+    expect(row.role.id).toBe(rid.staff);
+    expect(row.status).toBe("locked");
+    expect((await cgroups(r.json.user_id)).length).toBe(1);
+    const dupU = await call(M1, "POST", "/staff", newStaff({ email: "other@a.test" }));
+    expect(dupU.json.error.code).toBe("USERNAME_TAKEN");
+    const dupE = await call(M1, "POST", "/staff", newStaff({ username: "khac.ten" }));
+    expect(dupE.json.error.code).toBe("EMAIL_TAKEN");
+    const l = await call(M1, "POST", "/staff", newStaff({ username: "gone", email: null }));
+    expect(l.status).toBe(409);
+    expect(l.json.error.code).toBe("STAFF_LEFT_EXISTS");
+    expect(l.json.error.details.user_id).toBe(GONE);
+  });
+  test("N2: người khác người tạo (M2) cấp lại mật khẩu tạm cho người M1 vừa tạo; người đã nghỉ ⇒ 422", async () => {
+    const id = (await owner`select id from admin.users where username = 'trang.pham'`)[0]?.id;
+    const before = (await owner`select password_hash h from admin.users where id = ${id}`)[0]?.h;
+    const r = await call(M2, "POST", `/staff/${id}/reset-password`);
+    expect(r.status).toBe(200);
+    expect(r.json.temp_password.length).toBeGreaterThanOrEqual(8);
+    const after = (await owner`select password_hash h from admin.users where id = ${id}`)[0]?.h;
+    expect(after).not.toBe(before);
+    expect((await call(M2, "POST", `/staff/${GONE}/reset-password`)).status).toBe(422);
+  });
+  test("mở lại: Nhân viên đang làm, nhóm «Nhân viên», mật khẩu tạm mới, group Hợp đồng trở lại; người đang làm ⇒ 422", async () => {
+    await owner`delete from admin.group_members where user_id = ${GONE}`;
+    const r = await call(M2, "POST", `/staff/${GONE}/reopen`);
+    expect(r.status).toBe(200);
+    expect(r.json.reopened).toBe(true);
+    const u = (
+      await owner`select active, company_role_id r, must_change_password m from admin.users where id = ${GONE}`
+    )[0];
+    expect(u).toMatchObject({ active: true, r: rid.staff, m: true });
+    expect((await cgroups(GONE)).length).toBe(1);
+    expect((await call(M2, "POST", `/staff/${GONE}/reopen`)).status).toBe(422);
+  });
+});
+
+describe("CR-196 A9 · nhóm quyền theo chức danh, Evolu, PATCH, ROLE_DERIVED", () => {
+  test("người không có Phân quyền: Quản trị không chọn được nhóm: lấy nhóm gợi ý của chức danh, không có thì «Nhân viên»", async () => {
+    const t2 = (
+      await call(M1, "POST", "/titles", { name: "Kiểm toán", suggested_role_id: rid.viewer })
+    ).json.id;
+    const base = { email: null, role_id: rid.manager };
+    const a = await call(
+      HR,
+      "POST",
+      "/staff",
+      newStaff({ ...base, username: "hr.a", titles: { primary: t2, extras: [] } }),
+    );
+    expect((await rowOf(M1, a.json.user_id)).role.id).toBe(rid.viewer);
+    const b = await call(
+      HR,
+      "POST",
+      "/staff",
+      newStaff({ ...base, username: "hr.b", titles: undefined }),
+    );
+    expect((await rowOf(M1, b.json.user_id)).role.id).toBe(rid.staff);
+  });
+  test("người Evolu ghi mà không có lý do ⇒ 422 REASON_REQUIRED; có lý do ⇒ tạo được", async () => {
+    const body = newStaff({ username: "evolu.a", email: null, manager_id: undefined });
+    const path = `/staff?tenant_id=${A}`;
+    const no = await client.asEvolu({ method: "POST", path, body });
+    expect(no.status).toBe(422);
+    expect(no.json.error.code).toBe("REASON_REQUIRED");
+    const ok = await client.asEvolu({ method: "POST", path, body, reason: "Hỗ trợ khách" });
+    expect(ok.status).toBe(201);
+  });
+  test("PATCH phòng ban + quản lý; phòng lạ ⇒ 404; người đang là trưởng phòng khác không bị chuyển", async () => {
+    const ok = await call(M1, "PATCH", `/staff/${S2}`, { department_id: dept, manager_id: M1 });
+    expect(ok.status).toBe(200);
+    const row = await rowOf(M1, S2);
+    expect(row.department.group_id).toBe(dept);
+    expect(row.manager.user_id).toBe(M1);
+    expect((await call(M1, "PATCH", `/staff/${S2}`, { department_id: M1 })).status).toBe(404);
+    expect((await call(M1, "PATCH", `/staff/${M1}`, { department_id: null })).status).toBe(422);
+  });
+  test("PATCH role người nội bộ ⇒ 422 ROLE_DERIVED", async () => {
+    const v = (await owner`select version from admin.users where id = ${S1}`)[0]?.version;
+    await expect(
+      updateUser(platformCall(db, pt), S1, { version: v, role: "tenant_admin" }),
+    ).rejects.toMatchObject({ code: "ROLE_DERIVED" });
+  });
+});

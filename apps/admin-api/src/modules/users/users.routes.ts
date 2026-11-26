@@ -1,12 +1,13 @@
 // ADM-FR-04, ADM-FR-05, ADM-FR-63, ADM-BR-05, ADM-BR-09 · /admin/users* (spec M1 §3).
-// platform_admin + tenant_admin; member → 403 trước khi tra thực thể hay parse body.
+// CR-196 A9: gác theo khu vực Nhân viên (đọc ≥ Xem, ghi/xoá = Quản trị); platform_admin qua. Không đủ mức → 403 trước khi tra thực thể hay parse body.
 import {
   UserCreateRequestSchema,
   UserListQuerySchema,
   UserUpdateRequestSchema,
 } from "@ai/contracts/users";
-import { type Context, Hono } from "hono";
-import { type AppVars, type AuthDeps, requireAuth, requireRole } from "../../lib/auth-middleware";
+import { type Context, Hono, type MiddlewareHandler } from "hono";
+import { requireArea } from "../../lib/area-guard";
+import { type AppVars, type AuthDeps, requireAuth } from "../../lib/auth-middleware";
 import { parseIdParam, parseJson, parseQuery } from "../../lib/http";
 import type { TestHooks } from "../../lib/test-hooks";
 import {
@@ -31,7 +32,9 @@ export function usersRoutes(d: AuthDeps & { hooks?: TestHooks }): Hono<AppVars> 
     actor: c.get("actor"),
     scope: c.get("scope"),
   });
-  r.use("*", requireAuth(d), requireRole("platform_admin", "tenant_admin"));
+  const view = requireArea(d, "staff", "view") as unknown as MiddlewareHandler<AppVars>;
+  const admin = requireArea(d, "staff", "admin") as unknown as MiddlewareHandler<AppVars>;
+  r.use("*", requireAuth(d), (c, next) => (c.req.method === "GET" ? view : admin)(c, next));
 
   r.get("/", async (c) => c.json(await listUsers(call(c), parseQuery(c, UserListQuerySchema))));
   r.post("/", async (c) => {

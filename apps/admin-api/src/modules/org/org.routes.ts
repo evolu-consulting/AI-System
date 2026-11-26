@@ -1,4 +1,4 @@
-// M1D-FR-02 · M1D-FR-03 · `/admin/org*`: cơ cấu tổ chức (quản lý + phòng ban + sửa cơ cấu CR-189). platform_admin + tenant_admin; member → 403
+// M1D-FR-02 · M1D-FR-03 · `/admin/org*`: cơ cấu tổ chức (quản lý + phòng ban + sửa cơ cấu CR-189). CR-196 A9: gác khu vực Nhân viên (đọc ≥ Xem, ghi = Quản trị), platform_admin qua; không đủ → 403
 // trước khi tra thực thể hay parse body (như `/admin/groups`).
 import {
   DepartmentSetRequestSchema,
@@ -10,8 +10,9 @@ import {
   OrgMembersQuerySchema,
   OrgQuerySchema,
 } from "@ai/contracts/org";
-import { type Context, Hono } from "hono";
-import { type AppVars, type AuthDeps, requireAuth, requireRole } from "../../lib/auth-middleware";
+import { type Context, Hono, type MiddlewareHandler } from "hono";
+import { requireArea } from "../../lib/area-guard";
+import { type AppVars, type AuthDeps, requireAuth } from "../../lib/auth-middleware";
 import { parseIdParam, parseJson, parseQuery } from "../../lib/http";
 import type { TestHooks } from "../../lib/test-hooks";
 import {
@@ -65,7 +66,9 @@ export function orgRoutes(d: OrgDeps): Hono<AppVars> {
     scope: c.get("scope"),
   });
   const tenant = (c: Context<AppVars>) => parseQuery(c, OrgQuerySchema).tenant_id;
-  r.use("*", requireAuth(d), requireRole("platform_admin", "tenant_admin"));
+  const view = requireArea(d, "staff", "view") as unknown as MiddlewareHandler<AppVars>;
+  const admin = requireArea(d, "staff", "admin") as unknown as MiddlewareHandler<AppVars>;
+  r.use("*", requireAuth(d), (c, next) => (c.req.method === "GET" ? view : admin)(c, next));
 
   r.get("/", async (c) => c.json(await getOrg(call(c), tenant(c))));
   r.get("/members", async (c) => {

@@ -9,8 +9,7 @@ import {
   seedCompanyRoles,
 } from "../company/public";
 import { membersAudit } from "../groups/groups.service";
-import type * as repo from "./users.repo";
-import type { UserRow } from "./users.repo";
+import { PLATFORM_TENANT_KEY } from "../tenants/tenants.rules";
 import { isEmailRequired } from "./users.rules";
 
 /**
@@ -63,13 +62,6 @@ export async function joinContractsGroup(
   if (added.length > 0) ch.changed({ entity: "group", tenantId: a.tenantId });
 }
 
-/** CR-196: PATCH `role` kiểu cũ trên người nội bộ có nhóm ⇒ đổi nhóm Quản lý/Nhân viên (A9 sẽ thay bằng ROLE_DERIVED). */
-export async function followLegacyRole(tx: Tx, u: UserRow, set: repo.UserSet): Promise<void> {
-  if (u.kind !== "internal" || !set.role) return;
-  const id = await companyRoleIdByKey(
-    tx,
-    u.tenantId,
-    set.role === "tenant_admin" ? "manager" : "staff",
-  );
-  if (id) set.companyRoleId = id;
-}
+/** CR-196 A9: `role` của người nội bộ công ty do nhóm quyền suy ra ⇒ PATCH role bị 422 ROLE_DERIVED (đổi qua `/admin/company/members/:id/role`). */
+export const roleIsDerived = (u: { kind: string; tenantKey: string }): boolean =>
+  u.kind === "internal" && u.tenantKey !== PLATFORM_TENANT_KEY;

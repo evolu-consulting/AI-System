@@ -21,7 +21,7 @@ import {
 } from "@ai/db";
 import { auditOf, recordAudit } from "../../lib/audit/audit.write";
 import { type ConfigSink, configWrite } from "../../lib/config/config-write";
-import { appError, extOrgError } from "../../lib/errors";
+import { appError, companyError, extOrgError } from "../../lib/errors";
 import { afterLock, type TestHooks } from "../../lib/test-hooks";
 import { generateTempPassword } from "../auth/auth.rules";
 import { revokeUserSessions } from "../auth/auth.service";
@@ -31,7 +31,7 @@ import { canResetTotpFor } from "../auth/totp/totp.rules";
 import { adminResetTotp } from "../auth/totp/totp.service";
 import { assertAreaAdmins, companyRoleIdByKey, seedCompanyRoles } from "../company/public";
 import { PLATFORM_TENANT_KEY } from "../tenants/tenants.rules";
-import { companyRoleFor, followLegacyRole, joinContractsGroup } from "./users.company-role";
+import { companyRoleFor, joinContractsGroup, roleIsDerived } from "./users.company-role";
 import { mapUserConflict, toUser, userAudit } from "./users.dto";
 import type { UserRow } from "./users.repo";
 import * as repo from "./users.repo";
@@ -248,6 +248,7 @@ function diffUser(u: UserRow, input: UserUpdateRequest): repo.UserSet {
 }
 
 function checkUpdate(c: Call, u: UserRow, set: repo.UserSet): void {
+  if (set.role && roleIsDerived(u)) throw companyError("ROLE_DERIVED");
   if (set.role && !externalRoleAllowed(u.kind, set.role)) {
     throw extOrgError("EXTERNAL_USER_NOT_ALLOWED");
   }
@@ -273,7 +274,6 @@ export function updateUser(c: Call, id: string, input: UserUpdateRequest): Promi
     checkUpdate(c, u, set);
     if (Object.keys(set).length === 0) return toUser(u);
     if (set.role) await guardLastAdmin(tx, u, { role: set.role });
-    if (set.role) await followLegacyRole(tx, u, set);
     const by = { by: c.actor.userId };
     await tx.transaction((sp) => repo.updateUser(sp, u, set, by)).catch(mapUserConflict);
     if (set.companyRoleId) await assertAreaAdmins(tx, u.tenantId); // CR-196: còn ≥1 Quản trị Phân quyền/Nhân viên

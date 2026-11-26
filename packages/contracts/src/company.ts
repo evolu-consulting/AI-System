@@ -215,6 +215,22 @@ export const StaffCreateResponseSchema = z.strictObject({
 });
 export type StaffCreateResponse = z.infer<typeof StaffCreateResponseSchema>;
 
+/** `PATCH /admin/company/staff/:id` (A9) — đổi phòng ban (null = ra khỏi phòng) và/hoặc cấp quản lý (null = bỏ). */
+export const StaffUpdateSchema = z
+  .strictObject({
+    department_id: Uuid.nullable().optional(),
+    manager_id: Uuid.nullable().optional(),
+  })
+  .refine((v) => v.department_id !== undefined || v.manager_id !== undefined, {
+    message: "empty_patch",
+  });
+export type StaffUpdate = z.infer<typeof StaffUpdateSchema>;
+export const StaffUpdateResponseSchema = z.strictObject({ user_id: Uuid });
+
+/** `POST /admin/company/staff/:id/reset-password` — mật khẩu tạm mới, hiện một lần (BR-NV-3). */
+export const StaffResetResponseSchema = z.strictObject({ temp_password: z.string().min(8) });
+export type StaffResetResponse = z.infer<typeof StaffResetResponseSchema>;
+
 /** `GET /admin/company/staff/suggest-username?name=` (BR-NV-5): gợi ý không dấu, trùng thì thêm số. */
 export const UsernameSuggestQuerySchema = z.strictObject({
   name: z.string().trim().min(1).max(STAFF_NAME_MAX),

@@ -2,6 +2,7 @@
 import { Hono } from "hono";
 import { type AppVars, type AuthDeps, requireAuth } from "../../lib/auth-middleware";
 import { memberRoleRoutes, rolesRoutes } from "./roles.routes";
+import { staffRoutes } from "./staff.routes";
 import { memberTitlesRoutes, titlesRoutes } from "./titles.routes";
 
 export function companyRoutes(d: AuthDeps): Hono<AppVars> {
@@ -11,6 +12,6 @@ export function companyRoutes(d: AuthDeps): Hono<AppVars> {
   r.route("/titles", titlesRoutes(d));
   r.route("/members", memberTitlesRoutes(d));
   r.route("/members", memberRoleRoutes(d));
-  r.route("/staff", new Hono<AppVars>());
+  r.route("/staff", staffRoutes(d));
   return r;
 }

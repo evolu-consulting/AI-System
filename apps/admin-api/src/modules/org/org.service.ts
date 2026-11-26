@@ -11,7 +11,7 @@ import {
   type OrgMembersResponse,
   type OrgResponse,
 } from "@ai/contracts/org";
-import { type Tx, withScope } from "@ai/db";
+import { type ConfigSink, type Tx, withScope } from "@ai/db";
 import { sql } from "drizzle-orm";
 import { auditOf } from "../../lib/audit/audit.write";
 import { configWrite } from "../../lib/config/config-write";
@@ -83,57 +83,69 @@ export function setManager(
   input: ManagerSetRequest,
 ): Promise<{ user_id: string; manager_id: string | null }> {
   const t = tenantOf(c, q, "write");
-  return configWrite(c, "group.save", async (tx, ch) => {
-    // M1c (review A-10): quản lý cũ đọc cùng tx (khoá hàng user) ⇒ audit có `summary.before`.
-    const u = (await tx.execute(sql`select u.username, m.manager_id from admin.users u
+  return configWrite(c, "group.save", (tx, ch) =>
+    setManagerIn(tx, ch, { t, actorId: c.actor.userId }, userId, input),
+  );
+}
+
+/** Phần ghi của `setManager` trong tx của người gọi (A9: tạo/sửa nhân viên dùng chung, một nguồn luật quản lý). */
+export async function setManagerIn(
+  tx: Tx,
+  ch: ConfigSink,
+  w: { t: string; actorId: string },
+  userId: string,
+  input: ManagerSetRequest,
+): Promise<{ user_id: string; manager_id: string | null }> {
+  const t = w.t;
+  // M1c (review A-10): quản lý cũ đọc cùng tx (khoá hàng user) ⇒ audit có `summary.before`.
+  const u = (await tx.execute(sql`select u.username, m.manager_id from admin.users u
       left join admin.user_managers m on m.user_id = u.id and m.tenant_id = u.tenant_id
       where u.id = ${userId}::uuid and u.tenant_id = ${t}::uuid for no key update of u`)) as unknown as {
-      username: string;
-      manager_id: string | null;
-    }[];
-    if (!u[0]) throw appError("NOT_FOUND");
-    if (input.manager_id === null) {
-      await tx.execute(
-        sql`delete from admin.user_managers where user_id = ${userId}::uuid and tenant_id = ${t}::uuid`,
-      );
-    } else {
-      await tx
-        .transaction((sp) =>
-          sp.execute(sql`insert into admin.user_managers (tenant_id, user_id, manager_id, updated_by)
-            values (${t}::uuid, ${userId}::uuid, ${input.manager_id}::uuid, ${c.actor.userId}::uuid)
+    username: string;
+    manager_id: string | null;
+  }[];
+  if (!u[0]) throw appError("NOT_FOUND");
+  if (input.manager_id === null) {
+    await tx.execute(
+      sql`delete from admin.user_managers where user_id = ${userId}::uuid and tenant_id = ${t}::uuid`,
+    );
+  } else {
+    await tx
+      .transaction((sp) =>
+        sp.execute(sql`insert into admin.user_managers (tenant_id, user_id, manager_id, updated_by)
+            values (${t}::uuid, ${userId}::uuid, ${input.manager_id}::uuid, ${w.actorId}::uuid)
             on conflict (user_id) do update set manager_id = excluded.manager_id, updated_at = now(),
               updated_by = excluded.updated_by`),
-        )
-        .catch((err) => {
-          if (foreignKeyViolation(err) === "user_managers_manager_fk") throw appError("NOT_FOUND");
-          const ck = checkViolation(err);
-          // CR-102a · com-c2 (TB-1): trigger 0029 — đối tác không quản lý/được quản lý.
-          if (ck === "user_managers_internal_ck") throw extOrgError("EXTERNAL_USER_NOT_ALLOWED");
-          if (ck === "user_managers_cycle_ck" || ck === "user_managers_self_ck")
-            throw appError("VALIDATION_ERROR", { reason: "manager_cycle" });
-          throw err;
-        });
-      // CR-189 BR-189-5: gán MỚI chỉ cho trưởng phòng (kiểm sau các ràng buộc khác; throw ⇒ cả tx lùi, bản ghi cũ giữ nguyên).
-      // Gán lại đúng người đang là quản lý = không đổi ⇒ không kiểm (dữ liệu cũ giữ).
-      if (u[0].manager_id !== input.manager_id) {
-        const head = (await tx.execute(sql`select 1 from admin.departments
+      )
+      .catch((err) => {
+        if (foreignKeyViolation(err) === "user_managers_manager_fk") throw appError("NOT_FOUND");
+        const ck = checkViolation(err);
+        // CR-102a · com-c2 (TB-1): trigger 0029 — đối tác không quản lý/được quản lý.
+        if (ck === "user_managers_internal_ck") throw extOrgError("EXTERNAL_USER_NOT_ALLOWED");
+        if (ck === "user_managers_cycle_ck" || ck === "user_managers_self_ck")
+          throw appError("VALIDATION_ERROR", { reason: "manager_cycle" });
+        throw err;
+      });
+    // CR-189 BR-189-5: gán MỚI chỉ cho trưởng phòng (kiểm sau các ràng buộc khác; throw ⇒ cả tx lùi, bản ghi cũ giữ nguyên).
+    // Gán lại đúng người đang là quản lý = không đổi ⇒ không kiểm (dữ liệu cũ giữ).
+    if (u[0].manager_id !== input.manager_id) {
+      const head = (await tx.execute(sql`select 1 from admin.departments
           where tenant_id = ${t}::uuid and head_user_id = ${input.manager_id}::uuid limit 1 for share`)) as unknown as unknown[];
-        if (head.length === 0) throw appError("VALIDATION_ERROR", { reason: "manager_not_head" });
-      }
+      if (head.length === 0) throw appError("VALIDATION_ERROR", { reason: "manager_not_head" });
     }
-    ch.changed({ entity: "user", tenantId: t });
-    ch.audit(
-      auditOf("update", "user", {
-        entityId: userId,
-        entityName: u[0].username,
-        tenantId: t,
-        before: null,
-        after: null,
-        summary: { manager_id: input.manager_id, before: { manager_id: u[0].manager_id } },
-      }),
-    );
-    return { user_id: userId, manager_id: input.manager_id };
-  });
+  }
+  ch.changed({ entity: "user", tenantId: t });
+  ch.audit(
+    auditOf("update", "user", {
+      entityId: userId,
+      entityName: u[0].username,
+      tenantId: t,
+      before: null,
+      after: null,
+      summary: { manager_id: input.manager_id, before: { manager_id: u[0].manager_id } },
+    }),
+  );
+  return { user_id: userId, manager_id: input.manager_id };
 }
 
 const ORG_DEPTH_MAX = 32;

@@ -1,0 +1,45 @@
+// CR-196 A9 · luật thuần của Nhân viên: gợi ý tên đăng nhập (BR-NV-5), ai thấy email (§5.13), chọn nhóm quyền khi tạo (BR-CD-5).
+import type { StaffLevel } from "@ai/contracts/company";
+
+const USERNAME_MAX = 32;
+const NUMBER_MAX = 1000;
+
+/** «Phạm Thu Trang» → `trang.pham` (tên + họ, không dấu); một từ → từ đó. Chỉ `[a-z0-9]`; rỗng → `user`. */
+export function baseUsername(name: string): string {
+  const words = name
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/đ/gi, "d")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length > 0);
+  const first = words[0];
+  const last = words[words.length - 1];
+  if (!first || !last) return "user";
+  const base = words.length === 1 ? first : `${last}.${first}`;
+  return base.slice(0, USERNAME_MAX - 4);
+}
+
+/** Base nếu còn trống (và ≥ 2 ký tự), không thì `base2`, `base3`… (BR-NV-5). */
+export function pickUsername(base: string, taken: ReadonlySet<string>): string {
+  if (base.length >= 2 && !taken.has(base)) return base;
+  for (let n = 2; n <= NUMBER_MAX; n++) if (!taken.has(`${base}${n}`)) return `${base}${n}`;
+  return `${base}${Date.now() % 100000}`;
+}
+
+/** Người Evolu hoặc Nhân viên: Quản trị mới thấy email (plan §5.13). */
+export const canSeeEmail = (a: { platform: boolean; staff: StaffLevel | undefined }): boolean =>
+  a.platform || a.staff === "admin";
+
+/**
+ * Nhóm quyền của người mới (BR-CD-5): người gọi có Phân quyền: Quản trị (hoặc Evolu) chọn tự do; người khác ⇒ nhóm gợi ý của
+ * chức danh chính, không có ⇒ «Nhân viên». `defaultId` = nhóm «Nhân viên».
+ */
+export function resolveCreateRole(a: {
+  canChoose: boolean;
+  requested: string;
+  titleSuggested: string | null;
+  defaultId: string;
+}): string {
+  return a.canChoose ? a.requested : (a.titleSuggested ?? a.defaultId);
+}
