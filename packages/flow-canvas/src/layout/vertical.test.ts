@@ -11,7 +11,13 @@ import {
 const L: CondLabels = {
   value: "Giá trị",
   deal: "Loại HĐ",
-  dealNames: { buy: "Mua", sell: "Bán", referral: "Giới thiệu" },
+  dealNames: {
+    buy: "Mua",
+    sell: "Bán",
+    referral: "Giới thiệu",
+    franchise: "Nhượng quyền",
+    cooperation: "Hợp tác",
+  },
   and: "và",
   or: "hoặc",
   number: (n) => String(n),

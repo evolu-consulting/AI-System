@@ -44,7 +44,7 @@ export function helpers(view: PackAccessView) {
 
 /** CR-178 · byte tệp cho xem trước: loại LUÔN `octet-stream` + `nosniff` + `sandbox` (server không tin kiểu tệp; web gắn kiểu đã lưu rồi chỉ ảnh raster/PDF mới hiển thị qua `blob:`). */
 export const bytesResponse = (bytes: Uint8Array): Response =>
-  new Response(bytes as unknown as BodyInit, {
+  new Response(bytes as unknown as Bun.BodyInit, {
     headers: {
       "content-type": "application/octet-stream",
       "content-length": String(bytes.byteLength),

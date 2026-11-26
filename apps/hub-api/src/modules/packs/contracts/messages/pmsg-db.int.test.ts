@@ -409,7 +409,7 @@ describe("CR-169 · danh sách cuộc (P9): lọc công ty, keyset, tên/chức 
     expect(rHa.last?.deleted).toBe(true);
     expect((await as(A, VY, (tx) => inbox(tx, B))).map((r) => r.id)).toEqual([vyHa]);
     expect((await as(A, VY, (tx) => inbox(tx, C))).map((r) => r.id)).toEqual([withC.id]);
-    expect(await as(A, VY, (tx) => inbox(tx, E))).toEqual([]);
+    expect((await as(A, VY, (tx) => inbox(tx, E))).length).toBe(0);
     const p1 = await as(A, VY, (tx) => inbox(tx, null, null, 1));
     expect(p1.map((r) => r.id)).toEqual([withC.id]);
     const p2 = await as(A, VY, (tx) =>

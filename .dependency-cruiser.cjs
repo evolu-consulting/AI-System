@@ -214,7 +214,7 @@ module.exports = withTestExempt({
         pathNot: [
           "(^|/)packages/test-kit/",
           "\\.(test|int\\.test|perf\\.int\\.test)\\.tsx?$",
-          "(^|/)tests?/",
+          "(^|/)tests?/|(^|/)modules/(packs/[^/]+|[^/]+)/testing/", // ADR-0037: testing/ chỉ cho test
         ],
       },
       to: { path: "(^|/)packages/test-kit/" },

@@ -93,7 +93,7 @@ export async function download(
   const { row, tenant } = found;
   const bytes = await store.get(tenant, row.file_id);
   if (!bytes) throw appError("NOT_FOUND");
-  return new Response(bytes as unknown as BodyInit, {
+  return new Response(bytes as unknown as Bun.BodyInit, {
     status: 200,
     headers: downloadHeaders({ name: row.name, mime: row.mime, size: bytes.length }),
   });

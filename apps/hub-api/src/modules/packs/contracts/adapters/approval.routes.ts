@@ -93,7 +93,7 @@ export function approvalRoutes(view: PackAccessView, d: ApprovalRoutesDeps): Hon
     const id = parseWith(z.uuid(), c.req.param("id"));
     const f = await d.recordPdf?.(who(c.get("user")), id);
     if (!f) throw appError("NOT_FOUND");
-    return new Response(f.bytes as unknown as BodyInit, {
+    return new Response(f.bytes as unknown as Bun.BodyInit, {
       headers: {
         "content-type": "application/pdf",
         "content-length": String(f.bytes.byteLength),
@@ -108,7 +108,7 @@ export function approvalRoutes(view: PackAccessView, d: ApprovalRoutesDeps): Hon
     const stampId = parseWith(z.uuid(), c.req.param("stampId"));
     const bytes = await d.stampFile?.(who(c.get("user")), id, stampId);
     if (!bytes) throw appError("NOT_FOUND");
-    return new Response(bytes as unknown as BodyInit, {
+    return new Response(bytes as unknown as Bun.BodyInit, {
       headers: {
         "content-type": "image/png",
         "content-length": String(bytes.byteLength),
@@ -128,7 +128,7 @@ export function approvalRoutes(view: PackAccessView, d: ApprovalRoutesDeps): Hon
       { name: f.name, mime: f.mime, size: f.bytes.byteLength },
       c.req.query("inline") === "1",
     );
-    return new Response(f.bytes as unknown as BodyInit, { headers: h });
+    return new Response(f.bytes as unknown as Bun.BodyInit, { headers: h });
   });
   r.post("/contracts/:id/approval", write, async (c) => {
     const id = parseWith(z.uuid(), c.req.param("id"));
