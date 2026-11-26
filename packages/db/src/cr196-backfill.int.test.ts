@@ -21,8 +21,16 @@ const G = {
   cust: id(2, 4),
   know: id(2, 5),
   gb: id(2, 6),
+  cm: id(2, 7),
 };
-const AR = { owner: id(3, 1), editor: id(3, 2), viewer: id(3, 3), cust: id(3, 4), know: id(3, 5) };
+const AR = {
+  cm: id(3, 6),
+  owner: id(3, 1),
+  editor: id(3, 2),
+  viewer: id(3, 3),
+  cust: id(3, 4),
+  know: id(3, 5),
+};
 const U = {
   ta: id(1, 1),
   ow: id(1, 2),
@@ -36,6 +44,8 @@ const U = {
   ext: id(1, 10),
   btad: id(1, 11),
   bmem: id(1, 12),
+  cmu: id(1, 13),
+  itad: id(1, 14),
 };
 const ORG = id(4, 1);
 
@@ -103,6 +113,7 @@ beforeAll(async () => {
   await grp(G.editor, A, "contracts-editor", "Đội biên tập của tôi", "Mine");
   await grp(G.viewer, A, "contracts-viewer", "Sổ Hợp Tác – Chỉ xem", "Contract Book – View only");
   await grp(G.cust, A, "ke-toan", "Kế toán", "Accounting");
+  await grp(G.cm, A, "qlhd", "Quản lý hợp đồng", "Mine");
   await grp(
     G.know,
     A,
@@ -154,6 +165,7 @@ beforeAll(async () => {
     true,
   );
   await ar(AR.cust, "contracts", "ke-toan", "Kế toán", "Accounting", "write", G.cust, false);
+  await ar(AR.cm, "contracts", "qlhd", "Quản lý hợp đồng", "Mine", "read", G.cm, false);
   await ar(
     AR.know,
     "knowledge",
@@ -171,6 +183,7 @@ beforeAll(async () => {
       ('contracts-read', ${G.editor}::uuid), ('contracts-write', ${G.editor}::uuid),
       ('contracts-read', ${G.viewer}::uuid),
       ('contracts-read', ${G.cust}::uuid), ('contracts-write', ${G.cust}::uuid),
+      ('contracts-read', ${G.cm}::uuid),
       ('knowledge-read', ${G.know}::uuid)) as x(k, g) on x.k = f.key`;
   const mem = (uid: string, t: string, name: string, role: string) =>
     owner`insert into admin.users (id, tenant_id, username, password_hash, display_name, role) values (${uid}, ${t}, ${name}, 'x', ${name}, ${role})`;
@@ -181,6 +194,8 @@ beforeAll(async () => {
   await owner`insert into admin.users (id, tenant_id, username, password_hash, display_name, role, kind, external_org_id)
     values (${U.ext}, ${A}, 'ext', 'x', 'ext', 'member', 'external', ${ORG})`;
   await mem(U.btad, B, "btad", "tenant_admin");
+  await mem(U.cmu, A, "cmu", "member");
+  await owner`insert into admin.users (id, tenant_id, username, password_hash, display_name, role, active) values (${U.itad}, ${A}, 'itad', 'x', 'itad', 'tenant_admin', false)`;
   await mem(U.bmem, B, "bmem", "member");
   const gm = (gid: string, u: string) =>
     owner`insert into admin.group_members (tenant_id, group_id, user_id) values (${A}, ${gid}, ${u})`;
@@ -192,6 +207,7 @@ beforeAll(async () => {
   await gm(G.editor, U.tie);
   await gm(G.cust, U.tie);
   await gm(G.viewer, U.multi);
+  await gm(G.cm, U.cmu);
   await gm(G.editor, U.multi);
   before = await verify();
 });
@@ -222,6 +238,8 @@ describe("CR-196 A4 · backfill 0042", () => {
     const exp: Record<string, [string, string]> = {
       ta: ["manager", "tenant_admin"],
       ow: ["contract-manager", "member"],
+      cmu: ["ct-qlhd", "member"],
+      itad: ["manager", "tenant_admin"],
       ed: ["staff", "member"],
       vw: ["viewer", "member"],
       cu: ["ct-ke-toan", "member"],
@@ -244,6 +262,12 @@ describe("CR-196 A4 · backfill 0042", () => {
       "none",
       AR.owner,
     ]);
+    expect((await asRole("cmu")).cname).toBe("Quản lý hợp đồng (qlhd)");
+    expect(
+      (
+        await owner`select task_level from admin.company_roles where tenant_id = ${A} and key = 'contract-manager'`
+      )[0]?.task_level,
+    ).toBe("assign");
     const ng = await asRole("ng");
     expect([ng.cname, ng.lvl, ng.crid]).toEqual(["Không dùng Hợp đồng", "none", null]);
     const cu = await asRole("cu");
@@ -265,6 +289,11 @@ describe("CR-196 A4 · backfill 0042", () => {
         n: before[k]?.n,
       });
     expect([after.V2?.n, after.V3?.n, after.V4?.n].map(String)).toEqual(["0", "0", "0"]);
+    expect(String(after.V4_inactive?.n)).toBe("1");
+    expect([after.R1_user_grants?.n, after.R1_group_no_app_role?.n].map(String)).toEqual([
+      "0",
+      "0",
+    ]);
     expect(String(after.R1_multi_group?.n)).toBe("2");
   });
 

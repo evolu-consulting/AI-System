@@ -37,6 +37,7 @@ SELECT s.tenant_id, 'ct-' || s.key,
 FROM (
   SELECT ar.*, (
     EXISTS (SELECT 1 FROM admin.company_roles c WHERE c.tenant_id = ar.tenant_id AND lower(c.name ->> 'vi') = lower(ar.name ->> 'vi'))
+    OR lower(ar.name ->> 'vi') IN ('quản lý hợp đồng', 'không dùng hợp đồng')
     OR row_number() OVER (PARTITION BY ar.tenant_id, lower(ar.name ->> 'vi') ORDER BY ar.id) > 1
   ) AS clash
   FROM admin.app_roles ar
@@ -91,7 +92,7 @@ SELECT n.tenant_id, n.target,
   false, CASE n.target WHEN 'contract-manager' THEN 'admin' ELSE 'none' END,
   CASE n.target WHEN 'contract-manager' THEN
     (SELECT ar.id FROM admin.app_roles ar WHERE ar.tenant_id = n.tenant_id AND ar.pack = 'contracts' AND ar.is_default AND ar.key = 'owner') END,
-  'view', 'none', CASE n.target WHEN 'contract-manager' THEN 'all' ELSE 'assign' END
+  'view', 'none', 'assign'
 FROM (SELECT DISTINCT tenant_id, target FROM cr196_pick WHERE target IN ('contract-manager', 'no-contracts')) n
 ON CONFLICT DO NOTHING;
 --> statement-breakpoint
@@ -103,6 +104,17 @@ JOIN admin.company_roles cr ON cr.tenant_id = p.tenant_id
   AND ((p.target = 'custom' AND cr.contracts_role_id = p.app_role_id AND NOT cr.is_default)
     OR (p.target <> 'custom' AND cr.key = p.target))
 WHERE u.tenant_id = p.tenant_id AND u.id = p.user_id AND u.company_role_id IS NULL;
+--> statement-breakpoint
+-- Không để ai sót: còn người được chọn mà chưa có nhóm (vd tên nhóm trùng) ⇒ dừng, chỉ nêu số lượng.
+DO $$
+DECLARE n integer;
+BEGIN
+  SELECT count(*) INTO n FROM cr196_pick p
+  JOIN admin.users u ON u.tenant_id = p.tenant_id AND u.id = p.user_id WHERE u.company_role_id IS NULL;
+  IF n > 0 THEN
+    RAISE EXCEPTION 'CR-196 backfill: % người chưa được gán nhóm quyền (tên nhóm trùng?); dừng, hỏi người dùng', n;
+  END IF;
+END $$;
 --> statement-breakpoint
 DROP TABLE IF EXISTS pg_temp.cr196_pick;
 --> statement-breakpoint

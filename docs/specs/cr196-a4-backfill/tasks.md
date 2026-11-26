@@ -27,6 +27,9 @@ unit `packs.rules.test.ts`; int `packages/db/src/cr196-backfill.int.test.ts`.
 - Chỉ gán cho người `company_role_id IS NULL` (chạy lại không đè nhóm đã chỉnh sau này). Inactive cũng được gán.
 - Không có hook SQL trong `verify:predeploy` (chỉ đọc prod qua ssh) ⇒ script chạy tay bằng psql trước/sau migration; chưa nối.
 - Đổi tên chỉ áp group/vai owner của contracts và knowledge, khi cả vi lẫn en còn đúng mặc định.
+- Đổi tên chỉ khi cả vi lẫn en còn mặc định; không bump config version (hub có thể hiện tên cũ tới lần bump sau).
+- «Quản lý hợp đồng» task_level = assign (backfill không thêm quyền mới); tên vai CR-112 trùng «Quản lý hợp đồng»/«Không dùng Hợp đồng» bị thêm hậu tố; còn người chưa gán nhóm sau backfill ⇒ RAISE (chỉ số lượng).
+- V4 chỉ xét người đang làm (khớp P1); người nghỉ báo ở V4_inactive.
 
 ## Delta (so với docs/current)
 Trạng thái gộp: chưa gộp
@@ -39,4 +42,5 @@ Mỗi người nội bộ được xếp vào nhóm theo mức Hợp đồng cao
 - Kịch bản: khi có quản trị công ty không thuộc nhóm chủ sở hữu Hợp đồng thì migration dừng, chỉ nêu số lượng [test: packages/db/src/cr196-backfill.int.test.ts » P1 · tenant_admin không thuộc contracts-owner]
 - Kịch bản: khi chạy lại thì không đổi gì thêm [test: packages/db/src/cr196-backfill.int.test.ts » idempotent · chạy lại không đổi nhóm]
 - Kịch bản: khi tên nhóm còn là mặc định thì «Toàn quyền» đổi thành «Quản lý», tên đã sửa giữ nguyên [test: packages/db/src/cr196-backfill.int.test.ts » rename · «Toàn quyền» → «Quản lý» chỉ khi còn là tên mặc định]
+- Kịch bản: khi vai Hợp đồng tự tạo trùng tên nhóm đặc biệt thì được thêm hậu tố và mọi người vẫn có nhóm [test: packages/db/src/cr196-backfill.int.test.ts » Q3 · chạy backfill: mỗi loại người vào đúng nhóm]
 - Kịch bản: công ty mới tạo nhóm vai chủ sở hữu tên «Quản lý» [test: apps/admin-api/src/modules/packs/packs.rules.test.ts » friendly-groups · tên thân thiện cho contracts/knowledge]

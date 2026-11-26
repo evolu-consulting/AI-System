@@ -40,13 +40,18 @@ JOIN admin.company_roles cr ON cr.tenant_id = u.tenant_id AND cr.id = u.company_
 WHERE u.kind = 'internal' AND u.role <> 'platform_admin'
   AND u.role IS DISTINCT FROM (CASE WHEN cr.perm_level = 'admin' THEN 'tenant_admin' ELSE 'member' END);
 
--- V4 = 0: contracts_level của nhóm ≠ mức thực group→grant (công ty có Hợp đồng)
+-- V4 = 0: contracts_level của nhóm ≠ mức thực group→grant (công ty có Hợp đồng), chỉ người đang làm (khớp P1).
+-- V4_inactive: cùng phép so cho người đã nghỉ — chỉ báo cáo (người nghỉ không được ép khớp).
 SELECT 'V4' AS chk, count(*) AS n FROM admin.users u
 JOIN admin.company_roles cr ON cr.tenant_id = u.tenant_id AND cr.id = u.company_role_id
 LEFT JOIN cr196_eff e ON e.tenant_id = u.tenant_id AND e.user_id = u.id
-WHERE u.kind = 'internal' AND u.role <> 'platform_admin' AND u.tenant_id IN (SELECT id FROM cr196_ct)
+WHERE u.active AND u.kind = 'internal' AND u.role <> 'platform_admin' AND u.tenant_id IN (SELECT id FROM cr196_ct)
   AND (CASE cr.contracts_level WHEN 'admin' THEN 3 WHEN 'write' THEN 2 WHEN 'read' THEN 1 ELSE 0 END) IS DISTINCT FROM coalesce(e.lvl, 0);
-
+SELECT 'V4_inactive' AS chk, count(*) AS n FROM admin.users u
+JOIN admin.company_roles cr ON cr.tenant_id = u.tenant_id AND cr.id = u.company_role_id
+LEFT JOIN cr196_eff e ON e.tenant_id = u.tenant_id AND e.user_id = u.id
+WHERE NOT u.active AND u.kind = 'internal' AND u.role <> 'platform_admin' AND u.tenant_id IN (SELECT id FROM cr196_ct)
+  AND (CASE cr.contracts_level WHEN 'admin' THEN 3 WHEN 'write' THEN 2 WHEN 'read' THEN 1 ELSE 0 END) IS DISTINCT FROM coalesce(e.lvl, 0);
 -- V5 = 0: people_profiles.job_title ≠ tên chức danh chính (chỉ khi hub 0173 đã áp; không thì "skip")
 SELECT CASE WHEN to_regclass('hub.person_titles') IS NULL OR to_regclass('hub.job_titles') IS NULL
   THEN $q$SELECT 'V5' AS chk, 'skip' AS n$q$
@@ -61,4 +66,13 @@ SELECT 'R1_multi_group' AS chk, count(*) AS n FROM (
   JOIN admin.feature_grants fg ON fg.tenant_id = gm.tenant_id AND fg.group_id = gm.group_id
   JOIN admin.features f ON f.id = fg.feature_id AND f.key IN ('contracts-read', 'contracts-write', 'contracts-admin')
   GROUP BY gm.tenant_id, gm.user_id HAVING count(DISTINCT gm.group_id) > 1) x;
+-- R1: grant contracts-* gán thẳng cho người (backfill chỉ nhìn group ⇒ phần này không được tính vào mức)
+SELECT 'R1_user_grants' AS chk, count(*) AS n FROM admin.feature_grants fg
+JOIN admin.features f ON f.id = fg.feature_id AND f.key IN ('contracts-read', 'contracts-write', 'contracts-admin')
+WHERE fg.user_id IS NOT NULL;
+-- R1: người được xếp mức qua group contracts không có vai app (group lạ)
+SELECT 'R1_group_no_app_role' AS chk, count(DISTINCT gm.tenant_id::text || gm.user_id::text) AS n FROM admin.group_members gm
+JOIN admin.feature_grants fg ON fg.tenant_id = gm.tenant_id AND fg.group_id = gm.group_id
+JOIN admin.features f ON f.id = fg.feature_id AND f.key IN ('contracts-read', 'contracts-write', 'contracts-admin')
+WHERE NOT EXISTS (SELECT 1 FROM admin.app_roles ar WHERE ar.tenant_id = gm.tenant_id AND ar.group_id = gm.group_id AND ar.pack = 'contracts');
 -- R1: số chức danh gộp do hoa thường (cần job_title cũ; báo ở backfill hub 0173) — bỏ qua ở đây.
