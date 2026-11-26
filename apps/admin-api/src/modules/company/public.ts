@@ -3,4 +3,4 @@
 export { findGuardRow } from "./company.repo";
 export { companyRoutes } from "./company.routes";
 export { canEnterAreas, checkAreaAdmins, levelRank, meetsLevel } from "./company.rules";
-export { getMeCompany, guardAreaAdmins } from "./company.service";
+export { assertAreaAdmins, getMeCompany, lockAreaAdmins } from "./company.service";

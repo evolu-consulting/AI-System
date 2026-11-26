@@ -1,4 +1,4 @@
-// CR-196 A6 · guardAreaAdmins (BR-NQ-4, BR-NG-7) + khối company của /auth/me.
+// CR-196 A6 · lockAreaAdmins + assertAreaAdmins (BR-NQ-4, BR-NG-7) + khối company của /auth/me.
 import type { CompanyMe } from "@ai/contracts/company";
 import type { Tx } from "@ai/db";
 import { companyError } from "../../lib/errors";
@@ -6,11 +6,18 @@ import * as repo from "./company.repo";
 import { checkAreaAdmins } from "./company.rules";
 
 /**
- * Gọi SAU khi ghi, trong cùng transaction: khoá hàng tenant rồi đếm; thiếu người ⇒ ném LAST_PERM_ADMIN /
- * LAST_STAFF_ADMIN (409) để giao dịch của bên gọi huỷ. Hai lần ghi song song tuần tự nhờ khoá tenant.
+ * BƯỚC 1 — gọi ĐẦU transaction, trước mọi ghi: khoá hàng tenant (NO KEY UPDATE). Thứ tự khoá bắt buộc:
+ * tenant → company_roles → users (cùng `users.service.lockTarget`); khoá sau khi đã ghi users có thể deadlock (40P01).
  */
-export async function guardAreaAdmins(tx: Tx, tenantId: string): Promise<void> {
+export async function lockAreaAdmins(tx: Tx, tenantId: string): Promise<void> {
   await repo.lockTenantRow(tx, tenantId);
+}
+
+/**
+ * BƯỚC 2 — gọi SAU khi ghi, trong cùng transaction (đã `lockAreaAdmins` ở đầu): chỉ đếm; thiếu người ⇒ ném
+ * LAST_PERM_ADMIN / LAST_STAFF_ADMIN (409) để giao dịch của bên gọi huỷ.
+ */
+export async function assertAreaAdmins(tx: Tx, tenantId: string): Promise<void> {
   const code = checkAreaAdmins(await repo.countAreaAdmins(tx, tenantId));
   if (code) throw companyError(code);
 }

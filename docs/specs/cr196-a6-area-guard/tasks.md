@@ -20,7 +20,7 @@ Không đổi gác route hiện có (A9), không migration, không frontend.
 unit `company.rules.test.ts`; int `apps/admin-api/src/lib/area-guard.int.test.ts`.
 
 ## Quyết định trong lúc làm
-- `guardAreaAdmins` khoá hàng tenant bằng FOR NO KEY UPDATE (không phải FOR UPDATE): theo `users.service.lockTarget`, FOR UPDATE deadlock với INSERT refresh_tokens (FK FOR KEY SHARE). Vẫn tuần tự hoá các lần ghi song song.
+- `lockAreaAdmins` (đầu tx, trước ghi) + `assertAreaAdmins` (sau ghi) thay `guardAreaAdmins`; khoá hàng tenant bằng FOR NO KEY UPDATE (không phải FOR UPDATE): theo `users.service.lockTarget`, FOR UPDATE deadlock với INSERT refresh_tokens (FK FOR KEY SHARE). Vẫn tuần tự hoá các lần ghi song song.
 - `requireArea` đọc người + mức bằng một câu SQL (join lateral `admin.user_area_levels`), người ngoài/đã nghỉ/chưa có nhóm ⇒ 403; platform_admin (role đọc từ DB) qua, `support=true`.
 - Đếm quản trị: người đang làm, nội bộ, không phải platform_admin, có nhóm quyền.
 

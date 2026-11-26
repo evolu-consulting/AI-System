@@ -1,13 +1,14 @@
-// CR-196 A6 · BR-NQ-7, BR-QT-4, BR-NQ-4, BR-NG-7: requireArea đọc mức từ DB mỗi request; guardAreaAdmins; /auth/me company.
+// CR-196 A6 · BR-NQ-7, BR-QT-4, BR-NQ-4, BR-NG-7: requireArea đọc mức từ DB mỗi request; lockAreaAdmins/assertAreaAdmins; /auth/me company.
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { generateKeyPairSync } from "node:crypto";
 import { createDb, runMigrations, withScope } from "@ai/db";
 import { resetTestDb } from "@ai/db/test-db";
+import { sql } from "drizzle-orm";
 import { Hono, type MiddlewareHandler } from "hono";
 import postgres from "postgres";
 import { getMe } from "../modules/auth/auth.service";
 import type { AuthCtx } from "../modules/auth/auth.session";
-import { guardAreaAdmins } from "../modules/company/public";
+import { assertAreaAdmins, companyRoutes, lockAreaAdmins } from "../modules/company/public";
 import { type AreaVars, requireArea } from "./area-guard";
 import { type Actor, type AppVars, requireAuth } from "./auth-middleware";
 import { AppError, toErrorBody } from "./errors";
@@ -81,6 +82,7 @@ beforeAll(async () => {
     e instanceof AppError ? c.json(toErrorBody(e.code, e.message), e.status) : c.text("x", 500),
   );
   app.use("/real/*", requireAuth({ db, keys }));
+  app.route("/admin/company", companyRoutes({ db, keys }));
   app.get("/real/staff-admin", requireArea({ db }, "staff", "admin"), (c) =>
     c.json({ support: c.get("support") ?? false }),
   );
@@ -108,7 +110,23 @@ const tok = (sub: string, tid: string, role: "platform_admin" | "member") =>
 const get = async (path: string, t?: string) =>
   app.request(path, { headers: t ? { authorization: `Bearer ${t}` } : {} });
 const guard = (): Promise<unknown> =>
-  withScope(db, { kind: "tenant", tenantId: ACME }, (tx) => guardAreaAdmins(tx, ACME)).then(
+  withScope(db, { kind: "tenant", tenantId: ACME }, async (tx) => {
+    await lockAreaAdmins(tx, ACME);
+    await assertAreaAdmins(tx, ACME);
+  }).then(
+    () => "ok",
+    (e: AppError) => e.code,
+  );
+
+/** Hạ một người xuống nhóm `staff` theo đúng quy trình: khoá tenant → ghi → đếm (một transaction). */
+const demote = (user: string): Promise<unknown> =>
+  withScope(db, { kind: "tenant", tenantId: ACME }, async (tx) => {
+    await lockAreaAdmins(tx, ACME);
+    await tx.execute(
+      sql`update admin.users set company_role_id = ${roleId.staff as string} where id = ${user}`,
+    );
+    await assertAreaAdmins(tx, ACME);
+  }).then(
     () => "ok",
     (e: AppError) => e.code,
   );
@@ -152,7 +170,7 @@ describe("CR-196 A6 · requireArea", () => {
   });
 });
 
-describe("CR-196 A6 · guardAreaAdmins", () => {
+describe("CR-196 A6 · lockAreaAdmins + assertAreaAdmins", () => {
   test("còn người quản trị đủ 2 khu vực ⇒ qua", async () => {
     expect(await guard()).toBe("ok");
   });
@@ -174,6 +192,22 @@ describe("CR-196 A6 · guardAreaAdmins", () => {
     expect(await guard()).toBe("LAST_STAFF_ADMIN");
     await owner`update admin.users set active = true where id = ${STF}`;
     await setRole(MGR, "manager");
+  });
+});
+
+describe("CR-196 A6 · khoá đồng thời và khung route", () => {
+  test("hai lần hạ song song hai người Phân quyền: Quản trị cuối ⇒ đúng một 409 LAST_PERM_ADMIN, không deadlock", async () => {
+    await setRole(MGR, "manager");
+    await setRole(STF, "manager");
+    const r = await Promise.all([demote(MGR), demote(STF)]);
+    expect(r.filter((x) => x === "ok")).toHaveLength(1);
+    expect(r.filter((x) => x === "LAST_PERM_ADMIN")).toHaveLength(1);
+    await setRole(MGR, "manager");
+    await setRole(STF, "staff");
+  });
+
+  test("GET /admin/company/roles không token ⇒ 401", async () => {
+    expect((await get("/admin/company/roles")).status).toBe(401);
   });
 });
 

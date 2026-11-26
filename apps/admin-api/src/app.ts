@@ -185,7 +185,7 @@ function mountApi(app: Hono<AppVars>, deps: AppDeps): void {
   app.route("/admin/app-roles", appRolesRoutes({ ...ctx, hooks })); // CR-112 · vai theo app
   app.route("/admin/external-orgs", externalOrgsRoutes({ ...ctx, hooks })); // CR-102a · com-c1
   app.route("/admin/org", orgRoutes({ ...ctx, hooks })); // M1D
-  app.route("/admin/company", companyRoutes()); // CR-196 A6 · khung; A7-A9 điền
+  app.route("/admin/company", companyRoutes(ctx)); // CR-196 A6 · khung; A7-A9 điền
   app.route("/admin/grants", grantsRoutes({ ...ctx, hooks }));
   app.route("/admin/secrets", secretsRoutes({ ...ctx, secretKey: deps.secretKey, hooks }));
   app.route("/admin/features", featuresRoutes({ ...ctx, hooks }));

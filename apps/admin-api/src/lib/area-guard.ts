@@ -4,7 +4,7 @@ import type { Area } from "@ai/contracts/company";
 import { withScope } from "@ai/db";
 import type { MiddlewareHandler } from "hono";
 import { canEnterAreas, findGuardRow, meetsLevel } from "../modules/company/public";
-import type { AppVars, AuthDeps } from "./auth-middleware";
+import { type AppVars, type AuthDeps, scopeOf } from "./auth-middleware";
 import { appError } from "./errors";
 
 /** `support=true` khi platform_admin đi qua gác (để lát audit gắn nhãn «Thao tác hỗ trợ của Evolu»). */
@@ -17,7 +17,7 @@ export function requireArea(
 ): MiddlewareHandler<AreaVars> {
   return async (c, next) => {
     const actor = c.get("actor");
-    if (actor.role === "platform_admin") {
+    if (scopeOf(actor).kind === "platform") {
       c.set("support", true);
       return next();
     }
