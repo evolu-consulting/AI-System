@@ -6,7 +6,7 @@ import { type ConfigSink, type Db, type Tx, withConfigWrite, withScope } from "@
 import { auditOf } from "../../../lib/audit/audit.write";
 import { publishConfigChanged } from "../../../lib/config/config-write";
 import { insertDefaultRolesFor } from "../../app-roles/app-roles.service";
-import { seedCompanyRoles } from "../../company/company-seed.repo";
+import { linkContractsRoles, seedCompanyRoles } from "../../company/company-seed.repo";
 import {
   packFeatureKeys,
   packGroupKeys,
@@ -66,6 +66,7 @@ async function packForNew({ d, tx, ch }: W, tids: string[]): Promise<void> {
   const grants = await repo.insertRoleGrants(tx, tids, roleGrantPairs(PACK), d.actorId);
   // CR-112 S6 · ADM-FR-81: 3 vai mặc định trỏ 3 Group vai vừa tạo (như enablePack); trùng ⇒ bỏ qua.
   await insertDefaultRolesFor(tx, tids, PACK);
+  await linkContractsRoles(tx, tids); // CR-196 A5: nhóm quyền ↔ vai app contracts
   // UAT B4: trợ lý của gói cho tenant mới, cùng tx (như PUT /packs).
   await grantAgentsAndNotify(tx, { tenantIds: tids, key: PACK, actorId: d.actorId });
   const touched = new Set<string>();

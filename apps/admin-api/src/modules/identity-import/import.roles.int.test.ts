@@ -36,3 +36,44 @@ describe("CR-112 S6 · ADM-FR-81 · import tạo vai mặc định", () => {
     ]);
   });
 });
+
+describe("CR-196 A5 · import giữ nhóm quyền công ty nhất quán", () => {
+  const raw = () =>
+    mkExport(
+      [{ id: "org-a5", name: "A5 Co", tenant_key: "a5-co" }],
+      [
+        userX("own@a5.test", "org-a5", "owner"),
+        userX("edt@a5.test", "org-a5", "editor"),
+        userX("vwr@a5.test", "org-a5", "viewer"),
+      ],
+    );
+  const state = async (tid: string) => ({
+    users: await c.sql<{ u: string; role: string; cr: string; g: string }[]>`
+      select u.username as u, u.role, cr.key as cr, g.key as g from admin.users u
+      join admin.company_roles cr on cr.id = u.company_role_id
+      left join admin.group_members m on m.user_id = u.id
+      left join admin.groups g on g.id = m.group_id where u.tenant_id = ${tid} order by 1`,
+    linked: await c.sql<
+      { key: string; r: string }[]
+    >`select cr.key, ar.key as r from admin.company_roles cr
+      join admin.app_roles ar on ar.id = cr.contracts_role_id where cr.tenant_id = ${tid} order by 1`,
+  });
+
+  it("A5 · import ⇒ owner→Quản lý (tenant_admin), editor→Nhân viên, viewer→Chỉ xem; nhóm nối vai app; đúng group; import lại không nhân đôi", async () => {
+    await runIdentityImport(c.db, raw(), { actorId: c.padmin, apply: true });
+    const tid = (await tenantOfOrg(c.sql, "org-a5"))[0]?.id as string;
+    const first = await state(tid);
+    expect(first.users.map(({ role, cr, g }) => ({ role, cr, g }))).toEqual([
+      { role: "member", cr: "staff", g: "contracts-editor" },
+      { role: "tenant_admin", cr: "manager", g: "contracts-owner" },
+      { role: "member", cr: "viewer", g: "contracts-viewer" },
+    ]);
+    expect(first.linked.map((r) => ({ ...r }))).toEqual([
+      { key: "manager", r: "owner" },
+      { key: "staff", r: "editor" },
+      { key: "viewer", r: "viewer" },
+    ]);
+    await runIdentityImport(c.db, raw(), { actorId: c.padmin, apply: true });
+    expect(await state(tid)).toEqual(first);
+  });
+});

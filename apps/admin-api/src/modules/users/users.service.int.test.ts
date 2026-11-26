@@ -4,7 +4,15 @@ import { createDb, runMigrations } from "@ai/db";
 import { resetTestDb } from "@ai/db/test-db";
 import postgres from "postgres";
 import { isAppError } from "../../lib/errors";
-import { type Call, createUser, getUser, lockUser, unlockUser, updateUser } from "./users.service";
+import {
+  type Call,
+  createExternalUser,
+  createUser,
+  getUser,
+  lockUser,
+  unlockUser,
+  updateUser,
+} from "./users.service";
 
 const OWNER = process.env.TEST_DATABASE_URL;
 const API = process.env.TEST_ADMIN_API_DATABASE_URL;
@@ -180,5 +188,34 @@ describe("CR-196 A5 · createUser nhận nhóm quyền", () => {
     const [u] = await owner`select id, version from admin.users where username = 'n9'`;
     await updateUser(as(A1), u?.id, { version: u?.version, role: "tenant_admin" });
     expect(await roleOf("n9")).toEqual({ role: "tenant_admin", key: "manager" });
+  });
+});
+
+describe("CR-196 A5 · gác tương thích", () => {
+  test("A5 · người ngoài kèm company_role_id ⇒ INVALID_REFERENCE", async () => {
+    await owner`select admin.seed_company_roles(${ACME}::uuid)`;
+    const [r] =
+      await owner`select id from admin.company_roles where tenant_id = ${ACME} and key = 'staff'`;
+    const ext = createExternalUser(
+      as(A1),
+      { id: "01900000-0000-7000-8000-00000000f0aa", tenantId: ACME },
+      { username: "dt1", display_name: "ĐT", locale: "vi", company_role_id: r?.id },
+      async () => {},
+    );
+    expect(await code(ext)).toBe("INVALID_REFERENCE");
+  });
+
+  test("A5 · PATCH role kiểu cũ hạ người Quản lý duy nhất có Nhân viên: Quản trị ⇒ 409 LAST_STAFF_ADMIN, không đổi gì", async () => {
+    await owner`select admin.seed_company_roles(${ACME}::uuid)`;
+    await owner`insert into admin.company_roles (tenant_id, key, name, perm_level, staff_level)
+      values (${ACME}, 'perm-only', '{"vi":"Chỉ phân quyền"}'::jsonb, 'admin', 'view')`;
+    await owner`update admin.users set company_role_id = (select id from admin.company_roles where tenant_id = ${ACME} and key = 'manager') where id = ${A1}`;
+    await owner`update admin.users set company_role_id = (select id from admin.company_roles where tenant_id = ${ACME} and key = 'perm-only') where id = ${A2}`;
+    const [u] = await owner`select version from admin.users where id = ${A1}`;
+    const as2 = { ...as(A2), actor: { userId: A2, tenantId: ACME, role: "tenant_admin" as const } };
+    expect(await code(updateUser(as2, A1, { version: u?.version, role: "member" }))).toBe(
+      "LAST_STAFF_ADMIN",
+    );
+    expect(await roleOf("a1")).toEqual({ role: "tenant_admin", key: "manager" });
   });
 });

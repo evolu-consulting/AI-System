@@ -40,6 +40,8 @@ export async function companyRoleFor(
     !external && input.role !== "platform_admin"
       ? await resolveCompanyRole(tx, tenantId, input)
       : null;
+  if (!r && input.company_role_id)
+    throw appError("INVALID_REFERENCE", { field: "company_role_id" });
   const role = r ? (r.perm_level === "admin" ? "tenant_admin" : "member") : input.role;
   if (!input.email && isEmailRequired(role)) throw appError("EMAIL_REQUIRED");
   return r ? { ...r, role } : null;

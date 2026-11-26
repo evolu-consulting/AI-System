@@ -48,12 +48,13 @@ export async function findCompanyRole(
  * Nối nhóm mặc định → vai app mặc định của contracts (manager→owner, staff→editor, viewer→viewer, contract-manager→owner);
  * chỉ nối khi chưa nối. Gọi sau khi vai app của gói đã có. Trả số nhóm vừa nối.
  */
-export async function linkContractsRoles(tx: Tx, tenantId: string): Promise<number> {
+export async function linkContractsRoles(tx: Tx, tenantIds: readonly string[]): Promise<number> {
+  if (tenantIds.length === 0) return 0;
   const rows = await run<{ id: string }>(
     tx,
     sql`update admin.company_roles cr set contracts_role_id = ar.id
       from admin.app_roles ar
-      where cr.tenant_id = ${tenantId}::uuid and cr.contracts_role_id is null
+      where cr.tenant_id = any(${uuids(tenantIds)}) and cr.contracts_role_id is null
         and (cr.is_default or cr.key = 'contract-manager')
         and ar.tenant_id = cr.tenant_id and ar.pack = 'contracts' and ar.is_default
         and ar.key = case cr.key when 'manager' then 'owner' when 'contract-manager' then 'owner'

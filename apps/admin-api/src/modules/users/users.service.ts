@@ -30,6 +30,7 @@ import { auditLockClear, clearAccountLock } from "../auth/limit/limit.service";
 import { canResetTotpFor } from "../auth/totp/totp.rules";
 import { adminResetTotp } from "../auth/totp/totp.service";
 import { companyRoleIdByKey, seedCompanyRoles } from "../company/company-seed.repo";
+import { assertAreaAdmins } from "../company/public";
 import { PLATFORM_TENANT_KEY } from "../tenants/tenants.rules";
 import { companyRoleFor, followLegacyRole, joinContractsGroup } from "./users.company-role";
 import { mapUserConflict, toUser, userAudit } from "./users.dto";
@@ -276,6 +277,7 @@ export function updateUser(c: Call, id: string, input: UserUpdateRequest): Promi
     if (set.role) await followLegacyRole(tx, u, set);
     const by = { by: c.actor.userId };
     await tx.transaction((sp) => repo.updateUser(sp, u, set, by)).catch(mapUserConflict);
+    if (set.companyRoleId) await assertAreaAdmins(tx, u.tenantId); // CR-196: còn ≥1 Quản trị Phân quyền/Nhân viên
     ch.changed({ entity: "user", tenantId: u.tenantId });
     return rereadAudited(tx, ch, "update", u);
   });

@@ -31,6 +31,9 @@ int `packs.first-admin.int.test.ts`, `users.service.int.test.ts`; chạy lại i
 - Có `company_role_id` thì bỏ qua `role` gửi lên; role thật do trigger suy (`perm_level=admin` ⇒ tenant_admin); email vẫn bắt buộc với quản trị.
 - `company_role_id` khác công ty / không tồn tại ⇒ 400 `INVALID_REFERENCE` (không lộ công ty khác).
 - PATCH `role` kiểu cũ trên người nội bộ ⇒ đổi sang nhóm Quản lý/Nhân viên (giữ tương thích onboarding yaml «lên quản trị»; A9 thay bằng ROLE_DERIVED). Không đổi group contracts khi đổi nhóm theo đường này (health luật 7 sẽ báo).
+- Chấp nhận PATCH `role` cũ không đổi group contracts CHỈ KHI A9 (ROLE_DERIVED) phát hành cùng đợt deploy; nếu A5 lên trước A9 thì health luật 7 sẽ báo lệch.
+- PATCH `role` cũ đổi nhóm xong gọi `assertAreaAdmins` (còn ≥1 Quản trị Phân quyền và Nhân viên) ⇒ 409; `company_role_id` kèm người ngoài/platform_admin ⇒ 400 INVALID_REFERENCE.
+- Import: sau `insertDefaultRolesFor` gọi `linkContractsRoles` theo tập để nhóm mặc định nối vai app.
 - Import: quản trị ⇒ Quản lý, vai gói viewer ⇒ Chỉ xem, còn lại ⇒ Nhân viên; group vẫn do đường import cũ gán.
 
 ## Delta (so với docs/current)
@@ -48,6 +51,9 @@ Công ty mới có 3 nhóm mặc định; người đầu tiên là «Quản lý
 - Kịch bản: khi chọn nhóm của công ty khác thì bị từ chối và không tạo người [test: apps/admin-api/src/modules/users/users.service.int.test.ts » company_role_id của công ty khác ⇒ INVALID_REFERENCE]
 - Kịch bản: khi gọi kiểu cũ role=tenant_admin thì là Quản lý, role=member thì là Nhân viên [test: apps/admin-api/src/modules/users/users.service.int.test.ts » tham số role kiểu cũ]
 - Kịch bản: khi PATCH role kiểu cũ lên tenant_admin thì người đó chuyển sang nhóm Quản lý [test: apps/admin-api/src/modules/users/users.service.int.test.ts » PATCH role kiểu cũ trên người nội bộ]
+- Kịch bản: khi import công ty mới thì owner/editor/viewer vào nhóm Quản lý/Nhân viên/Chỉ xem, nhóm nối vai app, đúng group, import lại không nhân đôi [test: apps/admin-api/src/modules/identity-import/import.roles.int.test.ts » import ⇒ owner→Quản lý]
+- Kịch bản: khi PATCH role cũ hạ người Quản lý duy nhất có Nhân viên: Quản trị thì bị 409 và không đổi gì [test: apps/admin-api/src/modules/users/users.service.int.test.ts » hạ người Quản lý duy nhất]
+- Kịch bản: khi tạo người ngoài kèm company_role_id thì bị từ chối [test: apps/admin-api/src/modules/users/users.service.int.test.ts » người ngoài kèm company_role_id]
 
 ## Việc còn lại
 - Chạy int trên evotest.

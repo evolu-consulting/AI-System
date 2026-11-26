@@ -98,7 +98,7 @@ async function ownerMembers(tx: Tx, tenantId: string, actorId: string, ownerGrou
 /** CR-196 A5: nối nhóm quyền ↔ vai app contracts rồi đưa mọi người vào group theo mức Hợp đồng (3 câu, không theo số người). */
 async function contractsMembers(tx: Tx, tenantId: string, actorId: string) {
   await seedCompanyRoles(tx, [tenantId]);
-  await linkContractsRoles(tx, tenantId);
+  await linkContractsRoles(tx, [tenantId]);
   return addUsersToContractsGroups(tx, { tenantId, actorId });
 }
 
