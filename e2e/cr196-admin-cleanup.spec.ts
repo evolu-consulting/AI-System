@@ -16,3 +16,16 @@ test("CR-196 A12 · tenant_admin: banner 'CÔNG TY', không có tab Thành viên
   await expect(page.getByRole("tab", { name: "Thành viên" })).toHaveCount(0);
   await expect(page.getByRole("tab", { name: "Hồ sơ" })).toHaveAttribute("aria-selected", "true");
 });
+
+test("CR-196 #7 · tenant_admin: banner có nút «Mở CÔNG TY», bấm sang trang làm việc /company/staff", async ({
+  page,
+  context,
+}) => {
+  await loginAs(page, "acme", "binh");
+  await page.goto(`/tenants/${TENANT_ID.acme}`);
+  const btn = page.getByTestId("tenant-admin-open-company");
+  await expect(btn).toHaveText("Mở CÔNG TY");
+  const popup = context.waitForEvent("page");
+  await btn.click();
+  await (await popup).waitForURL(/company(\/|%2F)staff/);
+});
