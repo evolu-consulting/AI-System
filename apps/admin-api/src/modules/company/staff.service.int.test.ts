@@ -1,9 +1,22 @@
 // CR-196 A9 · BR-NV-1..7, BR-CD-5, §5.12/5.13: API nhân viên qua HTTP (requireArea thật) trên công ty A của roles.int-fixture.
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { generateKeyPairSync } from "node:crypto";
 import { createDb } from "@ai/db";
 import { cloneMigratedTestDb, migrateFullTest } from "@ai/db/test-db";
+import { Hono } from "hono";
 import postgres from "postgres";
-import { createUser, lockUser, updateUser } from "../users/users.service";
+import type { AppVars } from "../../lib/auth-middleware";
+import { AppError, toErrorBody } from "../../lib/errors";
+import { loadJwtKeys, signAccessToken } from "../../lib/jwt";
+import { usersRoutes } from "../users/users.routes";
+import {
+  createUser,
+  disableUserTotp,
+  lockUser,
+  logoutAll,
+  unlockUser,
+  updateUser,
+} from "../users/users.service";
 import { type Client, makeClient, platformCall, seedRoles, U } from "./roles.int-fixture";
 
 const OWNER = process.env.TEST_DATABASE_URL;
@@ -257,5 +270,36 @@ describe("CR-196 A9 fix · M6/M7 cấp lại mật khẩu", () => {
       await owner`select summary from admin.audit_log where entity_id = ${S2} order by seq desc limit 1`
     )[0];
     expect(row?.summary.support_reason).toBe("Khách quên");
+  });
+});
+
+describe("CR-196 A9 test · /admin/users chỉ cho Nhân viên: Quản trị", () => {
+  test("Nhân viên Xem: GET /admin/users và /:id ⇒ 403 nhưng GET /admin/company/staff ⇒ 200 không email", async () => {
+    const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+    const keys = await loadJwtKeys({
+      JWT_PRIVATE_KEY: privateKey.export({ type: "pkcs8", format: "pem" }).toString(),
+      JWT_PUBLIC_KEY: publicKey.export({ type: "spki", format: "pem" }).toString(),
+      JWT_KID: "a9t",
+    });
+    const app = new Hono<AppVars>();
+    app.onError((e, c) =>
+      e instanceof AppError
+        ? c.json(toErrorBody(e.code, e.message), e.status)
+        : c.text(String(e), 500),
+    );
+    app.route("/admin/users", usersRoutes({ db, keys }));
+    const tok = await signAccessToken(keys, { sub: S1, tid: A, role: "member", sid: null });
+    const get = (path: string) =>
+      app.request(path, { headers: { authorization: `Bearer ${tok}` } });
+    expect((await get("/admin/users")).status).toBe(403);
+    expect((await get(`/admin/users/${S2}`)).status).toBe(403);
+    const r = await call(S1, "GET", "/staff");
+    expect(r.status).toBe(200);
+    expect(r.json.items.every((x: { email: unknown }) => x.email === null)).toBe(true);
+  });
+  test("Nhân viên: Quản trị (không Phân quyền) ⇒ 403 khi tắt 2FA, mở khoá, đăng xuất mọi nơi của người có Phân quyền: Quản trị", async () => {
+    expect(await code(disableUserTotp(hrCall(), M2))).toBe("FORBIDDEN");
+    expect(await code(unlockUser(hrCall(), M2))).toBe("FORBIDDEN");
+    expect(await code(logoutAll(hrCall(), M2))).toBe("FORBIDDEN");
   });
 });
