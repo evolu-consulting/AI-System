@@ -14,7 +14,7 @@ import type { NavEntry } from "~/shared/kernel/module-manifest";
 import { pickBottomItems } from "~/shell/bottom-nav";
 import { MODULES } from "~/shell/modules";
 import { buildShellNav } from "~/shell/nav";
-import { useShellPacks } from "~/shell/use-shell-packs";
+import { useIsExternal, useShellPacks } from "~/shell/use-shell-packs";
 
 const ITEM =
   "relative flex h-14 flex-col items-center justify-center gap-0.5 px-0.5 text-xs text-dim aria-[current=page]:font-semibold aria-[current=page]:text-act";
@@ -54,15 +54,18 @@ export function BottomNav() {
   const { t } = useTranslation();
   const packs = useShellPacks();
   const contracts = packs.contracts === true;
+  const external = useIsExternal();
   const items = useMemo(() => {
-    const all = buildShellNav(MODULES, (p) => packs[p] === true).flatMap((g) => g.items);
+    const all = buildShellNav(MODULES, (p) => packs[p] === true, undefined, external).flatMap(
+      (g) => g.items,
+    );
     return contracts
       ? pickBottomItems(
           all.filter((n) => !n.to.endsWith("/products")),
           4,
         )
       : pickBottomItems(all, 5);
-  }, [packs, contracts]);
+  }, [packs, contracts, external]);
   const cols = items.length + (contracts ? 1 : 0);
   if (cols === 0) return null;
   return (

@@ -1,0 +1,280 @@
+{
+  "company": {
+    "nav": {
+      "group": "COMPANY",
+      "staff": "Staff & org chart",
+      "roles": "Permission groups"
+    },
+    "tabs": {
+      "chart": "Org chart",
+      "members": "Staff",
+      "titles": "Job titles"
+    },
+    "common": {
+      "save": "Save",
+      "cancel": "Cancel",
+      "close": "Close",
+      "edit": "Edit",
+      "delete": "Delete",
+      "copy": "Copy",
+      "copied": "Copied",
+      "retry": "Retry",
+      "search": "Search by name or username",
+      "loading": "Loading…",
+      "loadError": "Could not load data. Try again.",
+      "noAccess": "You do not have permission to do this.",
+      "conflict": "Someone else just changed this. Reload and try again.",
+      "viewOnly": "You have view-only access.",
+      "none": "—",
+      "you": "You"
+    },
+    "levels": {
+      "area": {
+        "contracts": "Contracts",
+        "staff": "Staff",
+        "perm": "Permissions",
+        "task": "Tasks"
+      },
+      "contracts": {
+        "none": "None",
+        "read": "View",
+        "write": "Edit",
+        "admin": "Admin"
+      },
+      "staff": {
+        "view": "View",
+        "admin": "Admin"
+      },
+      "perm": {
+        "none": "None",
+        "admin": "Admin"
+      },
+      "task": {
+        "own": "Own tasks",
+        "assign": "Assign tasks",
+        "all": "Manage all tasks"
+      },
+      "help": {
+        "contracts": {
+          "none": "Cannot open the Contracts book.",
+          "read": "View contracts, no editing.",
+          "write": "Create and edit contracts.",
+          "admin": "Create, edit and delete contracts, and change Contracts settings."
+        },
+        "staff": {
+          "view": "View the staff list, org chart and job titles.",
+          "admin": "Add people, change job titles, departments and managers, offboard staff."
+        },
+        "perm": {
+          "none": "Cannot edit permission groups.",
+          "admin": "Create, edit and delete permission groups and change other people's group."
+        },
+        "task": {
+          "own": "Create tasks for yourself only.",
+          "assign": "Assign tasks to any active employee.",
+          "all": "Assign tasks, and edit, remind and cancel any task in the company."
+        }
+      }
+    },
+    "staff": {
+      "add": "Add staff",
+      "chips": {
+        "all": "All",
+        "active": "Active",
+        "locked": "Locked",
+        "left": "Left"
+      },
+      "filter": {
+        "department": "Department",
+        "role": "Permission group",
+        "allDepartments": "All departments",
+        "allRoles": "All permission groups"
+      },
+      "col": {
+        "person": "Staff",
+        "department": "Department",
+        "title": "Job title",
+        "manager": "Manager",
+        "role": "Permission group",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "status": {
+        "active": "Active",
+        "locked": "Locked",
+        "left": "Left"
+      },
+      "badge": {
+        "head": "Department head"
+      },
+      "empty": "No staff yet.",
+      "emptyFiltered": "No staff match the filter.",
+      "titleEmpty": "No job title",
+      "extraPrefix": "Also {{names}}",
+      "addExtra": "Additional titles",
+      "addTitle": "Add new job title…",
+      "menu": {
+        "label": "Actions",
+        "move": "Change department",
+        "resetPassword": "Reissue temporary password",
+        "offboard": "Offboard…",
+        "reopen": "Reopen account"
+      },
+      "extras": {
+        "title": "Additional titles",
+        "hint": "Pick up to {{max}} additional titles, different from the main title.",
+        "primary": "Main title: {{name}}"
+      },
+      "create": {
+        "title": "Add staff",
+        "name": "Full name",
+        "username": "Username",
+        "usernameHint": "Suggested from the name, you can edit it.",
+        "email": "Email (optional)",
+        "department": "Department",
+        "titlePrimary": "Main job title",
+        "role": "Permission group",
+        "roleLocked": "Only people with Permissions: Admin can change the permission group.",
+        "manager": "Manager",
+        "submit": "Create account",
+        "nameRequired": "Enter the full name.",
+        "nameTooLong": "Full name is at most {{max}} characters.",
+        "usernameInvalid": "Username: lowercase letters without accents, digits, dot or dash.",
+        "emailInvalid": "Email looks wrong.",
+        "roleRequired": "Pick a permission group.",
+        "reopenAsk": "This account has left the company. Reopen the old account?",
+        "reopenYes": "Reopen account",
+        "doneTitle": "Account created",
+        "tempPassword": "Temporary password",
+        "tempPasswordNote": "Shown once. Send it to the employee; they must change it at first sign-in."
+      },
+      "move": {
+        "title": "Change department",
+        "department": "New department",
+        "submit": "Move"
+      },
+      "reset": {
+        "title": "Reissue temporary password",
+        "body": "{{name}}'s old password will stop working.",
+        "submit": "Issue temporary password"
+      },
+      "toast": {
+        "created": "Account {{name}} created.",
+        "moved": "{{name}} moved to {{department}}.",
+        "roleChanged": "Permission group of {{name}} changed.",
+        "titleChanged": "Job title of {{name}} changed.",
+        "offboarded": "{{name}} has left. Work moved to {{receiver}}.",
+        "reopened": "Account {{name}} reopened.",
+        "passwordReset": "Temporary password reissued for {{name}}."
+      }
+    },
+    "offboard": {
+      "title": "Offboard",
+      "body": "{{name}} will be locked out and signed out of every device. Unfinished work moves to the receiver. All or nothing, in one go.",
+      "kind": {
+        "task": "Tasks in progress",
+        "contract": "Contracts in charge",
+        "review_step": "Pending approval steps"
+      },
+      "blockers": "{{count}} items cannot be moved",
+      "delegations": "{{count}} delegations exist: listed only, not moved.",
+      "nothing": "Nothing to move.",
+      "receiver": "Receiver",
+      "receiverHint": "Defaults to the direct manager.",
+      "reason": "Reason",
+      "submit": "Lock sign-in & move work",
+      "blockedTitle": "Cannot offboard yet",
+      "blockedBody": "Some items cannot be moved to the receiver. Nothing was changed."
+    },
+    "titles": {
+      "add": "Add job title",
+      "col": {
+        "name": "Job title",
+        "usage": "In use",
+        "suggestedRole": "Suggested permission group",
+        "actions": "Actions"
+      },
+      "usage": "{{count}} people",
+      "empty": "No job titles yet.",
+      "noSuggestion": "No suggestion",
+      "form": {
+        "addTitle": "Add job title",
+        "editTitle": "Edit job title",
+        "name": "Job title name",
+        "suggestedRole": "Suggested permission group",
+        "hint": "A job title grants no permissions. The suggested group only pre-fills when adding new staff.",
+        "nameRequired": "Enter the job title.",
+        "nameTooLong": "Job title is at most {{max}} characters."
+      },
+      "delete": {
+        "title": "Delete job title",
+        "body": "Delete the job title \"{{name}}\"?",
+        "inUse": "{{count}} people hold this title. Pick a replacement.",
+        "replaceWith": "Replacement title",
+        "submit": "Delete job title"
+      }
+    },
+    "roles": {
+      "title": "Permission groups",
+      "add": "Create permission group",
+      "col": {
+        "name": "Permission group",
+        "inUse": "In use"
+      },
+      "badge": {
+        "default": "Default",
+        "custom": "Company-made"
+      },
+      "inUse": "{{count}} people",
+      "empty": "No permission groups yet.",
+      "default": {
+        "manager": "Manager",
+        "staff": "Staff",
+        "viewer": "View only"
+      },
+      "form": {
+        "createTitle": "Create permission group",
+        "editTitle": "Edit permission group",
+        "name": "Group name",
+        "nameLocked": "Default groups cannot be renamed.",
+        "nameRequired": "Enter the group name.",
+        "nameTooLong": "Group name is at most {{max}} characters.",
+        "levels": "Level for each area",
+        "members": "People in this group",
+        "noMembers": "Nobody in this group yet.",
+        "submit": "Save group"
+      },
+      "delete": {
+        "action": "Delete group",
+        "title": "Delete permission group",
+        "body": "Delete the group \"{{name}}\"? This cannot be undone.",
+        "onlyEmpty": "Only company-made groups with nobody in them can be deleted."
+      },
+      "toast": {
+        "created": "Permission group {{name}} created.",
+        "saved": "Permission group {{name}} saved.",
+        "deleted": "Permission group {{name}} deleted."
+      }
+    },
+    "errors": {
+      "ROLE_DERIVED": "Internal users' access comes from their permission group. Change the group instead.",
+      "LAST_PERM_ADMIN": "The company must keep at least one person with Permissions: Admin.",
+      "LAST_STAFF_ADMIN": "The company must keep at least one person with Staff: Admin.",
+      "ROLE_IN_USE": "This group still has {{member_count}} people. Move them to another group before deleting.",
+      "ABOVE_CEILING": "This level is above the maximum Evolu allows for your company ({{area}}).",
+      "DEFAULT_ROLE_PROTECTED": "Default groups cannot be renamed or deleted.",
+      "SELF_ROLE_CHANGE": "You cannot change your own permission group.",
+      "TITLE_IN_USE": "{{holder_count}} people still hold this title. Pick a replacement.",
+      "TITLES_INVALID": "Each person has one main title and at most 5 additional titles, all different.",
+      "OFFBOARD_BLOCKED": "Some items cannot be moved to the receiver. Nothing was changed.",
+      "RECEIVER_INVALID": "The receiver must be active and different from the person leaving.",
+      "SELF_OFFBOARD": "You cannot offboard yourself.",
+      "REASON_REQUIRED": "Enter a reason.",
+      "STAFF_LEFT_EXISTS": "This username or email belongs to someone who has left. Reopen the old account?",
+      "NAME_TAKEN": "This name is taken. Pick another.",
+      "VERSION_CONFLICT": "Someone else just changed this. Reload and try again.",
+      "FORBIDDEN": "You do not have permission to do this.",
+      "UNKNOWN": "Something went wrong. Try again later."
+    }
+  }
+}

@@ -1,7 +1,8 @@
-// CR-139 · Q13 · route /contracts/org — «Sơ đồ tổ chức» (chỉ xem).
-import { createFileRoute } from "@tanstack/react-router";
-import { OrgChartPage } from "~/features/org-chart/pages/OrgChartPage";
+// CR-196 A13 · /contracts/org đã chuyển vào CÔNG TY › Nhân viên & sơ đồ (tab Sơ đồ tổ chức).
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_authed/contracts/org")({
-  component: OrgChartPage,
+  beforeLoad: () => {
+    throw redirect({ to: "/company/staff", search: { tab: "chart" }, replace: true });
+  },
 });

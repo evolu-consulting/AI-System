@@ -8,11 +8,14 @@ const member = (p: string) => p === "contracts" || p === "community";
 const contractsOnly = (p: string) => p === "contracts";
 const nobody = () => false;
 
-const keys = (can: (p: string) => boolean) => buildShellNav(MODULES, can).map((g) => g.key);
+const keys = (can: (p: string) => boolean) =>
+  buildShellNav(MODULES, can)
+    .map((g) => g.key)
+    .filter((k) => k !== "company"); // CÔNG TY không theo gói: kiểm riêng ở modules/company/manifest.test.ts
 
 describe("buildShellNav", () => {
   test("đối tác (không gói contracts): CHỈ nhóm Community — không có mục Sổ Hợp Tác nào", () => {
-    const groups = buildShellNav(MODULES, partner);
+    const groups = buildShellNav(MODULES, partner, () => false, true); // đối tác = người ngoài
     expect(groups.map((g) => g.key)).toEqual(["community"]);
     expect(groups.flatMap((g) => g.items.map((n) => n.to))).toEqual([
       "/community",
@@ -22,17 +25,16 @@ describe("buildShellNav", () => {
 
   test("thành viên/chủ sở hữu có cả hai gói: Sổ Hợp Tác trước, Community sau, đủ 8 + 2 mục (CR-142 Sơ đồ tổ chức, CR-167 gỡ Yêu cầu)", () => {
     const groups = buildShellNav(MODULES, member);
-    expect(groups.map((g) => g.key)).toEqual(["contracts", "community"]);
-    expect(groups[0]?.items.map((n) => n.to)).toEqual([
+    expect(groups.map((g) => g.key)).toEqual(["company", "contracts", "community"]);
+    expect(groups[1]?.items.map((n) => n.to)).toEqual([
       "/contracts",
       "/contracts/list",
       "/contracts/messages",
       "/contracts/approvals",
       "/contracts/partners",
       "/contracts/products",
-      "/contracts/org",
     ]);
-    expect(groups[1]?.items.map((n) => n.to)).toEqual(["/community", "/community/me"]);
+    expect(groups[2]?.items.map((n) => n.to)).toEqual(["/community", "/community/me"]);
   });
 
   test("gói community tắt ⇒ không có nhóm Community; không gói nào ⇒ rỗng", () => {
@@ -50,10 +52,10 @@ describe("buildShellNav", () => {
 describe("một khung: mọi mục của mọi module cùng dạng (CR-121 C-5)", () => {
   test("mỗi mục có icon + nhãn i18n `contracts.nav.*` (không mã màu/nhãn cứng); nhóm có nhãn nhóm", () => {
     for (const g of buildShellNav(MODULES, member)) {
-      expect(g.labelKey.startsWith("contracts.nav.group.")).toBe(true);
+      expect(/^(contracts|company).nav.group/.test(g.labelKey)).toBe(true);
       for (const n of g.items) {
         expect(typeof n.icon === "function" || typeof n.icon === "object").toBe(true);
-        expect(n.labelKey.startsWith("contracts.nav.")).toBe(true);
+        expect(/^(contracts|company).nav./.test(n.labelKey)).toBe(true);
       }
     }
   });
@@ -70,7 +72,7 @@ describe("buildAccountEntries", () => {
 
 describe("activeEntry / moduleOfPath", () => {
   const groups = buildShellNav(MODULES, member);
-  const [contracts, community] = groups;
+  const [, contracts, community] = groups;
   test("mục sáng theo đường dẫn; Bảng tin chỉ sáng ở gốc, Hồ sơ của tôi ở /community/me…", () => {
     if (!contracts || !community) throw new Error("thiếu nhóm");
     expect(activeEntry(contracts, "/contracts/c/9")?.to).toBe("/contracts/list");

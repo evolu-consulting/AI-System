@@ -1,0 +1,280 @@
+{
+  "company": {
+    "nav": {
+      "group": "CÔNG TY",
+      "staff": "Nhân viên & sơ đồ",
+      "roles": "Nhóm quyền"
+    },
+    "tabs": {
+      "chart": "Sơ đồ tổ chức",
+      "members": "Nhân viên",
+      "titles": "Chức danh"
+    },
+    "common": {
+      "save": "Lưu",
+      "cancel": "Huỷ",
+      "close": "Đóng",
+      "edit": "Sửa",
+      "delete": "Xoá",
+      "copy": "Chép",
+      "copied": "Đã chép",
+      "retry": "Thử lại",
+      "search": "Tìm theo tên hoặc tên đăng nhập",
+      "loading": "Đang tải…",
+      "loadError": "Không tải được dữ liệu. Thử lại.",
+      "noAccess": "Bạn không có quyền thực hiện thao tác này.",
+      "conflict": "Dữ liệu vừa được người khác sửa. Tải lại rồi làm lại.",
+      "viewOnly": "Bạn chỉ có quyền xem.",
+      "none": "—",
+      "you": "Bạn"
+    },
+    "levels": {
+      "area": {
+        "contracts": "Hợp đồng",
+        "staff": "Nhân viên",
+        "perm": "Phân quyền",
+        "task": "Việc"
+      },
+      "contracts": {
+        "none": "Không",
+        "read": "Xem",
+        "write": "Sửa",
+        "admin": "Quản trị"
+      },
+      "staff": {
+        "view": "Xem",
+        "admin": "Quản trị"
+      },
+      "perm": {
+        "none": "Không",
+        "admin": "Quản trị"
+      },
+      "task": {
+        "own": "Việc của mình",
+        "assign": "Giao việc",
+        "all": "Quản lý mọi việc"
+      },
+      "help": {
+        "contracts": {
+          "none": "Không vào được Sổ Hợp Tác.",
+          "read": "Xem hợp đồng, không sửa.",
+          "write": "Tạo và sửa hợp đồng.",
+          "admin": "Tạo, sửa, xoá hợp đồng và chỉnh cài đặt Sổ Hợp Tác."
+        },
+        "staff": {
+          "view": "Xem danh sách nhân viên, sơ đồ và chức danh.",
+          "admin": "Thêm người, sửa chức danh, phòng ban, cấp quản lý, cho nghỉ việc."
+        },
+        "perm": {
+          "none": "Không sửa được Nhóm quyền.",
+          "admin": "Tạo, sửa, xoá nhóm quyền và đổi nhóm của người khác."
+        },
+        "task": {
+          "own": "Chỉ tạo việc cho chính mình.",
+          "assign": "Giao việc cho bất kỳ nhân viên đang làm.",
+          "all": "Giao việc, và sửa, nhắc, huỷ mọi việc trong công ty."
+        }
+      }
+    },
+    "staff": {
+      "add": "Thêm nhân viên",
+      "chips": {
+        "all": "Tất cả",
+        "active": "Đang làm",
+        "locked": "Đã khoá",
+        "left": "Đã nghỉ"
+      },
+      "filter": {
+        "department": "Phòng ban",
+        "role": "Nhóm quyền",
+        "allDepartments": "Mọi phòng ban",
+        "allRoles": "Mọi nhóm quyền"
+      },
+      "col": {
+        "person": "Nhân viên",
+        "department": "Phòng ban",
+        "title": "Chức danh",
+        "manager": "Cấp quản lý",
+        "role": "Nhóm quyền",
+        "status": "Trạng thái",
+        "actions": "Thao tác"
+      },
+      "status": {
+        "active": "Đang làm",
+        "locked": "Đã khoá",
+        "left": "Đã nghỉ"
+      },
+      "badge": {
+        "head": "Trưởng phòng"
+      },
+      "empty": "Chưa có nhân viên nào.",
+      "emptyFiltered": "Không có nhân viên khớp bộ lọc.",
+      "titleEmpty": "Chưa có chức danh",
+      "extraPrefix": "Kiêm {{names}}",
+      "addExtra": "Kiêm nhiệm",
+      "addTitle": "Thêm chức danh mới…",
+      "menu": {
+        "label": "Thao tác",
+        "move": "Chuyển phòng ban",
+        "resetPassword": "Cấp lại mật khẩu tạm",
+        "offboard": "Cho nghỉ việc…",
+        "reopen": "Mở lại tài khoản"
+      },
+      "extras": {
+        "title": "Kiêm nhiệm",
+        "hint": "Chọn tối đa {{max}} chức danh kiêm nhiệm, không trùng chức danh chính.",
+        "primary": "Chức danh chính: {{name}}"
+      },
+      "create": {
+        "title": "Thêm nhân viên",
+        "name": "Họ và tên",
+        "username": "Tên đăng nhập",
+        "usernameHint": "Gợi ý từ họ tên, bạn có thể sửa.",
+        "email": "Email (không bắt buộc)",
+        "department": "Phòng ban",
+        "titlePrimary": "Chức danh chính",
+        "role": "Nhóm quyền",
+        "roleLocked": "Chỉ người có Phân quyền: Quản trị mới đổi được nhóm quyền.",
+        "manager": "Cấp quản lý",
+        "submit": "Tạo tài khoản",
+        "nameRequired": "Nhập họ và tên.",
+        "nameTooLong": "Họ và tên tối đa {{max}} ký tự.",
+        "usernameInvalid": "Tên đăng nhập gồm chữ thường không dấu, số, dấu chấm hoặc gạch.",
+        "emailInvalid": "Email chưa đúng.",
+        "roleRequired": "Chọn nhóm quyền.",
+        "reopenAsk": "Tài khoản này đã nghỉ việc. Mở lại tài khoản cũ?",
+        "reopenYes": "Mở lại tài khoản",
+        "doneTitle": "Đã tạo tài khoản",
+        "tempPassword": "Mật khẩu tạm",
+        "tempPasswordNote": "Chỉ hiện một lần. Gửi cho nhân viên; lần đầu đăng nhập sẽ phải đổi."
+      },
+      "move": {
+        "title": "Chuyển phòng ban",
+        "department": "Phòng ban mới",
+        "submit": "Chuyển"
+      },
+      "reset": {
+        "title": "Cấp lại mật khẩu tạm",
+        "body": "Mật khẩu cũ của {{name}} sẽ không dùng được nữa.",
+        "submit": "Cấp mật khẩu tạm"
+      },
+      "toast": {
+        "created": "Đã tạo tài khoản {{name}}.",
+        "moved": "Đã chuyển {{name}} sang {{department}}.",
+        "roleChanged": "Đã đổi nhóm quyền của {{name}}.",
+        "titleChanged": "Đã đổi chức danh của {{name}}.",
+        "offboarded": "{{name}} đã nghỉ việc. Việc đã chuyển cho {{receiver}}.",
+        "reopened": "Đã mở lại tài khoản {{name}}.",
+        "passwordReset": "Đã cấp lại mật khẩu tạm cho {{name}}."
+      }
+    },
+    "offboard": {
+      "title": "Cho nghỉ việc",
+      "body": "{{name}} sẽ bị khoá đăng nhập và đăng xuất khỏi mọi thiết bị. Việc đang dở được chuyển cho người nhận. Làm một lần, đủ hoặc không gì cả.",
+      "kind": {
+        "task": "Việc đang làm",
+        "contract": "Hợp đồng đang phụ trách",
+        "review_step": "Bước duyệt đang chờ"
+      },
+      "blockers": "{{count}} mục không chuyển được",
+      "delegations": "Đang có {{count}} uỷ quyền: chỉ liệt kê, không tự chuyển.",
+      "nothing": "Không có việc nào cần chuyển.",
+      "receiver": "Người nhận lại",
+      "receiverHint": "Mặc định là cấp quản lý trực tiếp.",
+      "reason": "Lý do",
+      "submit": "Khoá đăng nhập & chuyển việc",
+      "blockedTitle": "Chưa cho nghỉ được",
+      "blockedBody": "Có mục không chuyển được cho người nhận. Chưa có gì bị thay đổi."
+    },
+    "titles": {
+      "add": "Thêm chức danh",
+      "col": {
+        "name": "Chức danh",
+        "usage": "Đang dùng",
+        "suggestedRole": "Nhóm quyền gợi ý",
+        "actions": "Thao tác"
+      },
+      "usage": "{{count}} người",
+      "empty": "Chưa có chức danh nào.",
+      "noSuggestion": "Không gợi ý",
+      "form": {
+        "addTitle": "Thêm chức danh",
+        "editTitle": "Sửa chức danh",
+        "name": "Tên chức danh",
+        "suggestedRole": "Nhóm quyền gợi ý",
+        "hint": "Chức danh không cho quyền. Nhóm gợi ý chỉ điền sẵn khi thêm người mới.",
+        "nameRequired": "Nhập tên chức danh.",
+        "nameTooLong": "Tên chức danh tối đa {{max}} ký tự."
+      },
+      "delete": {
+        "title": "Xoá chức danh",
+        "body": "Xoá chức danh «{{name}}»?",
+        "inUse": "{{count}} người đang giữ chức danh này. Chọn chức danh thay thế.",
+        "replaceWith": "Chức danh thay thế",
+        "submit": "Xoá chức danh"
+      }
+    },
+    "roles": {
+      "title": "Nhóm quyền",
+      "add": "Tạo nhóm quyền",
+      "col": {
+        "name": "Nhóm quyền",
+        "inUse": "Đang dùng"
+      },
+      "badge": {
+        "default": "Mặc định",
+        "custom": "Công ty tạo"
+      },
+      "inUse": "{{count}} người",
+      "empty": "Chưa có nhóm quyền nào.",
+      "default": {
+        "manager": "Quản lý",
+        "staff": "Nhân viên",
+        "viewer": "Chỉ xem"
+      },
+      "form": {
+        "createTitle": "Tạo nhóm quyền",
+        "editTitle": "Sửa nhóm quyền",
+        "name": "Tên nhóm quyền",
+        "nameLocked": "Nhóm mặc định không đổi tên.",
+        "nameRequired": "Nhập tên nhóm quyền.",
+        "nameTooLong": "Tên nhóm quyền tối đa {{max}} ký tự.",
+        "levels": "Mức cho từng khu vực",
+        "members": "Người trong nhóm",
+        "noMembers": "Chưa có ai trong nhóm.",
+        "submit": "Lưu nhóm quyền"
+      },
+      "delete": {
+        "action": "Xoá nhóm",
+        "title": "Xoá nhóm quyền",
+        "body": "Xoá nhóm quyền «{{name}}»? Không thể hoàn tác.",
+        "onlyEmpty": "Chỉ xoá được nhóm do công ty tạo và không còn ai."
+      },
+      "toast": {
+        "created": "Đã tạo nhóm quyền {{name}}.",
+        "saved": "Đã lưu nhóm quyền {{name}}.",
+        "deleted": "Đã xoá nhóm quyền {{name}}."
+      }
+    },
+    "errors": {
+      "ROLE_DERIVED": "Quyền của người nội bộ do Nhóm quyền quyết định. Hãy đổi nhóm quyền.",
+      "LAST_PERM_ADMIN": "Công ty phải còn ít nhất một người có Phân quyền: Quản trị.",
+      "LAST_STAFF_ADMIN": "Công ty phải còn ít nhất một người có Nhân viên: Quản trị.",
+      "ROLE_IN_USE": "Nhóm quyền này còn {{member_count}} người. Chuyển họ sang nhóm khác trước khi xoá.",
+      "ABOVE_CEILING": "Mức này vượt quá mức tối đa Evolu cho phép với công ty bạn ({{area}}).",
+      "DEFAULT_ROLE_PROTECTED": "Nhóm mặc định không đổi tên và không xoá được.",
+      "SELF_ROLE_CHANGE": "Bạn không thể đổi nhóm quyền của chính mình.",
+      "TITLE_IN_USE": "Còn {{holder_count}} người giữ chức danh này. Chọn chức danh thay thế.",
+      "TITLES_INVALID": "Mỗi người có một chức danh chính và tối đa 5 chức danh kiêm nhiệm, không trùng nhau.",
+      "OFFBOARD_BLOCKED": "Có mục không chuyển được cho người nhận. Chưa có gì bị thay đổi.",
+      "RECEIVER_INVALID": "Người nhận phải đang làm và khác người nghỉ việc.",
+      "SELF_OFFBOARD": "Bạn không thể cho chính mình nghỉ việc.",
+      "REASON_REQUIRED": "Nhập lý do.",
+      "STAFF_LEFT_EXISTS": "Tên đăng nhập hoặc email này thuộc một người đã nghỉ việc. Mở lại tài khoản cũ?",
+      "NAME_TAKEN": "Tên này đã có. Chọn tên khác.",
+      "VERSION_CONFLICT": "Dữ liệu vừa được người khác sửa. Tải lại rồi làm lại.",
+      "FORBIDDEN": "Bạn không có quyền thực hiện thao tác này.",
+      "UNKNOWN": "Có lỗi xảy ra. Thử lại sau."
+    }
+  }
+}

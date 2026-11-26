@@ -11,7 +11,8 @@ import { fetchOrgChart, orgChartKey } from "../api";
 import { EditChartButton } from "../components/EditChartButton";
 import { OrgChartBody } from "../components/OrgChartBody";
 
-export function OrgChartPage() {
+/** `embedded` (CR-196): nằm trong tab «Sơ đồ tổ chức» của CÔNG TY ⇒ không vẽ thanh tab cũ. */
+export function OrgChartPage({ embedded = false }: { embedded?: boolean } = {}) {
   const { t } = useTranslation();
   const q = useQuery({
     queryKey: orgChartKey,
@@ -21,7 +22,7 @@ export function OrgChartPage() {
   });
   return (
     <div data-testid="org-chart">
-      <OrgTabs active="chart" />
+      {embedded ? null : <OrgTabs active="chart" />}
       <PageHeader
         className="mb-5"
         title={t("contracts.orgChart.title")}

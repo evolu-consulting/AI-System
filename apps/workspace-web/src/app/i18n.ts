@@ -1,4 +1,5 @@
 // PK-FR-10 · TF1 · khởi tạo i18next cho contracts-web: chuỗi `contracts.*` nạp động; `ai.locale` đã lưu, không có thì en (CR-052).
+import { loadCompanyLocale } from "@ai/i18n/company-locales";
 import { loadContractsLocale } from "@ai/i18n/contracts-locales";
 import { type Locale, SUPPORTED_LOCALES } from "@ai/i18n/locales";
 import { loadProcessLocale } from "@ai/i18n/process-locales";
@@ -43,8 +44,13 @@ const lazyBackend = {
   read(lng: string, _ns: string, cb: (err: unknown, data?: Record<string, unknown>) => void) {
     if (!isSupported(lng)) return cb(null, {});
     // CR-125 · «Tạo yêu cầu»: câu lỗi `START_*` là khoá DUY NHẤT `process.run.startError.*` (phần `run` của chuỗi quy trình), không chép sang contracts.
-    Promise.all([loadContractsLocale(lng), loadProcessLocale(lng, ["run"])]).then(
-      ([c, p]) => cb(null, { ...c, ...p }),
+    // CR-196: nhãn menu CÔNG TY (`company.*`) nằm trong khung chung ⇒ nạp cùng gói contracts (gốc riêng, không trùng khoá).
+    Promise.all([
+      loadContractsLocale(lng),
+      loadProcessLocale(lng, ["run"]),
+      loadCompanyLocale(lng),
+    ]).then(
+      ([c, p, co]) => cb(null, { ...c, ...p, ...co }),
       (e) => cb(e),
     );
   },

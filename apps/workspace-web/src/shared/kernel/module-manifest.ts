@@ -50,7 +50,10 @@ export type ModuleManifest<TNavItem extends NavEntry = NavEntry> = {
   basePath: string;
   /** Đường dẫn trang chủ của module (chuỗi — module không import module khác). */
   home: string;
-  requires: PackRequirement;
+  /** Vắng (module CÔNG TY, CR-196) ⇒ không cần gói: hiện cho mọi người nội bộ của tenant (xem `internalOnly`). */
+  requires?: PackRequirement;
+  /** CR-196: ẩn với người dùng ngoài (đối tác) — dùng khi module không có gói để FeatureGate lọc. */
+  internalOnly?: true;
   /** Khoá i18n tên nhóm trong menu trái (CR-120). */
   groupLabelKey: string;
   /** Thứ tự nhóm trong menu trái (nhỏ hơn ⇒ trên). */

@@ -21,6 +21,8 @@ import { Route as AuthedMySignatureRouteImport } from './routes/_authed/my-signa
 import { Route as KyTokenRouteImport } from './routes/ky.$token'
 import { Route as AuthedCommunityIndexRouteImport } from './routes/_authed/community/index'
 import { Route as AuthedCommunitySplatRouteImport } from './routes/_authed/community/$'
+import { Route as AuthedCompanyRolesRouteImport } from './routes/_authed/company/roles'
+import { Route as AuthedCompanyStaffRouteImport } from './routes/_authed/company/staff'
 import { Route as AuthedContractsIndexRouteImport } from './routes/_authed/contracts/index'
 import { Route as AuthedContractsApprovalsRouteImport } from './routes/_authed/contracts/approvals'
 import { Route as AuthedContractsFeedbackRouteImport } from './routes/_authed/contracts/feedback'
@@ -100,6 +102,16 @@ const AuthedCommunitySplatRoute = AuthedCommunitySplatRouteImport.update({
   id: '/$',
   path: '/$',
   getParentRoute: () => AuthedCommunityRoute,
+} as any)
+const AuthedCompanyRolesRoute = AuthedCompanyRolesRouteImport.update({
+  id: '/company/roles',
+  path: '/company/roles',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedCompanyStaffRoute = AuthedCompanyStaffRouteImport.update({
+  id: '/company/staff',
+  path: '/company/staff',
+  getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedContractsIndexRoute = AuthedContractsIndexRouteImport.update({
   id: '/',
@@ -221,6 +233,8 @@ export interface FileRoutesByFullPath {
   '/my-signature': typeof AuthedMySignatureRoute
   '/ky/$token': typeof KyTokenRoute
   '/community/$': typeof AuthedCommunitySplatRoute
+  '/company/roles': typeof AuthedCompanyRolesRoute
+  '/company/staff': typeof AuthedCompanyStaffRoute
   '/contracts/approvals': typeof AuthedContractsApprovalsRoute
   '/contracts/feedback': typeof AuthedContractsFeedbackRoute
   '/contracts/list': typeof AuthedContractsListRoute
@@ -252,6 +266,8 @@ export interface FileRoutesByTo {
   '/my-signature': typeof AuthedMySignatureRoute
   '/ky/$token': typeof KyTokenRoute
   '/community/$': typeof AuthedCommunitySplatRoute
+  '/company/roles': typeof AuthedCompanyRolesRoute
+  '/company/staff': typeof AuthedCompanyStaffRoute
   '/contracts/approvals': typeof AuthedContractsApprovalsRoute
   '/contracts/feedback': typeof AuthedContractsFeedbackRoute
   '/contracts/list': typeof AuthedContractsListRoute
@@ -287,6 +303,8 @@ export interface FileRoutesById {
   '/_authed/my-signature': typeof AuthedMySignatureRoute
   '/ky/$token': typeof KyTokenRoute
   '/_authed/community/$': typeof AuthedCommunitySplatRoute
+  '/_authed/company/roles': typeof AuthedCompanyRolesRoute
+  '/_authed/company/staff': typeof AuthedCompanyStaffRoute
   '/_authed/contracts/approvals': typeof AuthedContractsApprovalsRoute
   '/_authed/contracts/feedback': typeof AuthedContractsFeedbackRoute
   '/_authed/contracts/list': typeof AuthedContractsListRoute
@@ -322,6 +340,8 @@ export interface FileRouteTypes {
     | '/my-signature'
     | '/ky/$token'
     | '/community/$'
+    | '/company/roles'
+    | '/company/staff'
     | '/contracts/approvals'
     | '/contracts/feedback'
     | '/contracts/list'
@@ -353,6 +373,8 @@ export interface FileRouteTypes {
     | '/my-signature'
     | '/ky/$token'
     | '/community/$'
+    | '/company/roles'
+    | '/company/staff'
     | '/contracts/approvals'
     | '/contracts/feedback'
     | '/contracts/list'
@@ -387,6 +409,8 @@ export interface FileRouteTypes {
     | '/_authed/my-signature'
     | '/ky/$token'
     | '/_authed/community/$'
+    | '/_authed/company/roles'
+    | '/_authed/company/staff'
     | '/_authed/contracts/approvals'
     | '/_authed/contracts/feedback'
     | '/_authed/contracts/list'
@@ -505,6 +529,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/community/$'
       preLoaderRoute: typeof AuthedCommunitySplatRouteImport
       parentRoute: typeof AuthedCommunityRoute
+    }
+    '/_authed/company/roles': {
+      id: '/_authed/company/roles'
+      path: '/company/roles'
+      fullPath: '/company/roles'
+      preLoaderRoute: typeof AuthedCompanyRolesRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/company/staff': {
+      id: '/_authed/company/staff'
+      path: '/company/staff'
+      fullPath: '/company/staff'
+      preLoaderRoute: typeof AuthedCompanyStaffRouteImport
+      parentRoute: typeof AuthedRoute
     }
     '/_authed/contracts/': {
       id: '/_authed/contracts/'
@@ -718,12 +756,16 @@ interface AuthedRouteChildren {
   AuthedCommunityRoute: typeof AuthedCommunityRouteWithChildren
   AuthedContractsRoute: typeof AuthedContractsRouteWithChildren
   AuthedMySignatureRoute: typeof AuthedMySignatureRoute
+  AuthedCompanyRolesRoute: typeof AuthedCompanyRolesRoute
+  AuthedCompanyStaffRoute: typeof AuthedCompanyStaffRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedCommunityRoute: AuthedCommunityRouteWithChildren,
   AuthedContractsRoute: AuthedContractsRouteWithChildren,
   AuthedMySignatureRoute: AuthedMySignatureRoute,
+  AuthedCompanyRolesRoute: AuthedCompanyRolesRoute,
+  AuthedCompanyStaffRoute: AuthedCompanyStaffRoute,
 }
 
 const AuthedRouteWithChildren =

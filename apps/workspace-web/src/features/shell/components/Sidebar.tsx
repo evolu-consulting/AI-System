@@ -170,17 +170,19 @@ export function Sidebar({
     pathname,
   );
   const groups = useMemo(
-    () => buildShellNav(MODULES, (p) => packs[p] === true, hasCap),
-    [packs, hasCap],
+    () => buildShellNav(MODULES, (p) => packs[p] === true, hasCap, external),
+    [packs, hasCap, external],
   );
   const brand = useBrand();
   const company = nameOf(brand, user?.tenant.name);
   // Tên sản phẩm chỉ hiện khi người dùng có gói contracts (đối tác không thấy tên "Sổ Hợp Tác" — I1/I3, HT-75/76).
   const app = packs.contracts ? appNameOf(brand, t("contracts.app.name")) : null;
   const home =
-    groups.find((g) => pathname === g.basePath || pathname.startsWith(`${g.basePath}/`))?.items[0]
-      ?.to ??
-    groups[0]?.items[0]?.to ??
+    groups.find(
+      (g) =>
+        g.key !== "company" && (pathname === g.basePath || pathname.startsWith(`${g.basePath}/`)),
+    )?.items[0]?.to ??
+    groups.find((g) => g.key !== "company")?.items[0]?.to ??
     "/contracts";
   return (
     <nav

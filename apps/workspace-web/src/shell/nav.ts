@@ -17,14 +17,19 @@ const byOrder = (a: ModuleManifest, b: ModuleManifest): number => a.order - b.or
 /** Quyền động theo người dùng (vai + khe đã bật): mục có `cap` chỉ hiện khi đúng. */
 export type HasCap = (cap: string) => boolean;
 
+/** Module có gói ⇒ theo cờ gói; module không gói (CÔNG TY) ⇒ hiện, trừ khi `internalOnly` và người xem là người ngoài. */
+const canSee = (m: ModuleManifest, can: CanPack, external: boolean): boolean =>
+  m.requires ? can(m.requires.pack) : !(m.internalOnly && external);
+
 export function buildShellNav(
   manifests: readonly ModuleManifest[],
   can: CanPack,
   hasCap: HasCap = () => false,
+  external = false,
 ): readonly ShellNavGroup[] {
   return [...manifests]
     .sort(byOrder)
-    .filter((m) => can(m.requires.pack) && m.nav.length > 0)
+    .filter((m) => canSee(m, can, external) && m.nav.length > 0)
     .map((m) => ({
       key: m.key,
       labelKey: m.groupLabelKey,
@@ -42,7 +47,7 @@ export function buildAccountEntries(
 ): readonly AccountEntry[] {
   return [...manifests]
     .sort(byOrder)
-    .filter((m) => can(m.requires.pack))
+    .filter((m) => canSee(m, can, false))
     .flatMap((m) => m.accountMenu ?? []);
 }
 

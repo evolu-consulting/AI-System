@@ -8,6 +8,7 @@ const CHAT_DIR = "packages/i18n/locales/chat";
 const STUDIO_DIR = "packages/i18n/locales/studio";
 const CONTRACTS_DIR = "packages/i18n/locales/contracts";
 const COMMUNITY_DIR = "packages/i18n/locales/community";
+const COMPANY_DIR = "packages/i18n/locales/company";
 const PROCESS_DIR = "packages/i18n/locales/process";
 const LANGS = ["vi", "en"] as const;
 type Lang = (typeof LANGS)[number];
@@ -41,7 +42,9 @@ const tag = (dir: string): string =>
         ? "contracts:"
         : dir === COMMUNITY_DIR
           ? "community:"
-          : "chat:";
+          : dir === COMPANY_DIR
+            ? "company:"
+            : "chat:";
 
 function readLocale(root: string, dir: string, lang: Lang): unknown {
   const path = `${dir}/${lang}.json`;
@@ -132,8 +135,8 @@ function checkProcess(root: string): number {
 function main(): number {
   const root = repoRoot();
   // Gộp để mọi cặp đều được báo, không dừng ở cặp đầu.
-  const codes = [LOCALES_DIR, CHAT_DIR, STUDIO_DIR, CONTRACTS_DIR, COMMUNITY_DIR].map((d) =>
-    checkPair(root, d),
+  const codes = [LOCALES_DIR, CHAT_DIR, STUDIO_DIR, CONTRACTS_DIR, COMMUNITY_DIR, COMPANY_DIR].map(
+    (d) => checkPair(root, d),
   );
   codes.push(checkProcess(root));
   return codes.some((c) => c !== 0) ? 1 : 0;
