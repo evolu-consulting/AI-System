@@ -1,8 +1,8 @@
 // CR-196 A13 · manifest CÔNG TY: nhóm đứng đầu thanh bên, hai mục, ẩn với người ngoài.
 import { describe, expect, test } from "bun:test";
+import { companyManifest } from "~/modules/company/manifest";
 import { MODULES } from "~/shell/modules";
 import { buildShellNav } from "~/shell/nav";
-import { companyManifest } from "./manifest";
 
 const member = (p: string) => p === "contracts" || p === "community";
 
