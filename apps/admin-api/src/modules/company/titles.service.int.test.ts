@@ -10,7 +10,7 @@ import type { AppVars } from "../../lib/auth-middleware";
 import { AppError, toErrorBody } from "../../lib/errors";
 import { type JwtKeys, loadJwtKeys, signAccessToken } from "../../lib/jwt";
 import { setJobTitle } from "../org/org.service";
-import { companyRoutes } from "./public";
+import { companyRoutes } from "./company.routes";
 import { createTitle } from "./titles.service";
 
 const OWNER = process.env.TEST_DATABASE_URL;

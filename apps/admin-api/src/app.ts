@@ -29,7 +29,7 @@ import { memorySsoStore, type SsoCodeStore } from "./modules/auth/sso/sso.store"
 import { totpRoutes } from "./modules/auth/totp/totp.routes";
 import type { HubConfig } from "./modules/commands/commands.hub-client";
 import { commandsRoutes } from "./modules/commands/commands.routes";
-import { companyRoutes } from "./modules/company/public";
+import { companyRoutes } from "./modules/company/company.routes";
 import type { DailyCounterStore } from "./modules/daily-limits/daily-limits.counter";
 import { dailyLimitsRoutes } from "./modules/daily-limits/daily-limits.routes";
 import { externalOrgsRoutes } from "./modules/external-orgs/external-orgs.routes";
