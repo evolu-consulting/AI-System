@@ -90,25 +90,11 @@ export const isVersionConflict = (e: unknown) =>
 /** Lỗi gắn vào ô tên thay vì toast. */
 export const isNameError = (e: unknown) => e instanceof ApiError && String(e.code) === "NAME_TAKEN";
 
-/** «Đang dùng»: số người đang làm (không tính đã nghỉ) và số đã nghỉ còn trong nhóm (chặn xoá). */
-export function usageOf(
-  memberCount: number,
-  activeCount: number | null,
-): { active: number; left: number } {
-  if (activeCount === null) return { active: memberCount, left: 0 };
-  const active = Math.min(activeCount, memberCount);
-  return { active, left: memberCount - active };
-}
-
-/** Đếm người chưa nghỉ theo nhóm từ danh sách nhân viên. */
-export function countActiveByRole(
-  rows: readonly { status: string; role: { id: string } | null }[],
-): Map<string, number> {
-  const m = new Map<string, number>();
-  for (const r of rows)
-    if (r.role && r.status !== "left") m.set(r.role.id, (m.get(r.role.id) ?? 0) + 1);
-  return m;
-}
+/** «Đang dùng»: `active_count` người chưa nghỉ; phần còn lại của `member_count` là người đã nghỉ (chặn xoá). */
+export const usageOf = (memberCount: number, activeCount: number) => ({
+  active: activeCount,
+  left: Math.max(0, memberCount - activeCount),
+});
 
 /** Nhóm mặc định hiển thị theo khoá dịch; nhóm công ty tạo theo tên hai ngôn ngữ. */
 export const canDeleteRole = (r: { is_default: boolean; member_count: number }) =>

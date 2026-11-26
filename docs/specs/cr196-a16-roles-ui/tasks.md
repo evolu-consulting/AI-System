@@ -22,7 +22,7 @@ Không làm bảng nhân viên (A14a), backend. Chạm: ww/features/company/role
 `bun test apps/workspace-web/src/features/company/roles`; tsc workspace-web; e2e viết sẵn.
 
 ## Quyết định trong lúc làm
-- «Đang dùng» = số người chưa nghỉ đếm từ GET /admin/company/staff (limit 200); `member_count` trừ đi = «(+N đã nghỉ)». Lỗi/thiếu danh sách ⇒ rơi về `member_count`. Công ty > 200 người: đếm thiếu (ghi nhận, nên có đếm theo nhóm ở API).
+- «Đang dùng» = `active_count` của API; «(+N đã nghỉ)» = `member_count` − `active_count`. Danh sách người trong hộp sửa vẫn lấy từ GET /admin/company/staff.
 - Tên nhóm công ty tạo gửi `{vi}`; nhóm mặc định chỉ gửi `levels` (BR-NQ-2).
 
 ## Delta (so với docs/current)

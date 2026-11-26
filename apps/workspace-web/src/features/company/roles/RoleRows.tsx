@@ -16,13 +16,12 @@ import { AREA_ORDER, levelLabelKey, usageOf } from "./roles-logic";
 
 type Props = {
   items: readonly CompanyRole[];
-  activeByRole: Map<string, number> | null;
   onOpen: (r: CompanyRole) => void;
 };
 
-function Usage({ r, active }: { r: CompanyRole; active: number | null }) {
+function Usage({ r }: { r: CompanyRole }) {
   const { t } = useTranslation();
-  const u = usageOf(r.member_count, active);
+  const u = usageOf(r.member_count, r.active_count);
   return (
     <span>
       {t("company.roles.inUse", { count: u.active })}
@@ -48,7 +47,6 @@ export function RoleRows(p: Props) {
       {t(r.is_default ? "company.roles.badge.default" : "company.roles.badge.custom")}
     </Badge>
   );
-  const act = (r: CompanyRole) => (p.activeByRole ? (p.activeByRole.get(r.id) ?? 0) : null);
   return (
     <>
       <div className="hidden rounded-lg border bg-card sm:block" data-testid="roles-table">
@@ -79,7 +77,7 @@ export function RoleRows(p: Props) {
                   <TableCell key={a}>{t(levelLabelKey(a, r.levels[a]))}</TableCell>
                 ))}
                 <TableCell>
-                  <Usage r={r} active={act(r)} />
+                  <Usage r={r} />
                 </TableCell>
               </TableRow>
             ))}
@@ -106,7 +104,7 @@ export function RoleRows(p: Props) {
               ))}
               <span className="flex justify-between gap-2 text-sm">
                 <span className="text-muted-foreground">{t("company.roles.col.inUse")}</span>
-                <Usage r={r} active={act(r)} />
+                <Usage r={r} />
               </span>
             </button>
           </li>

@@ -9,7 +9,6 @@ import { useCompanyLevels } from "../lib/use-company-levels";
 import { DeleteRoleDialog } from "./DeleteRoleDialog";
 import { RoleDialog } from "./RoleDialog";
 import { RoleRows } from "./RoleRows";
-import { countActiveByRole } from "./roles-logic";
 import { useReloadRoles, useRoleMembers, useRoles } from "./use-roles";
 
 export function RolesPage() {
@@ -22,7 +21,6 @@ export function RolesPage() {
   const [del, setDel] = useState<CompanyRole | null>(null);
   const items = q.data?.items ?? [];
   const rows = staff.data?.items;
-  const active = useMemo(() => (rows ? countActiveByRole(rows) : null), [rows]);
   const editingId = form?.editing?.id;
   const members = useMemo(
     () => (editingId ? (rows ?? []).filter((r) => r.role?.id === editingId) : []),
@@ -53,7 +51,7 @@ export function RolesPage() {
       ) : items.length === 0 ? (
         <p className="py-8 text-center text-sm text-muted-foreground">{t("company.roles.empty")}</p>
       ) : (
-        <RoleRows items={items} activeByRole={active} onOpen={(r) => setForm({ editing: r })} />
+        <RoleRows items={items} onOpen={(r) => setForm({ editing: r })} />
       )}
       <p className="rounded-md border bg-card p-3 text-sm text-muted-foreground">
         {t("company.roles.note")}

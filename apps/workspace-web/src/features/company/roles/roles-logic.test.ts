@@ -3,7 +3,6 @@ import { ApiError } from "@ai/web-kit/http";
 import {
   canDeleteRole,
   checkRoleName,
-  countActiveByRole,
   levelDisabled,
   levelHelpKey,
   roleErrorKey,
@@ -43,19 +42,10 @@ describe("roleErrorKey", () => {
   });
 });
 
-describe("usageOf / countActiveByRole / canDeleteRole / checkRoleName", () => {
+describe("usageOf / canDeleteRole / checkRoleName", () => {
   test("đang dùng và đã nghỉ", () => {
     expect(usageOf(5, 3)).toEqual({ active: 3, left: 2 });
-    expect(usageOf(5, null)).toEqual({ active: 5, left: 0 });
-  });
-  test("đếm bỏ người đã nghỉ", () => {
-    const m = countActiveByRole([
-      { status: "active", role: { id: "a" } },
-      { status: "left", role: { id: "a" } },
-      { status: "locked", role: { id: "a" } },
-      { status: "active", role: null },
-    ]);
-    expect(m.get("a")).toBe(2);
+    expect(usageOf(3, 3)).toEqual({ active: 3, left: 0 });
   });
   test("chỉ xoá nhóm công ty tạo và không còn ai (kể cả đã nghỉ)", () => {
     expect(canDeleteRole({ is_default: false, member_count: 0 })).toBe(true);
