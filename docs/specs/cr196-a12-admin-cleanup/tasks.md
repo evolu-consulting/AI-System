@@ -23,17 +23,20 @@ Không workspace-web, không endpoint mới. admin-web không có client ghi d�
 ## Test tối thiểu
 unit workspace-tabs.test.ts, audit.write.test.ts, support-reason.test.ts; int config-write.int.test.ts; e2e e2e/cr196-admin-cleanup.spec.ts (viết, chưa chạy).
 
-## Kịch bản
-- tenant_admin không thấy tab Thành viên; URL cũ mở Hồ sơ [test: apps/admin-web/src/features/tenants/lib/workspace-tabs.test.ts » tenant_admin không thấy Thành viên]
-- platform_admin thấy đủ mục con Thành viên [test: apps/admin-web/src/features/tenants/lib/workspace-tabs.test.ts » mục con Thành viên]
-- Việc vận hành nền tảng không gắn nhãn hỗ trợ [test: apps/admin-api/src/lib/audit/audit.write.test.ts » việc vận hành nền tảng]
-- Lý do hỏng % ⇒ 422 [test: apps/admin-api/src/lib/support-reason.test.ts » lý do có % hỏng]
-- Sửa user ở công ty khác có nhãn, quota/tenant không [test: apps/admin-api/src/lib/config/config-write.int.test.ts » việc vận hành nền tảng]
-- Giao diện: tenant_admin thấy banner, không thấy Thành viên [test: e2e/cr196-admin-cleanup.spec.ts » tenant_admin]
-
 ## Quyết định trong lúc làm
 - Onboarding không ghi audit riêng (chỉ entity tenant) ⇒ loại theo entity là đủ, không cần cờ.
 - Tab ẩn hoàn toàn thay vì ẩn từng mục con (tab Thành viên chỉ chứa các mục đó).
 
 ## Delta (so với docs/current)
 Trạng thái gộp: chưa gộp
+
+### MODIFIED admin/catalog-quota-audit.md
+#### Yêu cầu: Dọn admin-web cho admin công ty và nhãn hỗ trợ
+Admin công ty không còn thấy Thành viên/Hợp đồng ở admin-web; nhật ký hiện nhãn «Thao tác hỗ trợ của Evolu» + lý do; việc vận hành nền tảng (tenant, quota, entitlement, feature) không gắn nhãn; lý do mã hoá hỏng ⇒ 422.
+- Kịch bản: khi tenant_admin không thấy tab Thành viên; URL cũ mở Hồ sơ [test: apps/admin-web/src/features/tenants/lib/workspace-tabs.test.ts » tenant_admin không thấy Thành viên]
+- Kịch bản: khi platform_admin thấy đủ mục con Thành viên [test: apps/admin-web/src/features/tenants/lib/workspace-tabs.test.ts » mục con Thành viên]
+- Kịch bản: khi Việc vận hành nền tảng không gắn nhãn hỗ trợ [test: apps/admin-api/src/lib/audit/audit.write.test.ts » việc vận hành nền tảng]
+- Kịch bản: khi Lý do hỏng % ⇒ 422 [test: apps/admin-api/src/lib/support-reason.test.ts » lý do có % hỏng]
+- Kịch bản: khi Sửa user ở công ty khác có nhãn, quota/tenant không [test: apps/admin-api/src/lib/config/config-write.int.test.ts » việc vận hành nền tảng]
+- Kịch bản: khi Giao diện: tenant_admin thấy banner, không thấy Thành viên [test: e2e/cr196-admin-cleanup.spec.ts » tenant_admin]
+
