@@ -31,7 +31,7 @@ Trạng thái gộp: chưa gộp
 
 ### MODIFIED admin/catalog-quota-audit.md
 #### Yêu cầu: Thao tác hỗ trợ của Evolu có dấu vết
-Khi người Evolu sửa công ty khác, hàng nhật ký có `summary.support=true` và `support_reason` (≤ 500 ký tự, từ header `X-Support-Reason`); công ty xem được. Endpoint công ty thiếu lý do từ người Evolu ⇒ 422 REASON_REQUIRED.
+Khi người Evolu sửa công ty khác, hàng nhật ký có `summary.support=true` và `support_reason` (≤ 500 ký tự, từ header `X-Support-Reason`, mã hoá URL); công ty xem được. Endpoint công ty thiếu lý do từ người Evolu ⇒ 422 REASON_REQUIRED.
 - Kịch bản: khi người Evolu sửa công ty khác thì nhật ký gắn nhãn hỗ trợ và lý do [test: apps/admin-api/src/lib/config/config-write.int.test.ts » người Evolu sửa công ty khác]
 - Kịch bản: khi admin công ty sửa công ty mình thì không có nhãn [test: apps/admin-api/src/lib/config/config-write.int.test.ts » admin công ty sửa công ty mình]
 - Kịch bản: khi người Evolu sửa tenant nền tảng thì không có nhãn [test: apps/admin-api/src/lib/config/config-write.int.test.ts » người Evolu sửa tenant nền tảng]

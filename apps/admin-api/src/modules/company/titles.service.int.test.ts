@@ -321,7 +321,7 @@ describe("CR-196 A8 · chức danh", () => {
         headers: {
           authorization: `Bearer ${tok}`,
           "content-type": "application/json",
-          ...(reason ? { "x-support-reason": reason } : {}),
+          ...(reason ? { "x-support-reason": encodeURIComponent(reason) } : {}),
         },
         body: JSON.stringify({ name }),
       });

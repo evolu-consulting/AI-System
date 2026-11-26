@@ -28,6 +28,9 @@ describe("CR-196 A11b · requireSupportReason", () => {
     expect(run(ctx("platform_admin", "platform", "  cứu hộ  "))).toBe("cứu hộ");
     expect(run(ctx("platform_admin", "platform", "a".repeat(500)))).toBe("a".repeat(500));
   });
+  it("lý do mã hoá URL (header ASCII) được giải mã", () => {
+    expect(run(ctx("platform_admin", "platform", encodeURIComponent("cứu hộ")))).toBe("cứu hộ");
+  });
   it("người công ty ⇒ không cần lý do (undefined)", () => {
     expect(run(ctx("tenant_admin", "cty"))).toBeUndefined();
   });
