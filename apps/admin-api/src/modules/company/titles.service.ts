@@ -55,8 +55,9 @@ export function createTitle(
   return configWrite(c, "group.save", async (tx, ch) => {
     await assertRole(tx, t, input.suggested_role_id);
     const row = await nameGuard(
-      repo.insertTitle(tx, t, input.name, input.suggested_role_id ?? null),
+      repo.insertTitle(tx, t, input.name, input.suggested_role_id ?? null, JOB_TITLES_MAX),
     );
+    if (!row) throw companyError("TITLES_INVALID", { max: JOB_TITLES_MAX });
     ch.changed({ entity: "user", tenantId: t });
     ch.audit(
       auditOf("create", "config", {
