@@ -169,7 +169,7 @@ describe("ops-watch · app_roles · int", () => {
       values (${T6}, 'mgr', ${o.json({ vi: "Quản lý" })}, 'admin') returning id::text as id`;
     const u6 = userId(1306);
     await o`insert into admin.users (id, tenant_id, username, email, password_hash, display_name, role, locale, must_change_password, company_role_id)
-      values (${u6}, ${T6}, 'c196-mgr', 'c196-mgr@c196.test', 'x', 'c196-mgr', 'member', 'vi', false, ${cr?.id})`;
+      values (${u6}, ${T6}, 'c196-mgr', 'c196-mgr@c196.test', 'x', 'c196-mgr', 'member', 'vi', false, ${cr?.id as string})`;
     expect((await round()).value.rule6).toBe(b.value.rule6 ?? 0);
     await o.begin(async (tx) => {
       await tx`set local session_replication_role = replica`;
@@ -185,7 +185,7 @@ describe("ops-watch · app_roles · int", () => {
     const u6b = userId(1316);
     await user(u6b, T6, "c196-nogroup", "member");
     expect((await round()).value.rule6).toBe((b.value.rule6 ?? 0) + 1);
-    await o`update admin.users set company_role_id = ${cr?.id} where id = ${u6b}`;
+    await o`update admin.users set company_role_id = ${cr?.id as string} where id = ${u6b}`;
     expect((await round()).value.rule6).toBe(b.value.rule6 ?? 0);
   });
 
@@ -201,10 +201,10 @@ describe("ops-watch · app_roles · int", () => {
     const [cr] = await o<
       { id: string }[]
     >`insert into admin.company_roles (tenant_id, key, name, contracts_level, contracts_role_id)
-      values (${T6}, 'nv', ${o.json({ vi: "Nhân viên" })}, 'write', ${w?.id}) returning id::text as id`;
+      values (${T6}, 'nv', ${o.json({ vi: "Nhân viên" })}, 'write', ${w?.id as string}) returning id::text as id`;
     const u7 = userId(1317);
     await o`insert into admin.users (id, tenant_id, username, email, password_hash, display_name, role, locale, must_change_password, company_role_id)
-      values (${u7}, ${T6}, 'c196-nv', 'c196-nv@c196.test', 'x', 'c196-nv', 'member', 'vi', false, ${cr?.id})`;
+      values (${u7}, ${T6}, 'c196-nv', 'c196-nv@c196.test', 'x', 'c196-nv', 'member', 'vi', false, ${cr?.id as string})`;
     const b = await round(); // thiếu nhóm kỳ vọng
     await member(T6, gw, u7);
     const ok = await round();
