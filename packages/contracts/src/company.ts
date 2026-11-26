@@ -56,9 +56,13 @@ export const CompanyRoleSchema = z.strictObject({
 });
 export type CompanyRole = z.infer<typeof CompanyRoleSchema>;
 
-/** `GET /admin/company/roles` (không phân trang: ≤ COMPANY_ROLES_MAX). */
+/**
+ * `GET /admin/company/roles` (không phân trang: ≤ COMPANY_ROLES_MAX). `contracts_ceiling` = trần Evolu cho Hợp đồng
+ * (mức cao nhất có entitlement; app tắt ⇒ `none`) — chọn mức Hợp đồng cao hơn ⇒ 422 `ABOVE_CEILING` (BR-NQ-6, A7).
+ */
 export const CompanyRolesResponseSchema = z.strictObject({
   items: z.array(CompanyRoleSchema).max(COMPANY_ROLES_MAX),
+  contracts_ceiling: ContractsLevelSchema,
 });
 export type CompanyRolesResponse = z.infer<typeof CompanyRolesResponseSchema>;
 

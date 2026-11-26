@@ -1,0 +1,50 @@
+---
+id: cr196-a7-roles-api
+lát: cr196-a7-roles-api
+cr: CR-196
+làn: nhanh
+migration: không
+phụ thuộc: cr196-a5-seed-hooks, cr196-a6-area-guard
+---
+## Plan (ngắn)
+API nhóm quyền `/admin/company/roles*` + `PUT /admin/company/members/:user_id/role` (plan CR-196 §1.1–1.2, §3 A7, §3b).
+
+## Làm
+- [x] `aa/modules/company/roles.{routes,service,repo,rules}.ts` — danh sách (kèm trần Hợp đồng), tạo, sửa (version), xoá, gán người.
+- [x] `app-roles.service.setCustomRoleLevel` — đường nội bộ đổi mức vai tuỳ biến 1:1, giữ id group.
+- [x] `CompanyRolesResponse.contracts_ceiling` (thêm trường).
+
+## Không làm / Chạm
+- Không: API nhân viên (A9), frontend, migration. Chuông «Nhóm quyền của bạn đã đổi» chưa làm: admin_rw không ghi được `hub.notifications` (0040 REVOKE) — để TODO trong code.
+- Chạm: `company.routes.ts` (gắn router), `app-roles.service.ts` (+1 hàm), `packages/contracts/src/company.ts`.
+
+## Test tối thiểu
+- unit `apps/admin-api/src/modules/company/roles.rules.test.ts`
+- int `apps/admin-api/src/modules/company/roles.service.int.test.ts`
+
+## Quyết định trong lúc làm
+- Trần Hợp đồng chỉ kiểm khi mức Hợp đồng đổi (tạo: khác Không); app tắt ⇒ trần = Không (BR-QT-2: mức cũ vượt trần giữ nguyên).
+- Vai tuỳ biến 1:1 = vai không mặc định và chỉ đúng một nhóm trỏ tới; về Không ⇒ bỏ nối (vai giữ lại), lên lại ⇒ bucket mặc định.
+- Chuyển group: người của nhóm (gồm người đã khoá/nghỉ, để mở lại vẫn đúng) rời mọi group vai Hợp đồng khác group của nhóm mình — dọn cả phần thừa từ backfill (plan §5.3).
+- `member_count` đếm mọi người trỏ tới nhóm (kể cả đã nghỉ) vì FK RESTRICT chặn xoá.
+- Quá 100 nhóm ⇒ 400 VALIDATION_ERROR `details.max`. Key nhóm tự sinh `r-xxxxxxxx`.
+
+## Delta (so với docs/current)
+Trạng thái gộp: chưa gộp
+
+### ADDED platform/nhom-quyen-api.md
+#### Yêu cầu: Quản trị nhóm quyền công ty qua API
+Người có Nhân viên ≥ Xem xem bảng nhóm quyền; người có Phân quyền: Quản trị tạo, sửa mức, xoá nhóm và đổi nhóm của người khác. Mức Hợp đồng được thực thi qua vai app và group Hợp đồng.
+- Kịch bản: người chỉ có Nhân viên: Xem đọc được danh sách kèm số người và trần Hợp đồng, ghi thì bị 403 [test: apps/admin-api/src/modules/company/roles.service.int.test.ts » danh sách: Nhân viên Xem đọc được]
+- Kịch bản: đổi tên hoặc xoá nhóm mặc định thì 409 DEFAULT_ROLE_PROTECTED, đổi mức thì được, tên trùng thì 409 NAME_TAKEN [test: apps/admin-api/src/modules/company/roles.service.int.test.ts » BR-NQ-2 · nhóm mặc định không đổi tên]
+- Kịch bản: chọn mức Hợp đồng cao hơn trần Evolu thì 422 ABOVE_CEILING [test: apps/admin-api/src/modules/company/roles.service.int.test.ts » BR-NQ-6 · mức Hợp đồng vượt trần Evolu]
+- Kịch bản: đổi mức Hợp đồng của một nhóm thì chỉ người của nhóm đó chuyển group Hợp đồng [test: apps/admin-api/src/modules/company/roles.service.int.test.ts » N2 · M1 tạo nhóm, M2 gán người, M3 đổi mức Hợp đồng]
+- Kịch bản: nhóm nối vai Hợp đồng riêng thì đổi mức vai đó và giữ nguyên group [test: apps/admin-api/src/modules/company/roles.service.int.test.ts » vai Hợp đồng tuỳ biến 1:1 (CR-112)]
+- Kịch bản: xoá nhóm còn người thì 409 ROLE_IN_USE [test: apps/admin-api/src/modules/company/roles.service.int.test.ts » BR-NQ-5 · xoá nhóm còn người]
+- Kịch bản: đổi nhóm của chính mình thì 403 SELF_ROLE_CHANGE, người hoặc nhóm công ty khác thì 404 [test: apps/admin-api/src/modules/company/roles.service.int.test.ts » BR-NQ-3 · không đổi nhóm của mình]
+- Kịch bản: đổi Phân quyền của nhóm hoặc đổi nhóm của người thì quyền đổi ngay ở thao tác kế [test: apps/admin-api/src/modules/company/roles.service.int.test.ts » BR-NQ-7 · users.role theo Phân quyền]
+- Kịch bản: người Evolu ghi thiếu lý do thì 422, hai lần hạ đồng thời hai nhóm quản trị cuối thì đúng một lần 409 [test: apps/admin-api/src/modules/company/roles.service.int.test.ts » BR-NQ-4 · Evolu thiếu lý do]
+- Kịch bản: hạ Nhân viên: Quản trị cuối hoặc chuyển người quản trị cuối sang nhóm khác thì 409 [test: apps/admin-api/src/modules/company/roles.service.int.test.ts » BR-NQ-4 · hạ Nhân viên: Quản trị cuối]
+
+## Việc còn lại
+- Chuông «Nhóm quyền của bạn đã đổi thành …» cần đường ghi hub.notifications cho admin-api (migration hoặc hub-api lắng nghe config_changed).

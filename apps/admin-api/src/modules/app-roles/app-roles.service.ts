@@ -4,6 +4,7 @@
 import type {
   AppRole,
   AppRoleCreateRequest,
+  AppRoleLevel,
   AppRoleListQuery,
   AppRoleListResponse,
   AppRoleUpdateRequest,
@@ -177,6 +178,28 @@ export function updateRole(c: Call, id: string, input: AppRoleUpdateRequest): Pr
     if (set.level !== undefined) await recompileRole({ tx, ch }, cur, c.actor.userId);
     return readRole(tx, c, id);
   });
+}
+
+/**
+ * CR-196 A7 · đường NỘI BỘ (không có route): nhóm quyền công ty đổi mức Hợp đồng ⇒ đổi mức vai tuỳ biến 1:1 của nó và biên
+ * dịch lại, giữ id Group (luồng HĐ trỏ group id). Chạy trong tx của người gọi (đã khoá tenant → company_roles). Vai mặc định
+ * KHÔNG đi đường này (người gọi trỏ sang bucket mặc định khác) ⇒ DEFAULT_ROLE_PROTECTED của API giữ nguyên.
+ */
+export async function setCustomRoleLevel(
+  w: { tx: Tx; ch: ConfigSink },
+  a: { tenantId: string; roleId: string; level: AppRoleLevel; actorId: string },
+): Promise<void> {
+  const cur = await repo.findRole(w.tx, a.tenantId, a.roleId, "no key update");
+  if (!cur || cur.is_default) throw roleError("DEFAULT_ROLE_PROTECTED");
+  if (cur.level === a.level) return;
+  await repo.bumpRole(
+    w.tx,
+    { id: cur.id, groupId: cur.group_id, actorId: a.actorId },
+    { level: a.level },
+  );
+  w.ch.changed({ entity: "group", tenantId: cur.tenant_id });
+  w.ch.audit(roleAudit("update", cur, { op: "role.update", from: cur.level, to: a.level }));
+  await recompileRole(w, cur, a.actorId);
 }
 
 /** Mức đổi ⇒ biên dịch lại grant; vai tuỳ biến nhận thêm agent trợ lý của mức mới (S6). */
