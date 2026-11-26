@@ -15,6 +15,8 @@ const T2 = tenantId(1302); // R2: member có grant vượt trần (trần = read
 const T3 = tenantId(1303); // R3: mã vai app trùng vai hub
 const T4 = tenantId(1304); // R4: thành viên vai app thuộc công ty khác
 const T5 = tenantId(1305); // R5: vai app của app không bật (cũng là công ty "khác" của R4)
+const T6 = tenantId(1306); // R6/R7: Nhóm quyền công ty
+const T7 = tenantId(1307); // R1 chỉ contracts: tenant_admin thiếu owner knowledge không bị tính
 const U1 = userId(1301);
 const U2 = userId(1302);
 const U4 = userId(1304);
@@ -61,7 +63,8 @@ beforeAll(async () => {
   o = openOwner(2);
   db = connectDb(urls().hubApi, 4);
   await o`insert into admin.tenants (id, key, name) values (${T1}, 't1301', 'Quản trị thiếu'), (${T2}, 't1302', 'Vượt trần'),
-    (${T3}, 't1303', 'Trùng vai hub'), (${T4}, 't1304', 'Khác công ty'), (${T5}, 't1305', 'App tắt')`;
+    (${T3}, 't1303', 'Trùng vai hub'), (${T4}, 't1304', 'Khác công ty'), (${T5}, 't1305', 'App tắt'),
+    (${T6}, 't1306', 'Nhóm quyền'), (${T7}, 't1307', 'Chỉ knowledge')`;
 }, 120_000);
 afterAll(async () => {
   await db?.close();
@@ -73,7 +76,15 @@ describe("ops-watch · app_roles · int", () => {
 
   it("nền: chạy được, chưa có dữ liệu lệch của test", async () => {
     base = await round();
-    expect(Object.keys(base.value).sort()).toEqual(["rule1", "rule2", "rule3", "rule4", "rule5"]);
+    expect(Object.keys(base.value).sort()).toEqual([
+      "rule1",
+      "rule2",
+      "rule3",
+      "rule4",
+      "rule5",
+      "rule6",
+      "rule7",
+    ]);
   });
 
   it("R1 · tenant_admin chưa có mức Quản trị ở app đang bật (trần Quản trị) ⇒ crit nêu công ty, vào nhóm có grant -admin ⇒ hết", async () => {
@@ -141,5 +152,69 @@ describe("ops-watch · app_roles · int", () => {
     expect(r.message).toContain("App tắt");
     await ent(T5, ["knowledge-read"]);
     expect((await round()).value.rule5).toBe(base.value.rule5 ?? 0);
+  });
+
+  it("R1 · chỉ gói contracts: tenant_admin không có owner knowledge không bị tính", async () => {
+    await ent(T7, ["knowledge-read", "knowledge-write", "knowledge-admin"]);
+    const b = await round();
+    await user(userId(1307), T7, "c196-kadmin", "tenant_admin");
+    expect((await round()).value.rule1).toBe(b.value.rule1 ?? 0);
+  });
+
+  it("R6 · vai lệch giá trị suy ra hoặc thiếu Nhóm quyền ⇒ crit chỉ nêu id công ty, sửa ⇒ hết", async () => {
+    const b = await round();
+    const [cr] = await o<
+      { id: string }[]
+    >`insert into admin.company_roles (tenant_id, key, name, perm_level)
+      values (${T6}, 'mgr', ${o.json({ vi: "Quản lý" })}, 'admin') returning id::text as id`;
+    const u6 = userId(1306);
+    await o`insert into admin.users (id, tenant_id, username, email, password_hash, display_name, role, locale, must_change_password, company_role_id)
+      values (${u6}, ${T6}, 'c196-mgr', 'c196-mgr@c196.test', 'x', 'c196-mgr', 'member', 'vi', false, ${cr?.id})`;
+    expect((await round()).value.rule6).toBe(b.value.rule6 ?? 0);
+    await o.begin(async (tx) => {
+      await tx`set local session_replication_role = replica`;
+      await tx`update admin.users set role = 'member' where id = ${u6}`;
+    });
+    const r = await round();
+    expect(r.value.rule6).toBe((b.value.rule6 ?? 0) + 1);
+    expect(r.status).toBe("crit");
+    expect(r.message).toContain(T6);
+    expect(r.message).not.toContain("c196-mgr");
+    await o`update admin.users set role = 'tenant_admin' where id = ${u6}`;
+    expect((await round()).value.rule6).toBe(b.value.rule6 ?? 0);
+    const u6b = userId(1316);
+    await user(u6b, T6, "c196-nogroup", "member");
+    expect((await round()).value.rule6).toBe((b.value.rule6 ?? 0) + 1);
+    await o`update admin.users set company_role_id = ${cr?.id} where id = ${u6b}`;
+    expect((await round()).value.rule6).toBe(b.value.rule6 ?? 0);
+  });
+
+  it("R7 · nhóm Sổ Hợp Tác lệch mức hợp đồng của Nhóm quyền ⇒ chỉ cảnh báo, khớp ⇒ hết", async () => {
+    const gw = await group(T6, "c196-w");
+    const ga = await group(T6, "c196-a");
+    const [w] = await o<
+      { id: string }[]
+    >`insert into admin.app_roles (tenant_id, pack, key, name, level, group_id)
+      values (${T6}, 'contracts', 'ghi', ${o.json({ vi: "ghi" })}, 'write', ${gw}) returning id::text as id`;
+    await o`insert into admin.app_roles (tenant_id, pack, key, name, level, group_id)
+      values (${T6}, 'contracts', 'quan-tri', ${o.json({ vi: "qt" })}, 'admin', ${ga})`;
+    const [cr] = await o<
+      { id: string }[]
+    >`insert into admin.company_roles (tenant_id, key, name, contracts_level, contracts_role_id)
+      values (${T6}, 'nv', ${o.json({ vi: "Nhân viên" })}, 'write', ${w?.id}) returning id::text as id`;
+    const u7 = userId(1317);
+    await o`insert into admin.users (id, tenant_id, username, email, password_hash, display_name, role, locale, must_change_password, company_role_id)
+      values (${u7}, ${T6}, 'c196-nv', 'c196-nv@c196.test', 'x', 'c196-nv', 'member', 'vi', false, ${cr?.id})`;
+    const b = await round(); // thiếu nhóm kỳ vọng
+    await member(T6, gw, u7);
+    const ok = await round();
+    expect(b.value.rule7).toBe((ok.value.rule7 ?? 0) + 1);
+    await member(T6, ga, u7); // thêm nhóm mức cao hơn
+    const r = await round();
+    expect(r.value.rule7).toBe((ok.value.rule7 ?? 0) + 1);
+    expect(r.message).toContain("[7]");
+    expect(r.message).not.toContain("c196-nv");
+    await o`delete from admin.group_members where group_id = ${ga}`;
+    expect((await round()).value.rule7).toBe(ok.value.rule7 ?? 0);
   });
 });

@@ -2,19 +2,24 @@
 // Vai hub = `admin.users.role` (platform_admin | tenant_admin | member). Vai theo app = `admin.app_roles` (biên dịch ra Group + grant).
 // App của feature đọc từ CỘT `admin.features.app` (c18) — không suy từ tiền tố khoá; mức của feature = hậu tố `-read|-write|-admin`.
 // Quy tắc (spec CR-121 D2):
-//  1. (lỗi) `tenant_admin` hoạt động phải có mức Quản trị (grant trực tiếp hoặc qua Group trên feature `-admin` của app) ở MỌI app công ty đang bật
-//     ở mức Quản trị (công ty chỉ có trần thấp hơn thì không thể có ⇒ không tính).
+//  1. (lỗi) `tenant_admin` hoạt động phải có mức Quản trị (grant trực tiếp hoặc qua Group trên feature `-admin`) ở app `contracts` khi công ty
+//     đang bật app đó ở mức Quản trị (CR-196 A11a: chỉ gói contracts; knowledge và gói khác không còn đòi tenant_admin ⇒ owner).
 //  2. (cảnh báo) `member` không có grant vượt trần mức của app ở công ty (trần = mức cao nhất có entitlement còn hiệu lực; app tắt ⇒ 0).
 //     Giữ cảnh báo tới khi xác minh bằng dữ liệu thật rồi mới nâng lỗi.
 //  3. (lỗi) `app_roles.key` không trùng tên vai hub (so khớp `-` ≡ `_`).
 //  4. (lỗi) thành viên Group của vai app phải thuộc đúng công ty của Group.
 //  5. (lỗi) không có `app_roles` cho app công ty không bật (không còn entitlement nào của app).
+//  6. (lỗi) CR-196 Q4: người nội bộ (không phải platform_admin) đang hoạt động phải có Nhóm quyền công ty và `users.role` = giá trị suy ra
+//     (tenant_admin ⇔ perm_level='admin', còn lại member). Thiếu nhóm (company_role_id NULL) cũng tính.
+//  7. (cảnh báo) CR-196: nhóm Sổ Hợp Tác của người dùng không khớp `contracts_level` của Nhóm quyền: thiếu nhóm kỳ vọng
+//     (`contracts_role_id`) hoặc thuộc nhóm contracts mức cao hơn mức cho phép. Chỉ cảnh báo (backfill cố ý để dư thành viên).
+//  Quy tắc 6, 7 chỉ xuất số đếm + id công ty (không tên/email).
 // Một câu SQL tập hợp (Luật 4c), không lặp theo tenant: mỗi quy tắc là một nhánh `viol`, gom `count` + 5 mẫu.
 import { sql } from "drizzle-orm";
 import type { OpsCheck, OpsCheckResult } from "../../application/ops.check";
 import { systemRead } from "./check-kit";
 
-export type AppRoleRule = 1 | 2 | 3 | 4 | 5;
+export type AppRoleRule = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 export type AppRolesRow = { rule: AppRoleRule; n: number; sample: string[] };
 
 const SAMPLES = 5;
@@ -45,16 +50,26 @@ const RULES: Record<AppRoleRule, { error: boolean; what: string; fix: string }> 
     what: "vai app thuộc app công ty không bật",
     fix: "Xoá vai app đó hoặc bật lại app cho công ty.",
   },
+  6: {
+    error: true,
+    what: "người nội bộ thiếu Nhóm quyền công ty hoặc vai hệ thống lệch giá trị suy ra (công ty)",
+    fix: "Gán Nhóm quyền cho người đó (CÔNG TY › Nhân viên); nếu vẫn lệch, báo kỹ thuật (trigger suy ra vai).",
+  },
+  7: {
+    error: false,
+    what: "nhóm Sổ Hợp Tác không khớp mức hợp đồng của Nhóm quyền (công ty)",
+    fix: "Mở Nhóm quyền của người đó và lưu lại để đồng bộ nhóm Sổ Hợp Tác (cảnh báo, chưa chặn).",
+  },
 };
 
-/** Thuần. Lỗi (1,3,4,5) ⇒ crit; chỉ có cảnh báo (2) ⇒ warn; sạch ⇒ ok. */
+/** Thuần. Lỗi (1,3,4,5,6) ⇒ crit; chỉ có cảnh báo (2,7) ⇒ warn; sạch ⇒ ok. */
 export function evaluateAppRoles(rows: readonly AppRolesRow[]): OpsCheckResult {
   const by = new Map(rows.filter((r) => r.n > 0).map((r) => [r.rule, r]));
   const value = Object.fromEntries(
-    ([1, 2, 3, 4, 5] as const).map((k) => [`rule${k}`, by.get(k)?.n ?? 0]),
+    ([1, 2, 3, 4, 5, 6, 7] as const).map((k) => [`rule${k}`, by.get(k)?.n ?? 0]),
   );
   if (by.size === 0)
-    return { status: "ok", value, message: "Vai hub và vai theo app nhất quán (5 quy tắc)" };
+    return { status: "ok", value, message: "Vai hub và vai theo app nhất quán (7 quy tắc)" };
   const parts = [...by.values()]
     .sort((a, b) => a.rule - b.rule)
     .map(
@@ -97,10 +112,15 @@ export const appRolesQuery = () => sql`
     select fg.tenant_id, gm.user_id, lv.app, lv.lvl from admin.feature_grants fg join lv on lv.id = fg.feature_id
     join admin.group_members gm on gm.group_id = fg.group_id and gm.tenant_id = fg.tenant_id
     where fg.group_id is not null),
+  cgm as (
+    select gm.tenant_id, gm.user_id,
+      max(case ar.level when 'read' then 1 when 'write' then 2 else 3 end) as mx
+    from admin.app_roles ar join admin.group_members gm on gm.tenant_id = ar.tenant_id and gm.group_id = ar.group_id
+    where ar.pack = 'contracts' group by gm.tenant_id, gm.user_id),
   viol as (
     select 1 as rule, tt.name || ' · ' || u.username || ' (' || c.app || ')' as label
     from admin.users u join tt on tt.id = u.tenant_id and tt.active
-    join ceil c on c.tenant_id = u.tenant_id and c.c = 3
+    join ceil c on c.tenant_id = u.tenant_id and c.c = 3 and c.app = 'contracts'
     where u.role = 'tenant_admin' and u.active and not u.locked_by_tenant and u.kind = 'internal'
       and not exists (select 1 from gr where gr.tenant_id = u.tenant_id and gr.user_id = u.id and gr.app = c.app and gr.lvl = 3)
     union all
@@ -122,8 +142,24 @@ export const appRolesQuery = () => sql`
     union all
     select 5, tt.name || ' · ' || ar.pack || '/' || ar.key
     from admin.app_roles ar join tt on tt.id = ar.tenant_id and tt.active
-    where not exists (select 1 from onapp where onapp.tenant_id = ar.tenant_id and onapp.app = ar.pack))
-  select rule, count(*)::int as n, to_jsonb((array_agg(label order by label))[1:${SAMPLES}]) as sample
+    where not exists (select 1 from onapp where onapp.tenant_id = ar.tenant_id and onapp.app = ar.pack)
+    union all
+    select 6, u.tenant_id::text
+    from admin.users u join tt on tt.id = u.tenant_id and tt.active
+    left join admin.company_roles cr on cr.tenant_id = u.tenant_id and cr.id = u.company_role_id
+    where u.active and u.kind = 'internal' and u.role <> 'platform_admin'
+      and (cr.id is null or u.role <> case when cr.perm_level = 'admin' then 'tenant_admin' else 'member' end)
+    union all
+    select 7, u.tenant_id::text
+    from admin.users u join tt on tt.id = u.tenant_id and tt.active
+    join admin.company_roles cr on cr.tenant_id = u.tenant_id and cr.id = u.company_role_id
+    left join cgm on cgm.tenant_id = u.tenant_id and cgm.user_id = u.id
+    where u.active and u.kind = 'internal' and u.role <> 'platform_admin'
+      and (coalesce(cgm.mx, 0) > case cr.contracts_level when 'read' then 1 when 'write' then 2 when 'admin' then 3 else 0 end
+        or (cr.contracts_level <> 'none' and cr.contracts_role_id is not null and not exists (
+          select 1 from admin.app_roles ar join admin.group_members gm on gm.tenant_id = ar.tenant_id and gm.group_id = ar.group_id
+          where ar.tenant_id = u.tenant_id and ar.id = cr.contracts_role_id and gm.user_id = u.id))))
+  select rule, count(*)::int as n, to_jsonb((array_agg(distinct label order by label))[1:${SAMPLES}]) as sample
   from viol group by rule`;
 
 export const appRolesCheck: OpsCheck = {

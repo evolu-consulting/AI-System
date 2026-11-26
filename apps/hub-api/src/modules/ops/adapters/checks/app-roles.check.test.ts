@@ -9,16 +9,34 @@ const row = (rule: AppRolesRow["rule"], n = 1, sample = ["Demo · u1"]): AppRole
 });
 
 describe("app_roles · evaluateAppRoles", () => {
-  it("không vi phạm ⇒ ok, value đủ 5 quy tắc = 0", () => {
+  it("không vi phạm ⇒ ok, value đủ 7 quy tắc = 0", () => {
     const r = evaluateAppRoles([]);
     expect(r.status).toBe("ok");
-    expect(r.value).toEqual({ rule1: 0, rule2: 0, rule3: 0, rule4: 0, rule5: 0 });
+    expect(r.value).toEqual({
+      rule1: 0,
+      rule2: 0,
+      rule3: 0,
+      rule4: 0,
+      rule5: 0,
+      rule6: 0,
+      rule7: 0,
+    });
   });
 
   it("chỉ quy tắc 2 (member vượt trần) ⇒ warn", () => {
     const r = evaluateAppRoles([row(2)]);
     expect(r.status).toBe("warn");
     expect(r.message).toContain("vượt trần");
+  });
+
+  it("quy tắc 7 (nhóm Sổ Hợp Tác lệch) một mình ⇒ warn", () => {
+    expect(evaluateAppRoles([row(7)]).status).toBe("warn");
+  });
+
+  it("quy tắc 6 (vai lệch / thiếu Nhóm quyền) ⇒ crit", () => {
+    const r = evaluateAppRoles([row(6, 2, ["tenant-id"]), row(7)]);
+    expect(r.status).toBe("crit");
+    expect(r.message).toContain("[6] 2");
   });
 
   it.each([1, 3, 4, 5] as const)("quy tắc %i ⇒ crit kèm mẫu và cách sửa", (rule) => {
