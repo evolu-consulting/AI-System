@@ -175,7 +175,7 @@ test("ADM-FR-01 · M1-R07 · phiên hết hạn giữa chừng: dialog 'Phiên �
   await withOwner(
     (sql) => sql`update admin.users set active = true where username = ${seedAdmin().username}`,
   );
-  await expired.getByLabel("Mật khẩu", { exact: true }).fill(PW);
+  await expired.getByLabel("Mật khẩu", { exact: true }).fill(seedAdmin().password);
   await expired.getByRole("button", { name: "Đăng nhập", exact: true }).click();
   await expect(expired).toBeHidden();
   await expect(drawer.getByRole("textbox", { name: "Tên đăng nhập" })).toHaveValue("zz1");

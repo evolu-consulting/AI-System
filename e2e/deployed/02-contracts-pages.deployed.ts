@@ -256,7 +256,7 @@ test.describe("02 contracts-web", () => {
       "/contracts/list",
       "/contracts/partners",
       "/contracts/products",
-      "/contracts/settings/members",
+      "/company/staff?tab=members", // CR-196: Thành viên & phòng ban chuyển sang CÔNG TY
     ]) {
       await go(p);
       const m = (await bodyText(page)).match(RAW_KEY);
@@ -283,39 +283,5 @@ test.describe("02 contracts-web", () => {
     expect(await dlg.innerText()).not.toMatch(RAW_KEY);
     await page.keyboard.press("Escape");
     await expect(dlg).toBeHidden();
-  });
-
-  test("Cài đặt › Thành viên & phòng ban: tạo phòng ban E2E-DEPLOY, rồi xoá (dọn)", async () => {
-    await go("/contracts/settings/members");
-    const stamp = Date.now().toString(36);
-    const title = `${TAG} ${stamp}`;
-    const form = page.locator("form").filter({ hasText: "Phòng ban mới" });
-    const inputs = form.locator("input");
-    await inputs.nth(0).fill(title);
-    await inputs.nth(1).fill(`e2e-deploy-${stamp}`);
-    await form.getByRole("button", { name: /Tạo phòng ban|Tạo/ }).click();
-    const card = page.locator("article").filter({ hasText: title });
-    try {
-      await expect(card).toBeVisible();
-    } finally {
-      // Dọn dù có lỗi: xoá mọi phòng ban gắn thẻ E2E-DEPLOY (kể cả sót từ lần chạy trước).
-      for (let i = 0; i < 10; i++) {
-        const left = page.locator("article").filter({ hasText: TAG });
-        const n = await left.count();
-        if (n === 0) break;
-        await left
-          .first()
-          .getByRole("button", { name: "Bỏ phòng ban" })
-          .click({ timeout: 30_000 })
-          .catch(() => {});
-        await expect(left)
-          .toHaveCount(n - 1, { timeout: 30_000 })
-          .catch(() => {});
-      }
-    }
-    // "Bỏ phòng ban" giữ Group (M1D) ⇒ xoá nốt Group E2E-DEPLOY rỗng qua API.
-    await sweepTaggedGroups();
-    await expect(page.locator("article").filter({ hasText: TAG })).toHaveCount(0);
-    expect(errs.list).toEqual([]);
   });
 });

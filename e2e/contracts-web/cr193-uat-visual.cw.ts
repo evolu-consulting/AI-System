@@ -30,7 +30,7 @@ test("điện thoại: sơ đồ tổ chức zoom ≥ 0.85 (chữ ≥ 11px), nú
   await page.route("**/auth/refresh", (r) => r.fulfill(ok(d.grant)));
   await page.route("**/pack/contracts/me", (r) => r.fulfill(ok(d.packMe)));
   await page.route("**/pack/contracts/org", (r) => r.fulfill(ok({ departments: DEPTS })));
-  await page.goto("/contracts/org");
+  await page.goto("/company/staff?tab=chart");
   const root = page.getByTestId(`org-node-${uid(1)}`);
   await expect(root).toBeVisible();
   const zoom = await page

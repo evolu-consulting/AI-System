@@ -67,10 +67,8 @@ const SCREENS: { name: string; path: string; act?: (p: Page) => Promise<void> }[
     },
   },
   { name: "Sản phẩm", path: "/contracts/products" },
-  { name: "Sơ đồ tổ chức", path: "/contracts/org" },
   { name: "Tin nhắn", path: "/contracts/messages" },
   { name: "Khung chat", path: `/contracts/messages?c=${CHAT_ID}` },
-  { name: "Cài đặt thành viên", path: "/contracts/settings/members" },
   { name: "Thông báo", path: "/contracts/notifications" },
 ];
 

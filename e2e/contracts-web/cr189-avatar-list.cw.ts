@@ -39,7 +39,7 @@ test("thẻ phòng hiện trưởng phòng và số người, bấm nhóm avatar
       body: JSON.stringify({ departments: DEPTS }),
     }),
   );
-  await page.goto("/contracts/org");
+  await page.goto("/company/staff?tab=chart");
   // phòng cha: trực tiếp 1 (trưởng phòng) + tổng 11 người
   const root = page.getByTestId(`org-node-${G_ROOT}`);
   await expect(root).toContainText("Người 1");

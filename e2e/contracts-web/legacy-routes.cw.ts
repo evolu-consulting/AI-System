@@ -11,7 +11,7 @@ const hops: [from: string, to: RegExp][] = [
   ["/contracts?type=deal", /\/contracts\/list\?type=deal$/],
   ["/partners?party=mst%3A0101", /\/contracts\/partners\?party=mst%3A0101$/],
   ["/products?sp=p1", /\/contracts\/products\?sp=p1$/],
-  ["/settings/members", /\/contracts\/settings\/members$/],
+  ["/settings/members", /\/company\/staff\?tab=members$/], // CR-196 A13: Thành viên chuyển sang CÔNG TY
   ["/contracts/new?type=deal", /\/contracts\/c\/new\?type=deal$/],
   [`/contracts/${ACTIVE_ID}`, new RegExp(`/contracts/c/${ACTIVE_ID}$`)],
   [`/contracts/${ACTIVE_ID}?tab=log`, new RegExp(`/contracts/c/${ACTIVE_ID}\\?tab=log$`)],
