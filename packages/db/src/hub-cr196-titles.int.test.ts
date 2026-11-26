@@ -133,6 +133,23 @@ describe("luật chức danh", () => {
     expect(await code(owner`delete from hub.job_titles where id = ${p1}`)).toBe("23503");
   });
 
+  test("chức danh công ty khác ⇒ 23503; đổi title_id của một kiêm nhiệm khi đã đủ 5 vẫn được", async () => {
+    const other = await newTitle(T2, "X-khac-cong-ty");
+    expect(await code(assign(T1, u(11), other, true))).toBe("23503");
+    const ids: string[] = [];
+    for (let i = 1; i <= 5; i++) {
+      const t = await newTitle(T1, `M-kn-${i}`);
+      ids.push(t);
+      await assign(T1, u(11), t, false);
+    }
+    const spare = await newTitle(T1, "M-spare");
+    expect(
+      await code(
+        owner`update hub.person_titles set title_id = ${spare} where tenant_id = ${T1} and user_id = ${u(11)} and title_id = ${ids[0]}`,
+      ),
+    ).toBe("ok");
+  });
+
   test("đổi tên ⇒ bản sao của người giữ chính đổi theo, người chỉ kiêm nhiệm không đổi", async () => {
     const t = await newTitle(T1, "KT cũ");
     const other = await newTitle(T1, "Khác");

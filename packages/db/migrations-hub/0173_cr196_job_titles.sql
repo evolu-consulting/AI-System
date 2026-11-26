@@ -13,15 +13,19 @@ CREATE TABLE IF NOT EXISTS hub.job_titles (
   CONSTRAINT job_titles_name_ck CHECK (char_length(name) BETWEEN 1 AND 80 AND name = btrim(name))
 );
 --> statement-breakpoint
+CREATE UNIQUE INDEX IF NOT EXISTS job_titles_tenant_id_uq ON hub.job_titles (tenant_id, id);
+--> statement-breakpoint
 CREATE UNIQUE INDEX IF NOT EXISTS job_titles_tenant_name_uq ON hub.job_titles (tenant_id, lower(name));
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS hub.person_titles (
   tenant_id uuid NOT NULL,
   user_id uuid NOT NULL,
-  title_id uuid NOT NULL REFERENCES hub.job_titles (id) ON DELETE RESTRICT,
+  title_id uuid NOT NULL,
   is_primary boolean NOT NULL DEFAULT false,
   created_at timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT person_titles_pkey PRIMARY KEY (tenant_id, user_id, title_id)
+  CONSTRAINT person_titles_pkey PRIMARY KEY (tenant_id, user_id, title_id),
+  -- FK gồm tenant_id: không gán được chức danh của công ty khác (FK bỏ qua RLS nên phải chặn ở khoá).
+  CONSTRAINT person_titles_title_fk FOREIGN KEY (tenant_id, title_id) REFERENCES hub.job_titles (tenant_id, id) ON DELETE RESTRICT
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX IF NOT EXISTS person_titles_one_primary_uq ON hub.person_titles (tenant_id, user_id) WHERE is_primary;
@@ -82,18 +86,18 @@ ON CONFLICT DO NOTHING;
 --> statement-breakpoint
 -- BACKFILL 3/3 · bản sao: tên chuẩn của chức danh chính (rỗng/chỉ khoảng trắng ⇒ NULL).
 UPDATE hub.people_profiles pp SET job_title = (
-    SELECT jt.name FROM hub.person_titles pt JOIN hub.job_titles jt ON jt.id = pt.title_id
+    SELECT jt.name FROM hub.person_titles pt JOIN hub.job_titles jt ON jt.id = pt.title_id AND jt.tenant_id = pt.tenant_id
      WHERE pt.tenant_id = pp.tenant_id AND pt.user_id = pp.user_id AND pt.is_primary), updated_at = now()
  WHERE pp.job_title IS NOT NULL
    AND pp.job_title IS DISTINCT FROM (
-    SELECT jt.name FROM hub.person_titles pt JOIN hub.job_titles jt ON jt.id = pt.title_id
+    SELECT jt.name FROM hub.person_titles pt JOIN hub.job_titles jt ON jt.id = pt.title_id AND jt.tenant_id = pt.tenant_id
      WHERE pt.tenant_id = pp.tenant_id AND pt.user_id = pp.user_id AND pt.is_primary);
 --> statement-breakpoint
 -- Đồng bộ bản sao cho MỘT người (DEFINER: ghi people_profiles bất kể RLS của người gọi).
 CREATE OR REPLACE FUNCTION hub.cr196_sync_primary_title(p_tenant uuid, p_user uuid)
 RETURNS void LANGUAGE sql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
   INSERT INTO hub.people_profiles (tenant_id, user_id, job_title, updated_at)
-  SELECT p_tenant, p_user, (SELECT jt.name FROM hub.person_titles pt JOIN hub.job_titles jt ON jt.id = pt.title_id
+  SELECT p_tenant, p_user, (SELECT jt.name FROM hub.person_titles pt JOIN hub.job_titles jt ON jt.id = pt.title_id AND jt.tenant_id = pt.tenant_id
                              WHERE pt.tenant_id = p_tenant AND pt.user_id = p_user AND pt.is_primary), now()
   ON CONFLICT (tenant_id, user_id) DO UPDATE SET job_title = excluded.job_title, updated_at = now()
     WHERE hub.people_profiles.job_title IS DISTINCT FROM excluded.job_title;
@@ -125,7 +129,8 @@ BEGIN
   IF NOT NEW.is_primary THEN
     PERFORM pg_advisory_xact_lock(hashtextextended(NEW.tenant_id::text || ':' || NEW.user_id::text, 196));
     IF (SELECT count(*) FROM hub.person_titles x
-         WHERE x.tenant_id = NEW.tenant_id AND x.user_id = NEW.user_id AND NOT x.is_primary AND x.title_id <> NEW.title_id) >= 5 THEN
+         WHERE x.tenant_id = NEW.tenant_id AND x.user_id = NEW.user_id AND NOT x.is_primary AND x.title_id <> NEW.title_id
+           AND (TG_OP = 'INSERT' OR x.title_id <> OLD.title_id)) >= 5 THEN
       RAISE EXCEPTION 'person_titles: tối đa 5 chức danh kiêm nhiệm' USING ERRCODE = '23514';
     END IF;
   END IF;
