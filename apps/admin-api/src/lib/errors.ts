@@ -2,6 +2,7 @@
 
 import { APP_ROLE_ERRORS, type AppRoleErrorCode } from "@ai/contracts/app-roles";
 import { API_ERRORS, type ErrorCode } from "@ai/contracts/common";
+import { COMPANY_AREA_ERRORS, type CompanyAreaErrorCode } from "@ai/contracts/company";
 import type { ErrorResponse } from "@ai/contracts/errors";
 import { EXTERNAL_ORG_ERRORS, type ExternalOrgErrorCode } from "@ai/contracts/external-orgs";
 import { ORG_DEPT_ERRORS, type OrgDeptErrorCode } from "@ai/contracts/org";
@@ -137,4 +138,26 @@ export function toErrorBody(code: string, message: string, details?: unknown): E
   return details === undefined
     ? { error: { code, message } }
     : { error: { code, message, details } };
+}
+
+const COMPANY_MESSAGES: Record<CompanyAreaErrorCode, string> = {
+  ROLE_DERIVED: "The role is derived from the permission group",
+  LAST_PERM_ADMIN: "The company must keep at least one active permissions admin",
+  LAST_STAFF_ADMIN: "The company must keep at least one active staff admin",
+  ROLE_IN_USE: "The permission group still has members",
+  ABOVE_CEILING: "The level is above the ceiling set for this app",
+  DEFAULT_ROLE_PROTECTED: "A default permission group cannot be renamed or deleted",
+  SELF_ROLE_CHANGE: "You cannot change your own permission group",
+  TITLE_IN_USE: "The job title still has holders",
+  TITLES_INVALID: "Invalid job titles",
+  OFFBOARD_BLOCKED: "Some items cannot be handed over",
+  RECEIVER_INVALID: "The receiver is not valid",
+  SELF_OFFBOARD: "You cannot offboard yourself",
+  REASON_REQUIRED: "A reason is required for support actions",
+  STAFF_LEFT_EXISTS: "A former staff member already uses this username or email",
+};
+
+/** CR-196 · mã lỗi khu vực/nhóm quyền (khối riêng `COMPANY_AREA_ERRORS`). */
+export function companyError(code: CompanyAreaErrorCode, details?: unknown): AppError {
+  return new AppError(code, COMPANY_AREA_ERRORS[code], COMPANY_MESSAGES[code], details);
 }

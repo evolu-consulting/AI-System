@@ -8,6 +8,7 @@ import { hashPassword, NIL_SCOPE, setScope, type Tx, verifyPassword, withScope }
 import { auditOf, recordAudit } from "../../lib/audit/audit.write";
 import { appError } from "../../lib/errors";
 import { signChangeToken, signTotpToken, verifyChangeToken } from "../../lib/jwt";
+import { getMeCompany } from "../company/public";
 import { tempLocked } from "./auth.errors";
 import { verifyLogin } from "./auth.legacy";
 import { DEFAULT_LEGACY_SUNSET, legacyActive } from "./auth.legacy.rules";
@@ -317,11 +318,17 @@ export async function changePasswordSelf(
 
 /** GET /auth/me: hồ sơ đọc lại từ DB (middleware đã chặn user không đăng nhập được). */
 export async function getMe(ctx: AuthCtx, actor: Actor): Promise<Me> {
-  const u = await withScope(ctx.db, tenantScope(actor.tenantId), (tx) =>
-    repo.findUserById(tx, actor.tenantId, actor.userId),
-  );
+  const { u, company } = await withScope(ctx.db, tenantScope(actor.tenantId), async (tx) => {
+    const user = await repo.findUserById(tx, actor.tenantId, actor.userId);
+    // CR-196 A6: mức 4 khu vực; vắng với platform_admin, người ngoài và người chưa có nhóm quyền.
+    const co =
+      user && user.kind === "internal" && user.role !== "platform_admin"
+        ? await getMeCompany(tx, actor.tenantId, actor.userId, user.locale)
+        : null;
+    return { u: user, company: co };
+  });
   if (!u) throw appError("UNAUTHORIZED");
-  return toMe(u);
+  return company ? { ...toMe(u), company } : toMe(u);
 }
 
 /** PATCH /auth/me: chỉ `locale`/`theme` của chính mình, ghi sau thắng (không cần version), vẫn tăng `users.version`. */
