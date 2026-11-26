@@ -12,7 +12,7 @@ Plan CR-196 §1.4, §2 (hub 0173), §3 (A2). Bảng `hub.job_titles`, `hub.perso
 ## Làm
 - [x] `packages/db/migrations-hub/0173_cr196_job_titles.sql` + journal idx 152.
 - [x] Test int `packages/db/src/hub-cr196-titles.int.test.ts`; thêm 2 bảng vào danh sách `migrate-hub.int.test.ts`.
-- [ ] Chạy int xanh (chưa chạy được, xem Việc còn lại).
+- [x] Chạy int xanh (evotest 14 pass sau sửa soát Opus).
 
 ## Không làm / Chạm
 Không đụng admin schema, API, frontend. Chưa thu hồi UPDATE(job_title) của admin_rw (xem Quyết định).
@@ -39,4 +39,4 @@ Danh sách chức danh theo công ty (tên 1..80, đã trim, không trùng hoa/t
 - Kịch bản: backfill gộp «Kế toán»/«kế toán », chạy lại an toàn, V5 = 0 [test: packages/db/src/hub-cr196-titles.int.test.ts » backfill + V5]
 
 ## Việc còn lại
-- Chạy int trên evotest: `run-tests.ps1` từ Git Bash/PowerShell đều lỗi bước upload kit (scp/tar đường dẫn Windows, báo "XANH" giả 0 test); Postgres local và Docker không chạy. Test CHƯA chạy.
+- A8: chuyển setJobTitle sang danh sách chức danh rồi thu hồi UPDATE(job_title) của admin_rw (cần một số migration hub); A8 kiểm người dùng thuộc đúng công ty ở service (soát Opus #4).
