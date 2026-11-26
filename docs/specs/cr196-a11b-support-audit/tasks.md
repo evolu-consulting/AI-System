@@ -13,7 +13,7 @@ Gắn nhãn hỗ trợ ở đúng một chỗ: `insertAuditRows` (mọi đườn
 - [x] `@ai/db` `insertAuditRows`: actor platform + hàng tenant khác ⇒ `summary.support=true` (+ `support_reason`).
 - [x] `ConfigCall.supportReason`, `AuditEntry.supportReason`; helper `requireSupportReason(c)` (`lib/support-reason.ts`).
 - [x] Contract `AuditSummary` thêm `support`, `support_reason`; tenant_admin cũng thấy (BR-QT-3).
-- [ ] Áp `requireSupportReason` vào route chức danh (A8 chưa gộp): lát đó gọi helper và truyền `supportReason` vào `configWrite`.
+- [x] Route ghi chức danh (A8) gọi `requireSupportReason` và truyền `supportReason` vào `configWrite`.
 
 ## Không làm / Chạm
 Không UI (A12), không migration (summary là jsonb). Chạm: packages/db audit-log.ts, config-meta.ts; admin-api lib/audit, lib/config, lib/support-reason.ts, modules/audit.
@@ -37,7 +37,8 @@ Khi người Evolu sửa công ty khác, hàng nhật ký có `summary.support=t
 - Kịch bản: khi người Evolu sửa tenant nền tảng thì không có nhãn [test: apps/admin-api/src/lib/config/config-write.int.test.ts » người Evolu sửa tenant nền tảng]
 - Kịch bản: khi ghi audit không bump thì vẫn gắn nhãn [test: apps/admin-api/src/lib/config/config-write.int.test.ts » recordAudit (không bump) của người Evolu]
 - Kịch bản: khi người Evolu thiếu lý do thì 422 REASON_REQUIRED [test: apps/admin-api/src/lib/support-reason.test.ts » thiếu lý do / rỗng / quá 500 ký tự]
+- Kịch bản: khi người Evolu ghi chức danh thiếu lý do thì 422, có lý do thì nhãn + lý do, admin công ty không nhãn [test: apps/admin-api/src/modules/company/titles.service.int.test.ts » A11b · người Evolu ghi chức danh]
 - Kịch bản: khi quyết định nhãn thì chỉ người Evolu + tenant khác [test: apps/admin-api/src/lib/audit/audit.write.test.ts » isSupportWrite]
 
 ## Việc còn lại
-Route chức danh (A8) gọi `requireSupportReason`.
+Không.

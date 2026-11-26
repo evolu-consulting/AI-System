@@ -301,4 +301,42 @@ describe("CR-196 A8 · chức danh", () => {
     ]);
     expect(rs.map((r) => r.status).filter((s) => s >= 500)).toEqual([]);
   });
+
+  test("A11b · người Evolu ghi chức danh: thiếu lý do ⇒ 422 REASON_REQUIRED; có lý do ⇒ audit support=true + lý do; admin công ty ⇒ không nhãn", async () => {
+    const PT = "01900000-0000-7000-8000-00000000a8e1";
+    const PU = "01900000-0000-7000-8000-00000000a8e2";
+    await owner`insert into admin.tenants (id, key, name) values (${PT}, 'platform', 'P') on conflict do nothing`;
+    const [pt] = await owner`select id from admin.tenants where key = 'platform'`;
+    await owner`insert into admin.users (id, tenant_id, username, password_hash, display_name, role)
+      values (${PU}, ${pt?.id}, 'evolu', 'h', 'E', 'platform_admin')`;
+    const tok = await signAccessToken(keys, {
+      sub: PU,
+      tid: pt?.id,
+      role: "platform_admin",
+      sid: null,
+    });
+    const post = (name: string, reason?: string) =>
+      app.request(`/admin/company/titles?tenant_id=${A}`, {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${tok}`,
+          "content-type": "application/json",
+          ...(reason ? { "x-support-reason": reason } : {}),
+        },
+        body: JSON.stringify({ name }),
+      });
+    const noReason = await post("SP-1");
+    expect(noReason.status).toBe(422);
+    expect(((await noReason.json()) as { error: { code: string } }).error.code).toBe(
+      "REASON_REQUIRED",
+    );
+    expect((await post("SP-2", "Công ty nhờ cứu hộ")).status).toBe(201);
+    await call(M1, "POST", "/titles", { name: "SP-3" });
+    const rows = await owner`select entity_name, summary from admin.audit_log
+      where tenant_id = ${A} and entity_name in ('SP-1', 'SP-2', 'SP-3') order by seq`;
+    expect(rows.map((r) => [r.entity_name, r.summary.support, r.summary.support_reason])).toEqual([
+      ["SP-2", true, "Công ty nhờ cứu hộ"],
+      ["SP-3", undefined, undefined],
+    ]);
+  });
 });

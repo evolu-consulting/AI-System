@@ -16,7 +16,13 @@ import type { TestHooks } from "../../lib/test-hooks";
 import { type Actor, resolveTenantScope } from "../users/users.rules";
 import * as repo from "./titles.repo";
 
-export type TitleCall = { ctx: { db: Db; hooks?: TestHooks }; actor: Actor; scope: DbScope };
+export type TitleCall = {
+  ctx: { db: Db; hooks?: TestHooks };
+  actor: Actor;
+  scope: DbScope;
+  /** CR-196 A11b: lý do hỗ trợ của người Evolu → `summary.support_reason`. */
+  supportReason?: string;
+};
 
 function tenantOf(c: TitleCall, q: string | undefined, op: "read" | "write"): string {
   const r = resolveTenantScope(c.actor, q, op);
