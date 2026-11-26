@@ -43,12 +43,15 @@ export async function insertTitle(
   t: string,
   name: string,
   roleId: string | null,
-): Promise<JobTitle> {
+  max: number,
+): Promise<JobTitle | null> {
   const r = rows<Omit<JobTitle, "holder_count">>(
     await tx.execute(sql`insert into hub.job_titles (tenant_id, name, suggested_role_id)
-      values (${t}::uuid, ${name}, ${roleId}::uuid) returning id, name, suggested_role_id, version`),
+      select ${t}::uuid, ${name}::text, ${roleId}::uuid
+       where (select count(*) from hub.job_titles where tenant_id = ${t}::uuid) < ${max}::int
+      returning id, name, suggested_role_id, version`),
   );
-  return { ...(r[0] as Omit<JobTitle, "holder_count">), holder_count: 0 };
+  return r[0] ? { ...r[0], holder_count: 0 } : null;
 }
 
 /** Sửa tên/nhóm gợi ý theo `version`; trả hàng mới hoặc undefined khi version lệch. */
