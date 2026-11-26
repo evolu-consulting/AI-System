@@ -315,7 +315,7 @@ describe("CR-196 A9 fix 2 · M1-R16 quản trị phải có email", () => {
       newStaff({ username: "noemail", email: null, role_id: rid.manager }),
     );
     expect(mk.json.error.code).toBe("EMAIL_REQUIRED");
-    const lv = { contracts: "none", staff: "view", perm: "none", task: "own" };
+    const lv = { contracts: "read", staff: "view", perm: "none", task: "own" };
     const role = (await call(M1, "POST", "/roles", { name: "Nhóm thử email", levels: lv })).json;
     expect((await call(M1, "PUT", `/members/${S2}/role`, { role_id: role.id })).status).toBe(200);
     const up = await call(M1, "PATCH", `/roles/${role.id}`, {

@@ -255,6 +255,7 @@ describe("CR-196 A7 · nhóm quyền", () => {
       name: { vi: "Nhân sự" },
       levels: L("read", "admin"),
     });
+    await owner`update admin.users set email = 's1@a.test' where id = ${S1}`; // M1-R16: quản trị cần email
     expect((await call(M1, "PUT", `/members/${S1}/role`, { role_id: r.json.id })).status).toBe(200);
     expect(await userRole(S1)).toBe("member");
     expect(
