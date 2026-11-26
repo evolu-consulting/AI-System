@@ -52,9 +52,9 @@ beforeAll(async () => {
   await o`insert into hub.delegations (tenant_id, from_user_id, to_user_id, from_at, to_at, kinds, created_by, revoked_at)
     values (${w.T}, ${w.A}, ${w.B}, now() - interval '1 hour', now() + interval '1 day', '{approve}', ${w.A}, null),
            (${w.T}, ${w.H}, ${w.A}, now() - interval '1 hour', now() + interval '1 day', '{approve}', ${w.H}, now())`;
-  await ownedOpen(o, w, w.A, 3);
-  await ownedOpen(o, w, w.A, 1, "reject");
-  await ownedOpen(o, w, NL, 2);
+  await ownedOpen(o, w, { owner: w.A, n: 3 });
+  await ownedOpen(o, w, { owner: w.A, n: 1, status: "reject" });
+  await ownedOpen(o, w, { owner: NL, n: 2 });
   taskId = (await groupTask(o, w, w.G)).taskId;
   await o`update hub.review_tasks set claimed_by = ${w.A}, claimed_at = now() where id = ${taskId}`;
   db = connectDb(urls().hubApi, 4);
@@ -170,7 +170,9 @@ describe("CR-196 A10 · đường chính", () => {
       ],
     });
   });
+});
 
+describe("CR-196 A10 · admin cuối + perf", () => {
   it("người cuối có Phân quyền / Nhân viên: Quản trị ⇒ 409, không đổi gì", async () => {
     const asP = asUser(w, w.P, "platform_admin");
     await setRole(o, w, w.X, "staffonly");
@@ -185,7 +187,7 @@ describe("CR-196 A10 · đường chính", () => {
   });
 
   it("perf: 300 HĐ chuyển theo tập (số câu cố định) < 3 s", async () => {
-    await ownedOpen(o, w, L, 300);
+    await ownedOpen(o, w, { owner: L, n: 300 });
     const t0 = performance.now();
     const res = await svc.execute(ta(), tg(L), { receiver_id: w.B });
     const ms = performance.now() - t0;

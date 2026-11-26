@@ -43,9 +43,13 @@ export const setRole = (o: Sql, w: OffboardWorld, uid: string, key: string) =>
 export const asUser = (w: OffboardWorld, userId: string, role = "member"): AuthUser =>
   ({ userId, tenantId: w.T, role }) as AuthUser;
 
-export const ownedOpen = (o: Sql, w: OffboardWorld, owner: string, n: number, status = "draft") =>
+export const ownedOpen = (
+  o: Sql,
+  w: OffboardWorld,
+  c: { owner: string; n: number; status?: string },
+) =>
   o`insert into contracts.contracts (id, tenant_id, title, created_by, status, owner_user_id)
-    select gen_random_uuid(), ${w.T}, 'HĐ ' || i, ${w.S}, ${status}, ${owner} from generate_series(1, ${n}::int) i`;
+    select gen_random_uuid(), ${w.T}, 'HĐ ' || i, ${w.S}, ${c.status ?? "draft"}, ${c.owner} from generate_series(1, ${c.n}::int) i`;
 
 export async function errOf(p: Promise<unknown>) {
   try {

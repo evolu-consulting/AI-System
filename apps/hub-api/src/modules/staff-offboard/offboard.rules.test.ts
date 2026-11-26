@@ -9,6 +9,7 @@ import {
   receiverOk,
   reviewMoveBlock,
   type TaskLink,
+  taskHasWork,
   taskMoveBlock,
 } from "./offboard.rules";
 
@@ -59,6 +60,9 @@ describe("offboard.rules", () => {
     expect(reviewMoveBlock({ ...t, kind: "ask" })).toBe("TASK_NOT_CLAIMABLE");
     expect(reviewMoveBlock({ ...t, groupId: null })).toBe("TASK_NOT_CLAIMABLE");
   });
+});
+
+describe("offboard.rules · chặn + chữ", () => {
   it("contractsReceiverBlock, offboardBellTitle, lockCodeOf", () => {
     expect(contractsReceiverBlock("none")).toBe("RECEIVER_NO_CONTRACTS");
     expect(contractsReceiverBlock(null)).toBe("RECEIVER_NO_CONTRACTS");
@@ -76,6 +80,7 @@ describe("offboard.rules", () => {
       groupId: "g",
       claimed: false,
       named: false,
+      voted: false,
       escalate: false,
       inGroup: true,
       recvNamed: false,
@@ -85,6 +90,8 @@ describe("offboard.rules", () => {
     expect(taskMoveBlock({ ...base, claimed: true, inGroup: false })).toBe("TARGET_NOT_IN_GROUP");
     expect(taskMoveBlock({ ...base, named: true, groupId: null, kind: "ask" })).toBeNull();
     expect(taskMoveBlock({ ...base, named: true, need: "all" })).toBe("ALL_VOTE_TASK");
+    expect(taskMoveBlock({ ...base, named: true, need: "all", voted: true })).toBeNull();
+    expect(taskHasWork({ claimed: false, named: true, voted: true, escalate: false })).toBe(false);
     expect(taskMoveBlock({ ...base, named: true, recvNamed: true })).toBe(
       "RECEIVER_ALREADY_ASSIGNED",
     );

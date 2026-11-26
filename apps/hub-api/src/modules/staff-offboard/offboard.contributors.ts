@@ -4,7 +4,7 @@
 import { sql } from "drizzle-orm";
 import { withPackRoleInTx } from "../packs/kit/public";
 import type { OffboardBlocker, OffboardContributor } from "./offboard.ports";
-import { BLOCKERS_MAX, contractsReceiverBlock, taskMoveBlock } from "./offboard.rules";
+import { BLOCKERS_MAX, contractsReceiverBlock, taskHasWork, taskMoveBlock } from "./offboard.rules";
 
 const CONTRACTS = "contracts";
 
@@ -53,14 +53,21 @@ type TaskRow = {
   group_id: string | null;
   claimed: boolean;
   named: boolean;
+  voted: boolean;
   escalate: boolean;
   in_group: boolean | null;
   recv_named: boolean | null;
   recv_starter: boolean | null;
 };
 
-const isNamed = (who: string) => sql`exists (select 1 from hub.review_task_assignees a
-  where a.tenant_id = t.tenant_id and a.task_id = t.id and a.user_id = ${who}::uuid)`;
+/** Hàng giao (kể cả `delegated` — chiếm chỗ UNIQUE (task_id, user_id)); `own` = chỉ hàng của chính người đó (bỏ hàng uỷ quyền). */
+const isNamed = (who: string, own = false) => sql`exists (select 1 from hub.review_task_assignees a
+  where a.tenant_id = t.tenant_id and a.task_id = t.id and a.user_id = ${who}::uuid
+    and (not ${own}::boolean or a.via <> 'delegated'))`;
+
+/** Người nghỉ đã bỏ phiếu (chính mình hoặc được bỏ thay) ở task «mọi người». */
+const hasVoted = (who: string) => sql`exists (select 1 from hub.review_task_votes v
+  where v.tenant_id = t.tenant_id and v.task_id = t.id and (v.user_id = ${who}::uuid or v.on_behalf_of = ${who}::uuid))`;
 
 /** Cùng nguồn `claim.repo.starterOut` (N2-FR-05): bước duyệt bật `exclude_starter` và `who` là người gửi. */
 const starterOut = (
@@ -83,7 +90,7 @@ export const reviewTasksContributor: OffboardContributor = {
     const L = a.leaverId;
     const rows = await tx.execute<TaskRow>(sql`
       select t.id::text as id, t.kind, coalesce(t.need, 'one') as need, t.assignee_group_id::text as group_id,
-        coalesce(t.claimed_by = ${L}::uuid, false) as claimed, ${isNamed(L)} as named,
+        coalesce(t.claimed_by = ${L}::uuid, false) as claimed, ${isNamed(L, true)} as named, ${hasVoted(L)} as voted,
         coalesce(t.escalate_user_id = ${L}::uuid, false) as escalate,
         case when ${has}::boolean then exists (
           select 1 from admin.group_members gm join admin.users u on u.id = gm.user_id and u.tenant_id = gm.tenant_id
@@ -95,7 +102,7 @@ export const reviewTasksContributor: OffboardContributor = {
       where t.tenant_id = ${a.tenantId}::uuid and t.status = 'open'
         and (t.claimed_by = ${L}::uuid or t.escalate_user_id = ${L}::uuid
           or t.id in (select a.task_id from hub.review_task_assignees a
-            where a.user_id = ${L}::uuid and a.tenant_id = ${a.tenantId}::uuid))
+            where a.user_id = ${L}::uuid and a.tenant_id = ${a.tenantId}::uuid and a.via <> 'delegated'))
       order by t.id`);
     const blockers: OffboardBlocker[] = [];
     for (const t of rows) {
@@ -109,7 +116,7 @@ export const reviewTasksContributor: OffboardContributor = {
       if (reason && blockers.length < BLOCKERS_MAX)
         blockers.push({ kind: "review_step", ref_id: t.id, reason });
     }
-    return { count: rows.length, blockers };
+    return { count: rows.filter(taskHasWork).length, blockers };
   },
   async move(tx, a) {
     const L = a.leaverId;
@@ -129,8 +136,10 @@ export const reviewTasksContributor: OffboardContributor = {
       a1 as (
         update hub.review_task_assignees a set user_id = ${R}::uuid
         from hub.review_tasks t
-        where a.tenant_id = ${a.tenantId}::uuid and a.user_id = ${L}::uuid
+        where a.tenant_id = ${a.tenantId}::uuid and a.user_id = ${L}::uuid and a.via <> 'delegated'
           and t.id = a.task_id and t.tenant_id = a.tenant_id and t.status = 'open'
+          and not exists (select 1 from hub.review_task_votes v where v.tenant_id = a.tenant_id
+            and v.task_id = a.task_id and (v.user_id = ${L}::uuid or v.on_behalf_of = ${L}::uuid))
         returning a.task_id as id)
       select count(distinct id)::int as n from (select id from t1 union all select id from a1) x`);
     return Number(r?.n ?? 0);

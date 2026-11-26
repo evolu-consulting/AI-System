@@ -22,6 +22,9 @@ let E: string; // người nghỉ có giao đích danh + chuyển cấp
 let C1: string;
 let C2: string;
 let S2: string; // người nghỉ của ca route
+let V: string; // người nghỉ đã bỏ phiếu + có hàng uỷ quyền
+let voted: string;
+let deleg: string;
 let named: string;
 let esc: string;
 
@@ -47,13 +50,21 @@ function appAs(u: AuthUser) {
 beforeAll(async () => {
   await cloneDb("full");
   o = openOwner(2);
-  w = await offboardWorld(o, 1963, 4);
-  [E, C1, C2, S2] = w.extra as [string, string, string, string];
+  w = await offboardWorld(o, 1963, 5);
+  [E, C1, C2, S2, V] = w.extra as [string, string, string, string, string];
   named = (await groupTask(o, w, w.G)).taskId;
   await o`insert into hub.review_task_assignees (tenant_id, task_id, user_id, via, depth)
     values (${w.T}, ${named}, ${E}, 'initial', 0)`;
   esc = (await groupTask(o, w, w.G0)).taskId;
   await o`update hub.review_tasks set escalate_user_id = ${E}, escalate_at = now() + interval '1 day' where id = ${esc}`;
+  voted = (await groupTask(o, w, w.G)).taskId;
+  await o`update hub.review_tasks set need = 'all' where id = ${voted}`;
+  await o`insert into hub.review_task_assignees (tenant_id, task_id, user_id, via, depth)
+    values (${w.T}, ${voted}, ${V}, 'initial', 0)`;
+  await o`insert into hub.review_task_votes (task_id, tenant_id, user_id, result) values (${voted}, ${w.T}, ${V}, 'pass')`;
+  deleg = (await groupTask(o, w, w.G)).taskId;
+  await o`insert into hub.review_task_assignees (tenant_id, task_id, user_id, via, depth, on_behalf_of)
+    values (${w.T}, ${deleg}, ${V}, 'delegated', 0, ${w.H})`;
   db = connectDb(urls().hubApi, 4);
   svc = new StaffOffboardService(db, OFFBOARD_CONTRIBUTORS);
 }, 300_000);
@@ -85,6 +96,19 @@ describe("CR-196 A10 · giao đích danh + chuyển cấp", () => {
     expect(a?.u).toBe(w.B);
     const [t] = await o`select escalate_user_id::text as u from hub.review_tasks where id = ${esc}`;
     expect(t?.u).toBe(w.B);
+  });
+});
+
+describe("CR-196 A10 · phiếu đã bỏ + hàng uỷ quyền", () => {
+  it("đã bỏ phiếu ở task «mọi người» không chặn; hàng uỷ quyền không chuyển, không đếm", async () => {
+    const res = await svc.execute(ta(), tg(V), { receiver_id: w.B });
+    expect(res.moved).toEqual([
+      { kind: "review_step", count: 0 },
+      { kind: "contract", count: 0 },
+    ]);
+    const rows = await o<{ t: string }[]>`select task_id::text as t from hub.review_task_assignees
+      where user_id = ${V} order by task_id`;
+    expect(rows.map((r) => r.t).sort()).toEqual([voted, deleg].sort());
   });
 });
 

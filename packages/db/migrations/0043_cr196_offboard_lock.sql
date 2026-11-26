@@ -5,7 +5,7 @@
 -- summary {offboard, receiver_id, moved}), kể cả người nghỉ đã khoá từ trước; gắn support/support_reason như `insertAuditRows` (A11b).
 -- Tự kiểm lại người làm: đang làm, nội bộ, cùng công ty, có Nhân viên: Quản trị (qua nhóm quyền) — hoặc platform_admin đang làm.
 -- Khoá: tenant (FOR NO KEY UPDATE) → người nghỉ (FOR NO KEY UPDATE) → người nhận (FOR SHARE, kiểm lại: đang làm, nội bộ, cùng công ty,
--- khác người nghỉ ⇒ chống đua «A cho B nghỉ / B cho A nghỉ»). Sau ghi: còn ≥1 Phân quyền: Quản trị và ≥1 Nhân viên: Quản trị.
+-- khác người nghỉ, có HĐ chuyển ⇒ mức Hợp đồng ≠ Không ⇒ chống đua «A cho B nghỉ / B cho A nghỉ» và đổi nhóm giữa chừng). Sau ghi: còn ≥1 Phân quyền: Quản trị và ≥1 Nhân viên: Quản trị.
 -- Lỗi = RAISE với MESSAGE là mã (SQLSTATE P0001): FORBIDDEN · SELF_OFFBOARD · NOT_FOUND · RECEIVER_INVALID · LAST_PERM_ADMIN · LAST_STAFF_ADMIN.
 CREATE OR REPLACE FUNCTION admin.offboard_lock(p_tenant uuid, p_user uuid, p_actor uuid, p_receiver uuid,
   p_reason text, p_moved jsonb) RETURNS void
@@ -17,6 +17,7 @@ DECLARE
   v_perm integer;
   v_staff integer;
   v_sum jsonb;
+  v_mc integer;
 BEGIN
   SELECT a.username, a.tenant_id, (a.role = 'platform_admin' AND t.key = 'platform') AS is_platform,
       (a.role = 'platform_admin' OR (a.tenant_id = p_tenant AND a.kind = 'internal' AND cr.staff_level = 'admin')) AS ok
@@ -32,10 +33,14 @@ BEGIN
     WHERE u.tenant_id = p_tenant AND u.id = p_user AND u.kind = 'internal' AND u.role <> 'platform_admin'
     FOR NO KEY UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'NOT_FOUND'; END IF;
+  SELECT coalesce(sum((e->>'count')::int), 0)::int INTO v_mc
+    FROM jsonb_array_elements(coalesce(p_moved, '[]'::jsonb)) e WHERE e->>'kind' = 'contract';
   PERFORM 1 FROM admin.users r
+    LEFT JOIN admin.company_roles cr ON cr.tenant_id = r.tenant_id AND cr.id = r.company_role_id
     WHERE r.tenant_id = p_tenant AND r.id = p_receiver AND r.id <> p_user AND r.active AND NOT r.locked_by_tenant
       AND r.kind = 'internal' AND r.role <> 'platform_admin'
-    FOR SHARE;
+      AND (v_mc = 0 OR coalesce(cr.contracts_level, 'none') <> 'none') -- nhận HĐ ⇒ phải dùng được Hợp đồng
+    FOR SHARE OF r;
   IF NOT FOUND THEN RAISE EXCEPTION 'RECEIVER_INVALID'; END IF;
 
   UPDATE admin.refresh_tokens SET revoked_at = now(), revoked_reason = 'user_locked'

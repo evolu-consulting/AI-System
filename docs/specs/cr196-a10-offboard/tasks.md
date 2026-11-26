@@ -36,6 +36,10 @@ Không frontend (A17), không API nhân viên admin-api (A9), không cổng Vi�
 - `admin.offboard_lock` gọi CUỐI giao dịch (sau khi chuyển) để audit ghi đúng số đã chuyển; khoá tenant → người nghỉ → người nhận (FOR SHARE, kiểm lại). Khoá tenant sau ghi hàng HĐ/bước duyệt không tạo vòng chờ vì admin-api không khoá các hàng đó.
 - Audit luôn một hàng (kể cả người nghỉ đã khoá trước), summary {offboard, receiver_id, moved}; người Evolu ở công ty khác ⇒ support + support_reason như `insertAuditRows`.
 - Lý do hỗ trợ chỉ qua header `X-Support-Reason` (bỏ `reason` trong body — một nguồn); helper Hub `lib/support-reason.ts` mirror admin-api.
+- Đổi contract trong CR chưa phát hành: `OffboardRequestSchema` bỏ trường `reason` (nay là header `X-Support-Reason`).
+- Task «mọi người» người nghỉ đã bỏ phiếu: không chặn, không chuyển hàng giao (phiếu giữ nguyên). Hàng giao `via='delegated'` (uỷ quyền) không chuyển, không đếm.
+- `offboard_lock` kiểm lại sau khoá tenant: có HĐ chuyển ⇒ người nhận phải có mức Hợp đồng ≠ Không, không thì RECEIVER_INVALID.
+- Chuông gộp `dedup_key` kèm thời điểm ⇒ mở lại rồi cho nghỉ lần nữa vẫn báo.
 - Giao dịch chạy scope `system` + tenant đích sau khi kiểm Nhân viên: Quản trị trong cùng giao dịch; hàm DEFINER kiểm lại.
 - Access token còn hạn: auth Hub đã chặn qua `accountUsable` (snapshot nạp lại khi `config_changed`); hàm phát NOTIFY lúc COMMIT ⇒ không cần sửa middleware.
 
@@ -54,6 +58,7 @@ Quản trị Nhân viên cho một người nghỉ: khoá đăng nhập, đăng 
 - Kịch bản: nhân viên hỗ trợ Evolu thiếu lý do thì bị từ chối, có lý do thì làm được và nhật ký ghi thao tác hỗ trợ kèm lý do [test: apps/hub-api/src/modules/staff-offboard/offboard-links.int.test.ts » platform_admin thiếu lý do]
 - Kịch bản: người nhận không dùng Hợp đồng thì từng hợp đồng bị báo chặn [test: apps/hub-api/src/modules/staff-offboard/offboard.int.test.ts » người nhận không dùng Hợp đồng]
 - Kịch bản: bước duyệt giao đích danh và chuyển cấp tới người nghỉ chuyển sang người nhận [test: apps/hub-api/src/modules/staff-offboard/offboard-links.int.test.ts » giao đích danh + chuyển cấp chuyển sang người nhận]
+- Kịch bản: bước duyệt mọi người đã bỏ phiếu không chặn và hàng uỷ quyền không chuyển [test: apps/hub-api/src/modules/staff-offboard/offboard-links.int.test.ts » đã bỏ phiếu ở task «mọi người» không chặn]
 - Kịch bản: bước duyệt mọi người giao đích danh cho người nghỉ thì báo chặn [test: apps/hub-api/src/modules/staff-offboard/offboard-links.int.test.ts » duyệt «mọi người» giao đích danh]
 - Kịch bản: hai quản trị cho nghỉ chéo nhau cùng lúc thì chỉ một thành công [test: apps/hub-api/src/modules/staff-offboard/offboard-links.int.test.ts » A cho B nghỉ và B cho A nghỉ cùng lúc]
 

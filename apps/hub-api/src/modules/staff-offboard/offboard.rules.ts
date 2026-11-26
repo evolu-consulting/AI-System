@@ -62,6 +62,8 @@ export type TaskLink = {
   groupId: string | null;
   claimed: boolean;
   named: boolean;
+  /** Người nghỉ đã bỏ phiếu ở task «mọi người» ⇒ phần đích danh đã xong, không chuyển. */
+  voted: boolean;
   escalate: boolean;
   /** null = chưa chọn người nhận (xem trước). */
   inGroup: boolean | null;
@@ -75,13 +77,14 @@ export type TaskLink = {
  * Chuyển cấp tới một người: luôn chuyển được.
  */
 export function taskMoveBlock(t: TaskLink): string | null {
-  if (t.recvStarter === true && (t.claimed || t.named)) return "RECEIVER_IS_STARTER";
+  const named = t.named && !t.voted;
+  if (t.recvStarter === true && (t.claimed || named)) return "RECEIVER_IS_STARTER";
   if (t.claimed) {
     const b = reviewMoveBlock(t);
     if (b) return b;
   }
-  if (t.named && t.need === "all") return "ALL_VOTE_TASK";
-  if (t.named && t.recvNamed === true) return "RECEIVER_ALREADY_ASSIGNED";
+  if (named && t.need === "all") return "ALL_VOTE_TASK";
+  if (named && t.recvNamed === true) return "RECEIVER_ALREADY_ASSIGNED";
   return null;
 }
 
@@ -111,3 +114,8 @@ export type LockCode = (typeof LOCK_CODES)[number];
 export function lockCodeOf(message: string | undefined): LockCode | null {
   return (LOCK_CODES as readonly string[]).includes(message ?? "") ? (message as LockCode) : null;
 }
+
+/** Task có phần phải chuyển (đích danh đã bỏ phiếu thì không). */
+export const taskHasWork = (
+  t: Pick<TaskLink, "claimed" | "named" | "voted" | "escalate">,
+): boolean => t.claimed || t.escalate || (t.named && !t.voted);

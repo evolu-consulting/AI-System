@@ -103,7 +103,7 @@ export async function enqueueBell(
       user_id: a.receiverId,
       kind: OFFBOARD_BELL_KIND,
       title: a.title,
-      dedup_key: `offboard:${a.leaverId}`,
+      dedup_key: `offboard:${a.leaverId}:${Date.now()}`, // mở lại rồi cho nghỉ lần nữa vẫn báo
     },
   ];
   await tx.execute(sql`select notify.enqueue(${BELL_SOURCE}, ${JSON.stringify(batch)}::jsonb)`);
