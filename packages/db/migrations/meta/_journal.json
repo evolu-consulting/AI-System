@@ -309,6 +309,13 @@
       "when": 1807600000000,
       "tag": "0043_cr196_offboard_lock",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1807800000000,
+      "tag": "0045_cr196_offboard_perm_admin",
+      "breakpoints": true
     }
   ]
 }

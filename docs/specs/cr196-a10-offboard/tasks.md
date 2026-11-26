@@ -39,6 +39,7 @@ Không frontend (A17), không API nhân viên admin-api (A9), không cổng Vi�
 - Đổi contract trong CR chưa phát hành: `OffboardRequestSchema` bỏ trường `reason` (nay là header `X-Support-Reason`).
 - Task «mọi người» người nghỉ đã bỏ phiếu: không chặn, không chuyển hàng giao (phiếu giữ nguyên). Hàng giao `via='delegated'` (uỷ quyền) không chuyển, không đếm.
 - `offboard_lock` kiểm lại sau khoá tenant: có HĐ chuyển ⇒ người nhận phải có mức Hợp đồng ≠ Không, không thì RECEIVER_INVALID.
+- Quyết định 21 (như A9 B2): người làm chỉ có Nhân viên: Quản trị (không Phân quyền: Quản trị, không platform) cho nghỉ người có Phân quyền: Quản trị ⇒ 403 FORBIDDEN; kiểm ở Hub (trước khoá) và trong `admin.offboard_lock` (mig 0045, sau khoá).
 - Chuông gộp `dedup_key` kèm thời điểm ⇒ mở lại rồi cho nghỉ lần nữa vẫn báo.
 - Giao dịch chạy scope `system` + tenant đích sau khi kiểm Nhân viên: Quản trị trong cùng giao dịch; hàm DEFINER kiểm lại.
 - Access token còn hạn: auth Hub đã chặn qua `accountUsable` (snapshot nạp lại khi `config_changed`); hàm phát NOTIFY lúc COMMIT ⇒ không cần sửa middleware.
@@ -60,6 +61,7 @@ Quản trị Nhân viên cho một người nghỉ: khoá đăng nhập, đăng 
 - Kịch bản: bước duyệt giao đích danh và chuyển cấp tới người nghỉ chuyển sang người nhận [test: apps/hub-api/src/modules/staff-offboard/offboard-links.int.test.ts » giao đích danh + chuyển cấp chuyển sang người nhận]
 - Kịch bản: bước duyệt mọi người đã bỏ phiếu không chặn và hàng uỷ quyền không chuyển [test: apps/hub-api/src/modules/staff-offboard/offboard-links.int.test.ts » đã bỏ phiếu ở task «mọi người» không chặn]
 - Kịch bản: bước duyệt mọi người giao đích danh cho người nghỉ thì báo chặn [test: apps/hub-api/src/modules/staff-offboard/offboard-links.int.test.ts » duyệt «mọi người» giao đích danh]
+- Kịch bản: người chỉ có quyền quản trị nhân viên cho nghỉ người có quyền quản trị phân quyền thì bị từ chối, người có quyền quản trị phân quyền thì được [test: apps/hub-api/src/modules/staff-offboard/offboard-links.int.test.ts » người chỉ có Nhân viên: Quản trị ⇒ 403]
 - Kịch bản: hai quản trị cho nghỉ chéo nhau cùng lúc thì chỉ một thành công [test: apps/hub-api/src/modules/staff-offboard/offboard-links.int.test.ts » A cho B nghỉ và B cho A nghỉ cùng lúc]
 
 ## Việc còn lại

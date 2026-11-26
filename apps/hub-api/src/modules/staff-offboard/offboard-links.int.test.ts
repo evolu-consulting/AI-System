@@ -12,7 +12,7 @@ import { groupTask } from "../processes/testing/claim-seed";
 import { OFFBOARD_CONTRIBUTORS } from "./offboard.contributors";
 import { staffOffboardRoutes } from "./offboard.routes";
 import { StaffOffboardService } from "./offboard.service";
-import { asUser, errOf, type OffboardWorld, offboardWorld } from "./testing/offboard-seed";
+import { asUser, errOf, type OffboardWorld, offboardWorld, setRole } from "./testing/offboard-seed";
 
 let o: Sql;
 let db: Db;
@@ -23,6 +23,8 @@ let C1: string;
 let C2: string;
 let S2: string; // người nghỉ của ca route
 let V: string; // người nghỉ đã bỏ phiếu + có hàng uỷ quyền
+let SA: string; // chỉ Nhân viên: Quản trị
+let PA: string; // người nghỉ có Phân quyền: Quản trị
 let voted: string;
 let deleg: string;
 let named: string;
@@ -50,8 +52,18 @@ function appAs(u: AuthUser) {
 beforeAll(async () => {
   await cloneDb("full");
   o = openOwner(2);
-  w = await offboardWorld(o, 1963, 5);
-  [E, C1, C2, S2, V] = w.extra as [string, string, string, string, string];
+  w = await offboardWorld(o, 1963, 7);
+  [E, C1, C2, S2, V, SA, PA] = w.extra as string[] as [
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+  ];
+  await setRole(o, w, SA, "staffonly");
+  await setRole(o, w, PA, "permonly");
   named = (await groupTask(o, w, w.G)).taskId;
   await o`insert into hub.review_task_assignees (tenant_id, task_id, user_id, via, depth)
     values (${w.T}, ${named}, ${E}, 'initial', 0)`;
@@ -109,6 +121,22 @@ describe("CR-196 A10 · phiếu đã bỏ + hàng uỷ quyền", () => {
     const rows = await o<{ t: string }[]>`select task_id::text as t from hub.review_task_assignees
       where user_id = ${V} order by task_id`;
     expect(rows.map((r) => r.t).sort()).toEqual([voted, deleg].sort());
+  });
+});
+
+describe("CR-196 A10 · người nghỉ có Phân quyền: Quản trị", () => {
+  it("người chỉ có Nhân viên: Quản trị ⇒ 403 (Hub và hàm DB); người có Phân quyền: Quản trị ⇒ được", async () => {
+    const e = await errOf(svc.execute(asUser(w, SA), tg(PA), { receiver_id: w.B }));
+    expect(e).toMatchObject({ code: "FORBIDDEN", status: 403 });
+    const dbMsg =
+      await o`select admin.offboard_lock(${w.T}, ${PA}, ${SA}, ${w.B}, null, '[]'::jsonb)`.then(
+        () => "ok",
+        (x: { message?: string }) => x.message,
+      );
+    expect(dbMsg).toBe("FORBIDDEN");
+    expect(await active(PA)).toBe(true);
+    await svc.execute(ta(), tg(PA), { receiver_id: w.B });
+    expect(await active(PA)).toBe(false);
   });
 });
 

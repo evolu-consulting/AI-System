@@ -11,6 +11,7 @@ type PersonRow = {
   platform: boolean;
   name: string | null;
   staff_level: string | null;
+  perm_level: string | null;
   contracts_level: string | null;
   is_manager: boolean;
 };
@@ -26,7 +27,7 @@ export async function loadPeople(
     with m as (select um.manager_id from admin.user_managers um
       where um.tenant_id = ${a.tenantId}::uuid and um.user_id = ${a.leaverId}::uuid)
     select u.id::text as id, (u.active and not u.locked_by_tenant) as usable, u.kind = 'internal' as internal,
-      u.role = 'platform_admin' as platform, coalesce(nullif(u.display_name, ''), u.username) as name, cr.staff_level, cr.contracts_level,
+      u.role = 'platform_admin' as platform, coalesce(nullif(u.display_name, ''), u.username) as name, cr.staff_level, cr.perm_level, cr.contracts_level,
       u.id in (select manager_id from m) as is_manager
     from admin.users u
     left join admin.company_roles cr on cr.tenant_id = u.tenant_id and cr.id = u.company_role_id
@@ -43,6 +44,7 @@ export async function loadPeople(
       platform: r.platform,
       name: r.name || r.id,
       staffLevel: r.staff_level,
+      permLevel: r.perm_level,
       contractsLevel: r.contracts_level,
     });
     if (r.is_manager) managerId = r.id;

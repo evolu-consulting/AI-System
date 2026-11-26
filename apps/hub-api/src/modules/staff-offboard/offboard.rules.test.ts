@@ -20,6 +20,7 @@ const p = (id: string, o: Partial<Person> = {}): Person => ({
   platform: false,
   name: id,
   staffLevel: "view",
+  permLevel: "none",
   contractsLevel: "write",
   ...o,
 });
@@ -37,6 +38,13 @@ describe("offboard.rules", () => {
     expect(leaverBlock({ id: "a", role: "member", person: admin }, "b", p("b"))).toBeNull();
     expect(
       leaverBlock({ id: "z", role: "platform_admin", person: undefined }, "b", p("b")),
+    ).toBeNull();
+    const permT = p("b", { permLevel: "admin" });
+    expect(leaverBlock({ id: "a", role: "member", person: admin }, "b", permT)).toBe("FORBIDDEN");
+    const both = p("a", { staffLevel: "admin", permLevel: "admin" });
+    expect(leaverBlock({ id: "a", role: "tenant_admin", person: both }, "b", permT)).toBeNull();
+    expect(
+      leaverBlock({ id: "z", role: "platform_admin", person: undefined }, "b", permT),
     ).toBeNull();
     const lockedAdmin = p("a", { staffLevel: "admin", usable: false });
     expect(leaverBlock({ id: "a", role: "tenant_admin", person: lockedAdmin }, "b", p("b"))).toBe(

@@ -11,12 +11,14 @@ export type Person = {
   platform: boolean;
   name: string;
   staffLevel: string | null;
+  permLevel: string | null;
   contractsLevel: string | null;
 };
 
 export type ActorRole = "platform_admin" | "tenant_admin" | "member";
 
-/** Thứ tự lỗi: người làm không có Nhân viên: Quản trị ⇒ FORBIDDEN · người nghỉ không thấy ⇒ NOT_FOUND · chính mình ⇒ SELF_OFFBOARD. */
+/** Thứ tự lỗi (cùng `admin.offboard_lock`): không có Nhân viên: Quản trị ⇒ FORBIDDEN · chính mình ⇒ SELF_OFFBOARD · không thấy ⇒ NOT_FOUND ·
+ *  người nghỉ có Phân quyền: Quản trị mà người làm không có (không phải platform) ⇒ FORBIDDEN. */
 export function leaverBlock(
   actor: { id: string; role: ActorRole; person: Person | undefined },
   leaverId: string,
@@ -26,6 +28,9 @@ export function leaverBlock(
   if (actor.role !== "platform_admin" && !staffAdmin) return "FORBIDDEN";
   if (leaverId === actor.id) return "SELF_OFFBOARD";
   if (!leaver || !leaver.internal || leaver.platform) return "NOT_FOUND";
+  // Quyết định 21 (như A9 B2): chỉ Phân quyền: Quản trị / platform cho nghỉ người có Phân quyền: Quản trị.
+  const mayPerm = actor.role === "platform_admin" || actor.person?.permLevel === "admin";
+  if (leaver.permLevel === "admin" && !mayPerm) return "FORBIDDEN";
   return null;
 }
 
