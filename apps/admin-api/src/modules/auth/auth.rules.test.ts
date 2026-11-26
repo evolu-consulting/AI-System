@@ -6,6 +6,7 @@ import {
   clearExpiredLock,
   generateTempPassword,
   isTempLocked,
+  loginIdentifierKind,
   MAX_LOGIN_ATTEMPTS,
   TEMP_LOCK_MS,
 } from "./auth.rules";
@@ -45,5 +46,12 @@ describe("ADM-NFR-01 · generateTempPassword", () => {
     const rng = (n: number) => new Uint8Array(n).fill(call++ === 0 ? 255 : 1);
     expect(generateTempPassword(rng)).toBe("B".repeat(16));
     expect(call).toBe(2);
+  });
+});
+
+describe("CR-196 A3 · loginIdentifierKind", () => {
+  test("có @ → email; không → username", () => {
+    expect(loginIdentifierKind("trang.pham@acme.vn")).toBe("email");
+    expect(loginIdentifierKind("trang.pham")).toBe("username");
   });
 });

@@ -25,6 +25,11 @@ export function normalizeLoginId(raw: string): string {
   return raw.trim().toLowerCase();
 }
 
+/** BR-NV-5: có "@" → tra theo email, không thì theo tên đăng nhập. */
+export function loginIdentifierKind(id: string): "email" | "username" {
+  return id.includes("@") ? "email" : "username";
+}
+
 export function isTempLocked(lockedUntil: Date | null, now: Date): boolean {
   return lockedUntil !== null && lockedUntil.getTime() > now.getTime();
 }

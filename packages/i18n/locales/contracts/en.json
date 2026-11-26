@@ -530,7 +530,7 @@
       "tenant": "Company code",
       "tenantKnown": "Company: {{tenant}}.",
       "changeTenant": "Change company",
-      "email": "Username (Email)",
+      "email": "Username or email",
       "emailPlaceholder": "you@company.com",
       "password": "Password",
       "showPassword": "Show password",

@@ -68,6 +68,43 @@ afterAll(async () => {
 
 const signIn = () => login(ctx, { tenant_key: "acme", username: "an", password: PW }, WEB);
 
+describe("CR-196 A3 · đăng nhập bằng email", () => {
+  const TB = "01900000-0000-7000-8000-00000000c002";
+  const bad = (username: string) =>
+    code(login(ctx, { tenant_key: "acme", username, password: PW }, WEB));
+  test("email viết hoa thường lẫn lộn → vào được; username vẫn như cũ", async () => {
+    await owner`update admin.users set email = 'An.Nguyen@Acme.vn' where id = ${AN}`;
+    const r = await login(
+      ctx,
+      { tenant_key: "acme", username: "an.nguyen@acme.vn", password: PW },
+      WEB,
+    );
+    expect(r.kind).toBe("session");
+    const r2 = await login(
+      ctx,
+      { tenant_key: "acme", username: "AN.NGUYEN@ACME.VN", password: PW },
+      WEB,
+    );
+    expect(r2.kind).toBe("session");
+    expect((await signIn()).kind).toBe("session");
+  });
+  test("email của người công ty khác → INVALID_CREDENTIALS; email lạ cũng cùng mã", async () => {
+    await owner`insert into admin.tenants (id, key, name) values (${TB}, 'beta', 'Beta')`;
+    await owner`insert into admin.users (id, tenant_id, username, password_hash, display_name, role, must_change_password, email)
+      values ('01900000-0000-7000-8000-00000000c021', ${TB}, 'bo', ${hash}, 'Bo', 'member', false, 'bo@beta.vn')`;
+    expect(await bad("bo@beta.vn")).toBe("INVALID_CREDENTIALS");
+    expect(await bad("khong.co@acme.vn")).toBe("INVALID_CREDENTIALS");
+  });
+  test("user bị khoá tạm đăng nhập bằng email → TEMP_LOCKED", async () => {
+    await owner`update admin.users set email = 'an@acme.vn', locked_until = ${new Date("2026-10-01T09:10:00.000Z")} where id = ${AN}`;
+    expect(await bad("an@acme.vn")).toBe("TEMP_LOCKED");
+  });
+  test("user không có email: username không đổi, '@' không khớp ai", async () => {
+    expect((await signIn()).kind).toBe("session");
+    expect(await bad("an@acme.vn")).toBe("INVALID_CREDENTIALS");
+  });
+});
+
 describe("ADM-FR-01 · login", () => {
   test("ADM-FR-01 · tenant/user không có → verify giả rồi INVALID_CREDENTIALS", async () => {
     const spy = spyOn(dbm, "verifyPassword");

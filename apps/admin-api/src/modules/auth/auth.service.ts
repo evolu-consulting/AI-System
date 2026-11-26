@@ -20,6 +20,7 @@ import {
   changeTokenMatches,
   clearExpiredLock,
   isTempLocked,
+  loginIdentifierKind,
   normalizeLoginId,
   type RevokeReason,
 } from "./auth.rules";
@@ -46,7 +47,9 @@ async function findLoginUser(ctx: AuthCtx, tenantKey: string, username: string) 
     const tid = await repo.tenantIdByKey(tx, tenantKey);
     if (!tid) return null;
     await setScope(tx, tenantScope(tid));
-    return repo.findUserByUsername(tx, tid, username);
+    return loginIdentifierKind(username) === "email"
+      ? repo.findUserByEmail(tx, tid, username)
+      : repo.findUserByUsername(tx, tid, username);
   });
 }
 

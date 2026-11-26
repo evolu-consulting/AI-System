@@ -530,7 +530,7 @@
       "tenant": "Mã công ty",
       "tenantKnown": "Công ty: {{tenant}}.",
       "changeTenant": "Đổi công ty",
-      "email": "Tên đăng nhập (Email)",
+      "email": "Tên đăng nhập hoặc email",
       "emailPlaceholder": "ban@congty.vn",
       "password": "Mật khẩu",
       "showPassword": "Hiện mật khẩu",

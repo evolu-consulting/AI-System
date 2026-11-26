@@ -1,5 +1,5 @@
 // PK-FR-10 · TF4 · form đăng nhập S01, port `reference/mgmt-app-contracts/web/src/pages/auth/LoginPage.tsx:39-63`.
-// Lệch có chủ ý (D-21): ô "Mã công ty" chỉ khi chưa biết tenant; ô "Email" là tên đăng nhập admin-api (type text, không ép email).
+// Lệch có chủ ý (D-21): ô "Mã công ty" chỉ khi chưa biết tenant; ô nhận tên đăng nhập hoặc email (CR-196 A3; type text).
 // Nhãn e2e (plan-frontend §7): textbox "Mã công ty" / "Email" / "Mật khẩu", button "Hiện mật khẩu"/"Ẩn mật khẩu", "Đăng nhập".
 
 import { Button } from "@ai/web-kit/ui/kit/button";

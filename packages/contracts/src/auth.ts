@@ -37,11 +37,13 @@ const JWT_MAX = 4096;
 
 // Ô đăng nhập chỉ kiểm độ dài: sai định dạng vẫn phải ra 401 INVALID_CREDENTIALS (M1-R01).
 const LoginIdSchema = z.string().trim().toLowerCase().min(1).max(LOGIN_ID_MAX);
+/** Tên đăng nhập HOẶC email (≤ 254, BR-NV-5). */
+const LoginIdentifierSchema = z.string().trim().toLowerCase().min(1).max(254);
 const CurrentPasswordSchema = z.string().min(1).max(PASSWORD_MAX_LEN);
 
 export const LoginRequestSchema = z.strictObject({
   tenant_key: LoginIdSchema,
-  username: LoginIdSchema,
+  username: LoginIdentifierSchema,
   password: CurrentPasswordSchema,
 });
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;

@@ -3,7 +3,7 @@
 import type { Locale, Role, Theme } from "@ai/contracts/common";
 import type { UserKind } from "@ai/contracts/user-kind";
 import { refreshTokens, type Tx, tenants, userBackupCodes, users, userTotp } from "@ai/db";
-import { and, eq, isNull, ne, sql } from "drizzle-orm";
+import { and, eq, isNull, ne, type SQL, sql } from "drizzle-orm";
 import type { LockState, RevokeReason } from "./auth.rules";
 
 export type AuthUser = {
@@ -74,7 +74,7 @@ export function tenantIdByRefreshHash(tx: Tx, hash: Buffer): Promise<string | nu
   return scalarUuid(tx, sql`select admin.tenant_id_by_refresh_hash(${hash}) as id`);
 }
 
-async function findUser(tx: Tx, tenantId: string, cond: ReturnType<typeof eq>) {
+async function findUser(tx: Tx, tenantId: string, cond: SQL) {
   const [row] = await tx
     .select(userCols)
     .from(users)
@@ -86,6 +86,11 @@ async function findUser(tx: Tx, tenantId: string, cond: ReturnType<typeof eq>) {
 
 export function findUserByUsername(tx: Tx, tenantId: string, username: string) {
   return findUser(tx, tenantId, eq(users.username, username));
+}
+
+/** Email duy nhất theo công ty không phân biệt hoa thường (users_tenant_email_uq). */
+export function findUserByEmail(tx: Tx, tenantId: string, email: string) {
+  return findUser(tx, tenantId, sql`lower(${users.email}) = lower(${email})`);
 }
 
 export function findUserById(tx: Tx, tenantId: string, userId: string) {

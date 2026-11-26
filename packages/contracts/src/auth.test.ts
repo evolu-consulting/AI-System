@@ -39,7 +39,7 @@ describe("ADM-FR-01 · LoginRequestSchema", () => {
     ["thiếu password", { tenant_key: "acme", username: "an" }],
     ["password rỗng", { tenant_key: "acme", username: "an", password: "" }],
     ["password 129", { tenant_key: "acme", username: "an", password: "a".repeat(129) }],
-    ["username 65", { tenant_key: "acme", username: "a".repeat(65), password: "p" }],
+    ["username 255", { tenant_key: "acme", username: "a".repeat(255), password: "p" }],
     ["tenant_key chỉ khoảng trắng", { tenant_key: "  ", username: "an", password: "p" }],
     ["trường lạ", { tenant_key: "acme", username: "an", password: "p", otp: "1" }],
   ])("từ chối: %s", (_n, input) => {
