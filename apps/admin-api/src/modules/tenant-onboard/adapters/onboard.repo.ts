@@ -2,7 +2,7 @@
 // Chạy dưới `admin_api` scope platform (RLS bật); mọi câu ghi mang `tenant_id` tường minh.
 import type { Tx } from "@ai/db";
 import { type SQL, sql } from "drizzle-orm";
-import { seedCompanyRoles } from "../../company/company-seed.repo";
+import { seedCompanyRoles } from "../../company/public";
 import type { NewTenant, OnboardRepo, TenantNow } from "../application/ports";
 import { type DeptRow, splitProfile, type UserNow } from "../domain/onboard.rules";
 

@@ -6,7 +6,7 @@ import { type ConfigSink, type Db, type Tx, withConfigWrite, withScope } from "@
 import { auditOf } from "../../../lib/audit/audit.write";
 import { publishConfigChanged } from "../../../lib/config/config-write";
 import { insertDefaultRolesFor } from "../../app-roles/app-roles.service";
-import { linkContractsRoles, seedCompanyRoles } from "../../company/company-seed.repo";
+import { linkContractsRoles, seedCompanyRoles } from "../../company/public";
 import {
   packFeatureKeys,
   packGroupKeys,

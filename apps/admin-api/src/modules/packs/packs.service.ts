@@ -15,11 +15,7 @@ import { type ConfigCall, configWrite } from "../../lib/config/config-write";
 import { AppError, appError } from "../../lib/errors";
 import { afterLock } from "../../lib/test-hooks";
 import { assertDefaultGroupsFree, insertDefaultRoles } from "../app-roles/app-roles.service";
-import {
-  addUsersToContractsGroups,
-  linkContractsRoles,
-  seedCompanyRoles,
-} from "../company/company-seed.repo";
+import { addUsersToContractsGroups, linkContractsRoles, seedCompanyRoles } from "../company/public";
 import { membersAudit } from "../groups/groups.service";
 import * as repo from "./packs.repo";
 import {

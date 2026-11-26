@@ -7,7 +7,7 @@ import {
   companyRoleIdByKey,
   findCompanyRole,
   seedCompanyRoles,
-} from "../company/company-seed.repo";
+} from "../company/public";
 import { membersAudit } from "../groups/groups.service";
 import type * as repo from "./users.repo";
 import type { UserRow } from "./users.repo";

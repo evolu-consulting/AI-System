@@ -3,7 +3,7 @@
 // Mọi câu ghi mang `tenant_id` tường minh; chạy dưới role `admin_api` scope platform (RLS bật).
 import type { Tx } from "@ai/db";
 import { type SQL, sql } from "drizzle-orm";
-import { seedCompanyRoles } from "../../company/company-seed.repo";
+import { seedCompanyRoles } from "../../company/public";
 
 const run = async <T>(tx: Tx, q: SQL): Promise<T[]> => (await tx.execute(q)) as unknown as T[];
 const json = (x: unknown): string => JSON.stringify(x);
