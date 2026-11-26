@@ -1,0 +1,641 @@
+<title>Nhân viên &amp; Giao việc · bản mẫu</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+/* Bố cục: chép khung trang làm việc (thanh bên trái + đầu trang + nội dung), màu cam của công ty Demo, token theo web-kit. */
+:root{
+  --bg:#f8f8f9;--panel:#fff;--side:#fafafa;--fg:#0c0a09;--dim:#6b6b6b;--border:#e7e5e4;--row:#f1f0ef;
+  --primary:#ea580c;--primary-fg:#fff;--primary-soft:#fff3eb;--primary-line:#fbc7a6;
+  --late:#b42318;--late-bg:#fdecec;--ok:#05603f;--ok-bg:#e6f5ec;--warn:#8a4504;--warn-bg:#fdf0df;--info:#3730a3;--info-bg:#eef2ff;
+  --proto:#1e1b4b;--proto-fg:#fff;--adm:#0f172a;--adm-fg:#e2e8f0;--adm-acc:#38bdf8;--shadow:0 10px 30px rgba(20,10,0,.12);
+  --font:"Be Vietnam Pro","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f0f12;--panel:#18181c;--side:#141417;--fg:#ececf0;--dim:#a3a3ad;--border:#2b2b31;--row:#222228;
+  --primary:#fb923c;--primary-fg:#1a0d03;--primary-soft:#2a1a0e;--primary-line:#7a3d14;
+  --late:#f87171;--late-bg:#3a1616;--ok:#6ee7a8;--ok-bg:#10291d;--warn:#fbbf24;--warn-bg:#352608;--info:#a5b4fc;--info-bg:#24264a;
+  --proto:#312e81;--proto-fg:#fff;--adm:#020617;--adm-fg:#e2e8f0;--adm-acc:#38bdf8;--shadow:0 10px 30px rgba(0,0,0,.5);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f0f12;--panel:#18181c;--side:#141417;--fg:#ececf0;--dim:#a3a3ad;--border:#2b2b31;--row:#222228;
+  --primary:#fb923c;--primary-fg:#1a0d03;--primary-soft:#2a1a0e;--primary-line:#7a3d14;
+  --late:#f87171;--late-bg:#3a1616;--ok:#6ee7a8;--ok-bg:#10291d;--warn:#fbbf24;--warn-bg:#352608;--info:#a5b4fc;--info-bg:#24264a;
+  --proto:#312e81;--proto-fg:#fff;--adm:#020617;--adm-fg:#e2e8f0;--adm-acc:#38bdf8;--shadow:0 10px 30px rgba(0,0,0,.5);color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:14px/1.5 var(--font);margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+
+.pbar{background:var(--proto);color:var(--proto-fg);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));font-size:13px}
+.pbar b{font-weight:600}
+.pbar .who{display:flex;gap:4px;flex-wrap:wrap}
+.pbar .who button{background:transparent;border:1px solid rgba(255,255,255,.35);color:inherit;border-radius:99px;padding:3px 10px}
+.pbar .who button.on{background:#fff;color:#1e1b4b;border-color:#fff;font-weight:600}
+.pbar .sp{flex:1}
+.pbar .qbtn{background:#fbbf24;color:#1e1b4b;border:0;border-radius:99px;padding:4px 12px;font-weight:600}
+
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - 40px)}
+.side{background:var(--side);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:14px 10px}
+.brand{display:flex;gap:10px;align-items:center;padding:2px 6px 10px}
+.logo{width:32px;height:32px;border-radius:8px;background:var(--primary);color:var(--primary-fg);display:grid;place-items:center;font-weight:700}
+.brand b{display:block;font-size:15px;line-height:1.2}.brand small{color:var(--dim);font-size:11px}
+.grp{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--dim);padding:12px 12px 4px;display:flex;align-items:center;gap:6px}
+.grp .new{font-size:10px;font-weight:700;color:var(--info);background:var(--info-bg);border-radius:99px;padding:1px 6px;letter-spacing:0}
+.nav{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:9px;border:0;background:none;text-align:left;width:100%;color:var(--fg)}
+.nav:hover{background:var(--row)}
+.nav.on{background:var(--primary-soft);color:var(--primary);font-weight:600}
+.nav svg{width:18px;height:18px;flex:none}
+.nav .cnt{margin-left:auto;background:var(--late);color:#fff;border-radius:99px;font-size:11px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 5px}
+.grp-co{border:1px dashed var(--primary-line);border-radius:12px;padding:0 2px 4px;margin:4px 0 2px;background:color-mix(in srgb,var(--primary-soft) 45%,transparent)}
+.side .me{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px 6px 0;border-top:1px solid var(--border)}
+.side .me small{display:block;color:var(--dim);font-size:11px}
+.main{min-width:0;display:flex;flex-direction:column}
+.top{height:52px;border-bottom:1px solid var(--border);background:var(--panel);display:flex;align-items:center;gap:14px;padding:0 24px;justify-content:flex-end}
+.content{padding:24px 28px 80px;max-width:1180px;width:100%}
+
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:22px;overflow-x:auto}
+.tab{background:none;border:0;border-bottom:2px solid transparent;padding:10px 12px;color:var(--dim);white-space:nowrap;margin-bottom:-1px}
+.tab.on{border-color:var(--primary);color:var(--fg);font-weight:600}
+.tab .c{font-size:11px;background:var(--row);border-radius:99px;padding:1px 7px;margin-left:4px}
+.ph{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px}
+.ph div{flex:1;min-width:220px}
+.ph h1{font-size:26px;line-height:1.25;margin:0 0 4px;text-wrap:balance}
+.ph p{margin:0;color:var(--dim);max-width:72ch}
+.crumb{font-size:12px;color:var(--dim);margin-bottom:6px;letter-spacing:.02em}
+.btn{border:1px solid var(--border);background:var(--panel);border-radius:9px;padding:8px 14px;font-weight:500}
+.btn:hover{border-color:var(--primary-line)}
+.btn.pri{background:var(--primary);color:var(--primary-fg);border-color:var(--primary);font-weight:600}
+.btn.dng{color:var(--late);border-color:var(--late)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.inp{border:1px solid var(--border);background:var(--panel);border-radius:9px;padding:8px 12px;min-width:0}
+.tools .inp[type=search]{width:260px;max-width:100%}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--border);background:var(--panel);border-radius:99px;padding:4px 12px;font-size:13px}
+.chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-weight:600;color:var(--dim);text-align:left;padding:10px 14px;font-size:13px;white-space:nowrap}
+td{padding:10px 14px;border-top:1px solid var(--border);vertical-align:middle}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--row)}
+.person{display:flex;gap:10px;align-items:center;min-width:0}
+.person b{font-weight:500;display:block;white-space:nowrap}
+.person small{color:var(--dim);font-size:12px}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:600;flex:none}
+.av.s{width:24px;height:24px;font-size:10px}
+.sel{border:1px solid var(--border);background:var(--panel);border-radius:8px;padding:5px 8px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;border-radius:99px;padding:2px 9px;font-weight:500;white-space:nowrap}
+.p-ok{background:var(--ok-bg);color:var(--ok)}.p-late{background:var(--late-bg);color:var(--late)}
+.p-warn{background:var(--warn-bg);color:var(--warn)}.p-info{background:var(--info-bg);color:var(--info)}.p-mute{background:var(--row);color:var(--dim)}
+.dim{color:var(--dim)}.late{color:var(--late);font-weight:600}
+.more{border:0;background:none;padding:4px 8px;border-radius:6px;color:var(--dim);font-size:18px;line-height:1}
+.more:hover{background:var(--row)}
+.menu{position:absolute;right:10px;z-index:20;background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);padding:4px;min-width:210px}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 12px;border-radius:7px}
+.menu button:hover{background:var(--row)}.menu .d{color:var(--late)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-size:24px;font-variant-numeric:tabular-nums}.stat span{color:var(--dim);font-size:13px}
+.stat.bad b{color:var(--late)}
+.note{border:1px dashed var(--primary-line);background:var(--primary-soft);border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:13px}
+.note b{color:var(--primary)}
+.empty{text-align:center;padding:36px 16px;color:var(--dim)}.empty b{display:block;color:var(--fg);font-size:15px;margin-bottom:4px}
+.lv{display:inline-flex;gap:4px;flex-wrap:wrap}
+.lv span{font-size:12px;border-radius:6px;padding:2px 8px;background:var(--row);color:var(--dim)}
+.lv span b{color:var(--fg);font-weight:600}
+
+.ov{position:fixed;inset:0;background:rgba(10,10,10,.45);display:grid;place-items:center;z-index:50;padding:16px}
+.dlg{background:var(--panel);border-radius:16px;width:min(560px,100%);max-height:90vh;overflow:auto;box-shadow:var(--shadow)}
+.dlg header{display:flex;align-items:center;padding:20px 24px 0}.dlg header h2{font-size:18px;margin:0;flex:1}
+.x{border:0;background:none;font-size:22px;color:var(--dim);line-height:1;padding:4px 8px;border-radius:6px}
+.dlg .bd{padding:16px 24px;display:flex;flex-direction:column;gap:14px}
+.dlg .ft{padding:0 24px 20px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.fld{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:13px}
+.fld .inp,.fld select,.fld textarea{font-weight:400;font-size:14px}
+.fld small{font-weight:400;color:var(--dim)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.warnbox{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:13px}
+.area{border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.area h3{margin:0;font-size:14px}
+.area p{margin:0;color:var(--dim);font-size:12px}
+.radios{display:flex;gap:6px;flex-wrap:wrap}
+.radios label{border:1px solid var(--border);border-radius:9px;padding:6px 10px;display:flex;gap:6px;align-items:center;font-weight:500;font-size:13px;cursor:pointer}
+.radios label:has(input:checked){border-color:var(--primary);background:var(--primary-soft);color:var(--primary)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--panel);z-index:60;box-shadow:var(--shadow);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.drawer header{display:flex;align-items:flex-start;gap:8px;padding:20px 24px 12px;border-bottom:1px solid var(--border)}
+.drawer header h2{font-size:18px;margin:4px 0 0;flex:1;text-wrap:balance}
+.drawer .bd{padding:16px 24px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:16px}
+.drawer .ft{padding:14px 24px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;font-size:13px}.kv>span:nth-child(odd){color:var(--dim)}
+.log{list-style:none;margin:0;padding:0;font-size:13px;display:flex;flex-direction:column;gap:8px}
+.log li{display:flex;gap:8px}.log time{color:var(--dim);white-space:nowrap}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:90;box-shadow:var(--shadow);max-width:90vw}
+
+/* Trang Admin (đội Evolu) */
+.adm{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100vh - 40px)}
+.adm .aside{background:var(--adm);color:var(--adm-fg);padding:16px 10px;display:flex;flex-direction:column;gap:2px}
+.adm .aside .t{font-weight:700;padding:4px 10px 14px;font-size:15px}
+.adm .aside .t small{display:block;font-weight:400;opacity:.7;font-size:11px}
+.adm .aside button{background:none;border:0;color:inherit;text-align:left;padding:8px 10px;border-radius:8px;opacity:.8}
+.adm .aside button.on{background:rgba(56,189,248,.15);color:var(--adm-acc);opacity:1;font-weight:600}
+
+.qp{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(430px,calc(100% - 32px));max-height:80vh;overflow:auto;background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);z-index:70}
+.qp header{position:sticky;top:0;background:var(--panel);display:flex;align-items:center;padding:14px 16px;border-bottom:1px solid var(--border)}
+.qp header h3{margin:0;font-size:15px;flex:1}
+.qp .q{padding:12px 16px;border-bottom:1px solid var(--row)}
+.qp .q p{margin:0 0 8px;font-weight:600;font-size:13px}
+.qp .q .chip{margin:0 6px 6px 0;text-align:left}
+.qp .q small{color:var(--dim);font-size:12px;display:block}
+.qp textarea{width:100%;min-height:60px;border:1px solid var(--border);border-radius:9px;padding:8px;background:var(--panel)}
+.qp .ft{padding:12px 16px;display:flex;gap:8px;flex-wrap:wrap}
+
+@media (max-width:820px){
+  .app,.adm{grid-template-columns:1fr}
+  .side,.adm .aside{flex-direction:row;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid var(--border);gap:4px}
+  .side .brand,.side .grp,.side .me,.side .hide-m,.adm .aside .t{display:none}
+  .grp-co{display:contents}
+  .nav{width:auto;white-space:nowrap;padding:8px 10px}
+  .adm .aside button{white-space:nowrap}
+  .top{display:none}
+  .content{padding:18px 16px 90px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .row2{grid-template-columns:1fr}
+  .ph h1{font-size:22px}
+  .ov{padding:0;place-items:end stretch}
+  .dlg{width:100%;border-radius:16px 16px 0 0}
+}
+@media (prefers-reduced-motion:no-preference){.drawer{animation:sl .18s ease-out}@keyframes sl{from{transform:translateX(30px);opacity:.6}}}
+</style>
+
+<div class="pbar">
+  <b>Bản mẫu · dữ liệu giả</b>
+  <span>Xem với tư cách:</span>
+  <span class="who" id="who"></span>
+  <span class="sp"></span>
+  <button class="qbtn" id="qopen">Câu hỏi cần chốt (4)</button>
+</div>
+<div id="root"></div>
+<div id="layer"></div>
+
+<script>
+const TODAY = new Date(2026,10,26);
+const DEPTS = ["Ban Giám đốc","Kinh doanh","Kế toán","Kỹ thuật"];
+const COLORS = ["#c2410c","#0e7490","#15803d","#4f46e5","#be123c","#7c3aed","#0369a1","#a16207"];
+/* Mức theo khu vực */
+const LV = {
+  hd:{name:"Hợp đồng (Sổ Hợp Tác)",help:"Vào Sổ Hợp Tác và làm gì với hợp đồng.",opts:[["none","Không"],["read","Xem"],["write","Sửa"],["admin","Quản trị"]],desc:{none:"Không vào được Sổ Hợp Tác",read:"Xem hợp đồng; duyệt, ký khi tới bước của mình",write:"+ tải lên, sửa, gửi duyệt, giao dịch, sản phẩm",admin:"+ cài đặt quy trình, chữ ký, phạm vi xem"}},
+  nv:{name:"Nhân viên",help:"Danh sách nhân viên, sơ đồ tổ chức, chức danh ở mục CÔNG TY.",opts:[["view","Xem"],["admin","Quản trị"]],desc:{view:"Xem danh sách và sơ đồ",admin:"+ thêm người, sửa chức danh, phòng ban, cấp quản lý, cho nghỉ việc"}},
+  pq:{name:"Phân quyền",help:"Tạo, sửa nhóm quyền và gán nhóm quyền cho người. Tách khỏi Nhân viên để không ai tự nâng quyền mình.",opts:[["none","Không"],["admin","Quản trị"]],desc:{none:"Chỉ xem mình đang ở nhóm nào",admin:"Tạo, sửa, xoá nhóm quyền; đổi nhóm quyền của người khác"}},
+  viec:{name:"Việc",help:"Việc giao nhau trong «Việc của tôi».",opts:[["mine","Việc của mình"],["assign","Giao việc"],["all","Quản lý mọi việc"]],desc:{mine:"Tạo việc cho chính mình",assign:"+ giao cho bất kỳ ai, sửa việc mình giao hoặc mình làm",all:"+ sửa mọi việc, xem «Việc cả công ty»"}},
+};
+let ROLES = [
+  {id:"ql",name:"Quản lý",def:true,hd:"admin",nv:"admin",pq:"admin",viec:"all"},
+  {id:"nv",name:"Nhân viên",def:true,hd:"write",nv:"view",pq:"none",viec:"assign"},
+  {id:"cx",name:"Chỉ xem",def:true,hd:"read",nv:"view",pq:"none",viec:"mine"},
+  {id:"kt",name:"Kế toán",def:false,hd:"read",nv:"view",pq:"none",viec:"assign"},
+];
+const P = [
+  {id:"an",name:"Nguyễn Văn An",user:"an.nguyen",dept:"Ban Giám đốc",title:"Giám đốc",mgr:null,role:"ql",st:"on"},
+  {id:"binh",name:"Trần Thị Bình",user:"binh.tran",dept:"Kinh doanh",title:"Trưởng phòng Kinh doanh",extra:["Phó giám đốc"],mgr:"an",role:"nv",st:"on",head:true},
+  {id:"em",name:"Hoàng Văn Em",user:"em.hoang",dept:"Kế toán",title:"Kế toán trưởng",extra:["Thư ký công ty"],mgr:"an",role:"kt",st:"on",head:true},
+  {id:"ha",name:"Lý Thu Hà",user:"ha.ly",dept:"Kỹ thuật",title:"Trưởng nhóm kỹ thuật",mgr:"an",role:"nv",st:"on",head:true},
+  {id:"quan",name:"Hồ Minh Quân",user:"quan.ho",dept:"Kinh doanh",title:"Nhân viên kinh doanh",mgr:"binh",role:"nv",st:"on"},
+  {id:"cuong",name:"Lê Minh Cường",user:"cuong.le",dept:"Kinh doanh",title:"Nhân viên kinh doanh",mgr:"binh",role:"nv",st:"on"},
+  {id:"khoa",name:"Bùi Văn Khoa",user:"khoa.bui",dept:"Kế toán",title:"Kế toán viên",mgr:"em",role:"kt",st:"on"},
+  {id:"tung",name:"Mai Văn Tùng",user:"tung.mai",dept:"Kỹ thuật",title:"Thực tập sinh",mgr:"ha",role:"cx",st:"invited"},
+];
+P.forEach((p,i)=>p.color=COLORS[i%COLORS.length]);
+let TITLES = ["Giám đốc","Phó giám đốc","Trưởng phòng Kinh doanh","Kế toán trưởng","Thư ký công ty","Trưởng nhóm kỹ thuật","Nhân viên kinh doanh","Kế toán viên","Thực tập sinh"];
+/* Nhóm quyền gợi ý: chỉ điền sẵn khi thêm người, không ràng buộc về sau */
+let SUGGEST = {"Giám đốc":"ql","Kế toán trưởng":"kt","Kế toán viên":"kt","Nhân viên kinh doanh":"nv","Thực tập sinh":"cx"};
+P.forEach(p=>{p.extra=p.extra||[]});
+const titleUse = n => P.filter(p=>p.st!=="off"&&(p.title===n||p.extra.includes(n))).length;
+const titleOpts = (sel,withNew) => TITLES.map(t=>`<option ${t===sel?"selected":""}>${esc(t)}</option>`).join("")+(withNew?`<option value="__new">+ Thêm chức danh mới…</option>`:"");
+let T = [
+  {id:1,title:"Gọi lại khách Cà Phê Mẫu về phụ lục giá",from:"binh",to:"quan",due:"2026-11-24",st:"doing",desc:"Khách hỏi lại đơn giá ở phụ lục 2.",log:[["20/11","Trần Thị Bình giao việc"],["21/11","Hồ Minh Quân: Cần làm → Đang làm"]]},
+  {id:2,title:"Chuẩn bị báo giá Logistics miền Tây",from:"binh",to:"cuong",due:"2026-11-28",st:"todo",desc:"Dùng bảng giá tháng 11.",log:[["24/11","Trần Thị Bình giao việc"]]},
+  {id:3,title:"Đối chiếu công nợ tháng 11",from:"em",to:"khoa",due:"2026-11-30",st:"todo",desc:"Đối chiếu với 3 đối tác lớn.",log:[["25/11","Hoàng Văn Em giao việc"]]},
+  {id:4,title:"Cập nhật hồ sơ năng lực công ty",from:"an",to:"binh",due:"2026-11-27",st:"doing",desc:"Thêm 5 dự án năm nay.",log:[["18/11","Nguyễn Văn An giao việc"],["19/11","Trần Thị Bình: Cần làm → Đang làm"]]},
+  {id:5,title:"Kiểm tra máy chủ trước đợt nâng cấp",from:"an",to:"ha",due:"2026-11-25",st:"done",desc:"",log:[["20/11","Nguyễn Văn An giao việc"],["24/11","Lý Thu Hà: Đang làm → Xong"]]},
+  {id:6,title:"Gửi danh sách khách tiềm năng quý 1",from:"binh",to:"quan",due:"2026-12-03",st:"todo",desc:"",log:[["25/11","Trần Thị Bình giao việc"]]},
+  {id:7,title:"Soạn quy định nghỉ phép năm 2027",from:"an",to:"em",due:"2026-11-22",st:"todo",desc:"Thêm phần nghỉ bù.",log:[["15/11","Nguyễn Văn An giao việc"]]},
+  {id:8,title:"Nhắc Kỹ thuật gửi hoá đơn tên miền",from:"khoa",to:"ha",due:"2026-11-29",st:"todo",desc:"Hoá đơn tháng 11.",log:[["26/11","Bùi Văn Khoa giao việc"]]},
+];
+const S = {me:"an",page:"people",orgTab:"members",workTab:"mine",stFilter:"all",dept:"all",q:"",showLeft:false,menu:null,questions:false,answers:{},notes:"",who:"all",sel:[],reminded:{},admPage:"co",admTab:"apps"};
+const byId = id => P.find(p=>p.id===id);
+const roleOf = p => ROLES.find(r=>r.id===p.role);
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ini = n => {const w=n.split(" ");return (w[0][0]+w[w.length-1][0]).toUpperCase()};
+const av = (p,s) => `<span class="av${s?" s":""}" style="background:${p.color}" title="${esc(p.name)}">${ini(p.name)}</span>`;
+const me = () => byId(S.me);
+const R = () => roleOf(me());
+const canStaff = () => R().nv==="admin";
+const canRoles = () => R().pq==="admin";
+const canAssignOthers = () => R().viec!=="mine";
+const isAllTasks = () => R().viec==="all";
+const lvName = (k,v) => LV[k].opts.find(o=>o[0]===v)[1];
+const fmt = d => {const x=new Date(d);return `${String(x.getDate()).padStart(2,"0")}/${String(x.getMonth()+1).padStart(2,"0")}`};
+const daysLate = t => Math.round((TODAY - new Date(t.due))/864e5);
+const ST = {todo:["Cần làm","p-mute"],doing:["Đang làm","p-info"],done:["Xong","p-ok"]};
+const canEditTask = t => t.from===S.me || t.to===S.me || isAllTasks();
+const myTodo = () => T.filter(t=>t.to===S.me && t.st!=="done").length;
+
+const ICON = {
+  home:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  doc:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  chat:'<path d="M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4z"/>',
+  task:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="M16 4a3.5 3.5 0 0 1 0 7M22 20c0-3-2-5-4.5-5.7"/>',
+  box:'<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/>',
+  org:'<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+  news:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+};
+const ic = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+
+function whoBar(){
+  const list = [["an","An · Giám đốc (Quản lý)"],["binh","Bình · Trưởng phòng KD (Nhân viên)"],["khoa","Khoa · Kế toán (nhóm tự tạo)"],["evolu","Đội Evolu (trang Admin)"]];
+  document.getElementById("who").innerHTML = list.map(([id,l])=>`<button data-who="${id}" class="${S.me===id?"on":""}">${l}</button>`).join("");
+}
+
+/* ================= TRANG LÀM VIỆC ================= */
+function shell(){
+  const n = myTodo()+(S.me==="an"?3:0);
+  const nav = (i,l,pg,extra="",hide) => `<button class="nav ${S.page===pg?"on":""} ${hide?"hide-m":""}" data-page="${pg}">${ic(i)}<span>${l}</span>${extra}</button>`;
+  return `<div class="app"><aside class="side">
+    <div class="brand"><span class="logo">D</span><div><b>Demo Sổ Hợp Tác</b><small>Trang làm việc</small></div></div>
+    <div class="grp-co"><div class="grp">CÔNG TY <span class="new">MỚI</span></div>
+      ${nav("org","Nhân viên & sơ đồ","people")}${nav("key","Nhóm quyền","roles")}</div>
+    <div class="grp">SỔ HỢP TÁC</div>
+    ${nav("home","Tổng quan","x","",1)}${nav("doc","Hợp đồng & giao dịch","x","",1)}${nav("chat","Tin nhắn","x","",1)}
+    ${nav("task","Việc của tôi","work",n?`<span class="cnt">${n}</span>`:"")}
+    ${nav("users","Đối tác","x","",1)}${nav("box","Sản phẩm & Giá","x","",1)}${nav("gear","Cài đặt","x","",1)}
+    <div class="grp">CỘNG ĐỒNG</div>${nav("news","Bảng tin","x","",1)}
+    <div class="me">${av(me())}<div><b style="font-weight:600;font-size:13px">${esc(me().name)}</b><small>Nhóm quyền: ${esc(R().name)}</small></div></div>
+  </aside><div class="main"><div class="top"><span class="person">${av(me())}<b style="font-weight:600">${esc(me().name)}</b></span></div>
+  <main class="content">${S.page==="people"?peopleView():S.page==="roles"?rolesView():S.page==="work"?workView():`<div class="card empty"><b>Màn này không đổi</b>Bản mẫu chỉ vẽ mục CÔNG TY và «Việc của tôi».</div>`}</main></div></div>`;
+}
+
+const coNote = `<div class="note"><b>Mục CÔNG TY</b> nằm ngay trong trang làm việc, dùng chung cho mọi app (Sổ Hợp Tác, Bảng tin, Tin nhắn…). Trước đây những việc này phải vào trang Admin.</div>`;
+
+function peopleView(){
+  const tabs = `<nav class="tabs">${[["chart","Sơ đồ tổ chức"],["members","Nhân viên"],["titles","Chức danh"]].map(([k,l])=>`<button class="tab ${S.orgTab===k?"on":""}" data-orgtab="${k}">${l}</button>`).join("")}</nav>`;
+  const head = `<div class="crumb">CÔNG TY › NHÂN VIÊN & SƠ ĐỒ</div>`;
+  if(S.orgTab==="titles") return head+tabs+titlesView();
+  if(S.orgTab==="chart") return head+coNote+tabs+`<div class="card empty"><b>Sơ đồ tổ chức như hiện nay</b>${canStaff()?"Người có quyền Nhân viên: Quản trị sửa thẳng trên sơ đồ (thêm phòng, đổi trưởng phòng), không cần sang trang Admin.":"Bạn chỉ xem sơ đồ."}</div>`;
+  const admin = canStaff();
+  const on = P.filter(p=>p.st!=="off"), off = P.filter(p=>p.st==="off");
+  const list = P.filter(p=> (S.showLeft? p.st==="off" : p.st!=="off"))
+    .filter(p=>S.dept==="all"||p.dept===S.dept)
+    .filter(p=>!S.q||(p.name+p.user).toLowerCase().includes(S.q.toLowerCase()));
+  const rows = list.map(p=>{
+    const m = p.mgr?byId(p.mgr):null, r = roleOf(p);
+    const st = p.st==="invited"?`<span class="pill p-warn">Chưa đăng nhập</span>`:p.st==="off"?`<span class="pill p-mute">Đã nghỉ</span>`:`<span class="pill p-ok">Đang làm</span>`;
+    const role = canRoles() && p.id!==S.me && p.st!=="off"
+      ? `<select class="sel" data-role="${p.id}" aria-label="Nhóm quyền của ${esc(p.name)}">${ROLES.map(x=>`<option value="${x.id}" ${p.role===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select>`
+      : `<span>${esc(r.name)}</span>`;
+    const extra = p.extra.length?`<div class="lv" style="margin-top:4px">${p.extra.map(x=>`<span>Kiêm <b>${esc(x)}</b></span>`).join("")}</div>`:"";
+    const title = admin && p.st!=="off" ? `<select class="sel" style="min-width:170px" data-title="${p.id}" aria-label="Chức danh chính của ${esc(p.name)}">${titleOpts(p.title,true)}</select>${extra}<div><button class="btn sm" style="margin-top:4px" data-extra="${p.id}">${p.extra.length?"Sửa kiêm nhiệm":"+ Kiêm nhiệm"}</button></div>` : `<span>${esc(p.title)}</span>${extra}`;
+    const menu = admin && p.id!==S.me && p.st!=="off" ? `<td style="position:relative;width:44px"><button class="more" data-menu="${p.id}" aria-label="Thao tác">⋯</button>${S.menu===p.id?`<div class="menu"><button data-act="move" data-id="${p.id}">Chuyển phòng ban</button>${p.st==="invited"?`<button data-act="reinvite" data-id="${p.id}">Cấp lại mật khẩu tạm</button>`:""}<button class="d" data-act="leave" data-id="${p.id}">Cho nghỉ việc…</button></div>`:""}</td>` : `<td></td>`;
+    return `<tr><td><span class="person">${av(p)}<span><b>${esc(p.name)}${p.head?` <span class="pill p-info" style="margin-left:4px">Trưởng phòng</span>`:""}</b><small>${esc(p.user)}</small></span></span></td>
+      <td>${esc(p.dept)}</td><td>${title}</td>
+      <td>${m?`<span class="person">${av(m,1)}<span>${esc(m.name)}</span></span>`:`<span class="dim">—</span>`}</td>
+      <td>${role}<div class="lv" style="margin-top:4px"><span>HĐ <b>${lvName("hd",r.hd)}</b></span><span>Việc <b>${lvName("viec",r.viec)}</b></span></div></td><td>${st}</td>${menu}</tr>`;
+  }).join("");
+  return head+coNote+tabs+`
+  <div class="ph"><div><h1>Nhân viên</h1><p>Phòng ban, chức danh, cấp quản lý và nhóm quyền của mọi người trong công ty.</p></div>
+    ${admin?`<button class="btn pri" data-open="add">+ Thêm nhân viên</button>`:""}</div>
+  <div class="tools">
+    <div class="chips"><button class="chip ${!S.showLeft?"on":""}" data-left="0">Đang làm (${on.length})</button><button class="chip ${S.showLeft?"on":""}" data-left="1">Đã nghỉ (${off.length})</button></div>
+    <select class="inp" id="deptf" aria-label="Phòng ban"><option value="all">Mọi phòng ban</option>${DEPTS.map(d=>`<option ${S.dept===d?"selected":""}>${d}</option>`).join("")}</select>
+    <input class="inp" type="search" id="qf" placeholder="Tìm theo tên" value="${esc(S.q)}" aria-label="Tìm theo tên">
+  </div>
+  <div class="card tw"><table><thead><tr><th>Nhân viên</th><th>Phòng ban</th><th>Chức danh</th><th>Cấp quản lý</th><th>Nhóm quyền</th><th>Trạng thái</th><th></th></tr></thead>
+  <tbody>${rows||`<tr><td colspan="7"><div class="empty"><b>${S.showLeft?"Chưa có ai nghỉ việc":"Không tìm thấy nhân viên"}</b></div></td></tr>`}</tbody></table></div>
+  ${!admin?`<div class="note" style="margin-top:16px"><b>Bạn đang xem với nhóm quyền ${esc(R().name)}</b> (Nhân viên: ${lvName("nv",R().nv)}). Chỉ nhóm có Nhân viên: Quản trị mới sửa được.</div>`:""}
+  ${admin&&!canRoles()?`<div class="note" style="margin-top:16px"><b>Cột Nhóm quyền chỉ xem.</b> Đổi nhóm quyền cần Phân quyền: Quản trị.</div>`:""}`;
+}
+
+function titlesView(){
+  const admin = canStaff();
+  const sug = t => SUGGEST[t]?esc(ROLES.find(r=>r.id===SUGGEST[t])?.name||"—"):`<span class="dim">—</span>`;
+  const rows = TITLES.map((t,i)=>`<tr><td><b style="font-weight:500">${esc(t)}</b></td><td>${titleUse(t)} người</td><td>${sug(t)}</td>
+    <td style="text-align:right;white-space:nowrap">${admin?`<button class="btn sm" data-trename="${i}">Sửa</button> <button class="btn sm dng" data-tdel="${i}">Xoá</button>`:""}</td></tr>`).join("");
+  return `<div class="ph"><div><h1>Chức danh</h1><p>Danh sách chức danh của công ty. Gán cho nhân viên chỉ chọn từ danh sách này. Mỗi người có 1 chức danh chính và có thể kiêm nhiệm thêm. <b>Chức danh không cho thêm quyền.</b></p></div>
+    ${admin?`<button class="btn pri" data-tnew="1">+ Thêm chức danh</button>`:""}</div>
+  <div class="card tw"><table><thead><tr><th>Chức danh</th><th>Đang dùng</th><th>Nhóm quyền gợi ý</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+  <div class="note" style="margin-top:16px"><b>Nhóm quyền gợi ý</b> chỉ điền sẵn ô Nhóm quyền khi thêm người mới; người thêm vẫn đổi được, đổi gợi ý không ảnh hưởng người cũ. <b>Đổi tên</b> thì mọi người đang giữ chức danh (chính hoặc kiêm nhiệm) đổi theo; chữ ký đã đóng trên giấy tờ giữ tên cũ. <b>Xoá</b> chức danh đang có người dùng thì phải chọn chức danh thay thế.</div>`;
+}
+function openTitle(idx,forPerson){
+  const old = idx==null?"":TITLES[idx];
+  layer(dlg(idx==null?"Thêm chức danh":`Sửa · ${esc(old)}`,`<label class="fld">Tên chức danh<input class="inp" id="t-name" value="${esc(old)}" placeholder="VD: Trưởng phòng Kỹ thuật"><small>Không trùng tên đã có (không phân biệt hoa thường).</small></label>
+    <label class="fld">Nhóm quyền gợi ý <small style="display:inline">(không bắt buộc)</small><select class="inp" id="t-sug"><option value="">Không gợi ý</option>${ROLES.map(r=>`<option value="${r.id}" ${SUGGEST[old]===r.id?"selected":""}>${esc(r.name)}</option>`).join("")}</select><small>Điền sẵn khi thêm người mang chức danh này.</small></label>${idx!=null&&titleUse(old)?`<div class="warnbox">${titleUse(old)} người đang giữ chức danh này sẽ đổi tên theo.</div>`:""}`,
+    `<button class="btn" data-close="1">Huỷ</button><button class="btn pri" id="do-title" data-idx="${idx??""}" data-for="${forPerson||""}">Lưu</button>`));
+  document.getElementById("t-name").focus();
+}
+function openTitleDel(idx){
+  const t = TITLES[idx], n = titleUse(t);
+  layer(dlg(`Xoá chức danh · ${esc(t)}`, n?`<p style="margin:0">${n} người đang giữ chức danh này. Chọn chức danh thay thế cho họ:</p><label class="fld">Chuyển sang<select class="inp" id="t-to">${TITLES.filter(x=>x!==t).map(x=>`<option>${esc(x)}</option>`).join("")}</select></label>`:`<p style="margin:0">Chưa ai dùng chức danh này.</p>`,
+    `<button class="btn" data-close="1">Huỷ</button><button class="btn dng" id="do-tdel" data-idx="${idx}">Xoá</button>`));
+}
+
+function openExtra(id){
+  const p = byId(id);
+  layer(dlg(`Kiêm nhiệm · ${esc(p.name)}`,`<p style="margin:0 0 8px">Chức danh chính: <b>${esc(p.title)}</b>. Chọn thêm chức danh kiêm nhiệm:</p>
+    <div class="radios" style="flex-direction:column;align-items:flex-start">${TITLES.filter(t=>t!==p.title).map(t=>`<label><input type="checkbox" name="x-t" value="${esc(t)}" ${p.extra.includes(t)?"checked":""}>${esc(t)}</label>`).join("")}</div>`,
+    `<button class="btn" data-close="1">Huỷ</button><button class="btn pri" id="do-extra" data-id="${id}">Lưu</button>`));
+}
+function rolesView(){
+  const admin = canRoles();
+  const cnt = id => P.filter(p=>p.role===id&&p.st!=="off").length;
+  const cards = ROLES.map(r=>`<tr class="${admin?"click":""}" ${admin?`data-editrole="${r.id}"`:""}>
+    <td><b style="font-weight:600">${esc(r.name)}</b> ${r.def?`<span class="pill p-mute">Mặc định</span>`:`<span class="pill p-info">Công ty tạo</span>`}</td>
+    <td>${lvName("hd",r.hd)}</td><td>${lvName("nv",r.nv)}</td><td>${lvName("pq",r.pq)}</td><td>${lvName("viec",r.viec)}</td><td>${cnt(r.id)} người</td></tr>`).join("");
+  return `<div class="crumb">CÔNG TY › NHÓM QUYỀN</div>
+  <div class="ph"><div><h1>Nhóm quyền</h1><p>Mỗi nhóm chọn một mức cho từng khu vực. Mức sau gồm mức trước. Gán nhóm cho người ở tab Nhân viên.</p></div>
+    ${admin?`<button class="btn pri" data-newrole="1">+ Tạo nhóm quyền</button>`:""}</div>
+  <div class="card tw"><table><thead><tr><th>Nhóm quyền</th><th>Hợp đồng</th><th>Nhân viên</th><th>Phân quyền</th><th>Việc</th><th>Đang dùng</th></tr></thead><tbody>${cards}</tbody></table></div>
+  <div class="note" style="margin-top:16px"><b>Trưởng phòng</b> không phải nhóm quyền. Ai đứng đầu phòng trên sơ đồ tự có thêm tab «Việc của phòng». <b>Chức danh</b> chỉ là chữ trên hồ sơ, không cho thêm quyền. Ngoài nhóm quyền, người phụ trách hợp đồng, người duyệt ở một bước, người giao hoặc nhận việc tự có quyền trên đúng hợp đồng, việc đó.</div>
+  ${!admin?`<div class="note"><b>Chỉ xem.</b> Nhóm của bạn không có Phân quyền: Quản trị.</div>`:""}`;
+}
+function openRole(id){
+  const r = id?ROLES.find(x=>x.id===id):{id:"",name:"",def:false,hd:"read",nv:"view",pq:"none",viec:"assign"};
+  const area = k => `<div class="area"><h3>${LV[k].name}</h3><p>${LV[k].help}</p><div class="radios">${LV[k].opts.map(([v,l])=>`<label><input type="radio" name="r-${k}" value="${v}" ${r[k]===v?"checked":""}>${l}</label>`).join("")}</div><p id="d-${k}">${LV[k].desc[r[k]]}</p></div>`;
+  const members = id?P.filter(p=>p.role===id&&p.st!=="off"):[];
+  layer(dlg(id?`Nhóm quyền · ${esc(r.name)}`:"Tạo nhóm quyền",`
+    <label class="fld">Tên nhóm<input class="inp" id="r-name" value="${esc(r.name)}" placeholder="VD: Kế toán, Kinh doanh, Thực tập" ${r.def?"disabled":""}>${r.def?`<small>Nhóm mặc định: không đổi tên, không xoá; vẫn chỉnh được mức.</small>`:""}</label>
+    ${area("hd")}${area("nv")}${area("pq")}${area("viec")}
+    ${id?`<div class="area"><h3>Đang có ${members.length} người</h3><p>${members.map(p=>esc(p.name)).join(", ")||"Chưa có ai"}</p></div>`:""}`,
+    `${id&&!r.def?`<button class="btn dng" data-delrole="${id}" style="margin-right:auto">Xoá nhóm</button>`:""}<button class="btn" data-close="1">Huỷ</button><button class="btn pri" id="do-role" data-id="${id||""}">Lưu</button>`));
+}
+
+/* ---------- Việc ---------- */
+function workView(){
+  const head = !!me().head;
+  const tabs = [["approve","Chờ tôi duyệt / ký",S.me==="an"?3:0],["mine","Việc được giao",myTodo()],["gave","Tôi đã giao",T.filter(t=>t.from===S.me&&t.to!==S.me&&t.st!=="done").length]];
+  if(head) tabs.push(["dept","Việc của phòng",0]);
+  if(isAllTasks()) tabs.push(["all","Việc cả công ty",0]);
+  if(!tabs.find(t=>t[0]===S.workTab)) S.workTab="mine";
+  const tabH = `<nav class="tabs">${tabs.map(([k,l,c])=>`<button class="tab ${S.workTab===k?"on":""}" data-worktab="${k}">${l}${c?`<span class="c">${c}</span>`:""}</button>`).join("")}</nav>`;
+  const ph = `<div class="crumb">SỔ HỢP TÁC › VIỆC CỦA TÔI</div><div class="ph"><div><h1>Việc của tôi</h1><p>Mọi việc đang chờ bạn: duyệt hợp đồng, việc được giao. Mở việc để xử lý.</p></div><button class="btn pri" data-open="assign">+ Giao việc</button></div>`;
+  if(S.workTab==="approve") return ph+tabH+`<div class="card empty"><b>Tab này đã có sẵn, giữ nguyên</b>Duyệt và ký hợp đồng.</div>`;
+  let list = S.workTab==="mine"?T.filter(t=>t.to===S.me):S.workTab==="gave"?T.filter(t=>t.from===S.me&&t.to!==S.me):S.workTab==="dept"?T.filter(t=>byId(t.to).dept===me().dept):T;
+  if(S.workTab==="gave" && S.who!=="all") list = list.filter(t=>t.to===S.who);
+  let statsH = "";
+  if(S.workTab!=="mine"){
+    const late = list.filter(t=>t.st!=="done"&&daysLate(t)>0).length;
+    statsH = `<div class="stats"><div class="stat"><b>${list.filter(t=>t.st==="todo").length}</b><span>Cần làm</span></div><div class="stat"><b>${list.filter(t=>t.st==="doing").length}</b><span>Đang làm</span></div><div class="stat ${late?"bad":""}"><b>${late}</b><span>Trễ hạn</span></div><div class="stat"><b>${list.filter(t=>t.st==="done").length}</b><span>Xong</span></div></div>`;
+  }
+  const f = [["all","Tất cả"],["todo","Cần làm"],["doing","Đang làm"],["done","Xong"],["late","Trễ hạn"]];
+  const shown = list.filter(t=>S.stFilter==="all"||(S.stFilter==="late"?t.st!=="done"&&daysLate(t)>0:t.st===S.stFilter))
+    .sort((a,b)=>(a.st==="done")-(b.st==="done")||new Date(a.due)-new Date(b.due));
+  const who = S.workTab==="mine"?"from":"to";
+  const bulk = S.workTab!=="mine";
+  S.sel = S.sel.filter(id=>shown.some(t=>t.id===id&&t.st!=="done"));
+  const rows = shown.map(t=>{
+    const L = daysLate(t), p = byId(t[who]);
+    const due = t.st==="done"?`<span class="dim">${fmt(t.due)}</span>`:L>0?`<span class="late">trễ ${L} ngày</span>`:L===0?`<span class="late">hôm nay</span>`:`<span>${fmt(t.due)}</span> <small class="dim">còn ${-L} ngày</small>`;
+    const ck = bulk ? `<td style="width:1%" data-nogo="1">${t.st!=="done"?`<input type="checkbox" data-ck="${t.id}" ${S.sel.includes(t.id)?"checked":""} aria-label="Chọn việc" style="width:18px;height:18px">`:""}</td>` : "";
+    return `<tr class="click" data-task="${t.id}">${ck}<td style="width:1%"><span class="pill ${ST[t.st][1]}">${ST[t.st][0]}</span></td>
+      <td><b style="font-weight:600">${esc(t.title)}</b></td>
+      <td><span class="person">${av(p,1)}<span><small class="dim">${who==="from"?"Người giao":"Người làm"}</small><br>${esc(p.name)}</span></span></td>
+      <td style="white-space:nowrap">${due}</td></tr>`;
+  }).join("");
+  const whoF = S.workTab==="gave" ? `<select class="inp" id="whof" aria-label="Người làm"><option value="all">Mọi người làm</option>${[...new Set(T.filter(t=>t.from===S.me&&t.to!==S.me).map(t=>t.to))].map(id=>`<option value="${id}" ${S.who===id?"selected":""}>${esc(byId(id).name)}</option>`).join("")}</select>` : "";
+  const bar = bulk && S.sel.length ? `<div class="card" style="display:flex;gap:10px;align-items:center;padding:10px 14px;margin-bottom:10px;background:var(--primary-soft);border-color:var(--primary-line)"><b>Đã chọn ${S.sel.length} việc</b><span style="flex:1"></span><button class="btn sm" data-clearsel="1">Bỏ chọn</button><button class="btn pri sm" data-bulkremind="1">Nhắc (${S.sel.length})</button></div>` : "";
+  return ph+tabH+statsH+`<div class="tools"><div class="chips">${f.map(([k,l])=>`<button class="chip ${S.stFilter===k?"on":""}" data-stf="${k}">${l}</button>`).join("")}</div>${whoF}</div>${bar}
+  <div class="card tw"><table><tbody>${rows||`<tr><td><div class="empty"><b>Chưa có việc nào</b></div></td></tr>`}</tbody></table></div>`;
+}
+
+/* ================= TRANG ADMIN (ĐỘI EVOLU) ================= */
+function adminShell(){
+  const nav = [["ov","Tổng quan"],["co","Công ty"],["apps","Ứng dụng"],["flows","Quy trình mẫu"],["ai","Công cụ AI"],["sys","Hệ thống"]];
+  let body;
+  if(S.admPage!=="co") body = `<div class="card empty"><b>Không đổi</b>Phần này của đội Evolu giữ nguyên như hiện nay.</div>`;
+  else {
+    const tabs = [["apps","Ứng dụng & trần quyền"],["quota","Hạn mức"],["flows","Quy trình gán cho công ty"],["staff","Nhân viên (cứu hộ)"],["log","Nhật ký"]];
+    let tb;
+    if(S.admTab==="apps") tb = `<div class="card tw"><table><thead><tr><th>Ứng dụng</th><th>Trạng thái</th><th>Trần quyền</th></tr></thead><tbody>
+      <tr><td><b style="font-weight:600">Sổ Hợp Tác</b></td><td><span class="pill p-ok">Đang bật</span></td><td><select class="sel"><option>Quản trị</option><option>Sửa</option><option>Xem</option></select></td></tr>
+      <tr><td><b style="font-weight:600">Bảng tin</b></td><td><span class="pill p-ok">Đang bật</span></td><td><select class="sel"><option>Quản trị</option></select></td></tr>
+      <tr><td><b style="font-weight:600">Nhân viên & Việc</b></td><td><span class="pill p-ok">Đang bật</span></td><td><select class="sel"><option>Quản trị</option></select></td></tr></tbody></table></div>
+      <div class="note" style="margin-top:16px"><b>Trần quyền</b> là mức cao nhất công ty được cấp cho nhân viên. Công ty tự chia nhóm quyền bên dưới trần ở mục CÔNG TY của họ.</div>`;
+    else if(S.admTab==="staff") tb = `<div class="warnbox" style="margin-bottom:12px"><b>Công ty tự quản lý nhân viên</b> ở trang làm việc › CÔNG TY. Đội Evolu chỉ xem. Khi công ty nhờ (ví dụ khoá nhầm chính mình), bật chế độ cứu hộ; mọi thao tác ghi Nhật ký «Thao tác hỗ trợ của Evolu» mà công ty xem được.</div>
+      <div class="card tw"><table><thead><tr><th>Nhân viên</th><th>Phòng ban</th><th>Nhóm quyền</th></tr></thead><tbody>${P.filter(p=>p.st!=="off").map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.dept)}</td><td>${esc(roleOf(p).name)}</td></tr>`).join("")}</tbody></table></div>
+      <button class="btn" style="margin-top:12px" data-rescue="1">Bật chế độ cứu hộ…</button>`;
+    else tb = `<div class="card empty"><b>Như hiện nay</b>Chỉ đội Evolu sửa.</div>`;
+    body = `<div class="crumb">TRANG ADMIN › CÔNG TY › DEMO SỔ HỢP TÁC</div><div class="ph"><div><h1>Demo Sổ Hợp Tác</h1><p>Trang Admin chỉ dành cho đội Evolu. Quản trị của công ty khách không vào trang này.</p></div></div>
+      <nav class="tabs">${tabs.map(([k,l])=>`<button class="tab ${S.admTab===k?"on":""}" data-admtab="${k}">${l}</button>`).join("")}</nav>${tb}`;
+  }
+  return `<div class="adm"><aside class="aside"><div class="t">Trang Admin<small>Chỉ đội Evolu</small></div>${nav.map(([k,l])=>`<button class="${S.admPage===k?"on":""}" data-admpage="${k}">${l}</button>`).join("")}</aside><main class="content">${body}</main></div>`;
+}
+
+/* ---------- Hộp thoại ---------- */
+function dlg(title,body,foot){return `<div class="ov" data-close="1"><div class="dlg" role="dialog" aria-modal="true" aria-label="${esc(title)}"><header><h2>${title}</h2><button class="x" data-close="1" aria-label="Đóng">×</button></header><div class="bd">${body}</div><div class="ft">${foot}</div></div></div>`}
+const deptOpts = sel => DEPTS.map(d=>`<option ${d===sel?"selected":""}>${d}</option>`).join("");
+const pplOpts = (list,sel) => list.map(p=>`<option value="${p.id}" ${p.id===sel?"selected":""}>${esc(p.name)} · ${esc(p.dept)}</option>`).join("");
+const slug = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLowerCase().trim().split(/\s+/);
+const suggestUser = n => {const w=slug(n);return w.length<2?w.join(""):`${w[w.length-1]}.${w[0]}`};
+function openAdd(){
+  layer(dlg("Thêm nhân viên",`
+    <label class="fld">Họ và tên<input class="inp" id="f-name" placeholder="VD: Phạm Thu Trang"></label>
+    <div class="row2"><label class="fld">Tên đăng nhập<input class="inp" id="f-user" placeholder="trang.pham"><small>Gợi ý từ họ tên, sửa được.</small></label>
+    <label class="fld">Email <small style="display:inline">(không bắt buộc)</small><input class="inp" id="f-mail" type="email"></label></div>
+    <div class="row2"><label class="fld">Phòng ban<select class="inp" id="f-dept">${deptOpts("Kinh doanh")}</select></label>
+    <label class="fld">Chức danh chính<select class="inp" id="f-title">${titleOpts("Nhân viên kinh doanh",false)}</select><small>Thiếu? Thêm ở tab «Chức danh».</small></label></div>
+    <div class="row2"><label class="fld">Nhóm quyền<select class="inp" id="f-role" ${canRoles()?"":"disabled"}>${ROLES.map(r=>`<option value="${r.id}" ${r.id===(SUGGEST["Nhân viên kinh doanh"]||"nv")?"selected":""}>${esc(r.name)}</option>`).join("")}</select><small>${canRoles()?"Điền sẵn theo chức danh, đổi được.":"Theo gợi ý của chức danh. Đổi cần Phân quyền: Quản trị."}</small></label>
+    <label class="fld">Cấp quản lý<select class="inp" id="f-mgr">${pplOpts(P.filter(p=>p.head||p.role==="ql"),"binh")}</select></label></div>`,
+    `<button class="btn" data-close="1">Huỷ</button><button class="btn pri" id="do-add">Tạo tài khoản</button>`));
+}
+function showTempPw(p){
+  const pw = "Evo-"+Math.random().toString(36).slice(2,8)+"-"+(10+Math.floor(Math.random()*89));
+  layer(dlg("Đã tạo tài khoản",`<p style="margin:0">Gửi cho <b>${esc(p.name)}</b> thông tin dưới đây. Mật khẩu tạm <b>chỉ hiện một lần</b>; lần đầu đăng nhập phải đổi.</p>
+    <div class="card" style="padding:12px 14px"><div class="kv"><span>Tên đăng nhập</span><b>${esc(p.user)}</b><span>Mật khẩu tạm</span><b>${pw}</b></div></div>`,
+    `<button class="btn pri" data-close="1">Xong</button>`));
+}
+function openMove(id){
+  const p = byId(id);
+  layer(dlg(`Chuyển phòng ban · ${esc(p.name)}`,`
+    <div class="row2"><label class="fld">Phòng ban mới<select class="inp" id="m-dept">${deptOpts(p.dept)}</select></label>
+    <label class="fld">Cấp quản lý<select class="inp" id="m-mgr">${pplOpts(P.filter(x=>(x.head||x.role==="ql")&&x.id!==id),p.mgr)}</select></label></div>
+    <div class="warnbox">Việc đang làm và hợp đồng đang phụ trách giữ nguyên người làm.</div>`,
+    `<button class="btn" data-close="1">Huỷ</button><button class="btn pri" id="do-move" data-id="${id}">Lưu</button>`));
+}
+function openLeave(id){
+  const p = byId(id), open = T.filter(t=>t.to===id&&t.st!=="done");
+  const cands = P.filter(x=>x.id!==id&&x.st==="on");
+  const def = cands.find(x=>x.id===p.mgr)?.id || cands[0].id;
+  layer(dlg(`Cho nghỉ việc · ${esc(p.name)}`,`
+    <p style="margin:0">${esc(p.name)} sẽ <b>không đăng nhập được nữa</b>. Dữ liệu cũ vẫn giữ tên người này.</p>
+    <div class="card" style="padding:12px 14px"><b>Chuyển cho người khác</b><ul style="margin:6px 0 0;padding-left:18px"><li>${open.length} việc đang dở</li><li>Hợp đồng đang phụ trách</li><li>Các bước duyệt đang chờ</li></ul></div>
+    <label class="fld">Người nhận lại<select class="inp" id="l-to">${pplOpts(cands,def)}</select><small>Mặc định là cấp quản lý trực tiếp.</small></label>`,
+    `<button class="btn" data-close="1">Huỷ</button><button class="btn dng" id="do-leave" data-id="${id}">Khoá đăng nhập & chuyển việc</button>`));
+}
+function openAssign(){
+  const ppl = canAssignOthers()?P.filter(p=>p.st!=="off"):[me()];
+  const d = new Date(TODAY); d.setDate(d.getDate()+3);
+  layer(dlg("Giao việc",`
+    <label class="fld">Việc cần làm<input class="inp" id="a-title" placeholder="VD: Gửi báo giá cho khách ABC"></label>
+    <div class="row2"><label class="fld">Người làm<select class="inp" id="a-to">${pplOpts(ppl,ppl.find(p=>p.id!==S.me)?.id||S.me)}</select>
+      <small>${canAssignOthers()?"Giao được cho bất kỳ ai trong công ty.":"Nhóm của bạn chỉ tạo việc cho chính mình."}</small></label>
+    <label class="fld">Hạn<input class="inp" id="a-due" type="date" value="${d.toISOString().slice(0,10)}"></label></div>
+    <label class="fld">Mô tả<textarea class="inp" id="a-desc" rows="3"></textarea></label>`,
+    `<button class="btn" data-close="1">Huỷ</button><button class="btn pri" id="do-assign">Giao việc</button>`));
+}
+function openTask(id){
+  const t = T.find(x=>x.id===id), f = byId(t.from), to = byId(t.to), L = daysLate(t);
+  const ed = canEditTask(t);
+  let acts = "";
+  if(ed){
+    if(t.st==="todo") acts += `<button class="btn pri" data-tst="doing" data-id="${id}">Bắt đầu làm</button>`;
+    if(t.st==="doing") acts += `<button class="btn pri" data-tst="done" data-id="${id}">Báo xong</button>`;
+    if(t.st==="done") acts += `<button class="btn" data-tst="doing" data-id="${id}">Mở lại</button>`;
+    acts += `<button class="btn" data-edit="${id}">Sửa</button>`;
+    if(t.st!=="done") acts += `<button class="btn" data-remind="${id}">Nhắc</button><button class="btn dng" data-cancel="${id}">Huỷ việc</button>`;
+  } else acts = `<span class="dim" style="font-size:13px">Bạn chỉ xem. Người giao, người làm và nhóm «Quản lý mọi việc» mới sửa được.</span>`;
+  layer(`<div class="ov" data-close="1" style="background:rgba(10,10,10,.25)"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="Chi tiết việc">
+    <header><div style="flex:1"><span class="pill ${ST[t.st][1]}">${ST[t.st][0]}</span><h2>${esc(t.title)}</h2></div><button class="x" data-close="1" aria-label="Đóng">×</button></header>
+    <div class="bd"><div class="kv"><span>Người giao</span><span class="person">${av(f,1)}${esc(f.name)}</span><span>Người làm</span><span class="person">${av(to,1)}${esc(to.name)}</span>
+      <span>Hạn</span><span>${fmt(t.due)}/2026 ${t.st!=="done"&&L>0?`<span class="late">· trễ ${L} ngày</span>`:""}</span></div>
+      ${t.desc?`<div><b style="font-size:13px">Mô tả</b><p style="margin:4px 0 0">${esc(t.desc)}</p></div>`:""}
+      <div><b style="font-size:13px">Lịch sử thay đổi</b><ul class="log" style="margin-top:8px">${t.log.map(([d,x])=>`<li><time>${d}</time><span>${esc(x)}</span></li>`).join("")}</ul></div>
+    </div><div class="ft">${acts}</div></aside>`);
+}
+function openEdit(id){
+  const t = T.find(x=>x.id===id);
+  layer(dlg("Sửa việc",`
+    <label class="fld">Việc cần làm<input class="inp" id="e-title" value="${esc(t.title)}"></label>
+    <div class="row2"><label class="fld">Người làm<select class="inp" id="e-to">${pplOpts(P.filter(p=>p.st!=="off"),t.to)}</select></label>
+    <label class="fld">Hạn<input class="inp" id="e-due" type="date" value="${t.due}"></label></div>
+    <label class="fld">Mô tả<textarea class="inp" id="e-desc" rows="3">${esc(t.desc)}</textarea></label>
+    <small class="dim">Mọi thay đổi ghi vào Lịch sử: ai · lúc nào · cũ → mới.</small>`,
+    `<button class="btn" data-close="1">Huỷ</button><button class="btn pri" id="do-edit" data-id="${id}">Lưu</button>`));
+}
+
+/* ---------- Câu hỏi ---------- */
+const QS = [
+  {id:"c3",t:"Ai thấy việc?",o:["Mọi nhân viên thấy mọi việc (kiểu Jira); sửa theo nhóm quyền","Chỉ người giao, người làm, trưởng phòng, Quản lý"],d:0},
+  {id:"c4",t:"Một người có mấy nhóm quyền?",o:["Một nhóm","Nhiều nhóm, lấy mức cao nhất mỗi khu vực"],d:0},
+];
+function qPanel(){
+  if(!S.questions) return "";
+  return `<section class="qp" aria-label="Câu hỏi cần chốt"><header><h3>Câu hỏi cần chốt</h3><button class="x" id="qclose" aria-label="Thu gọn">×</button></header>
+    ${QS.map((q,i)=>{const a=S.answers[q.id]??q.d;return `<div class="q"><p>${i+1}. ${q.t}</p>${q.o.map((o,j)=>`<button class="chip ${a===j?"on":""}" data-q="${q.id}" data-a="${j}">${o}${j===q.d?" · gợi ý":""}</button>`).join("")}</div>`}).join("")}
+    <div class="q"><p>Góp ý thêm</p><textarea id="qnote">${esc(S.notes)}</textarea></div>
+    <div class="ft"><button class="btn pri" id="qcopy">Chép góp ý để dán vào chat</button></div>
+    <div class="q" id="qout" hidden><small>Không chép tự động được. Chọn hết chữ dưới đây rồi chép:</small><textarea id="qtxt" readonly></textarea></div></section>`;
+}
+const feedbackText = () => "Góp ý bản mẫu:\n"+QS.map((q,i)=>`${i+1}. ${q.t} → ${q.o[S.answers[q.id]??q.d]}`).join("\n")+(S.notes.trim()?`\nGhi chú: ${S.notes.trim()}`:"");
+
+/* ---------- Vẽ + sự kiện ---------- */
+let LAYER = "";
+function layer(h){LAYER=h;document.getElementById("layer").innerHTML=h+qPanel()}
+function closeLayer(){LAYER="";document.getElementById("layer").innerHTML=qPanel()}
+function toast(msg){const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}
+function render(){
+  whoBar();
+  document.getElementById("root").innerHTML = S.me==="evolu"?adminShell():shell();
+  document.getElementById("layer").innerHTML = LAYER+qPanel();
+}
+const radioVal = k => document.querySelector(`input[name="r-${k}"]:checked`).value;
+
+document.addEventListener("click",e=>{
+  const g = s => e.target.closest(s);
+  let x;
+  if(x=g("[data-who]")){S.me=x.dataset.who;S.menu=null;LAYER="";S.stFilter="all";S.sel=[];render();return}
+  if(x=g("[data-admpage]")){S.admPage=x.dataset.admpage;render();return}
+  if(x=g("[data-admtab]")){S.admTab=x.dataset.admtab;render();return}
+  if(g("[data-rescue]")){toast("Đã bật cứu hộ 30 phút. Mọi thao tác ghi Nhật ký «Thao tác hỗ trợ của Evolu».");return}
+  if(x=g("[data-page]")){S.page=x.dataset.page;S.menu=null;render();return}
+  if(x=g("[data-orgtab]")){S.orgTab=x.dataset.orgtab;render();return}
+  if(x=g("[data-worktab]")){S.workTab=x.dataset.worktab;S.stFilter="all";S.who="all";S.sel=[];render();return}
+  if(x=g("[data-left]")){S.showLeft=x.dataset.left==="1";render();return}
+  if(x=g("[data-stf]")){S.stFilter=x.dataset.stf;render();return}
+  if(x=g("[data-menu]")){S.menu=S.menu===x.dataset.menu?null:x.dataset.menu;render();return}
+  if(x=g("[data-act]")){const id=x.dataset.id;S.menu=null;render();
+    if(x.dataset.act==="move")openMove(id);
+    if(x.dataset.act==="leave")openLeave(id);
+    if(x.dataset.act==="reinvite")showTempPw(byId(id));return}
+  if(g("[data-tnew]")){openTitle(null);return}
+  if(x=g("[data-trename]")){openTitle(+x.dataset.trename);return}
+  if(x=g("[data-tdel]")){openTitleDel(+x.dataset.tdel);return}
+  if(x=g("#do-title")){const name=document.getElementById("t-name").value.trim(),idx=x.dataset.idx===""?null:+x.dataset.idx,forP=x.dataset.for;
+    if(!name){toast("Nhập tên chức danh");return}
+    if(TITLES.some((t,i)=>i!==idx&&t.toLowerCase()===name.toLowerCase())){toast("Đã có chức danh tên này");return}
+    const sug=document.getElementById("t-sug").value;
+    if(idx!=null){delete SUGGEST[TITLES[idx]]}if(sug)SUGGEST[name]=sug;
+    if(idx==null){TITLES.push(name);if(forP){byId(forP).title=name;byId(forP).extra=byId(forP).extra.filter(x=>x!==name)}toast(forP?`Đã thêm «${name}» và gán cho ${byId(forP).name}`:`Đã thêm «${name}»`)}
+    else{const old=TITLES[idx];TITLES[idx]=name;P.forEach(p=>{if(p.title===old)p.title=name;p.extra=p.extra.map(x=>x===old?name:x)});toast(old===name?`Đã lưu «${name}»`:`Đã đổi «${old}» → «${name}»`)}
+    closeLayer();render();return}
+  if(x=g("[data-extra]")){openExtra(x.dataset.extra);return}
+  if(x=g("#do-extra")){const p=byId(x.dataset.id);p.extra=[...document.querySelectorAll("input[name=x-t]:checked")].map(i=>i.value);closeLayer();render();toast(`Đã lưu kiêm nhiệm của ${p.name}`);return}
+  if(x=g("#do-tdel")){const idx=+x.dataset.idx,t=TITLES[idx],to=document.getElementById("t-to")?.value;P.forEach(p=>{if(p.title===t)p.title=to;p.extra=[...new Set(p.extra.map(y=>y===t?to:y))].filter(y=>y&&y!==p.title)});delete SUGGEST[t];TITLES.splice(idx,1);closeLayer();render();toast(`Đã xoá «${t}»${to?`, chuyển người sang «${to}»`:""}`);return}
+  if(g("[data-open=add]")){openAdd();return}
+  if(g("[data-open=assign]")){openAssign();return}
+  if(g("[data-newrole]")){openRole(null);return}
+  if(x=g("[data-editrole]")){openRole(x.dataset.editrole);return}
+  if(x=g("[data-delrole]")){const id=x.dataset.delrole;if(P.some(p=>p.role===id&&p.st!=="off")){toast("Còn người trong nhóm. Chuyển họ sang nhóm khác trước khi xoá.");return}ROLES=ROLES.filter(r=>r.id!==id);closeLayer();render();toast("Đã xoá nhóm quyền");return}
+  if(x=g("#do-role")){const id=x.dataset.id;const vals={hd:radioVal("hd"),nv:radioVal("nv"),pq:radioVal("pq"),viec:radioVal("viec")};
+    if(id){const r=ROLES.find(y=>y.id===id);
+      if(r.pq==="admin"&&vals.pq!=="admin"&&!P.some(p=>p.st!=="off"&&p.role!==id&&roleOf(p).pq==="admin")){toast("Công ty cần ít nhất một người có Phân quyền: Quản trị");return}
+      Object.assign(r,vals);if(!r.def)r.name=document.getElementById("r-name").value.trim()||r.name;toast(`Đã lưu nhóm ${r.name}. Có hiệu lực ngay với ${P.filter(p=>p.role===id).length} người.`)}
+    else{const name=document.getElementById("r-name").value.trim();if(!name){toast("Đặt tên nhóm");return}if(ROLES.some(r=>r.name.toLowerCase()===name.toLowerCase())){toast("Đã có nhóm tên này");return}
+      ROLES.push({id:"r"+Date.now(),name,def:false,...vals});toast(`Đã tạo nhóm ${name}. Gán cho người ở tab Nhân viên.`)}
+    closeLayer();render();return}
+  if(g("[data-nogo]")){if(x=g("[data-ck]")){const id=+x.dataset.ck;S.sel=x.checked?[...S.sel,id]:S.sel.filter(y=>y!==id);render()}return}
+  if(g("[data-clearsel]")){S.sel=[];render();return}
+  if(g("[data-bulkremind]")){const now=Date.now(),ok=S.sel.filter(id=>!(S.reminded[id]&&now-S.reminded[id]<4*3600e3)),skip=S.sel.length-ok.length;
+    ok.forEach(id=>{S.reminded[id]=now;T.find(y=>y.id===id).log.push(["26/11",`${me().name} nhắc`])});
+    const people=new Set(ok.map(id=>T.find(y=>y.id===id).to)).size;
+    S.sel=[];render();toast(ok.length?`Đã nhắc ${ok.length} việc (${people} người, mỗi người một chuông)${skip?`, bỏ qua ${skip} việc vừa nhắc`:""}`:`Bỏ qua ${skip} việc vừa nhắc trong 4 giờ`);return}
+  if(x=g("[data-edit]")){openEdit(+x.dataset.edit);return}
+  if(x=g("#do-edit")){const t=T.find(y=>y.id===+x.dataset.id),to=document.getElementById("e-to").value,due=document.getElementById("e-due").value,ti=document.getElementById("e-title").value.trim()||t.title;
+    const ch=[];if(ti!==t.title)ch.push(`tiêu đề «${t.title}» → «${ti}»`);if(due!==t.due)ch.push(`hạn ${fmt(t.due)} → ${fmt(due)}`);if(to!==t.to){ch.push(`người làm ${byId(t.to).name} → ${byId(to).name}`);t.st="todo"}
+    t.title=ti;t.desc=document.getElementById("e-desc").value;t.due=due;t.to=to;
+    t.log.push(["26/11",`${me().name} sửa${ch.length?": "+ch.join(", "):" mô tả"}`]);closeLayer();render();toast("Đã lưu, ghi vào Lịch sử thay đổi");return}
+  if(x=g("[data-task]")){openTask(+x.dataset.task);return}
+  if(e.target.dataset.close){closeLayer();return}
+  if(g("#do-add")){const name=document.getElementById("f-name").value.trim(),user=(document.getElementById("f-user").value.trim()||suggestUser(name));
+    if(!name){toast("Nhập họ tên");return}if(P.some(p=>p.user===user&&p.st!=="off")){toast("Người này đã có trong công ty");return}
+    const np={id:"n"+P.length,name,user,dept:document.getElementById("f-dept").value,title:document.getElementById("f-title").value,mgr:document.getElementById("f-mgr").value,role:document.getElementById("f-role").value,st:"invited",color:COLORS[P.length%COLORS.length]};
+    P.push(np);S.showLeft=false;render();showTempPw(np);return}
+  if(x=g("#do-move")){const p=byId(x.dataset.id);p.dept=document.getElementById("m-dept").value;p.mgr=document.getElementById("m-mgr").value;closeLayer();render();toast(`Đã chuyển ${p.name} sang ${p.dept}`);return}
+  if(x=g("#do-leave")){const id=x.dataset.id,to=document.getElementById("l-to").value,p=byId(id);p.st="off";
+    T.forEach(t=>{if(t.to===id&&t.st!=="done"){t.to=to;t.log.push(["26/11",`Chuyển từ ${p.name} sang ${byId(to).name} (nghỉ việc)`])}});
+    closeLayer();render();toast(`${p.name} đã nghỉ. Việc dở chuyển cho ${byId(to).name}`);return}
+  if(g("#do-assign")){const title=document.getElementById("a-title").value.trim();if(!title){toast("Nhập việc cần làm");return}
+    const to=document.getElementById("a-to").value;
+    T.push({id:T.length+1,title,from:S.me,to,due:document.getElementById("a-due").value,st:"todo",desc:document.getElementById("a-desc").value.trim(),log:[["26/11",`${me().name} giao việc`]]});
+    closeLayer();S.page="work";S.workTab=to===S.me?"mine":"gave";render();toast(to===S.me?"Đã thêm việc cho bạn":`Đã giao cho ${byId(to).name}`);return}
+  if(x=g("[data-tst]")){const t=T.find(y=>y.id===+x.dataset.id),old=ST[t.st][0];t.st=x.dataset.tst;t.log.push(["26/11",`${me().name}: ${old} → ${ST[t.st][0]}`]);render();openTask(t.id);return}
+  if(x=g("[data-remind]")){const id=+x.dataset.remind,now=Date.now();if(S.reminded[id]&&now-S.reminded[id]<4*3600e3){toast("Đã nhắc việc này trong 4 giờ qua");return}
+    S.reminded[id]=now;T.find(y=>y.id===id).log.push(["26/11",`${me().name} nhắc`]);openTask(id);toast("Đã gửi nhắc kèm chuông");return}
+  if(x=g("[data-cancel]")){T=T.filter(t=>t.id!==+x.dataset.cancel);closeLayer();render();toast("Đã huỷ việc");return}
+  if(g("#qopen")){S.questions=!S.questions;render();return}
+  if(g("#qclose")){S.questions=false;render();return}
+  if(x=g("[data-q]")){S.answers[x.dataset.q]=+x.dataset.a;render();return}
+  if(g("#qcopy")){const txt=feedbackText();const fb=()=>{document.getElementById("qout").hidden=false;const ta=document.getElementById("qtxt");ta.value=txt;ta.select()};
+    try{navigator.clipboard.writeText(txt).then(()=>toast("Đã chép. Dán vào chat là xong."),fb)}catch(_){fb()}return}
+  if(S.menu&&!g(".menu")){S.menu=null;render()}
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset.role){const p=byId(t.dataset.role),old=roleOf(p);
+    if(old.pq==="admin"&&ROLES.find(r=>r.id===t.value).pq!=="admin"&&!P.some(x=>x.id!==p.id&&x.st!=="off"&&roleOf(x).pq==="admin")){toast("Công ty cần ít nhất một người có Phân quyền: Quản trị");render();return}
+    p.role=t.value;toast(`${p.name} giờ thuộc nhóm ${roleOf(p).name}`);render()}
+  if(t.dataset.title){const p=byId(t.dataset.title);if(t.value==="__new"){render();openTitle(null,p.id);return}p.title=t.value;p.extra=p.extra.filter(x=>x!==t.value);render();toast(`Đã lưu chức danh chính của ${p.name}`)}
+  if(t.id==="f-title"&&SUGGEST[t.value]){document.getElementById("f-role").value=SUGGEST[t.value]}
+  if(t.id==="deptf"){S.dept=t.value;render()}
+  if(t.id==="whof"){S.who=t.value;render()}
+  if(t.name&&t.name.startsWith("r-")){const k=t.name.slice(2);document.getElementById("d-"+k).textContent=LV[k].desc[t.value]}
+});
+document.addEventListener("input",e=>{
+  if(e.target.id==="qf"){S.q=e.target.value;const pos=e.target.selectionStart;render();const q=document.getElementById("qf");q.focus();q.setSelectionRange(pos,pos)}
+  if(e.target.id==="qnote")S.notes=e.target.value;
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&LAYER)closeLayer()});
+render();
+</script>
