@@ -57,3 +57,6 @@ Tạo tài khoản mật khẩu tạm hiện một lần, kèm phòng, chức da
 
 ## Việc còn lại
 - Fixture acceptance (tests/acceptance, QC khoá) nào tạo tenant_admin bằng SQL thẳng không kèm nhóm quyền sẽ 403 ở `/admin/users*`, `/admin/org*`: QC cập nhật.
+
+## Tranh chấp test
+Test QC khoá cần QC cập nhật (không sửa ở lát này): `tests/acceptance/M1/users.int.test.ts`, `users-isolation.int.test.ts`, `error-codes.int.test.ts` các ca PATCH `role` người nội bộ (nay 422 ROLE_DERIVED, vai suy ra từ nhóm quyền, plan §1.6); `middleware.int.test.ts` «owner hạ role binh → member» (trigger A1 suy lại role từ nhóm ⇒ vẫn tenant_admin). Ca LAST_ADMIN qua PATCH role cũng đi theo ROLE_DERIVED.

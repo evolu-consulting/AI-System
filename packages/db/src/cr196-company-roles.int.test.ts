@@ -55,11 +55,13 @@ beforeAll(async () => {
   await runMigrations({ url: OWNER, appEnv: "test" });
   await owner`insert into admin.tenants (id, key, name) values (${ACME}, 'acme', 'Acme'), (${GLOBEX}, 'globex', 'Globex')`;
   await owner`insert into admin.external_orgs (id, tenant_id, name) values (${ORG}, ${ACME}, 'NCC')`;
+  await owner.unsafe("alter table admin.users disable trigger users_derive_role"); // người chưa có nhóm (trước mặc định 0044)
   await owner`insert into admin.users (id, tenant_id, username, password_hash, display_name, role) values
     (${U_MEM}, ${ACME}, 'mem', 'x', 'Mem', 'member'), (${U_STAFF_ADM}, ${ACME}, 'sadm', 'x', 'SAdm', 'tenant_admin'),
     (${U_PLAT}, ${ACME}, 'plat', 'x', 'Plat', 'platform_admin'), (${U_GLX}, ${GLOBEX}, 'glx', 'x', 'Glx', 'member')`;
   await owner`insert into admin.users (id, tenant_id, username, password_hash, display_name, role, kind, external_org_id)
     values (${U_EXT}, ${ACME}, 'ext', 'x', 'Ext', 'member', 'external', ${ORG})`;
+  await owner.unsafe("alter table admin.users enable trigger users_derive_role");
   await owner`insert into admin.groups (id, tenant_id, key, name) values (${GRP}, ${ACME}, 'c-owner', '{"vi":"G"}')`;
   await owner`insert into admin.app_roles (id, tenant_id, pack, key, name, level, group_id)
     values (${APP_ROLE}, ${ACME}, 'contracts', 'custom', '{"vi":"R"}', 'write', ${GRP})`;

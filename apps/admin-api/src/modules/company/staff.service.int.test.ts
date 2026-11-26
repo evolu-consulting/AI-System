@@ -34,6 +34,7 @@ beforeAll(async () => {
   )[0]?.id;
   await owner`insert into admin.users (id, tenant_id, username, password_hash, display_name, role, company_role_id)
     values (${HR}, ${A}, 'hr1', 'h', 'HR', 'member', ${hr}), (${NOROLE}, ${A}, 'norole', 'h', 'No', 'member', null)`;
+  await owner`update admin.users set company_role_id = null where id = ${NOROLE}`;
   const g = (
     await owner`insert into admin.groups (tenant_id, key, name) values (${A}, 'kt', '{"vi":"Kế toán"}') returning id`
   )[0];

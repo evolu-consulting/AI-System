@@ -185,6 +185,8 @@ beforeAll(async () => {
       ('contracts-read', ${G.cust}::uuid), ('contracts-write', ${G.cust}::uuid),
       ('contracts-read', ${G.cm}::uuid),
       ('knowledge-read', ${G.know}::uuid)) as x(k, g) on x.k = f.key`;
+  // Trạng thái «trước backfill»: người chưa có nhóm quyền (trigger mặc định 0044 tạm tắt).
+  await owner.unsafe("alter table admin.users disable trigger users_derive_role");
   const mem = (uid: string, t: string, name: string, role: string) =>
     owner`insert into admin.users (id, tenant_id, username, password_hash, display_name, role) values (${uid}, ${t}, ${name}, 'x', ${name}, ${role})`;
   await mem(U.ta, A, "ta", "tenant_admin");
@@ -197,6 +199,7 @@ beforeAll(async () => {
   await mem(U.cmu, A, "cmu", "member");
   await owner`insert into admin.users (id, tenant_id, username, password_hash, display_name, role, active) values (${U.itad}, ${A}, 'itad', 'x', 'itad', 'tenant_admin', false)`;
   await mem(U.bmem, B, "bmem", "member");
+  await owner.unsafe("alter table admin.users enable trigger users_derive_role");
   const gm = (gid: string, u: string) =>
     owner`insert into admin.group_members (tenant_id, group_id, user_id) values (${A}, ${gid}, ${u})`;
   await gm(G.owner, U.ta);
@@ -221,7 +224,9 @@ describe("CR-196 A4 · backfill 0042", () => {
     let msg = "";
     try {
       await owner.begin(async (tx) => {
+        await tx.unsafe("alter table admin.users disable trigger users_derive_role");
         await tx`insert into admin.users (id, tenant_id, username, password_hash, display_name, role) values (${extra}, ${A}, 'orphan', 'x', 'o', 'tenant_admin')`;
+        await tx.unsafe("alter table admin.users enable trigger users_derive_role");
         await tx.unsafe(SQL0042);
       });
     } catch (e) {
