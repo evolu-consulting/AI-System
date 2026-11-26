@@ -4,6 +4,7 @@
 //   · `cr196` (hành trình A1–A12): nhóm «Kế toán» + chức danh «Kế toán trưởng» (gợi ý nhóm Kế toán) + «Kế toán viên» — để A3/A4 chạy như kịch bản.
 // An = giám đốc (Quản lý, người duy nhất có Phân quyền) · Bình/Quân/Khoa = nhóm Nhân viên. Xong ⇒ mở cổng "sẵn sàng" `CR196_READY_PORT`.
 import postgres from "postgres";
+import { apiLogin, tenantIdByKey } from "../_kit/api";
 import { API, api, CO, envOf, HUB, WHO } from "./_cr196-kit";
 
 const READY = Number(process.env.CR196_READY_PORT);
@@ -45,10 +46,51 @@ async function viLocale(): Promise<void> {
   }
 }
 
+/**
+ * Người của script seed được tạo là thành viên rồi mới nâng quản trị, nên nhóm quyền theo vai lúc tạo là «Nhân viên» (trigger A20 chỉ chạy khi INSERT).
+ * Nhân sự Evolu (platform_admin, kèm lý do hỗ trợ) đặt An vào «Quản lý» bằng đường API thật — ghi «Lỗi sản phẩm» trong tasks.md.
+ */
+async function promoteAn(): Promise<void> {
+  const e = envOf("x");
+  const p = await apiLogin({
+    base: API,
+    tenantKey: "platform",
+    username: e.adminUser,
+    password: e.adminPw,
+  });
+  const h = {
+    ...p.headers,
+    "content-type": "application/json",
+    "X-Support-Reason": encodeURIComponent("e2e dựng công ty"),
+  };
+  for (const co of Object.values(CO)) {
+    const tid = await tenantIdByKey(API, p, envOf(co).tenantKey);
+    const list = (await (
+      await fetch(`${API}/admin/company/staff?tenant_id=${tid}&limit=100`, { headers: h })
+    ).json()) as {
+      items: { user_id: string; username: string }[];
+    };
+    const roles = (await (
+      await fetch(`${API}/admin/company/roles?tenant_id=${tid}`, { headers: h })
+    ).json()) as {
+      items: { id: string; key: string }[];
+    };
+    const an = list.items.find((x) => x.username === WHO.an)?.user_id;
+    const mgr = roles.items.find((r) => r.key === "manager")?.id;
+    const r = await fetch(`${API}/admin/company/members/${an}/role?tenant_id=${tid}`, {
+      method: "PUT",
+      headers: h,
+      body: JSON.stringify({ role_id: mgr }),
+    });
+    if (r.status >= 300)
+      throw new Error(`promoteAn ${co}: ${r.status} ${(await r.text()).slice(0, 200)}`);
+  }
+}
+
 async function main(): Promise<void> {
-  void API;
   void HUB;
   await viLocale();
+  await promoteAn();
   // cr196s: «Chưa đăng nhập» + «Đã nghỉ»
   const staff = await roleId(CO.slice, "Nhân viên");
   await must(CO.slice, "POST", "/admin/company/staff", {
