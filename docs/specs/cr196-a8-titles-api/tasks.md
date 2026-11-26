@@ -27,6 +27,8 @@ int `apps/admin-api/src/modules/company/titles.service.int.test.ts`, `packages/d
 - `setJobTitle(null)` bỏ cả chức danh chính lẫn kiêm nhiệm (kiêm nhiệm không đứng một mình, BR-CD-2).
 - Đặt chức danh chính qua `setJobTitle` giữ kiêm nhiệm cũ, chính cũ bị thay (không hạ thành kiêm nhiệm).
 - Người nhận chức danh phải nội bộ, đang hoạt động, đúng công ty (soát Opus A2 #4); khác ⇒ 404.
+- Soát Opus: `setJobTitle` trả tên đã lưu (không phải cách viết của người gọi); onboard so chức danh không phân hoa/thường; xoá chức danh khoá cả hai hàng một câu theo id; `setJobTitle` cũ cũng chỉ nhận người nội bộ đang làm đúng công ty; tối đa 500 chức danh/công ty ⇒ 422 TITLES_INVALID.
+- Ô nhập chức danh tự do cũ ở admin-web (MemberTitles → `org.routes.ts:83`) vẫn tạo chức danh ngầm; gỡ ở A12 (dọn Admin).
 
 ## Delta (so với docs/current)
 Trạng thái gộp: chưa gộp
@@ -42,4 +44,5 @@ Người có Nhân viên: Quản trị tạo, đổi tên, xoá chức danh và 
 - Kịch bản: người khác tạo, người khác gán, người thứ ba đổi tên [test: apps/admin-api/src/modules/company/titles.service.int.test.ts » N2]
 - Kịch bản: người sai công ty, người ngoài, người đã nghỉ bị 404 [test: apps/admin-api/src/modules/company/titles.service.int.test.ts » người sai công ty, người ngoài, người đã nghỉ]
 - Kịch bản: chức vụ cũ đi qua danh sách chức danh [test: apps/admin-api/src/modules/company/titles.service.int.test.ts » setJobTitle cũ đi qua person_titles]
+- Kịch bản: tối đa 500 chức danh, xoá chéo song song không deadlock [test: apps/admin-api/src/modules/company/titles.service.int.test.ts » tối đa 500 chức danh]
 - Kịch bản: Admin không còn ghi trực tiếp chức vụ [test: apps/admin-api/src/modules/company/titles.service.int.test.ts » admin_rw không còn UPDATE]

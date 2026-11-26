@@ -147,14 +147,38 @@ export async function replacePersonTitles(
     on conflict (tenant_id, user_id, title_id) do nothing`);
 }
 
-/** Tìm hoặc tạo chức danh theo tên (không phân hoa/thường); trả id. */
-export async function findOrCreateByName(tx: Tx, t: string, name: string): Promise<string> {
-  await tx.execute(sql`insert into hub.job_titles (tenant_id, name) values (${t}::uuid, ${name})
+/** Tìm hoặc tạo chức danh theo tên (không phân hoa/thường); trả id + tên ĐÃ LƯU. Quá `max` chức danh ⇒ `null` (không tạo). */
+export async function findOrCreateByName(
+  tx: Tx,
+  t: string,
+  name: string,
+  max: number,
+): Promise<{ id: string; name: string } | null> {
+  await tx.execute(sql`insert into hub.job_titles (tenant_id, name)
+    select ${t}::uuid, ${name}::text where (select count(*) from hub.job_titles where tenant_id = ${t}::uuid) < ${max}::int
     on conflict (tenant_id, lower(name)) do nothing`);
-  const r = rows<{ id: string }>(
+  const r = rows<{ id: string; name: string }>(
     await tx.execute(
-      sql`select id from hub.job_titles where tenant_id = ${t}::uuid and lower(name) = lower(${name}::text)`,
+      sql`select id, name from hub.job_titles where tenant_id = ${t}::uuid and lower(name) = lower(${name}::text)`,
     ),
   );
-  return (r[0] as { id: string }).id;
+  return r[0] ?? null;
+}
+
+/** Khoá nhiều chức danh trong MỘT câu, theo id tăng (tránh deadlock khi xoá chéo A→B, B→A). */
+export async function lockTitles(tx: Tx, t: string, ids: readonly string[]) {
+  return rows<{ id: string; name: string }>(
+    await tx.execute(sql`select id, name from hub.job_titles where tenant_id = ${t}::uuid
+      and id in (${arr(ids)}) order by id for update`),
+  );
+}
+
+/** Tên bản sao hiện có của một người (để ghi nhật ký). */
+export async function copyTitle(tx: Tx, t: string, userId: string): Promise<string | null> {
+  const r = rows<{ job_title: string | null }>(
+    await tx.execute(
+      sql`select job_title from hub.people_profiles where tenant_id = ${t}::uuid and user_id = ${userId}::uuid`,
+    ),
+  );
+  return r[0]?.job_title ?? null;
 }

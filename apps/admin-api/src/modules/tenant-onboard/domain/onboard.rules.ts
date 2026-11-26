@@ -101,7 +101,7 @@ export function planUsers(
     const set: UserUpdate["set"] = {};
     if (cur.display_name !== w.name) set.display_name = w.name;
     if (cur.role !== roleOf(w.role)) set.role = roleOf(w.role);
-    const titleChanged = cur.job_title !== w.title;
+    const titleChanged = !sameTitle(cur.job_title, w.title);
     if (Object.keys(set).length === 0 && !titleChanged) continue;
     update.push({
       id: cur.id,
@@ -112,6 +112,11 @@ export function planUsers(
     });
   }
   return { create, update, unchanged: want.length - create.length - update.length };
+}
+
+/** Chức danh so không phân hoa/thường, bỏ khoảng trắng đầu/cuối (danh sách chức danh CR-196 gộp theo cách đó); rỗng = không có. */
+function sameTitle(a: string | null | undefined, b: string | null | undefined): boolean {
+  return (a ?? "").trim().toLowerCase() === (b ?? "").trim().toLowerCase();
 }
 
 /** Hàng phòng ban theo thứ tự khai (sort = vị trí); cha phải là gốc hoặc phòng khai trước ⇒ cây không vòng. */

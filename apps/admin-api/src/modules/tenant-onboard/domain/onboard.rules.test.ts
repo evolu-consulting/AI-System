@@ -246,6 +246,27 @@ describe("CR-159 · users: parse + validate", () => {
   });
 });
 
+describe("CR-196 A8 · planUsers so chức danh không phân hoa/thường", () => {
+  test("chức vụ chỉ khác hoa/thường hoặc khoảng trắng ⇒ không cập nhật (chạy lại không ghi nhật ký)", () => {
+    const now = [
+      {
+        id: "1",
+        email: "a@x.test",
+        display_name: "A",
+        role: "member",
+        version: 1,
+        job_title: "Kế Toán",
+      },
+    ];
+    const plan = planUsers(
+      [{ email: "a@x.test", name: "A", title: " kế toán ", role: "member" as const }],
+      now,
+    );
+    expect(plan.update).toEqual([]);
+    expect(plan.unchanged).toBe(1);
+  });
+});
+
 describe("CR-159 · wantDirectory", () => {
   const full = { legal_name: "Cty", tax_id: "0312345678" };
   test("đủ tên pháp lý + MST ⇒ bật; thiếu một ⇒ không; unlisted ⇒ không", () => {

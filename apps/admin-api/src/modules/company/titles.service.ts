@@ -116,13 +116,14 @@ export function deleteTitle(
 ): Promise<void> {
   const t = tenantOf(c, q, "write");
   return configWrite(c, "group.save", async (tx, ch) => {
-    const cur = await repo.findTitle(tx, t, id, true);
+    if (replaceWith === id) throw companyError("TITLES_INVALID");
+    const locked = await repo.lockTitles(tx, t, replaceWith ? [id, replaceWith] : [id]);
+    const cur = locked.find((x) => x.id === id);
     if (!cur) throw appError("NOT_FOUND");
     const holders = await repo.holderCount(tx, t, id);
     if (holders > 0) {
       if (!replaceWith) throw companyError("TITLE_IN_USE", { holder_count: holders });
-      if (replaceWith === id) throw companyError("TITLES_INVALID");
-      if (!(await repo.findTitle(tx, t, replaceWith, true))) throw appError("NOT_FOUND");
+      if (!locked.some((x) => x.id === replaceWith)) throw appError("NOT_FOUND");
       await repo.moveHolders(tx, t, id, replaceWith);
     }
     await repo.deleteTitle(tx, t, id);
@@ -175,26 +176,32 @@ export function setPersonTitles(
 }
 
 /**
- * Cầu cho `org.service.setJobTitle` (cùng tx của người gọi, người dùng đã kiểm): đặt chức danh chính theo tên
- * (tìm-hoặc-tạo, không phân hoa/thường); null ⇒ bỏ chính. Giữ kiêm nhiệm, trừ cái trùng chính mới.
+ * Cầu cho `org.service.setJobTitle` (cùng tx của người gọi): người phải nội bộ + đang hoạt động + đúng công ty (khoá hàng);
+ * đặt chức danh chính theo tên (tìm-hoặc-tạo, không phân hoa/thường). Trả tên ĐÃ LƯU (cách viết của danh sách) và tên cũ.
+ * null ⇒ bỏ chức danh chính VÀ kiêm nhiệm (kiêm nhiệm không đứng một mình). Có tên ⇒ giữ kiêm nhiệm, trừ cái trùng chính mới.
  */
 export async function setPrimaryTitleByName(
   tx: Tx,
   t: string,
   userId: string,
   name: string | null,
-): Promise<void> {
+): Promise<{ username: string; before: string | null; name: string | null }> {
+  const u = await repo.lockInternalUser(tx, t, userId);
+  if (!u) throw appError("NOT_FOUND");
+  const before = await repo.copyTitle(tx, t, userId);
   const cur = await repo.currentTitles(tx, t, userId);
   if (name === null) {
     if (cur.primary) await repo.replacePersonTitles(tx, t, userId, null, []);
-    return;
+    return { username: u.username, before, name: null };
   }
-  const id = await repo.findOrCreateByName(tx, t, name);
+  const found = await repo.findOrCreateByName(tx, t, name, JOB_TITLES_MAX);
+  if (!found) throw companyError("TITLES_INVALID", { max: JOB_TITLES_MAX });
   await repo.replacePersonTitles(
     tx,
     t,
     userId,
-    id,
-    cur.extras.filter((x) => x !== id),
+    found.id,
+    cur.extras.filter((x) => x !== found.id),
   );
+  return { username: u.username, before, name: found.name };
 }

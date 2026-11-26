@@ -11,6 +11,7 @@ import { AppError, toErrorBody } from "../../lib/errors";
 import { type JwtKeys, loadJwtKeys, signAccessToken } from "../../lib/jwt";
 import { setJobTitle } from "../org/org.service";
 import { companyRoutes } from "./public";
+import { createTitle } from "./titles.service";
 
 const OWNER = process.env.TEST_DATABASE_URL;
 const API = process.env.TEST_ADMIN_API_DATABASE_URL;
@@ -233,7 +234,13 @@ describe("CR-196 A8 · chức danh", () => {
     const keep = await mkTitle(M1, "LEG-kiêm");
     const existing = await mkTitle(M1, "Giám Đốc");
     await put(M1, M2, await mkTitle(M1, "LEG-cũ"), [keep]);
-    await setJobTitle(c, undefined, M2, { job_title: "giám đốc" });
+    const back = await setJobTitle(c, undefined, M2, { job_title: "giám đốc" });
+    expect(back.job_title).toBe("Giám Đốc"); // trả tên đã lưu, không phải cách viết của người gọi
+    const nobody = (id: string) =>
+      setJobTitle(c, undefined, id, { job_title: "Gì đó" }).catch((e) => e.code);
+    expect(await nobody(EXT)).toBe("NOT_FOUND"); // người ngoài
+    expect(await nobody(GONE)).toBe("NOT_FOUND"); // đã nghỉ
+    expect(await nobody(FOREIGN)).toBe("NOT_FOUND"); // công ty khác
     const rows = await rowsOf(M2);
     expect(rows.find((r) => r.is_primary)?.title_id).toBe(existing);
     expect(rows.length).toBe(2);
@@ -268,5 +275,30 @@ describe("CR-196 A8 · chức danh", () => {
     expect(
       await code(raw`update hub.people_profiles set updated_at = now() where user_id = ${M3}`),
     ).toBe("ok");
+  });
+
+  test("tối đa 500 chức danh mỗi công ty ⇒ 422 (tạo và setJobTitle cũ); xoá chéo A↔B song song không deadlock", async () => {
+    const before = (
+      await owner`select count(*)::int n from hub.job_titles where tenant_id = ${B}`
+    )[0]?.n as number;
+    await owner`insert into hub.job_titles (tenant_id, name) select ${B}, 'CAP-' || g from generate_series(1, ${500 - before}) g`;
+    const c = {
+      ctx: { db },
+      actor: { userId: FOREIGN, tenantId: B, role: "tenant_admin" as const },
+      scope: { kind: "tenant" as const, tenantId: B },
+    };
+    expect(
+      await setJobTitle(c, undefined, FOREIGN, { job_title: "Thứ 501" }).catch((e) => e.code),
+    ).toBe("TITLES_INVALID");
+    expect(await createTitle(c, undefined, { name: "Thứ 501" }).catch((e) => e.code)).toBe(
+      "TITLES_INVALID",
+    );
+    const x = await mkTitle(M1, "DL-X");
+    const y = await mkTitle(M1, "DL-Y");
+    const rs = await Promise.all([
+      call(M1, "DELETE", `/titles/${x}?replace_with=${y}`),
+      call(M2, "DELETE", `/titles/${y}?replace_with=${x}`),
+    ]);
+    expect(rs.map((r) => r.status).filter((s) => s >= 500)).toEqual([]);
   });
 });

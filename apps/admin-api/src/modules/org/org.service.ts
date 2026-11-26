@@ -254,25 +254,18 @@ export function setJobTitle(
 ): Promise<{ user_id: string; job_title: string | null }> {
   const t = tenantOf(c, q, "write");
   return configWrite(c, "group.save", async (tx, ch) => {
-    const u = (await tx.execute(sql`select u.username, pp.job_title from admin.users u
-      left join hub.people_profiles pp on pp.user_id = u.id and pp.tenant_id = u.tenant_id
-      where u.id = ${userId}::uuid and u.tenant_id = ${t}::uuid for no key update of u`)) as unknown as {
-      username: string;
-      job_title: string | null;
-    }[];
-    if (!u[0]) throw appError("NOT_FOUND");
-    await setPrimaryTitleByName(tx, t, userId, input.job_title); // CR-196 A8: một người ghi (person_titles → trigger bản sao)
+    const r = await setPrimaryTitleByName(tx, t, userId, input.job_title); // CR-196 A8: một người ghi (person_titles → trigger bản sao)
     ch.changed({ entity: "user", tenantId: t });
     ch.audit(
       auditOf("update", "user", {
         entityId: userId,
-        entityName: u[0].username,
+        entityName: r.username,
         tenantId: t,
         before: null,
         after: null,
-        summary: { job_title: input.job_title, before: { job_title: u[0].job_title } },
+        summary: { job_title: r.name, before: { job_title: r.before } },
       }),
     );
-    return { user_id: userId, job_title: input.job_title };
+    return { user_id: userId, job_title: r.name };
   });
 }
