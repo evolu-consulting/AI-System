@@ -39,6 +39,9 @@ export const AuditSummarySchema = z.strictObject({
   removed: z.array(z.string()).optional(),
   value_changed: z.literal(true).optional(),
   password_reset: z.literal(true).optional(),
+  /** CR-196 A11b: «Thao tác hỗ trợ của Evolu» (người Evolu sửa công ty khác) + lý do (≤ 500). */
+  support: z.literal(true).optional(),
+  support_reason: z.string().max(500).optional(),
   restored_from: UuidSchema.optional(),
   restored_version: z.number().int().optional(),
   file: z.string().optional(),

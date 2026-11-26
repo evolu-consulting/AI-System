@@ -106,3 +106,23 @@ export function containsForbiddenKey(v: unknown): boolean {
   }
   return false;
 }
+
+/** Số ký tự tối đa của lý do hỗ trợ. */
+export const SUPPORT_REASON_MAX = 500;
+
+/**
+ * CR-196 A11b · BR-QT-3: ghi này là «Thao tác hỗ trợ của Evolu»? ⇔ actor là người Evolu (platform) và hàng thuộc
+ * tenant KHÁC tenant của actor. `rowTenantId` null (toàn hệ thống) ⇒ không. Luật SQL tương ứng ở `@ai/db` `insertAuditRows`.
+ */
+export function isSupportWrite(
+  actor: { isPlatform: boolean; tenantId: string },
+  rowTenantId: string | null,
+): boolean {
+  return actor.isPlatform && rowTenantId !== null && rowTenantId !== actor.tenantId;
+}
+
+/** Chuẩn hoá lý do: trim; rỗng hoặc > 500 ký tự ⇒ null (không hợp lệ). */
+export function normalizeSupportReason(raw: string | undefined | null): string | null {
+  const t = raw?.trim() ?? "";
+  return t.length === 0 || t.length > SUPPORT_REASON_MAX ? null : t;
+}

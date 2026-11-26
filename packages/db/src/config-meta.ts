@@ -20,6 +20,8 @@ export type ConfigWriteOpts = {
    * `ConfigVersionMoved {current: v - 1}` (rollback). Không có sự kiện (không bump) → không kiểm.
    */
   expectBase?: number;
+  /** CR-196 A11b: lý do hỗ trợ của người Evolu → `summary.support_reason` (chỉ khi hàng được gắn support). */
+  supportReason?: string | null;
 };
 
 /** Config đã đổi so với `expectBase` (ghi song song chen giữa) — người gọi đổi thành 409 `VERSION_CONFLICT`. */
@@ -84,7 +86,11 @@ export async function withConfigWrite<T>(
     }
     if (audits.length > 0) {
       if (opts.actorId === undefined) throw new Error("configWrite: ch.audit cần actorId");
-      await insertAuditRows(tx, audits, { actorId: opts.actorId, v: version });
+      await insertAuditRows(tx, audits, {
+        actorId: opts.actorId,
+        v: version,
+        supportReason: opts.supportReason,
+      });
     }
     return { result, version, events };
   });

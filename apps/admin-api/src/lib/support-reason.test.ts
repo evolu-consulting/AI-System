@@ -1,0 +1,34 @@
+// CR-196 A11b · BR-QT-3: `requireSupportReason` — người Evolu phải có lý do (header X-Support-Reason).
+import { describe, expect, it } from "bun:test";
+import type { Context } from "hono";
+import type { Actor, AppVars } from "./auth-middleware";
+import { AppError } from "./errors";
+import { requireSupportReason } from "./support-reason";
+
+const ctx = (role: Actor["role"], tenantKey: string, reason?: string) =>
+  ({
+    get: () => ({ userId: "u", tenantId: "t", tenantKey, role, sid: null }) satisfies Actor,
+    req: { header: (n: string) => (n === "X-Support-Reason" ? reason : undefined) },
+  }) as unknown as Context<AppVars>;
+const run = (c: Context<AppVars>) => {
+  try {
+    return requireSupportReason(c);
+  } catch (e) {
+    return e instanceof AppError ? `${e.status} ${e.code}` : "?";
+  }
+};
+
+describe("CR-196 A11b · requireSupportReason", () => {
+  it("người Evolu thiếu lý do / rỗng / quá 500 ký tự ⇒ 422 REASON_REQUIRED", () => {
+    expect(run(ctx("platform_admin", "platform"))).toBe("422 REASON_REQUIRED");
+    expect(run(ctx("platform_admin", "platform", "   "))).toBe("422 REASON_REQUIRED");
+    expect(run(ctx("platform_admin", "platform", "a".repeat(501)))).toBe("422 REASON_REQUIRED");
+  });
+  it("người Evolu có lý do ⇒ trả lý do đã trim (500 ký tự vẫn qua)", () => {
+    expect(run(ctx("platform_admin", "platform", "  cứu hộ  "))).toBe("cứu hộ");
+    expect(run(ctx("platform_admin", "platform", "a".repeat(500)))).toBe("a".repeat(500));
+  });
+  it("người công ty ⇒ không cần lý do (undefined)", () => {
+    expect(run(ctx("tenant_admin", "cty"))).toBeUndefined();
+  });
+});

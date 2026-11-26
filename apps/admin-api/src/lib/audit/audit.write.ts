@@ -13,7 +13,7 @@ import { auditSnapshot } from "./audit.rules";
 type Dto = Readonly<Record<string, unknown>>;
 
 /** `AuditInput` + người thực hiện (NULL = hệ thống). */
-export type AuditEntry = AuditInput & { actorId: string | null };
+export type AuditEntry = AuditInput & { actorId: string | null; supportReason?: string };
 
 export type AuditOfInput = {
   entityId: string | null;
@@ -49,8 +49,8 @@ export function auditOf(
 
 /** Câu CUỐI của transaction không bump (khoá hạng 15, không chờ gì); `config_version` = NULL. */
 export async function recordAudit(tx: Tx, e: AuditEntry): Promise<void> {
-  const { actorId, ...row } = e;
-  await insertAuditRows(tx, [row], { actorId, v: null });
+  const { actorId, supportReason, ...row } = e;
+  await insertAuditRows(tx, [row], { actorId, v: null, supportReason });
 }
 
 /** Khôi phục bản đã xoá (plan M4 §4.4): chèn lại cùng `id`, `version` = bản cuối + 1. */

@@ -45,6 +45,9 @@ export const TENANT_SUMMARY_KEYS = [
   "removed",
   "value_changed",
   "password_reset",
+  // CR-196 A11b (BR-QT-3): công ty xem được «Thao tác hỗ trợ của Evolu» và lý do.
+  "support",
+  "support_reason",
 ] as const;
 
 /** Mảng thực thể được phép đọc theo role; platform_admin → undefined (không giới hạn). */

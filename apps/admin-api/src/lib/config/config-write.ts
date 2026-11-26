@@ -13,6 +13,8 @@ export type ConfigCall = {
   actor: { userId: string };
   /** Import (plan-cd §2): bump mà config đã đi khác `expectBase + 1` → ném `ConfigVersionMoved` (rollback). */
   expectBase?: number;
+  /** CR-196 A11b: lý do hỗ trợ (từ `requireSupportReason`); chỉ có tác dụng khi actor là người Evolu sửa tenant khác. */
+  supportReason?: string;
 };
 export type { ConfigSink };
 
@@ -47,6 +49,7 @@ export async function configWrite<T>(
     beforeBump: hooks ? () => afterLock(hooks, op, "bump") : undefined,
     actorId: c.actor.userId,
     expectBase: c.expectBase,
+    supportReason: c.supportReason,
   });
   if (r.version !== null) await publishConfigChanged(c.ctx.db, r.version, r.events);
   return r.result;

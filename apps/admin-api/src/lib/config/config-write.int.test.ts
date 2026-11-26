@@ -315,3 +315,81 @@ describe.skipIf(!process.env.PERF)("ADM-FR-53 · chi phí bump + NOTIFY (spec M3
     expect(median).toBeLessThan(5);
   });
 });
+
+describe("CR-196 A11b · nhãn «Thao tác hỗ trợ của Evolu» trong audit", () => {
+  const TX = "01900000-0000-7000-8000-0000000c0a11";
+  const TADMIN = "01900000-0000-7000-8000-0000000c0a12";
+  const summariesOf = async (seq: number) =>
+    (
+      await owner<{ summary: Record<string, unknown> }[]>`select summary from admin.audit_log
+        where seq > ${seq} order by seq`
+    ).map((r) => r.summary);
+  const write = (
+    tenantId: string,
+    who: { userId: string },
+    scope: Parameters<typeof configWrite>[0]["scope"],
+    supportReason?: string,
+  ) =>
+    configWrite(
+      { ctx: { db }, scope, actor: who, supportReason },
+      "group.save",
+      async (_tx, ch) => {
+        ch.changed({ entity: "group", tenantId });
+        ch.audit(
+          auditOf("update", "group", {
+            entityId: null,
+            entityName: "G",
+            tenantId,
+            before: null,
+            after: null,
+            summary: { note: "x" },
+          }),
+        );
+      },
+    );
+
+  beforeAll(async () => {
+    await seedActor();
+    await owner`insert into admin.tenants (id, key, name) values (${TX}, 'cty-x', 'X') on conflict do nothing`;
+    await owner`insert into admin.users (id, tenant_id, username, password_hash, display_name, role)
+      values (${TADMIN}, ${TX}, 'xadmin', 'h', 'XA', 'tenant_admin') on conflict do nothing`;
+  });
+
+  test("người Evolu sửa công ty khác ⇒ support=true + support_reason", async () => {
+    const from = await lastSeq();
+    await write(TX, { userId: ROOT }, { kind: "platform" }, "Công ty nhờ cứu hộ");
+    expect(await summariesOf(from)).toEqual([
+      { note: "x", support: true, support_reason: "Công ty nhờ cứu hộ" },
+    ]);
+  });
+
+  test("admin công ty sửa công ty mình ⇒ không nhãn (kể cả có lý do)", async () => {
+    const from = await lastSeq();
+    await write(TX, { userId: TADMIN }, { kind: "tenant", tenantId: TX }, "bỏ qua");
+    expect(await summariesOf(from)).toEqual([{ note: "x" }]);
+  });
+
+  test("người Evolu sửa tenant nền tảng ⇒ không nhãn", async () => {
+    const from = await lastSeq();
+    const [p] = await owner<{ id: string }[]>`select id from admin.tenants where key = 'platform'`;
+    await write(p?.id ?? "", { userId: ROOT }, { kind: "platform" }, "x");
+    expect(await summariesOf(from)).toEqual([{ note: "x" }]);
+  });
+
+  test("recordAudit (không bump) của người Evolu trên công ty khác ⇒ support=true", async () => {
+    const from = await lastSeq();
+    await withScope(db, { kind: "platform" }, (tx) =>
+      recordAudit(tx, {
+        ...auditOf("update", "group", {
+          entityId: null,
+          entityName: "G",
+          tenantId: TX,
+          before: null,
+          after: null,
+        }),
+        actorId: ROOT,
+      }),
+    );
+    expect(await summariesOf(from)).toEqual([{ support: true }]);
+  });
+});
