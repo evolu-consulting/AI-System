@@ -17,12 +17,14 @@ import {
   TENANT_ID,
   USER_ID,
 } from "../../../../../tests/acceptance/M1/_fixtures";
+import { grantManagerRoles } from "../company/company.int-helper";
 
 const ACCESS_TTL = 900;
 
 let env: Env;
 beforeAll(async () => {
   env = await createEnv();
+  await grantManagerRoles(env.owner);
 });
 afterAll(async () => {
   await env.close();
