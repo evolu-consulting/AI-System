@@ -24,6 +24,7 @@ unit `packages/contracts/src/company.test.ts`; int `cr196-company-roles.int.test
 - Mã lỗi đợt A ở `COMPANY_AREA_ERRORS` (company.ts), không thêm vào `API_ERRORS` (tránh đổi đếm 46 mã + Record<ErrorCode> ở FE/admin-api); A6/A7 map giống `APP_ROLE_ERRORS`.
 - GRANT hub: `hub_ro` (có ở admin migration) + `hub_rw` chỉ khi role đã tồn tại (DO block); `hub_ro` đọc được `company_roles` và cột `users.company_role_id`.
 - Hàm trigger SECURITY INVOKER; `user_area_levels` không có nhóm ⇒ 0 hàng.
+- (fix) Trigger 1 đọc perm_level bằng FOR SHARE (thứ tự khoá company_roles → users), nghe cả UPDATE OF role; company_role_id = NULL ⇒ role giữ nguyên (chỉ hàng cũ trước backfill, A4 bảo đảm V2=0); seed dùng ON CONFLICT (tenant_id, key) để trùng tên báo 23505.
 
 ## Delta (so với docs/current)
 Trạng thái gộp: chưa gộp

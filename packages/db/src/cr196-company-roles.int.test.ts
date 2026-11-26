@@ -278,3 +278,69 @@ describe("CR-196 A1 · hàm", () => {
     });
   });
 });
+
+describe("CR-196 A1 fix · khoá, NULL, ghi thẳng role, seed", () => {
+  test("đồng thời: tx A gán người vào nhóm R rồi giữ; tx B đổi R.perm_level ⇒ sau khi cả hai commit role = giá trị suy ra", async () => {
+    const U_CC = uid(9);
+    await owner`insert into admin.users (id, tenant_id, username, password_hash, display_name, role)
+      values (${U_CC}, ${ACME}, 'concur', 'x', 'Concur', 'member')`;
+    const [{ id: R }] =
+      await owner`insert into admin.company_roles (tenant_id, key, name, perm_level) values (${ACME}, 'concur', '{"vi":"Concur"}', 'none') returning id`;
+    const a = postgres(OWNER, { max: 1, onnotice: () => {} });
+    const b = postgres(OWNER, { max: 1, onnotice: () => {} });
+    let release: () => void = () => {};
+    const gate = new Promise<void>((r) => {
+      release = r;
+    });
+    let aLocked: () => void = () => {};
+    const aReady = new Promise<void>((r) => {
+      aLocked = r;
+    });
+    try {
+      const txA = a.begin(async (tx) => {
+        await tx`update admin.users set company_role_id = ${R} where id = ${U_CC}`;
+        aLocked();
+        await gate;
+      });
+      await aReady;
+      const txB = b.begin(async (tx) => {
+        await tx`update admin.company_roles set perm_level = 'admin' where id = ${R}`;
+      });
+      release();
+      await Promise.all([txA, txB]);
+      const [row] = await owner`select role from admin.users where id = ${U_CC}`;
+      expect(row?.role).toBe("tenant_admin");
+    } finally {
+      await a.end();
+      await b.end();
+    }
+  });
+
+  test("company_role_id = NULL ⇒ role giữ nguyên (quyết định A1)", async () => {
+    const r = await own(async (tx) => {
+      const g = await mkRole(tx, ACME, "nullcase", "admin");
+      await tx`update admin.users set company_role_id = ${g} where id = ${U_MEM}`;
+      await tx`update admin.users set company_role_id = null where id = ${U_MEM}`;
+      return roleOf(tx, U_MEM);
+    });
+    expect(r).toEqual({ ok: "tenant_admin" });
+  });
+
+  test("ghi thẳng role trên người có nhóm không perm admin ⇒ vẫn member", async () => {
+    const r = await own(async (tx) => {
+      const g = await mkRole(tx, ACME, "direct", "none");
+      await tx`update admin.users set company_role_id = ${g} where id = ${U_MEM}`;
+      await tx`update admin.users set role = 'tenant_admin' where id = ${U_MEM}`;
+      return roleOf(tx, U_MEM);
+    });
+    expect(r).toEqual({ ok: "member" });
+  });
+
+  test("seed_company_roles: tên «Quản lý» đã bị nhóm khác chiếm ⇒ 23505 (không bỏ qua im lặng)", async () => {
+    const r = await own(async (tx) => {
+      await tx`insert into admin.company_roles (tenant_id, key, name) values (${GLOBEX}, 'custom-ql', '{"vi":"Quản lý"}')`;
+      return tx`select admin.seed_company_roles(${GLOBEX})`;
+    });
+    expect(r).toEqual({ code: "23505" });
+  });
+});

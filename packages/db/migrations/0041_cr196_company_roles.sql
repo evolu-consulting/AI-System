@@ -59,19 +59,22 @@ CREATE INDEX IF NOT EXISTS users_company_role_idx ON admin.users (tenant_id, com
 --> statement-breakpoint
 GRANT SELECT (company_role_id) ON admin.users TO hub_ro;
 --> statement-breakpoint
--- Trigger 1: gán/đổi nhóm ⇒ đặt role theo perm_level của nhóm (Q4). Bỏ qua platform_admin và người ngoài.
+-- Trigger 1: gán/đổi nhóm (hoặc ghi thẳng role) ⇒ đặt role theo perm_level của nhóm (Q4). Bỏ qua platform_admin và người ngoài.
+-- Khoá: đọc perm_level bằng FOR SHARE (FK chỉ giữ KEY SHARE) ⇒ UPDATE perm_level đồng thời phải chờ; thứ tự khoá luôn
+-- company_roles → users (trigger 2 cũng vậy) nên không có vòng chờ. company_role_id = NULL ⇒ role giữ nguyên (chỉ hàng cũ trước backfill).
 CREATE OR REPLACE FUNCTION admin.users_derive_role() RETURNS trigger
   LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp AS $$
+DECLARE v text;
 BEGIN
   IF NEW.company_role_id IS NOT NULL AND NEW.role <> 'platform_admin' AND NEW.kind = 'internal' THEN
-    NEW.role := CASE WHEN (SELECT cr.perm_level FROM admin.company_roles cr
-                           WHERE cr.tenant_id = NEW.tenant_id AND cr.id = NEW.company_role_id) = 'admin'
-                     THEN 'tenant_admin' ELSE 'member' END;
+    SELECT cr.perm_level INTO v FROM admin.company_roles cr
+      WHERE cr.tenant_id = NEW.tenant_id AND cr.id = NEW.company_role_id FOR SHARE;
+    NEW.role := CASE WHEN v = 'admin' THEN 'tenant_admin' ELSE 'member' END;
   END IF;
   RETURN NEW;
 END $$;
 --> statement-breakpoint
-CREATE TRIGGER users_derive_role BEFORE INSERT OR UPDATE OF company_role_id ON admin.users
+CREATE TRIGGER users_derive_role BEFORE INSERT OR UPDATE OF company_role_id, role ON admin.users
   FOR EACH ROW EXECUTE FUNCTION admin.users_derive_role();
 --> statement-breakpoint
 -- Trigger 2: đổi perm_level của nhóm ⇒ thành viên theo (một câu UPDATE theo tập, dùng users_company_role_idx).
@@ -122,7 +125,7 @@ CREATE OR REPLACE FUNCTION admin.seed_company_roles(p_tenant uuid) RETURNS integ
       ('staff', '{"vi":"Nhân viên","en":"Staff"}'::jsonb, 'write', 'view', 'none', 'assign'),
       ('viewer', '{"vi":"Chỉ xem","en":"Viewer"}'::jsonb, 'read', 'view', 'none', 'own')
     ) AS v(key, name, c, s, p, t)
-    ON CONFLICT DO NOTHING
+    ON CONFLICT (tenant_id, key) DO NOTHING
     RETURNING 1
   )
   SELECT count(*)::int FROM ins
