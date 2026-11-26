@@ -232,11 +232,6 @@
       },
       "inUse": "{{count}} people",
       "empty": "No permission groups yet.",
-      "default": {
-        "manager": "Manager",
-        "staff": "Staff",
-        "viewer": "View only"
-      },
       "form": {
         "createTitle": "Create permission group",
         "editTitle": "Edit permission group",
@@ -246,8 +241,7 @@
         "nameTooLong": "Group name is at most {{max}} characters.",
         "levels": "Level for each area",
         "members": "People in this group",
-        "noMembers": "Nobody in this group yet.",
-        "submit": "Save group"
+        "noMembers": "Nobody in this group yet."
       },
       "delete": {
         "action": "Delete group",

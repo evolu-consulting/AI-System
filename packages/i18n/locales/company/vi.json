@@ -232,11 +232,6 @@
       },
       "inUse": "{{count}} người",
       "empty": "Chưa có nhóm quyền nào.",
-      "default": {
-        "manager": "Quản lý",
-        "staff": "Nhân viên",
-        "viewer": "Chỉ xem"
-      },
       "form": {
         "createTitle": "Tạo nhóm quyền",
         "editTitle": "Sửa nhóm quyền",
@@ -246,8 +241,7 @@
         "nameTooLong": "Tên nhóm quyền tối đa {{max}} ký tự.",
         "levels": "Mức cho từng khu vực",
         "members": "Người trong nhóm",
-        "noMembers": "Chưa có ai trong nhóm.",
-        "submit": "Lưu nhóm quyền"
+        "noMembers": "Chưa có ai trong nhóm."
       },
       "delete": {
         "action": "Xoá nhóm",
