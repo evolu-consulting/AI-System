@@ -75,6 +75,9 @@ Thứ tự (≤ 4 cùng lúc): ① A2, A3, A1 ② A1 → A4, A6 ③ A5, A8, A11a
 - A7: thứ tự khoá `company_roles` (FOR SHARE/UPDATE) → `users`; int test hạ `perm_level` của nhóm admin cuối ⇒ 409 LAST_PERM_ADMIN (trigger 2 không qua checkLastAdmin).
 - A4 và A9 nên cùng một đợt deploy (đường PATCH role cũ); trigger 1 đã suy lại role khi ghi tay.
 - Mọi FK trong hub/admin mới phải gồm `tenant_id` (FK bỏ qua RLS).
+- A7, A9, A10: mọi route GHI của company dùng `reasonGuard`/`requireSupportReason` (header `X-Support-Reason` mã hoá URL) cho người Evolu, như titles.routes.ts.
+- A12: nhãn «Thao tác hỗ trợ của Evolu» KHÔNG hiện cho việc vận hành của nền tảng (entity tenant, quota, entitlement, feature; tạo công ty/onboarding) — chỉ cho sửa nội bộ công ty (user, group, grant, config, chức danh, nhóm quyền). Sửa luật ở packages/db/src/audit-log.ts + isSupportWrite. Lý do hỏng mã `%` ⇒ 422 thay vì lưu nguyên văn; titles.routes gọi requireSupportReason một lần.
+- A14b/A17 + client admin-web: gửi lý do bằng `encodeURIComponent`.
 
 ## 4. Câu hỏi đã chốt
 - **Q4** (26/11): tenant_admin ⇔ Phân quyền: Quản trị. V3 kiểm theo quy tắc này.
