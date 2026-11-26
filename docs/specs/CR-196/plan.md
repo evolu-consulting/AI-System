@@ -67,6 +67,7 @@ Luật: tối đa 4 song song; lát chung file chạy nối tiếp. A1 viết **
 | A15 | Tab Chức danh + ô chức danh / kiêm nhiệm | Sonnet | ww/features/company/titles/* | A13, A8 | – | e2e cr196-titles.spec.ts | 20 | |
 | A16 | Màn Nhóm quyền + hộp sửa | Sonnet | ww/features/company/roles/* | A13, A7 | – | e2e cr196-roles.spec.ts | 20 | |
 | A17 | Hộp Cho nghỉ việc | Sonnet | ww/features/company/staff/OffboardDialog* | A14b, A10 | – | e2e cr196-offboard.spec.ts | 15 | |
+| A19 | Chuông «Nhóm quyền của bạn đã đổi thành …»: hàm SECURITY DEFINER hẹp `hub.notify_company_role_changed(tenant, user_ids[], role_name)` GRANT EXECUTE cho admin_rw (không mở lại quyền INSERT hub.notifications đã thu ở hub 0040); A7 gọi sau commit | Sonnet | migrations-hub/0176, aa/modules/company/roles.service.ts (chỗ TODO) | A7 | hub 0176 | int packages/db + roles.service.int.test.ts | 15 | ✔ |
 | A18 | e2e hành trình đợt A + sửa e2e cũ theo nhãn mới | Sonnet | ww/e2e/cr196-journey-a.spec.ts, spec e2e cũ dùng nhãn cũ | tất cả | – | e2e cr196-journey-a.spec.ts (điều phối chạy một lần) | 20 | Soát UI |
 
 Thứ tự (≤ 4 cùng lúc): ① A2, A3, A1 ② A1 → A4, A6 ③ A5, A8, A11a, A13 ④ A7, A11b, A15 ⑤ A9, A10, A12, A16 ⑥ A14a → A14b → A17, rồi A18.
