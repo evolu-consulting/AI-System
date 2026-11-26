@@ -13,7 +13,7 @@ if (!OWNER) throw new Error("TEST_DATABASE_URL chưa đặt");
 const A = "01900000-0000-7000-8000-0000000e1001"; // có Hợp đồng
 const B = "01900000-0000-7000-8000-0000000e1002"; // không có Hợp đồng
 const id = (k: number, n: number) =>
-  `01900000-0000-7000-8000-0000000e${k}${String(n).padStart(2, "0")}`;
+  `01900000-0000-7000-8000-0000000e${k}${String(n).padStart(3, "0")}`;
 const G = {
   owner: id(2, 1),
   editor: id(2, 2),
