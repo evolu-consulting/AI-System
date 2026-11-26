@@ -31,10 +31,28 @@ async function roleId(co: string, name: string): Promise<string> {
   return id;
 }
 
+/**
+ * Công ty dựng bằng script seed (`seed-niti`) chưa có nhóm quyền công ty (chỉ enablePack/onboard mới gieo): gieo bằng hàm SQL của A1
+ * rồi xếp người theo vai cũ (tenant_admin ⇒ Quản lý, còn lại ⇒ Nhân viên) — đúng kết quả backfill 0042. Ghi trong «Lỗi sản phẩm» của tasks.md.
+ */
+async function seedCompanyRoles(): Promise<void> {
+  const keys = Object.values(CO).map((k) => envOf(k).tenantKey);
+  const sql = postgres(String(process.env.TEST_DATABASE_URL), { max: 1, onnotice: () => {} });
+  try {
+    await sql`select admin.seed_company_roles(t.id) from admin.tenants t where t.key = any(${keys})`;
+    await sql`update admin.users u set company_role_id = cr.id
+      from admin.tenants t, admin.company_roles cr
+      where t.key = any(${keys}) and u.tenant_id = t.id and cr.tenant_id = t.id and u.company_role_id is null
+        and cr.key = case when u.role = 'tenant_admin' then 'manager' else 'staff' end`;
+  } finally {
+    await sql.end();
+  }
+}
+
 async function main(): Promise<void> {
   void API;
   void HUB;
-  void envOf;
+  await seedCompanyRoles();
   // cr196s: «Chưa đăng nhập» + «Đã nghỉ»
   const staff = await roleId(CO.slice, "Nhân viên");
   await must(CO.slice, "POST", "/admin/company/staff", {
