@@ -1,0 +1,103 @@
+// CR-196 A14 · unit thuần của staff.lib: trạng thái, menu theo quyền, email, kiểm tra hộp Thêm, lỗi API, mã chặn nghỉ việc.
+import { describe, expect, test } from "bun:test";
+import type { StaffRow } from "@ai/contracts/company";
+import { ApiError } from "@ai/web-kit/http";
+import {
+  autoRoleId,
+  blockerKeys,
+  checkCreate,
+  chipStatus,
+  groupBlockers,
+  menuActions,
+  movedParts,
+  STATUS_META,
+  showEmailCol,
+  staffErrorKey,
+} from "./staff.lib";
+
+const row = (o: Partial<StaffRow>): StaffRow => ({
+  user_id: "u1",
+  username: "an",
+  display_name: "An",
+  email: null,
+  status: "active",
+  role: null,
+  department: null,
+  manager: null,
+  title_primary: null,
+  title_extras: [],
+  version: 1,
+  ...o,
+});
+const err = (status: number, code: string, details?: unknown) =>
+  new ApiError(status, code as never, "x", { details });
+
+describe("staff.lib", () => {
+  test("trạng thái → badge và chip", () => {
+    expect(STATUS_META.active.badge).toBe("ok");
+    expect(STATUS_META.locked.badge).toBe("warn");
+    expect(STATUS_META.left.key).toBe("company.staff.status.left");
+    expect(chipStatus("all")).toBeUndefined();
+    expect(chipStatus("left")).toBe("left");
+  });
+  test("quyền: cột email và menu ⋯ chỉ cho quản trị", () => {
+    expect(showEmailCol(false)).toBe(false);
+    expect(menuActions(row({}), false, "x")).toEqual([]);
+    expect(menuActions(row({}), true, "x")).toEqual(["move", "reset", "offboard"]);
+    expect(menuActions(row({ status: "left" }), true, "x")).toEqual(["reopen"]);
+    expect(menuActions(row({}), true, "u1")).toEqual(["move"]);
+  });
+  test("hộp Thêm: kiểm tra từng ô", () => {
+    const ok = { name: "Trang Phạm", username: "trang.pham", email: "", roleId: "r" };
+    expect(checkCreate(ok)).toEqual({ ok: true });
+    expect(checkCreate({ ...ok, name: " " })).toMatchObject({ field: "name" });
+    expect(checkCreate({ ...ok, username: "Trang Pham" })).toMatchObject({ field: "username" });
+    expect(checkCreate({ ...ok, email: "a@" })).toMatchObject({ field: "email" });
+    expect(checkCreate({ ...ok, roleId: "" })).toMatchObject({ field: "roleId" });
+    expect(checkCreate({ ...ok, username: "TRANG.pham" })).toEqual({ ok: true });
+  });
+  test("nhóm quyền tự điền theo gợi ý chức danh, không thì nhóm staff", () => {
+    const roles = [
+      { id: "m", key: "manager", is_default: true },
+      { id: "s", key: "staff", is_default: true },
+    ];
+    expect(autoRoleId("m", roles)).toBe("m");
+    expect(autoRoleId("zzz", roles)).toBe("s");
+    expect(autoRoleId(null, [])).toBe("");
+  });
+  test("lỗi API: trùng người đang làm, trùng người đã nghỉ, lý do từ chối", () => {
+    expect(staffErrorKey(err(409, "USERNAME_TAKEN"))).toEqual({
+      key: "company.staff.create.duplicateActive",
+      field: "username",
+    });
+    expect(staffErrorKey(err(409, "STAFF_LEFT_EXISTS", { user_id: "u9" }))).toEqual({
+      key: "company.errors.STAFF_LEFT_EXISTS",
+      leftUserId: "u9",
+    });
+    expect(staffErrorKey(err(400, "VALIDATION_ERROR", { reason: "already_logged_in" })).key).toBe(
+      "company.staff.err.already_logged_in",
+    );
+    expect(staffErrorKey(new Error("x")).key).toBe("company.errors.UNKNOWN");
+  });
+  test("mã chặn nghỉ việc → vì sao + cách xử lý, mã lạ ⇒ UNKNOWN, gom theo loại", () => {
+    expect(blockerKeys("RECEIVER_NO_CONTRACTS").why).toBe(
+      "company.offboard.blocker.RECEIVER_NO_CONTRACTS.why",
+    );
+    expect(blockerKeys("???").todo).toBe("company.offboard.blocker.UNKNOWN.todo");
+    const g = groupBlockers([
+      { kind: "task", ref_id: "a", reason: "ALL_VOTE_TASK" },
+      { kind: "task", ref_id: "b", reason: "ALL_VOTE_TASK" },
+      { kind: "contract", ref_id: "c", reason: "RECEIVER_NO_CONTRACTS" },
+    ]);
+    expect(g).toEqual([
+      { kind: "task", reason: "ALL_VOTE_TASK", count: 2 },
+      { kind: "contract", reason: "RECEIVER_NO_CONTRACTS", count: 1 },
+    ]);
+    expect(
+      movedParts([
+        { kind: "task", count: 0 },
+        { kind: "contract", count: 2 },
+      ]),
+    ).toEqual([{ kind: "contract", count: 2 }]);
+  });
+});

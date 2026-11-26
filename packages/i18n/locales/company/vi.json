@@ -97,7 +97,8 @@
         "manager": "Cấp quản lý",
         "role": "Nhóm quyền",
         "status": "Trạng thái",
-        "actions": "Thao tác"
+        "actions": "Thao tác",
+        "email": "Email"
       },
       "status": {
         "active": "Đang làm",
@@ -146,17 +147,24 @@
         "reopenYes": "Mở lại tài khoản",
         "doneTitle": "Đã tạo tài khoản",
         "tempPassword": "Mật khẩu tạm",
-        "tempPasswordNote": "Chỉ hiện một lần. Gửi cho nhân viên; lần đầu đăng nhập sẽ phải đổi."
+        "tempPasswordNote": "Chỉ hiện một lần. Gửi cho nhân viên; lần đầu đăng nhập sẽ phải đổi.",
+        "duplicateActive": "Người này đã có trong công ty.",
+        "titlePlaceholder": "Chọn chức danh",
+        "departmentNone": "Chưa xếp phòng",
+        "managerNone": "Chưa có",
+        "reason": "Lý do hỗ trợ"
       },
       "move": {
         "title": "Chuyển phòng ban",
         "department": "Phòng ban mới",
-        "submit": "Chuyển"
+        "submit": "Chuyển",
+        "manager": "Cấp quản lý mới"
       },
       "reset": {
         "title": "Cấp lại mật khẩu tạm",
         "body": "Mật khẩu cũ của {{name}} sẽ không dùng được nữa.",
-        "submit": "Cấp mật khẩu tạm"
+        "submit": "Cấp mật khẩu tạm",
+        "doneTitle": "Mật khẩu tạm mới của {{name}}"
       },
       "toast": {
         "created": "Đã tạo tài khoản {{name}}.",
@@ -166,7 +174,16 @@
         "offboarded": "{{name}} đã nghỉ việc. Việc đã chuyển cho {{receiver}}.",
         "reopened": "Đã mở lại tài khoản {{name}}.",
         "passwordReset": "Đã cấp lại mật khẩu tạm cho {{name}}."
-      }
+      },
+      "you": "Đây là tài khoản của bạn",
+      "err": {
+        "already_logged_in": "Người này đã đăng nhập, không cấp lại mật khẩu tạm được.",
+        "member_is_head": "Người này đang là trưởng phòng. Đổi trưởng phòng trước rồi chuyển.",
+        "staff_left": "Tài khoản này đã nghỉ việc.",
+        "staff_not_left": "Tài khoản này chưa nghỉ việc.",
+        "manager_cycle": "Cấp quản lý này tạo vòng: người đó đang là cấp dưới."
+      },
+      "levelsLine": "Hợp đồng {{contracts}} · Nhân viên {{staff}} · Phân quyền {{perm}} · Việc {{task}}"
     },
     "offboard": {
       "title": "Cho nghỉ việc",
@@ -184,7 +201,55 @@
       "reason": "Lý do",
       "submit": "Khoá đăng nhập & chuyển việc",
       "blockedTitle": "Chưa cho nghỉ được",
-      "blockedBody": "Có mục không chuyển được cho người nhận. Chưa có gì bị thay đổi."
+      "blockedBody": "Có mục không chuyển được cho người nhận. Chưa có gì bị thay đổi.",
+      "receiverPlaceholder": "Chọn người nhận",
+      "noReceiver": "Chọn người nhận trước khi cho nghỉ.",
+      "toMove": "Việc sẽ chuyển",
+      "count": "{{kind}}: {{count}}",
+      "todoLabel": "Cách xử lý: {{todo}}",
+      "moved": {
+        "contract": "{{count}} hợp đồng",
+        "review_step": "{{count}} bước duyệt",
+        "task": "{{count}} việc"
+      },
+      "blocker": {
+        "RECEIVER_IS_STARTER": {
+          "why": "Người nhận là người đã tạo quy trình này.",
+          "todo": "Chọn người nhận khác, không phải người khởi tạo."
+        },
+        "ALL_VOTE_TASK": {
+          "why": "Bước duyệt cần mọi người biểu quyết; người nhận đã có phần của mình.",
+          "todo": "Chọn người nhận chưa tham gia bước duyệt này."
+        },
+        "RECEIVER_ALREADY_ASSIGNED": {
+          "why": "Người nhận đã được giao việc này.",
+          "todo": "Chọn người nhận khác, hoặc để người đó xử lý phần của mình trước."
+        },
+        "RECEIVER_NO_CONTRACTS": {
+          "why": "Người nhận không có quyền Hợp đồng nên không nhận được hợp đồng.",
+          "todo": "Chọn người nhận có quyền Hợp đồng, hoặc nâng nhóm quyền của họ."
+        },
+        "EMAIL_REQUIRED": {
+          "why": "Người nhận chưa có email để nhận thông báo.",
+          "todo": "Thêm email cho người nhận rồi làm lại."
+        },
+        "LAST_STAFF_ADMIN": {
+          "why": "Đây là người cuối cùng có Nhân viên: Quản trị.",
+          "todo": "Cấp Nhân viên: Quản trị cho người khác trước."
+        },
+        "LAST_PERM_ADMIN": {
+          "why": "Đây là người cuối cùng có Phân quyền: Quản trị.",
+          "todo": "Cấp Phân quyền: Quản trị cho người khác trước."
+        },
+        "RECEIVER_INVALID": {
+          "why": "Người nhận không đang làm.",
+          "todo": "Chọn người nhận đang làm."
+        },
+        "UNKNOWN": {
+          "why": "Mục này không chuyển được.",
+          "todo": "Liên hệ quản trị viên hoặc chọn người nhận khác."
+        }
+      }
     },
     "titles": {
       "add": "Thêm chức danh",

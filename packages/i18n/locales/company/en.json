@@ -97,7 +97,8 @@
         "manager": "Manager",
         "role": "Permission group",
         "status": "Status",
-        "actions": "Actions"
+        "actions": "Actions",
+        "email": "Email"
       },
       "status": {
         "active": "Active",
@@ -146,17 +147,24 @@
         "reopenYes": "Reopen account",
         "doneTitle": "Account created",
         "tempPassword": "Temporary password",
-        "tempPasswordNote": "Shown once. Send it to the employee; they must change it at first sign-in."
+        "tempPasswordNote": "Shown once. Send it to the employee; they must change it at first sign-in.",
+        "duplicateActive": "This person is already in the company.",
+        "titlePlaceholder": "Select a title",
+        "departmentNone": "No department",
+        "managerNone": "None",
+        "reason": "Support reason"
       },
       "move": {
         "title": "Change department",
         "department": "New department",
-        "submit": "Move"
+        "submit": "Move",
+        "manager": "New manager"
       },
       "reset": {
         "title": "Reissue temporary password",
         "body": "{{name}}'s old password will stop working.",
-        "submit": "Issue temporary password"
+        "submit": "Issue temporary password",
+        "doneTitle": "New temporary password for {{name}}"
       },
       "toast": {
         "created": "Account {{name}} created.",
@@ -166,7 +174,16 @@
         "offboarded": "{{name}} has left. Work moved to {{receiver}}.",
         "reopened": "Account {{name}} reopened.",
         "passwordReset": "Temporary password reissued for {{name}}."
-      }
+      },
+      "you": "This is your account",
+      "err": {
+        "already_logged_in": "This person has already signed in; a temporary password cannot be reissued.",
+        "member_is_head": "This person heads their department. Change the head first.",
+        "staff_left": "This account has already left.",
+        "staff_not_left": "This account has not left.",
+        "manager_cycle": "That manager would create a loop: they report to this person."
+      },
+      "levelsLine": "Contracts {{contracts}} · Staff {{staff}} · Permissions {{perm}} · Tasks {{task}}"
     },
     "offboard": {
       "title": "Offboard",
@@ -184,7 +201,55 @@
       "reason": "Reason",
       "submit": "Lock sign-in & move work",
       "blockedTitle": "Cannot offboard yet",
-      "blockedBody": "Some items cannot be moved to the receiver. Nothing was changed."
+      "blockedBody": "Some items cannot be moved to the receiver. Nothing was changed.",
+      "receiverPlaceholder": "Choose a receiver",
+      "noReceiver": "Choose a receiver first.",
+      "toMove": "To be handed over",
+      "count": "{{kind}}: {{count}}",
+      "todoLabel": "What to do: {{todo}}",
+      "moved": {
+        "contract": "{{count}} contract(s)",
+        "review_step": "{{count}} review step(s)",
+        "task": "{{count}} task(s)"
+      },
+      "blocker": {
+        "RECEIVER_IS_STARTER": {
+          "why": "The receiver started this process.",
+          "todo": "Choose a receiver who did not start it."
+        },
+        "ALL_VOTE_TASK": {
+          "why": "This step needs every member to vote and the receiver already has a vote.",
+          "todo": "Choose a receiver who is not already in this step."
+        },
+        "RECEIVER_ALREADY_ASSIGNED": {
+          "why": "The receiver already holds this task.",
+          "todo": "Choose another receiver."
+        },
+        "RECEIVER_NO_CONTRACTS": {
+          "why": "The receiver has no Contracts access.",
+          "todo": "Choose a receiver with Contracts access or raise their permission group."
+        },
+        "EMAIL_REQUIRED": {
+          "why": "The receiver has no email for notifications.",
+          "todo": "Add an email for the receiver and retry."
+        },
+        "LAST_STAFF_ADMIN": {
+          "why": "This is the last person with Staff: Admin.",
+          "todo": "Give Staff: Admin to someone else first."
+        },
+        "LAST_PERM_ADMIN": {
+          "why": "This is the last person with Permissions: Admin.",
+          "todo": "Give Permissions: Admin to someone else first."
+        },
+        "RECEIVER_INVALID": {
+          "why": "The receiver is not active.",
+          "todo": "Choose an active receiver."
+        },
+        "UNKNOWN": {
+          "why": "This item cannot be handed over.",
+          "todo": "Contact an admin or choose another receiver."
+        }
+      }
     },
     "titles": {
       "add": "Add job title",
