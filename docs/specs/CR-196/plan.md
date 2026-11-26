@@ -98,3 +98,5 @@ Thứ tự (≤ 4 cùng lúc): ① A2, A3, A1 ② A1 → A4, A6 ③ A5, A8, A11a
 13. Người không phải admin xem danh sách nhân viên không thấy email.
 14. Prod: P1 = 0 trước deploy, V1–V5 sau, backup bắt buộc (điểm dừng mục 2).
 15. Đổi nhãn «Thành viên», «Chức vụ», «Toàn quyền» làm vỡ e2e/ảnh cũ — A18 sửa cùng lát.
+16. Cho nghỉ: chuyển người phụ trách các HĐ draft/processing/done chưa bị thay (người phụ trách quyết định nhắc hạn và quyền xem); HĐ bị từ chối và phiên bản cũ giữ nguyên (BR-NG-4 áp cho lịch sử, sự kiện, chữ ký). Người nhận có Hợp đồng: Không ⇒ chặn. Hub migration 0175 = index review_tasks(claimed_by).
+17. Nhãn «Thao tác hỗ trợ của Evolu» chỉ cho sửa nội bộ công ty; bỏ cho entity tenant, quota, entitlement, feature (A12).
