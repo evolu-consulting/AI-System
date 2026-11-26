@@ -15,6 +15,11 @@ import { type ConfigCall, configWrite } from "../../lib/config/config-write";
 import { AppError, appError } from "../../lib/errors";
 import { afterLock } from "../../lib/test-hooks";
 import { assertDefaultGroupsFree, insertDefaultRoles } from "../app-roles/app-roles.service";
+import {
+  addUsersToContractsGroups,
+  linkContractsRoles,
+  seedCompanyRoles,
+} from "../company/company-seed.repo";
 import { membersAudit } from "../groups/groups.service";
 import * as repo from "./packs.repo";
 import {
@@ -83,6 +88,20 @@ export async function grantAgentsAndNotify(
   if (hubVersion !== null) await repo.notifyHubConfig(tx, hubVersion);
 }
 
+async function ownerMembers(tx: Tx, tenantId: string, actorId: string, ownerGroupKey: string) {
+  const r = await repo.addTenantAdminsToOwner(tx, { tenantId, actorId, ownerGroupKey });
+  return r.usernames.length > 0
+    ? [{ groupId: r.groupId, groupKey: ownerGroupKey, usernames: r.usernames }]
+    : [];
+}
+
+/** CR-196 A5: nối nhóm quyền ↔ vai app contracts rồi đưa mọi người vào group theo mức Hợp đồng (3 câu, không theo số người). */
+async function contractsMembers(tx: Tx, tenantId: string, actorId: string) {
+  await seedCompanyRoles(tx, [tenantId]);
+  await linkContractsRoles(tx, tenantId);
+  return addUsersToContractsGroups(tx, { tenantId, actorId });
+}
+
 /**
  * `level` (CR-112): chỉ cấp entitlement tới mức đó (cộng dồn) — tab Ứng dụng bật gói đúng mức đích, lỗi bước sau không để trần
  * lên Quản trị; vắng ⇒ cả 3 (như cũ). Group vai mặc định đang thuộc vai tuỳ biến ⇒ 409 ROLE_GROUP_CONFLICT trước mọi ghi.
@@ -109,21 +128,22 @@ export function enablePack(
     const roles = await insertDefaultRoles(tx, tenantId, k);
     // UAT B4: trợ lý của gói cho 3 Group vai, cùng tx (không chờ `hub:seed`); NOTIFY Hub giao khi commit.
     await grantAgentsAndNotify(tx, { tenantIds: [tenantId], key: k, actorId });
-    // CR-125 · S1 · C1: quản trị công ty dùng được app ngay (vai Chủ gói); người thường chỉ vào vai khi được gán.
+    // CR-125 · S1 · C1 (contracts: CR-196 A5): quản trị công ty dùng được app ngay. Gói contracts ⇒ MỌI người nội bộ vào group theo
+    // mức Hợp đồng của nhóm quyền mình (không chỉ admin); gói khác ⇒ chỉ tenant_admin vào vai Chủ gói như cũ.
     const ownerKey = packGroupKey(k, "owner");
-    const admins = opts?.grantTenantAdmins
-      ? await repo.addTenantAdminsToOwner(tx, { tenantId, actorId, ownerGroupKey: ownerKey })
-      : { groupId: "", usernames: [] as string[] };
-    const nAdmins = admins.usernames.length;
+    const added = opts?.grantTenantAdmins
+      ? k === "contracts"
+        ? await contractsMembers(tx, tenantId, actorId)
+        : await ownerMembers(tx, tenantId, actorId, ownerKey)
+      : [];
+    const nAdmins = added.reduce((n, g) => n + g.usernames.length, 0);
     if (ent > 0) ch.changed({ entity: "entitlement", tenantId });
     if (grp + roles + nAdmins > 0) ch.changed({ entity: "group", tenantId });
     if (grants > 0) ch.changed({ entity: "grant", tenantId });
     if (ent + grp + grants + roles > 0) ch.audit(packAudit("pack.enable", k, tenantId, feats));
-    // Ai được làm Chủ gói luôn có dấu vết (kể cả khi gói đã bật từ trước): một dòng thành viên Group như gán tay.
-    if (nAdmins > 0)
-      ch.audit(
-        membersAudit({ id: admins.groupId, tenantId, key: ownerKey }, { added: admins.usernames }),
-      );
+    // Ai được vào group luôn có dấu vết (kể cả khi gói đã bật từ trước): một dòng thành viên Group như gán tay.
+    for (const g of added)
+      ch.audit(membersAudit({ id: g.groupId, tenantId, key: g.groupKey }, { added: g.usernames }));
     await afterLock(c.ctx.hooks, "entitlement.save", "rows");
     return packState(k, true, await repo.findGroups(tx, tenantId, packGroupKeys(k)));
   });

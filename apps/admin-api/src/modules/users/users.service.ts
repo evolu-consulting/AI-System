@@ -29,7 +29,9 @@ import type { LoginLimiter } from "../auth/limit/limit.redis";
 import { auditLockClear, clearAccountLock } from "../auth/limit/limit.service";
 import { canResetTotpFor } from "../auth/totp/totp.rules";
 import { adminResetTotp } from "../auth/totp/totp.service";
+import { companyRoleIdByKey, seedCompanyRoles } from "../company/company-seed.repo";
 import { PLATFORM_TENANT_KEY } from "../tenants/tenants.rules";
+import { companyRoleFor, joinContractsGroup } from "./users.company-role";
 import { mapUserConflict, toUser, userAudit } from "./users.dto";
 import type { UserRow } from "./users.repo";
 import * as repo from "./users.repo";
@@ -66,7 +68,7 @@ async function insertAndRead(tx: Tx, u: repo.NewUser): Promise<User> {
 }
 
 /** FR-60: tenant_admin đầu tiên, must_change_password. `email: null` chỉ từ tenant-owner-setup (DB 0020; API vẫn bắt). */
-export function createFirstAdmin(
+export async function createFirstAdmin(
   tx: Tx,
   input: {
     tenantId: string;
@@ -79,7 +81,10 @@ export function createFirstAdmin(
   actorId: string,
 ): Promise<User> {
   const u = { ...input, role: "tenant_admin", passwordHash, lockedByTenant: false } as const;
-  return insertAndRead(tx, { ...u, updatedBy: actorId });
+  // CR-196: công ty mới có 3 nhóm mặc định; người đầu tiên là «Quản lý» (trigger suy tenant_admin).
+  await seedCompanyRoles(tx, [input.tenantId]);
+  const companyRoleId = await companyRoleIdByKey(tx, input.tenantId, "manager");
+  return insertAndRead(tx, { ...u, companyRoleId, updatedBy: actorId });
 }
 
 /** Khoá/mở khoá tenant (FR-61, M1-R10): đặt/gỡ `locked_by_tenant` cho user của tenant. */
@@ -186,8 +191,6 @@ export function createExternalUser(
   return createUserIn(c, org.tenantId, { ...input, role: "member" }, ext);
 }
 
-type ExtCreate = { orgId: string; guard: (tx: Tx) => Promise<void> };
-
 async function createUserIn(
   c: Call,
   tenantId: string,
@@ -203,14 +206,15 @@ async function createUserIn(
     if (!t) throw appError("NOT_FOUND");
     if (ext) await ext.guard(tx);
     fail(checkRoleAssignment(c.actor, t.key === PLATFORM_TENANT_KEY, input.role));
+    const cr = await companyRoleFor(tx, tenantId, input, !!ext);
     const email = input.email ?? null;
-    if (isEmailRequired(input.role) && !email) throw appError("EMAIL_REQUIRED");
     const created = await insertAndRead(tx, {
       tenantId,
       username: input.username,
       displayName: input.display_name,
       email,
-      role: input.role,
+      role: cr?.role ?? input.role,
+      companyRoleId: cr?.id ?? null,
       locale: input.locale,
       passwordHash: temp.hash,
       lockedByTenant: !t.active,
@@ -220,6 +224,9 @@ async function createUserIn(
     });
     ch.changed({ entity: "user", tenantId });
     ch.audit(userAudit("create", null, created));
+    // CR-196: vào group contracts theo mức Hợp đồng của nhóm (chỉ khi công ty đang bật contracts; mức Không ⇒ không group).
+    if (cr)
+      await joinContractsGroup(tx, ch, { tenantId, actorId: c.actor.userId, userId: created.id });
     await afterLock(c.ctx.hooks, "user.save", "rows");
     return created;
   });

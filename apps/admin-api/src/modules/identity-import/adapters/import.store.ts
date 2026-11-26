@@ -6,6 +6,7 @@ import { type ConfigSink, type Db, type Tx, withConfigWrite, withScope } from "@
 import { auditOf } from "../../../lib/audit/audit.write";
 import { publishConfigChanged } from "../../../lib/config/config-write";
 import { insertDefaultRolesFor } from "../../app-roles/app-roles.service";
+import { seedCompanyRoles } from "../../company/company-seed.repo";
 import {
   packFeatureKeys,
   packGroupKeys,
@@ -113,6 +114,7 @@ async function createTenants({ d, tx, ch }: W, creates: OrgCreate[]) {
     org_id: c.orgId,
   }));
   const got = new Set((await repo.insertTenants(tx, rows, d.actorId)).map((r) => r.id));
+  await seedCompanyRoles(tx, [...got]); // CR-196 A5
   const created: OrgBatchResult["created"] = [];
   const lost: OrgCreate[] = [];
   for (const [i, r] of rows.entries()) {
@@ -221,6 +223,8 @@ async function writeUsers(w: W, plan: UserBatchResult["plan"], groups: GroupIds)
     role: x.role,
     locale: x.locale,
     must: x.password === "reset",
+    // CR-196: nhóm quyền (quản trị ⇒ Quản lý; viewer ⇒ Chỉ xem; còn lại ⇒ Nhân viên); trigger suy role.
+    ckey: x.role === "tenant_admin" ? "manager" : x.packRole === "viewer" ? "viewer" : "staff",
   }));
   const got = new Set((await repo.insertUsers(tx, rows, d.resetHash, d.actorId)).map((r) => r.id));
   const done = plan.inserts.flatMap((x, i) =>

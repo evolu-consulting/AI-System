@@ -2,6 +2,7 @@
 // Chạy dưới `admin_api` scope platform (RLS bật); mọi câu ghi mang `tenant_id` tường minh.
 import type { Tx } from "@ai/db";
 import { type SQL, sql } from "drizzle-orm";
+import { seedCompanyRoles } from "../../company/company-seed.repo";
 import type { NewTenant, OnboardRepo, TenantNow } from "../application/ports";
 import { type DeptRow, splitProfile, type UserNow } from "../domain/onboard.rules";
 
@@ -65,7 +66,9 @@ export async function insertTenant(tx: Tx, t: NewTenant, actorId: string): Promi
         ${cols.legal_name ?? null}::text, ${cols.address ?? null}::text, ${cols.tax_code ?? null}::text, ${cols.contact_email ?? null}::text)
       on conflict (key) do nothing returning id`,
   );
-  return rows.length === 1;
+  if (rows.length !== 1) return false;
+  await seedCompanyRoles(tx, [t.id]); // CR-196 A5: công ty mới có 3 nhóm quyền mặc định
+  return true;
 }
 
 /** Ghi tên/múi giờ/hồ sơ + gộp marker vào settings (chỉ gọi khi có đổi); tăng version như PATCH. */

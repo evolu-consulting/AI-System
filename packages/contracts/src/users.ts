@@ -80,6 +80,8 @@ export const UserCreateRequestSchema = z.strictObject({
   display_name: DisplayNameSchema,
   email: EmailSchema.nullable().optional(),
   role: RoleSchema,
+  /** CR-196: nhóm quyền công ty (cùng công ty); vắng ⇒ «Nhân viên» (hoặc «Quản lý» nếu role=tenant_admin kiểu cũ). */
+  company_role_id: UuidSchema.optional(),
   locale: LocaleSchema.default("en"),
 });
 export type UserCreateRequest = z.infer<typeof UserCreateRequestSchema>;

@@ -112,6 +112,8 @@ export type NewUser = {
   externalOrgId?: string | null;
   /** CR-159: vắng => true (M1-R17); chỉ onboarding cố ý đặt false. */
   mustChangePassword?: boolean;
+  /** CR-196: nhóm quyền công ty (người nội bộ); trigger DB suy `role` từ nhóm. */
+  companyRoleId?: string | null;
 };
 
 /** Luôn `must_change_password=true` (M1-R17). 23505 do service dịch theo tên constraint. */

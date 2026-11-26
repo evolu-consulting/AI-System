@@ -1,9 +1,11 @@
 // CR-125 · S1 · C1 · bật app cho công ty (đường wizard onboard) ⇒ quản trị công ty vào vai Chủ gói ngay, người thường thì không,
 // công ty khác không bị đụng, lặp lại không nhân đôi. DB thật (role admin_api, DB mẫu "full" có gói `pkdemo`).
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { createDb } from "@ai/db";
+import { createDb, withScope } from "@ai/db";
 import { cloneMigratedTestDb, migrateFullTest } from "@ai/db/test-db";
 import postgres from "postgres";
+import { insertTenant } from "../tenant-onboard/adapters/onboard.repo";
+import { createFirstAdmin } from "../users/users.service";
 import { enablePack, type PacksCall } from "./packs.service";
 
 const OWNER = process.env.TEST_DATABASE_URL;
@@ -103,5 +105,87 @@ describe("CR-125 · S1 · quản trị công ty đầu tiên dùng được app 
     await owner`delete from admin.group_members where tenant_id = ${TB as string}`;
     await enablePack(platform(), TB as string, PK);
     expect(await membersOf(TB as string, "owner")).toEqual([]);
+  });
+});
+
+// CR-196 A5 · công ty mới + bật contracts giữ nhóm quyền nhất quán.
+const CT = id(20);
+const T_NEW = id(21);
+const T_ON = id(22);
+const CA = id(31);
+const CB = id(32);
+const CC = id(33);
+const CD = id(34);
+const crKey = async (username: string) => {
+  const [r] = await owner<
+    { key: string | null; role: string }[]
+  >`select cr.key, u.role from admin.users u
+    left join admin.company_roles cr on cr.id = u.company_role_id where u.username = ${username}`;
+  return r;
+};
+const contractsGroups = async (tenantId: string, username: string) =>
+  (
+    await owner<{ k: string }[]>`select g.key as k from admin.group_members m
+      join admin.groups g on g.id = m.group_id join admin.users u on u.id = m.user_id
+      where m.tenant_id = ${tenantId} and u.username = ${username} order by 1`
+  ).map((r) => r.k);
+
+describe("CR-196 A5 · công ty mới và bật contracts", () => {
+  test("A5 · công ty mới ⇒ 3 nhóm quyền mặc định, người đầu tiên là Quản lý và tenant_admin", async () => {
+    await owner`insert into admin.tenants (id, key, name) values (${T_NEW}, 'newco', 'N')`;
+    await withScope(db, { kind: "platform" }, (tx) =>
+      createFirstAdmin(
+        tx,
+        { tenantId: T_NEW, username: "boss", displayName: "Boss", email: "b@x.test", locale: "vi" },
+        "h",
+        PA as string,
+      ),
+    );
+    const keys = await owner<{ key: string }[]>`select key from admin.company_roles
+      where tenant_id = ${T_NEW} order by key`;
+    expect(keys.map((k) => k.key)).toEqual(["manager", "staff", "viewer"]);
+    expect(await crKey("boss")).toEqual({ key: "manager", role: "tenant_admin" });
+  });
+
+  test("A5 · onboarding insertTenant ⇒ công ty có 3 nhóm quyền mặc định", async () => {
+    const ok = await withScope(db, { kind: "platform" }, (tx) =>
+      insertTenant(
+        tx,
+        { id: T_ON, key: "onb", name: "O", timezone: "UTC", profile: {}, settings: {} } as never,
+        PA as string,
+      ),
+    );
+    expect(ok).toBe(true);
+    const [n] = await owner<
+      { n: number }[]
+    >`select count(*)::int as n from admin.company_roles where tenant_id = ${T_ON}`;
+    expect(n?.n).toBe(3);
+  });
+
+  test("A5 · bật contracts ⇒ mọi người nội bộ vào group đúng nhóm quyền; nhóm Không ⇒ không group; bật lại không nhân đôi", async () => {
+    await owner`insert into admin.tenants (id, key, name) values (${CT}, 'ctco', 'C')`;
+    await owner`insert into admin.features (key, name) values ('contracts-read', '{"vi":"r"}'::jsonb),
+      ('contracts-write', '{"vi":"w"}'::jsonb), ('contracts-admin', '{"vi":"a"}'::jsonb) on conflict do nothing`;
+    await owner`select admin.seed_company_roles(${CT}::uuid)`;
+    await owner`insert into admin.company_roles (tenant_id, key, name, contracts_level)
+      values (${CT}, 'khong-hd', '{"vi":"Không HĐ"}'::jsonb, 'none')`;
+    await owner`insert into admin.users (id, tenant_id, username, password_hash, display_name, email, kind, company_role_id)
+      select v.id::uuid, ${CT}, v.u, 'h', v.u, v.u || '@x.test', 'internal', cr.id
+      from (values (${CA}, 'ca', 'manager'), (${CB}, 'cb', 'staff'), (${CC}, 'cc', 'viewer'), (${CD}, 'cd', 'khong-hd')) v(id, u, k)
+      join admin.company_roles cr on cr.tenant_id = ${CT} and cr.key = v.k`;
+    await enablePack(platform(), CT, "contracts", undefined, { grantTenantAdmins: true });
+    expect(await contractsGroups(CT, "ca")).toEqual(["contracts-owner"]);
+    expect(await contractsGroups(CT, "cb")).toEqual(["contracts-editor"]);
+    expect(await contractsGroups(CT, "cc")).toEqual(["contracts-viewer"]);
+    expect(await contractsGroups(CT, "cd")).toEqual([]);
+    const [link] = await owner<{ n: number }[]>`select count(*)::int as n from admin.company_roles
+      where tenant_id = ${CT} and contracts_role_id is not null`;
+    expect(link?.n).toBe(3);
+    await owner`update admin.feature_entitlements set revoked_at = now() where tenant_id = ${CT}`;
+    await enablePack(platform(), CT, "contracts", undefined, { grantTenantAdmins: true });
+    const [m] = await owner<
+      { n: number }[]
+    >`select count(*)::int as n from admin.group_members where tenant_id = ${CT}`;
+    expect(m?.n).toBe(3);
   });
 });

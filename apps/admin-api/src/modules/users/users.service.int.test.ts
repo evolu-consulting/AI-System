@@ -4,7 +4,7 @@ import { createDb, runMigrations } from "@ai/db";
 import { resetTestDb } from "@ai/db/test-db";
 import postgres from "postgres";
 import { isAppError } from "../../lib/errors";
-import { type Call, getUser, lockUser, unlockUser, updateUser } from "./users.service";
+import { type Call, createUser, getUser, lockUser, unlockUser, updateUser } from "./users.service";
 
 const OWNER = process.env.TEST_DATABASE_URL;
 const API = process.env.TEST_ADMIN_API_DATABASE_URL;
@@ -79,5 +79,99 @@ describe("ADM-FR-05 · lock/unlock không đổi trạng thái → không tăng 
     expect(v).toEqual([2, 2, 3, 3]);
     const [u] = await owner`select failed_logins, locked_until from admin.users where id = ${M1}`;
     expect(u).toEqual({ failed_logins: 0, locked_until: null });
+  });
+});
+
+// CR-196 A5 · createUser: nhóm quyền công ty + group contracts theo mức Hợp đồng của nhóm.
+type CreateIn = Parameters<typeof createUser>[2];
+const create = (p: Partial<CreateIn> & { username: string }) =>
+  createUser(as(A1), undefined, {
+    role: "member",
+    display_name: "Mới",
+    locale: "vi",
+    ...p,
+  } as CreateIn);
+
+/** Công ty acme đã bật contracts: 3 group + vai app mặc định + nhóm quyền nối vai. */
+async function enableContractsRaw(): Promise<void> {
+  await owner`select admin.seed_company_roles(${ACME}::uuid)`;
+  await owner`insert into admin.features (key, name) values ('contracts-read', '{"vi":"r"}'::jsonb),
+    ('contracts-write', '{"vi":"w"}'::jsonb), ('contracts-admin', '{"vi":"a"}'::jsonb) on conflict do nothing`;
+  await owner`insert into admin.feature_entitlements (feature_id, tenant_id, granted_by)
+    select id, ${ACME}::uuid, ${A1}::uuid from admin.features where key like 'contracts-%'`;
+  for (const [k, lvl] of [
+    ["owner", "admin"],
+    ["editor", "write"],
+    ["viewer", "read"],
+  ] as const) {
+    await owner`insert into admin.groups (tenant_id, key, name, updated_by)
+      values (${ACME}, ${`contracts-${k}`}, '{"vi":"g"}'::jsonb, ${A1})`;
+    await owner`insert into admin.app_roles (tenant_id, pack, key, name, level, group_id, is_default)
+      select ${ACME}, 'contracts', ${k}, '{"vi":"r"}'::jsonb, ${lvl}, id, true from admin.groups
+      where tenant_id = ${ACME} and key = ${`contracts-${k}`}`;
+  }
+  await owner`update admin.company_roles cr set contracts_role_id = ar.id from admin.app_roles ar
+    where cr.tenant_id = ${ACME} and ar.tenant_id = ${ACME} and ar.pack = 'contracts'
+      and ar.key = case cr.key when 'manager' then 'owner' when 'staff' then 'editor' else 'viewer' end`;
+}
+const groupsOf = async (username: string) =>
+  (
+    await owner<{ k: string }[]>`select g.key as k from admin.group_members m
+      join admin.groups g on g.id = m.group_id join admin.users u on u.id = m.user_id
+      where u.username = ${username} order by 1`
+  ).map((r) => r.k);
+const roleOf = async (username: string) => {
+  const [r] = await owner<
+    { role: string; key: string | null }[]
+  >`select u.role, cr.key from admin.users u
+    left join admin.company_roles cr on cr.id = u.company_role_id where u.username = ${username}`;
+  return r;
+};
+
+describe("CR-196 A5 · createUser nhận nhóm quyền", () => {
+  test("A5 · createUser mặc định ⇒ nhóm Nhân viên, role member, vào group editor khi contracts đã bật", async () => {
+    await enableContractsRaw();
+    await create({ username: "n1" });
+    expect(await roleOf("n1")).toEqual({ role: "member", key: "staff" });
+    expect(await groupsOf("n1")).toEqual(["contracts-editor"]);
+  });
+
+  test("A5 · createUser công ty chưa bật contracts ⇒ có nhóm Nhân viên, không group", async () => {
+    await create({ username: "n2" });
+    expect(await roleOf("n2")).toEqual({ role: "member", key: "staff" });
+    expect(await groupsOf("n2")).toEqual([]);
+  });
+
+  test("A5 · createUser company_role_id Chỉ xem ⇒ group viewer; nhóm mức Không ⇒ không group", async () => {
+    await enableContractsRaw();
+    const [v] =
+      await owner`select id from admin.company_roles where tenant_id = ${ACME} and key = 'viewer'`;
+    await create({ username: "n3", company_role_id: v?.id });
+    expect(await groupsOf("n3")).toEqual(["contracts-viewer"]);
+    const [z] = await owner`insert into admin.company_roles (tenant_id, key, name, contracts_level)
+      values (${ACME}, 'khong-hd', '{"vi":"Không HĐ"}'::jsonb, 'none') returning id`;
+    await create({ username: "n4", company_role_id: z?.id });
+    expect(await roleOf("n4")).toEqual({ role: "member", key: "khong-hd" });
+    expect(await groupsOf("n4")).toEqual([]);
+  });
+
+  test("A5 · createUser company_role_id của công ty khác ⇒ INVALID_REFERENCE, không tạo user", async () => {
+    await owner`select admin.seed_company_roles(${GLOBEX}::uuid)`;
+    const [g] =
+      await owner`select id from admin.company_roles where tenant_id = ${GLOBEX} and key = 'staff'`;
+    expect(await code(create({ username: "n5", company_role_id: g?.id }))).toBe(
+      "INVALID_REFERENCE",
+    );
+    expect(await roleOf("n5")).toBeUndefined();
+  });
+
+  test("A5 · createUser tham số role kiểu cũ: tenant_admin ⇒ Quản lý + group owner (cần email); member ⇒ Nhân viên", async () => {
+    await enableContractsRaw();
+    expect(await code(create({ username: "n6", role: "tenant_admin" }))).toBe("EMAIL_REQUIRED");
+    await create({ username: "n7", role: "tenant_admin", email: "n7@x.test" });
+    expect(await roleOf("n7")).toEqual({ role: "tenant_admin", key: "manager" });
+    expect(await groupsOf("n7")).toEqual(["contracts-owner"]);
+    await create({ username: "n8", role: "member" });
+    expect(await roleOf("n8")).toEqual({ role: "member", key: "staff" });
   });
 });

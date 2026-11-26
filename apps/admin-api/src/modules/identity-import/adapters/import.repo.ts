@@ -3,6 +3,7 @@
 // Mọi câu ghi mang `tenant_id` tường minh; chạy dưới role `admin_api` scope platform (RLS bật).
 import type { Tx } from "@ai/db";
 import { type SQL, sql } from "drizzle-orm";
+import { seedCompanyRoles } from "../../company/company-seed.repo";
 
 const run = async <T>(tx: Tx, q: SQL): Promise<T[]> => (await tx.execute(q)) as unknown as T[];
 const json = (x: unknown): string => JSON.stringify(x);
@@ -175,17 +176,26 @@ export type NewUser = {
   role: string;
   locale: string;
   must: boolean;
+  /** CR-196: khoá nhóm quyền mặc định (manager|staff|viewer). */
+  ckey: string;
 };
 /** Trùng (email/username — đua) ⇒ không trả hàng. Hash chỉ nằm trong tham số, không bao giờ trong text/log. */
-export function insertUsers(tx: Tx, rows: readonly NewUser[], resetHash: string, actorId: string) {
+export async function insertUsers(
+  tx: Tx,
+  rows: readonly NewUser[],
+  resetHash: string,
+  actorId: string,
+) {
+  await seedCompanyRoles(tx, [...new Set(rows.map((r) => r.tenant_id))]);
   return run<{ id: string }>(
     tx,
     sql`insert into admin.users (id, tenant_id, username, email, password_hash, display_name, role, locale,
-        must_change_password, updated_by)
+        must_change_password, company_role_id, updated_by)
       select x.id, x.tenant_id, x.username, x.email, coalesce(x.hash, ${resetHash}), x.display_name, x.role,
-        x.locale, x.must, ${actorId}::uuid
+        x.locale, x.must,
+        (select cr.id from admin.company_roles cr where cr.tenant_id = x.tenant_id and cr.key = x.ckey), ${actorId}::uuid
       from jsonb_to_recordset(${json(rows)}::jsonb) as x(id uuid, tenant_id uuid, username text, email text,
-        hash text, display_name text, role text, locale text, must boolean)
+        hash text, display_name text, role text, locale text, must boolean, ckey text)
       on conflict do nothing
       returning id`,
   );
