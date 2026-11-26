@@ -54,7 +54,7 @@ type Row = Record<string, unknown>;
 async function verify(): Promise<Record<string, Row>> {
   await owner.unsafe("drop view if exists pg_temp.cr196_eff, pg_temp.cr196_ct");
   const out: Record<string, Row> = {};
-  for (const raw of VERIFY.split(/;\s*\n/)) {
+  for (const raw of VERIFY.split(/;\s*\n|\\gexec\s*\n/)) {
     const q = raw
       .split("\n")
       .filter((l) => !l.trim().startsWith("--"))
