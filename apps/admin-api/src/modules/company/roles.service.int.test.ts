@@ -408,7 +408,7 @@ describe("CR-196 A19 · chuông đổi nhóm quyền", () => {
     expect(up.status).toBe(200);
     const got = await bells([M1, ...members]);
     expect(got.map((b) => b.user_id).sort()).toEqual([...members].sort());
-    expect(got[0]?.title).toStartWith("Nhóm quyền của bạn đã đổi thành ");
+    expect(got[0]?.title).toStartWith("Quyền của nhóm ");
     const same = await call(M1, "PATCH", `/roles/${mgr}`, {
       version: up.json.version,
       levels: L("write", cur.levels.staff, cur.levels.perm, cur.levels.task),

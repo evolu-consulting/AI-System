@@ -22,7 +22,7 @@ import { ceilingOf, generatedRoleKey } from "../app-roles/app-roles.rules";
 import { setCustomRoleLevel } from "../app-roles/app-roles.service";
 import { type Actor, resolveTenantScope } from "../users/users.rules";
 import { assertAreaAdmins, lockAreaAdmins } from "./company.service";
-import { activeMemberIds, sendRoleBell } from "./roles.bell";
+import { activeMemberIds, type BellArgs, nameOf, sendRoleBell } from "./roles.bell";
 import * as repo from "./roles.repo";
 import {
   aboveCeiling,
@@ -184,7 +184,7 @@ export async function updateRole(
   input: CompanyRoleUpdate,
 ): Promise<CompanyRole> {
   const t = tenantOf(c, q, "write");
-  let bell = null as { userIds: string[]; roleName: string } | null;
+  let bell = null as BellArgs | null;
   const res = await configWrite(c, "group.save", async (tx, ch) => {
     await lockAreaAdmins(tx, t);
     const cur = await repo.lockRole(tx, t, id);
@@ -208,7 +208,9 @@ export async function updateRole(
     if (changedAreas(before, after).length > 0)
       bell = {
         userIds: await activeMemberIds(tx, t, id, c.actor.userId),
-        roleName: input.name?.vi ?? cur.name.vi ?? cur.key,
+        roleName: nameOf(input.name ?? cur.name, cur.key),
+        mode: "levels",
+        ref: `${id}:${cur.version + 1}`,
       };
     return readRole(tx, t, id);
   });
@@ -240,7 +242,7 @@ export async function assignRole(
   input: CompanyRoleAssign,
 ): Promise<{ user_id: string; role_id: string }> {
   const t = tenantOf(c, q, "write");
-  let bell = null as { userIds: string[]; roleName: string } | null;
+  let bell = null as BellArgs | null;
   const res = await configWrite(c, "group.save", async (tx, ch) => {
     if (userId === c.actor.userId) throw companyError("SELF_ROLE_CHANGE");
     await lockAreaAdmins(tx, t);
@@ -268,7 +270,12 @@ export async function assignRole(
         },
       }),
     );
-    bell = { userIds: [userId], roleName: role.name.vi ?? "" };
+    bell = {
+      userIds: [userId],
+      roleName: nameOf(role.name, role.id),
+      mode: "assigned",
+      ref: String(Date.now()),
+    };
     return { user_id: userId, role_id: role.id };
   });
   if (bell) await sendRoleBell(c.ctx.db, c.scope, { tenantId: t, ...bell });
