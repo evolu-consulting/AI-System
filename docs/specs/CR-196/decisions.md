@@ -10,7 +10,7 @@ Trạng thái: **đã duyệt nghiệp vụ 2026-11-26** — nguồn chi tiết 
 | # | Quyết định |
 |---|---|
 | D1 | Nhân viên, phòng ban, chức danh, nhóm quyền nằm ở mục menu mới **CÔNG TY** trong trang làm việc, dùng chung mọi app. Trang Admin chỉ cho đội Evolu (platform_admin): công ty, app, trần quyền, hạn mức, quy trình mẫu, cứu hộ có nhật ký. |
-| D2 | Hai loại quản trị: **Quản trị nền tảng** (Evolu) và **Quản trị công ty** (người có Nhân viên: Quản trị hoặc Phân quyền: Quản trị). tenant_admin tính ra từ nhóm quyền, không gán tay. |
+| D2 | Hai loại quản trị: **Quản trị nền tảng** (Evolu) và **Quản trị công ty** (người có Phân quyền: Quản trị — sửa theo Q4). tenant_admin tính ra từ nhóm quyền, không gán tay. |
 | D3 | Quyền theo khung **3 lớp**: (1) nhóm quyền, (2) phạm vi nằm sẵn trong mức, (3) tự động theo dữ liệu (phụ trách, người duyệt ở bước, uỷ quyền, người giao/nhận việc, trưởng phòng). Trên cùng là trần Evolu. |
 | D4 | **4 khu vực**: Hợp đồng (Không/Xem/Sửa/Quản trị) · Nhân viên (Xem/Quản trị) · Phân quyền (Không/Quản trị) · Việc (Việc của mình/Giao việc/Quản lý mọi việc). Phân quyền tách khỏi Nhân viên để không tự nâng quyền. |
 | D5 | 3 nhóm mặc định «Quản lý», «Nhân viên», «Chỉ xem» (không đổi tên, không xoá, chỉnh mức được); công ty tự tạo thêm nhóm. Bỏ nhãn «Toàn quyền». |
@@ -33,3 +33,4 @@ Trạng thái: **đã duyệt nghiệp vụ 2026-11-26** — nguồn chi tiết 
 | Q1 | Ai xem được việc? | Mọi nhân viên mở xem được mọi việc (kiểu Jira); tab «Việc cả công ty» chỉ cho mức Quản lý mọi việc |
 | Q2 | Một người mấy nhóm quyền? | Một nhóm |
 | Q3 | Người có quyền Hợp đồng cao nhất nhưng chưa là quản trị công ty, backfill vào đâu? | Nhóm riêng «Quản lý hợp đồng», không thêm quyền nhân sự |
+| Q4 | Ai là quản trị công ty (tenant_admin: quy trình, AI, bí mật, nguồn dữ liệu)? | Chỉ người có Phân quyền: Quản trị. Nhân viên: Quản trị chỉ quản lý nhân sự (gác bằng `requireArea`), không thành tenant_admin |

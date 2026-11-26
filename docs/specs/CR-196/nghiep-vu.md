@@ -91,7 +91,7 @@ Có hai loại quản trị, mỗi loại một trang. Mỗi cấu hình có đ�
 | Ai | Là ai | Vào đâu | Trong code |
 |---|---|---|---|
 | Quản trị nền tảng | Đội Evolu vận hành hệ thống | Trang Admin, thấy mọi công ty | platform_admin |
-| Quản trị công ty | Người có Nhân viên: Quản trị hoặc Phân quyền: Quản trị | Mục CÔNG TY trong trang làm việc, chỉ công ty mình | tenant_admin, nay **tính ra từ nhóm quyền**, không gán tay |
+| Quản trị công ty | Người có **Phân quyền: Quản trị** (chốt Q4). Nhân viên: Quản trị chỉ quản lý nhân viên, chức danh, phòng ban; không sửa quy trình, trợ lý AI, bí mật, nguồn dữ liệu | Mục CÔNG TY trong trang làm việc, chỉ công ty mình | tenant_admin, nay **tính ra từ nhóm quyền**, không gán tay |
 | Trưởng phòng | Người đứng đầu phòng trên sơ đồ | Không phải quản trị; thêm quyền trong phòng mình | admin.departments.head_user_id |
 | Đối tác | Người của công ty đã kết nối | Không quản trị gì của công ty mình | Người dùng ngoài |
 
@@ -119,7 +119,7 @@ Có hai loại quản trị, mỗi loại một trang. Mỗi cấu hình có đ�
 - **BR-QT-2 Trần từ trên xuống.** Evolu đặt trần (app nào, mức cao nhất, hạn mức). Evolu hạ trần thì mức vượt trần hiện «tạm không hiệu lực», không tự sửa nhóm quyền.
 - **BR-QT-3 Cứu hộ có dấu vết.** Evolu chỉ sửa cấu hình nội bộ công ty khi công ty nhờ hoặc tự khoá mình. Mỗi lần ghi Nhật ký «Thao tác hỗ trợ của Evolu», công ty xem được.
 - **BR-QT-4 Không tự khoá.** Công ty luôn còn ít nhất một người đang làm có Phân quyền: Quản trị và một người có Nhân viên: Quản trị.
-- **BR-QT-5 Một nguồn quyền.** Quyền chỉ đến từ nhóm quyền + phần tự động theo dữ liệu (lớp 3). tenant_admin tính ra từ nhóm quyền. Chức danh không cho quyền.
+- **BR-QT-5 Một nguồn quyền.** Quyền chỉ đến từ nhóm quyền + phần tự động theo dữ liệu (lớp 3). tenant_admin tính ra từ nhóm quyền: tenant_admin ⇔ Phân quyền: Quản trị (chốt Q4). Chức danh không cho quyền.
 - **BR-QT-6 Bốn khái niệm tách tên:** Chức danh · Nhóm quyền · Trưởng phòng · Vai trong quy trình, mỗi thứ sửa ở một chỗ.
 - **BR-QT-7 Đích cuối.** Quản trị công ty không cần vào Admin.
 
@@ -358,7 +358,7 @@ Chạy trên công ty demo. Mỗi bước do đúng người làm, khác ngườ
 
 **Đã chốt 26/11:** nhóm quyền công ty tự tạo theo 4 khu vực · ai cũng giao việc · Báo xong là xong · nghỉ việc chuyển ngay · đăng nhập nhận cả email · sửa việc như Jira, có lịch sử · bật cho mọi công ty · mật khẩu tạm, chưa gửi email · chức danh dạng danh sách, chính + kiêm nhiệm, không mang quyền, có nhóm quyền gợi ý · mục CÔNG TY trong trang làm việc, Admin chỉ cho Evolu · Bảng tin chưa có quyền riêng.
 
-Ba câu dưới đây **đã chốt theo mặc định** ngày 26/11.
+Ba câu dưới đây **đã chốt theo mặc định** ngày 26/11. **Q4** (chốt 26/11): chỉ người có Phân quyền: Quản trị là quản trị công ty (tenant_admin); Nhân viên: Quản trị không kèm quyền quy trình, AI, bí mật.
 
 | # | Câu hỏi | Chốt | Phương án đã bỏ | Luật |
 |---|---|---|---|---|

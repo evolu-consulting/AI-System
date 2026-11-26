@@ -11,7 +11,7 @@ Nguồn nghiệp vụ: `nghiep-vu.md` (BR-*), `decisions.md` (D*, Q*). Bản m�
    - Company role mới / «Quản lý hợp đồng» trỏ vào bucket mặc định theo mức (`contracts-owner|editor|viewer`).
    - Đổi mức: app_role mặc định ⇒ trỏ sang bucket mới + chuyển thành viên của đúng nhóm đó (theo tập); app_role riêng ⇒ gọi đường `updateRole` nội bộ (mở chặn level của default qua đường nội bộ mới) để compile lại, giữ id group.
 2. **tenant_admin tính ra** bằng trigger DB: BEFORE INSERT/UPDATE OF company_role_id trên `users` đặt `role`; AFTER UPDATE OF levels trên `company_roles` cập nhật thành viên. Bỏ qua platform_admin và người ngoài. ~100 chỗ kiểm tenant_admin giữ nguyên.
-   - Quy tắc suy ra: xem §4 Câu hỏi mở (chờ người dùng). Mặc định tạm: tenant_admin ⇔ staff_level=admin ∨ perm_level=admin.
+   - Quy tắc suy ra (chốt Q4): **tenant_admin ⇔ perm_level=admin**. Nhân viên: Quản trị chỉ mở các route gác `requireArea('staff','admin')`.
    - role nằm trong JWT (TTL 900 s): route gác tenant_admin ăn đổi ≤ 15 phút; route gác theo khu vực đọc DB ⇒ thao tác kế tiếp (BR-NQ-7).
    - `guardAreaAdmins` (khoá hàng tenant FOR UPDATE): sau mỗi ghi còn ≥1 người đang làm có Phân quyền: Quản trị và ≥1 có Nhân viên: Quản trị. Gọi ở: gán nhóm, đổi mức nhóm, khoá, cho nghỉ, xoá.
    - Health check `app-roles.check.ts`: luật 1 chỉ xét contracts; thêm luật 6 (role = giá trị suy ra) và 7 (thành viên group contracts khớp company role; cảnh báo).
@@ -37,7 +37,7 @@ Nguồn nghiệp vụ: `nghiep-vu.md` (BR-*), `decisions.md` (D*, Q*). Bản m�
 - P1 (trước) = 0: tenant_admin không thuộc contracts-owner trong công ty có contracts.
 - V1: băm group_members, feature_grants, (users.id, role, active) trước = sau.
 - V2 = 0: người nội bộ (không platform) chưa có company_role_id.
-- V3 = 0: role lưu ≠ role suy ra.
+- V3 = 0: role lưu ≠ role suy ra (tenant_admin ⇔ perm_level=admin).
 - V4 = 0: contracts_level ≠ mức thực từ group→grant (công ty có contracts).
 - V5 = 0: job_title ≠ tên chức danh chính.
 - R1 (báo cáo): số người thuộc >1 group contracts; số chức danh gộp do hoa thường.
@@ -69,10 +69,10 @@ Luật: tối đa 4 song song; lát chung file chạy nối tiếp. A1 viết **
 | A17 | Hộp Cho nghỉ việc | Sonnet | ww/features/company/staff/OffboardDialog* | A14b, A10 | – | e2e cr196-offboard.spec.ts | 15 | |
 | A18 | e2e hành trình đợt A + sửa e2e cũ theo nhãn mới | Sonnet | ww/e2e/cr196-journey-a.spec.ts, spec e2e cũ dùng nhãn cũ | tất cả | – | e2e cr196-journey-a.spec.ts (điều phối chạy một lần) | 20 | Soát UI |
 
-Thứ tự (≤ 4 cùng lúc): ① A2, A3 (A1 chờ câu hỏi §4) ② A1 → A4, A6 ③ A5, A8, A11a, A13 ④ A7, A11b, A15 ⑤ A9, A10, A12, A16 ⑥ A14a → A14b → A17, rồi A18.
+Thứ tự (≤ 4 cùng lúc): ① A2, A3, A1 ② A1 → A4, A6 ③ A5, A8, A11a, A13 ④ A7, A11b, A15 ⑤ A9, A10, A12, A16 ⑥ A14a → A14b → A17, rồi A18.
 
-## 4. Câu hỏi mở cho người dùng
-- **Q4** Nhóm có Nhân viên: Quản trị hoặc Phân quyền: Quản trị sẽ thành tenant_admin, nghĩa là sửa được quy trình, trợ lý AI, bí mật, nguồn dữ liệu. Chặn bằng cách nào? (xem `decisions.md`)
+## 4. Câu hỏi đã chốt
+- **Q4** (26/11): tenant_admin ⇔ Phân quyền: Quản trị. V3 kiểm theo quy tắc này.
 
 ## 5. Quyết định trong lúc làm
 1. Nhóm CR-112 giữ group riêng; không gộp group (luồng HĐ trỏ group id).
