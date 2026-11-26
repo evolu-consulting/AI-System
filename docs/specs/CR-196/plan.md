@@ -104,3 +104,4 @@ Thứ tự (≤ 4 cùng lúc): ① A2, A3, A1 ② A1 → A4, A6 ③ A5, A8, A11a
 18. DTO danh sách nhóm quyền có thêm `contracts_ceiling` (trần Evolu cho Hợp đồng) — chỉ thêm trường, CR chưa phát hành.
 19. Đổi mức một nhóm không làm mất quyền thừa từ backfill; hạ nhóm có vai Hợp đồng riêng xuống Không vẫn giữ liên kết và id group (luồng ký trỏ group id). Người đã nghỉ/bị khoá không được thêm vào group khi đồng bộ.
 20. e2e mới (cr196-*.spec.ts) phải được QC khoá (`tests/.lock`) ở A18 — `test:lock:verify` đang báo UNLOCKED.
+21. Nhân viên: Quản trị KHÔNG được: tạo hoặc gợi ý người có Phân quyền: Quản trị, cấp lại mật khẩu/tắt 2FA/khoá/đổi email của tenant_admin, xem /admin/users (chỉ /company/staff). Admin 0044: trigger tự gán nhóm quyền (tenant_admin ⇒ Quản lý, khác ⇒ Nhân viên) cho mọi INSERT người nội bộ thiếu nhóm (V2=0 ở mọi đường).
