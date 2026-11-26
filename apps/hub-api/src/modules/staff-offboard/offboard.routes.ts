@@ -6,6 +6,7 @@ import { OffboardRequestSchema } from "@ai/contracts/company";
 import { type Context, Hono } from "hono";
 import type { AuthVars } from "../../lib/auth.middleware";
 import { parseIdParam, parseJson } from "../../lib/http";
+import { requireSupportReason } from "../../lib/support-reason";
 import { StaffOffboardService } from "./offboard.service";
 
 export function staffOffboardRoutes(svc: StaffOffboardService): Hono<AuthVars> {
@@ -18,8 +19,9 @@ export function staffOffboardRoutes(svc: StaffOffboardService): Hono<AuthVars> {
     c.json(await svc.preview(c.var.user, target(c))),
   );
   r.post("/staff/:user_id/offboard", async (c) => {
+    const reason = requireSupportReason(c);
     const body = await parseJson(c, OffboardRequestSchema);
-    return c.json(await svc.execute(c.var.user, target(c), body));
+    return c.json(await svc.execute(c.var.user, target(c), body, reason));
   });
   return r;
 }

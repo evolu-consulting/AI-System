@@ -8,6 +8,8 @@ import {
   type Person,
   receiverOk,
   reviewMoveBlock,
+  type TaskLink,
+  taskMoveBlock,
 } from "./offboard.rules";
 
 const p = (id: string, o: Partial<Person> = {}): Person => ({
@@ -66,5 +68,29 @@ describe("offboard.rules", () => {
     expect(offboardBellTitle(0, 0, "Hà")).toBeNull();
     expect(lockCodeOf("LAST_STAFF_ADMIN")).toBe("LAST_STAFF_ADMIN");
     expect(lockCodeOf("boom")).toBeNull();
+  });
+  it("taskMoveBlock: đang giữ / đích danh / chuyển cấp; người gửi, duyệt mọi người, đã được giao ⇒ chặn", () => {
+    const base: TaskLink = {
+      kind: "review",
+      need: "one",
+      groupId: "g",
+      claimed: false,
+      named: false,
+      escalate: false,
+      inGroup: true,
+      recvNamed: false,
+      recvStarter: false,
+    };
+    expect(taskMoveBlock({ ...base, claimed: true })).toBeNull();
+    expect(taskMoveBlock({ ...base, claimed: true, inGroup: false })).toBe("TARGET_NOT_IN_GROUP");
+    expect(taskMoveBlock({ ...base, named: true, groupId: null, kind: "ask" })).toBeNull();
+    expect(taskMoveBlock({ ...base, named: true, need: "all" })).toBe("ALL_VOTE_TASK");
+    expect(taskMoveBlock({ ...base, named: true, recvNamed: true })).toBe(
+      "RECEIVER_ALREADY_ASSIGNED",
+    );
+    expect(taskMoveBlock({ ...base, named: true, recvStarter: true })).toBe("RECEIVER_IS_STARTER");
+    expect(
+      taskMoveBlock({ ...base, escalate: true, recvStarter: true, inGroup: false }),
+    ).toBeNull();
   });
 });

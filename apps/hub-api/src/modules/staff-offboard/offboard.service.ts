@@ -13,7 +13,15 @@ import type { AuthUser } from "../../lib/auth.middleware";
 import type { Db } from "../../lib/db";
 import { AppError } from "../../lib/errors";
 import type { OffboardBlocker, OffboardContributor, Receiver } from "./offboard.ports";
-import { enqueueBell, loadPeople, offboardLock, type People } from "./offboard.repo";
+import {
+  countDelegations,
+  enqueueBell,
+  type LockArgs,
+  LockFailed,
+  loadPeople,
+  offboardLock,
+  type People,
+} from "./offboard.repo";
 import {
   type ActorRole,
   defaultReceiver,
@@ -68,17 +76,26 @@ export class StaffOffboardService {
         const s = await c.scan(tx, { ...t, receiver: recv });
         items.push({ kind: c.kind, count: s.count, blockers: s.blockers.length });
       }
-      return { user_id: t.leaverId, default_receiver_id: recvId, items, delegations: 0 };
+      const delegations = await countDelegations(tx, t);
+      return { user_id: t.leaverId, default_receiver_id: recvId, items, delegations };
     });
   }
 
-  async execute(u: AuthUser, t: Target, b: OffboardRequest): Promise<OffboardResult> {
+  /**
+   * Thứ tự: kiểm người làm/người nghỉ/người nhận → quét mọi cổng (có chặn ⇒ 422, chưa ghi gì) → chuyển theo tập → `offboard_lock`
+   * CUỐI (khoá tenant → người nghỉ → người nhận FOR SHARE, kiểm lại, khoá tài khoản, audit kèm số đã chuyển). Lỗi ở lock ⇒ rollback cả
+   * phần đã chuyển. Khoá tenant sau ghi hàng HĐ/bước duyệt: admin-api không khoá các hàng đó ⇒ không có vòng chờ (§5 «Quyết định»).
+   */
+  async execute(
+    u: AuthUser,
+    t: Target,
+    b: OffboardRequest,
+    reason?: string,
+  ): Promise<OffboardResult> {
     return this.#tx(t.tenantId, async (tx) => {
       const people = await this.#guard(tx, u, t, b.receiver_id);
       const r = people.byId.get(b.receiver_id);
       if (!receiverOk(t.leaverId, r)) throw fail("RECEIVER_INVALID");
-      const lock = await offboardLock(tx, { ...t, actorId: u.userId });
-      if (lock) throw fail(lock);
       const receiver = toReceiver(r);
       const blockers: OffboardBlocker[] = [];
       for (const c of this.contributors)
@@ -90,6 +107,7 @@ export class StaffOffboardService {
           kind: c.kind,
           count: await c.move(tx, { ...t, receiver, actorId: u.userId }),
         });
+      await lockOrFail(tx, { ...t, actorId: u.userId, receiverId: receiver.id, reason, moved });
       await this.#bell(tx, moved, receiver.id, people.byId.get(t.leaverId) as Person);
       return { user_id: t.leaverId, receiver_id: receiver.id, moved };
     });
@@ -105,3 +123,12 @@ export class StaffOffboardService {
 
 const mgr = (p: People): Person | undefined => (p.managerId ? p.byId.get(p.managerId) : undefined);
 const toReceiver = (p: Person): Receiver => ({ id: p.id, contractsLevel: p.contractsLevel });
+
+async function lockOrFail(tx: Tx, a: LockArgs): Promise<void> {
+  try {
+    await offboardLock(tx, a);
+  } catch (e) {
+    if (e instanceof LockFailed) throw fail(e.code);
+    throw e;
+  }
+}

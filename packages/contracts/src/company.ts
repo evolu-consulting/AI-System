@@ -231,7 +231,7 @@ export const OffboardItemGroupSchema = z.strictObject({
 });
 export type OffboardItemGroup = z.infer<typeof OffboardItemGroupSchema>;
 
-/** `GET /admin/company/staff/:user_id/offboard-preview`. */
+/** Hub `GET /company/staff/:user_id/offboard-preview` (platform: `?tenant_id=`). */
 export const OffboardPreviewSchema = z.strictObject({
   user_id: Uuid,
   default_receiver_id: Uuid.nullable(),
@@ -241,10 +241,9 @@ export const OffboardPreviewSchema = z.strictObject({
 });
 export type OffboardPreview = z.infer<typeof OffboardPreviewSchema>;
 
-/** `POST /admin/company/staff/:user_id/offboard` — một giao dịch, đủ hoặc không gì cả. */
+/** Hub `POST /company/staff/:user_id/offboard` — một giao dịch, đủ hoặc không gì cả. Lý do hỗ trợ (platform) qua header `X-Support-Reason`. */
 export const OffboardRequestSchema = z.strictObject({
   receiver_id: Uuid,
-  reason: z.string().trim().min(1).max(500).optional(),
 });
 export type OffboardRequest = z.infer<typeof OffboardRequestSchema>;
 

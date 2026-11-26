@@ -55,6 +55,36 @@ export function reviewMoveBlock(t: {
   return t.inGroup === false ? "TARGET_NOT_IN_GROUP" : null;
 }
 
+/** Một bước duyệt mở có dính người nghỉ: đang giữ (`claimed`), giao đích danh (`named`), chuyển cấp tới (`escalate`). */
+export type TaskLink = {
+  kind: string;
+  need: string;
+  groupId: string | null;
+  claimed: boolean;
+  named: boolean;
+  escalate: boolean;
+  /** null = chưa chọn người nhận (xem trước). */
+  inGroup: boolean | null;
+  recvNamed: boolean | null;
+  recvStarter: boolean | null;
+};
+
+/**
+ * Chặn (không bao giờ bỏ qua im lặng): người nhận là người gửi ở bước loại người gửi ⇒ RECEIVER_IS_STARTER; đang giữ ⇒ `reviewMoveBlock`;
+ * đích danh: duyệt «mọi người» ⇒ ALL_VOTE_TASK (đổi người giữa chừng làm sai phiếu), người nhận đã được giao ⇒ RECEIVER_ALREADY_ASSIGNED.
+ * Chuyển cấp tới một người: luôn chuyển được.
+ */
+export function taskMoveBlock(t: TaskLink): string | null {
+  if (t.recvStarter === true && (t.claimed || t.named)) return "RECEIVER_IS_STARTER";
+  if (t.claimed) {
+    const b = reviewMoveBlock(t);
+    if (b) return b;
+  }
+  if (t.named && t.need === "all") return "ALL_VOTE_TASK";
+  if (t.named && t.recvNamed === true) return "RECEIVER_ALREADY_ASSIGNED";
+  return null;
+}
+
 /** Hợp đồng: người nhận phải dùng được Hợp đồng (mức ≠ Không). */
 export function contractsReceiverBlock(contractsLevel: string | null): string | null {
   return contractsLevel === null || contractsLevel === "none" ? "RECEIVER_NO_CONTRACTS" : null;
@@ -71,6 +101,7 @@ const LOCK_CODES = [
   "FORBIDDEN",
   "NOT_FOUND",
   "SELF_OFFBOARD",
+  "RECEIVER_INVALID",
   "LAST_PERM_ADMIN",
   "LAST_STAFF_ADMIN",
 ] as const;

@@ -3,7 +3,7 @@ id: cr196-a10-offboard
 lát: cr196-a10-offboard
 cr: CR-196
 làn: nhanh
-migration: admin 0043
+migration: admin 0043, hub 0175
 phụ thuộc: A6
 ---
 ## Plan (ngắn)
@@ -18,7 +18,8 @@ Cho nghỉ việc một giao dịch trong hub-api (plan §1.7, §5 mục 9–10)
 ## Làm
 - [x] `packages/db/migrations/0043_cr196_offboard_lock.sql` + journal
 - [x] `apps/hub-api/src/modules/staff-offboard/*` + mount `/company` trong `app.ts`
-- [x] unit `offboard.rules.test.ts`, int `offboard.int.test.ts`
+- [x] unit `offboard.rules.test.ts`, `lib/support-reason.test.ts`; int `offboard.int.test.ts`, `offboard-links.int.test.ts`
+- [x] Soát Opus (fix): lý do hỗ trợ, giao đích danh + chuyển cấp, khoá người nhận, đếm uỷ quyền, hub 0175 index, lọc HĐ
 
 ## Không làm / Chạm
 Không frontend (A17), không API nhân viên admin-api (A9), không cổng Việc (đợt B).
@@ -29,11 +30,13 @@ Không frontend (A17), không API nhân viên admin-api (A9), không cổng Vi�
 ## Quyết định trong lúc làm
 - Đường dẫn ở hub-api: `GET /company/staff/:user_id/offboard-preview`, `POST /company/staff/:user_id/offboard` (`?tenant_id` cho platform_admin); contract ghi `/admin/company/...` — sửa chú thích ở A17 khi nối FE.
 - Mã HTTP theo `COMPANY_AREA_ERRORS` (contract đã chốt): OFFBOARD_BLOCKED 422 (brief ghi 409), RECEIVER_INVALID 422, SELF_OFFBOARD 403, LAST_* 409.
-- Chuyển MỌI HĐ người nghỉ phụ trách (kể cả đã xong — còn nhắc hạn/nghĩa vụ); lịch sử HĐ ghi `owner_assigned` kèm `reason=offboard`.
-- Bước duyệt = task đang mở có `claimed_by` = người nghỉ; chặn theo `reassignBlock` (quyền hệ thống) + người nhận trong nhóm.
+- Chuyển HĐ có status ∈ (draft, processing, done) và `superseded_at is null` (người phụ trách HĐ đã xong còn nhận nhắc hạn/quyền thấy; bị từ chối/bị thay là lịch sử); lịch sử HĐ ghi `owner_assigned` kèm `reason=offboard`.
+- Bước duyệt: ba nguồn — đang giữ (`claimed_by`), giao đích danh (`review_task_assignees.user_id`), chuyển cấp (`escalate_user_id`); một câu quét + một câu chuyển. Chặn (không bỏ qua): `reassignBlock` + người nhận ngoài nhóm (đang giữ), RECEIVER_IS_STARTER (bước loại người gửi), ALL_VOTE_TASK (duyệt mọi người), RECEIVER_ALREADY_ASSIGNED.
 - HĐ chặn khi người nhận có mức Hợp đồng = Không (`RECEIVER_NO_CONTRACTS`).
+- `admin.offboard_lock` gọi CUỐI giao dịch (sau khi chuyển) để audit ghi đúng số đã chuyển; khoá tenant → người nghỉ → người nhận (FOR SHARE, kiểm lại). Khoá tenant sau ghi hàng HĐ/bước duyệt không tạo vòng chờ vì admin-api không khoá các hàng đó.
+- Audit luôn một hàng (kể cả người nghỉ đã khoá trước), summary {offboard, receiver_id, moved}; người Evolu ở công ty khác ⇒ support + support_reason như `insertAuditRows`.
+- Lý do hỗ trợ chỉ qua header `X-Support-Reason` (bỏ `reason` trong body — một nguồn); helper Hub `lib/support-reason.ts` mirror admin-api.
 - Giao dịch chạy scope `system` + tenant đích sau khi kiểm Nhân viên: Quản trị trong cùng giao dịch; hàm DEFINER kiểm lại.
-- Uỷ quyền: `delegations` = 0 ở xem trước (chưa đếm) — xem Việc còn lại.
 - Access token còn hạn: auth Hub đã chặn qua `accountUsable` (snapshot nạp lại khi `config_changed`); hàm phát NOTIFY lúc COMMIT ⇒ không cần sửa middleware.
 
 ## Delta (so với docs/current)
@@ -47,9 +50,12 @@ Quản trị Nhân viên cho một người nghỉ: khoá đăng nhập, đăng 
 - Kịch bản: người nhận đã nghỉ, ở công ty khác hoặc chính người nghỉ thì báo người nhận không hợp lệ [test: apps/hub-api/src/modules/staff-offboard/offboard.int.test.ts » người nhận đã nghỉ / công ty khác / chính người nghỉ]
 - Kịch bản: cho nghỉ người cuối có Phân quyền hoặc Nhân viên: Quản trị thì bị từ chối [test: apps/hub-api/src/modules/staff-offboard/offboard.int.test.ts » người cuối có Phân quyền / Nhân viên: Quản trị]
 - Kịch bản: người không có Nhân viên: Quản trị hoặc tự cho mình nghỉ thì bị từ chối [test: apps/hub-api/src/modules/staff-offboard/offboard.int.test.ts » người làm không có Nhân viên: Quản trị]
-- Kịch bản: xem trước hiện số hợp đồng, bước duyệt và người nhận mặc định là quản lý trực tiếp [test: apps/hub-api/src/modules/staff-offboard/offboard.int.test.ts » xem trước: đếm HĐ + bước duyệt]
-- Kịch bản: nhân viên hỗ trợ Evolu cho nghỉ được ở công ty khách [test: apps/hub-api/src/modules/staff-offboard/offboard.int.test.ts » platform_admin được làm]
+- Kịch bản: xem trước hiện số hợp đồng, bước duyệt, uỷ quyền đang hiệu lực và người nhận mặc định là quản lý trực tiếp [test: apps/hub-api/src/modules/staff-offboard/offboard.int.test.ts » xem trước: đếm HĐ + bước duyệt + uỷ quyền]
+- Kịch bản: nhân viên hỗ trợ Evolu thiếu lý do thì bị từ chối, có lý do thì làm được và nhật ký ghi thao tác hỗ trợ kèm lý do [test: apps/hub-api/src/modules/staff-offboard/offboard-links.int.test.ts » platform_admin thiếu lý do]
+- Kịch bản: người nhận không dùng Hợp đồng thì từng hợp đồng bị báo chặn [test: apps/hub-api/src/modules/staff-offboard/offboard.int.test.ts » người nhận không dùng Hợp đồng]
+- Kịch bản: bước duyệt giao đích danh và chuyển cấp tới người nghỉ chuyển sang người nhận [test: apps/hub-api/src/modules/staff-offboard/offboard-links.int.test.ts » giao đích danh + chuyển cấp chuyển sang người nhận]
+- Kịch bản: bước duyệt mọi người giao đích danh cho người nghỉ thì báo chặn [test: apps/hub-api/src/modules/staff-offboard/offboard-links.int.test.ts » duyệt «mọi người» giao đích danh]
+- Kịch bản: hai quản trị cho nghỉ chéo nhau cùng lúc thì chỉ một thành công [test: apps/hub-api/src/modules/staff-offboard/offboard-links.int.test.ts » A cho B nghỉ và B cho A nghỉ cùng lúc]
 
 ## Việc còn lại
-- Đếm uỷ quyền đang có ở xem trước (`delegations`, hiện 0); task giao đích danh (ask/decision qua `review_task_assignees.user_id`) chưa xét.
-- `hub.review_tasks` chưa có index theo `claimed_by` (quét theo tenant + status) — chấp nhận vì thao tác hiếm; thêm nếu đo chậm.
+- Không.
