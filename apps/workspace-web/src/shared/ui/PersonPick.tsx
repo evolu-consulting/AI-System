@@ -25,6 +25,8 @@ type Props = {
   clearable?: boolean;
   excludeId?: string | undefined;
   ariaLabel: string;
+  /** Dáng như ô chọn (Select): đầy hàng, viền + mũi tên chuẩn (CR-196). */
+  fill?: boolean;
 };
 
 function Face({ id, name, card }: { id?: string; name: string; card?: PersonCard | undefined }) {
@@ -73,7 +75,7 @@ export function PersonPick(p: Props) {
         id={p.id}
         data-testid={p.testId}
         aria-label={p.ariaLabel}
-        className="inline-flex min-h-11 items-center gap-2 rounded-md border border-rule-soft bg-card px-3 text-body outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-10"
+        className={`inline-flex min-h-11 items-center gap-2 rounded-md border bg-card px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-10 ${p.fill ? "w-full justify-between border-input text-md" : "border-rule-soft text-body"}`}
       >
         {p.value ? (
           <PersonAvatar
@@ -84,7 +86,11 @@ export function PersonPick(p: Props) {
             interactive={false}
           />
         ) : null}
-        <span className={p.value ? "" : "text-dim"}>{p.value ? p.valueName : p.placeholder}</span>
+        <span
+          className={`${p.value ? "" : "text-dim"} ${p.fill ? "min-w-0 flex-1 truncate text-left" : ""}`}
+        >
+          {p.value ? p.valueName : p.placeholder}
+        </span>
         <span aria-hidden="true" className="text-dim text-xs">
           ▾
         </span>

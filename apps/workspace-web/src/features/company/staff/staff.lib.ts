@@ -139,3 +139,17 @@ export const movedParts = (moved: readonly { kind: OffboardItemKind; count: numb
     const n = moved.filter((m) => m.kind === k).reduce((s, m) => s + m.count, 0);
     return n > 0 ? [{ kind: k, count: n }] : [];
   });
+
+// ---- Hộp Cho nghỉ việc ----
+/** Có việc để chuyển ⇒ phải chọn người nhận. Không có ⇒ người thao tác đứng tên (server luôn ghi một người nhận); người Evolu/tự cho mình nghỉ vẫn phải chọn. */
+export function receiverRule(i: {
+  loaded: boolean;
+  movable: number;
+  selfId?: string | undefined;
+  leaverId?: string | undefined;
+  platform: boolean;
+}): { nothing: boolean; fallback: string; needPick: boolean } {
+  const nothing = i.loaded && i.movable === 0;
+  const fallback = i.selfId && i.selfId !== i.leaverId && !i.platform ? i.selfId : "";
+  return { nothing, fallback, needPick: !nothing || !fallback };
+}

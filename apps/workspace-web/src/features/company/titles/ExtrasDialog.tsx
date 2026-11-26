@@ -44,8 +44,12 @@ export function ExtrasDialog(p: {
         <DialogHeader>
           <DialogTitle>{t("company.staff.extras.title")}</DialogTitle>
           <DialogDescription>
-            {t("company.staff.extras.primary", { name: p.primary.name })}{" "}
-            {t("company.staff.extras.hint", { max: TITLES_EXTRAS_MAX })}
+            <span className="block">
+              {t("company.staff.extras.primary", { name: p.primary.name })}
+            </span>
+            <span className="block">
+              {t("company.staff.extras.hint", { max: TITLES_EXTRAS_MAX })}
+            </span>
           </DialogDescription>
         </DialogHeader>
         <DialogBody>

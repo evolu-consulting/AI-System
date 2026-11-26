@@ -165,6 +165,11 @@ export function StaffTab() {
         canPerm={lv.canPermAdmin}
         needReason={isPlatform}
         onDone={(r) => {
+          // Người mới ở «Chưa đăng nhập», không có trong «Đang làm» ⇒ chuyển chip để thấy ngay dòng vừa tạo.
+          setChip("locked");
+          setPage(1);
+          setQRaw("");
+          setQ("");
           setTemp({
             title: t("company.staff.create.doneTitle"),
             username: r.username,
@@ -176,6 +181,7 @@ export function StaffTab() {
       <OffboardDialog
         row={leaving}
         needReason={isPlatform}
+        selfId={selfId}
         onClose={() => setLeaving(null)}
         onChanged={reload}
       />

@@ -44,10 +44,11 @@ export function buildShellNav(
 export function buildAccountEntries(
   manifests: readonly ModuleManifest[],
   can: CanPack,
+  external = false,
 ): readonly AccountEntry[] {
   return [...manifests]
     .sort(byOrder)
-    .filter((m) => canSee(m, can, false))
+    .filter((m) => canSee(m, can, external))
     .flatMap((m) => m.accountMenu ?? []);
 }
 

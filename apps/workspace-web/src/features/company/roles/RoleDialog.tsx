@@ -90,6 +90,7 @@ export function RoleDialog(p: Props) {
     <Dialog open={p.open} onOpenChange={onOpenChange}>
       <DialogContent closeLabel={t("company.common.close")}>
         <form
+          className="flex min-h-0 flex-1 flex-col gap-4"
           onSubmit={(e) => {
             e.preventDefault();
             if (!locked) save.mutate();
@@ -97,11 +98,15 @@ export function RoleDialog(p: Props) {
         >
           <DialogHeader>
             <DialogTitle>
-              {t(editing ? "company.roles.form.editTitle" : "company.roles.form.createTitle")}
+              {locked && editing
+                ? t("company.roles.form.viewTitle", { name })
+                : t(editing ? "company.roles.form.editTitle" : "company.roles.form.createTitle")}
             </DialogTitle>
-            <DialogDescription>{t("company.roles.form.levels")}</DialogDescription>
+            <DialogDescription>
+              {t(locked ? "company.roles.viewOnly" : "company.roles.form.levels")}
+            </DialogDescription>
           </DialogHeader>
-          <DialogBody className="flex flex-col gap-4">
+          <DialogBody className="flex flex-col gap-4 pt-2 pb-4">
             <Field
               id="role-name"
               label={t("company.roles.form.name")}

@@ -151,7 +151,7 @@ export function AddStaffDialog(p: Props) {
           )}
         </DialogBody>
         <DialogFooter>
-          <Button variant="outline" onClick={() => p.onOpenChange(false)}>
+          <Button variant="quiet" onClick={() => p.onOpenChange(false)}>
             {t("company.common.cancel")}
           </Button>
           <Button busy={create.isPending} onClick={() => create.mutate()}>

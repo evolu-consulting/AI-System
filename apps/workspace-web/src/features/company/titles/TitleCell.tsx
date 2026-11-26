@@ -58,8 +58,11 @@ export function TitleCell(p: TitleCellProps) {
   return (
     <div className="flex flex-col gap-1">
       <Select value={p.primary?.id ?? ""} onValueChange={choose} disabled={set.isPending}>
-        <SelectTrigger aria-label={`${t("company.staff.col.title")} ${p.personName}`}>
-          <SelectValue placeholder={t("company.staff.titleEmpty")} />
+        <SelectTrigger
+          className="w-full min-w-40 whitespace-nowrap"
+          aria-label={`${t("company.staff.col.title")} ${p.personName}`}
+        >
+          <SelectValue placeholder={t("company.staff.titlePick")} />
         </SelectTrigger>
         <SelectContent>
           {p.titles.map((x) => (

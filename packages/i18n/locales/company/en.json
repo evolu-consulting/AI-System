@@ -106,6 +106,7 @@
       "empty": "No staff yet.",
       "emptyFiltered": "No staff match the filter.",
       "titleEmpty": "No job title",
+      "titlePick": "Choose a title",
       "extraPrefix": "Also {{names}}",
       "addExtra": "Additional titles",
       "addTitle": "Add new job title…",
@@ -163,6 +164,7 @@
         "moved": "{{name}} moved to {{department}}.",
         "titleChanged": "Job title of {{name}} changed.",
         "offboarded": "{{name}} has left. Handed over to {{receiver}}: {{moved}}.",
+        "offboardedNone": "{{name}} has left. Nothing needed to be moved.",
         "reopened": "Account {{name}} reopened.",
         "passwordReset": "Temporary password reissued for {{name}}."
       },
@@ -193,7 +195,7 @@
       "blockedTitle": "Cannot offboard yet",
       "blockedBody": "Some items cannot be moved to the receiver. Nothing was changed.",
       "receiverPlaceholder": "Choose a receiver",
-      "noReceiver": "Choose a receiver first.",
+      "noReceiver": "Choose a receiver to continue.",
       "toMove": "To be handed over",
       "count": "{{kind}}: {{count}}",
       "todoLabel": "What to do: {{todo}}",
@@ -250,7 +252,8 @@
         "actions": "Actions"
       },
       "usage": "{{count}} people",
-      "empty": "No job titles yet.",
+      "empty": "No job titles yet. Click «+ Add job title» to create one.",
+      "emptyView": "The company has not set any job titles yet.",
       "noSuggestion": "No suggestion",
       "form": {
         "addTitle": "Add job title",
@@ -290,6 +293,7 @@
       "form": {
         "createTitle": "Create permission group",
         "editTitle": "Edit permission group",
+        "viewTitle": "Permission group {{name}}",
         "name": "Group name",
         "nameLocked": "Default groups cannot be renamed.",
         "nameRequired": "Enter the group name.",

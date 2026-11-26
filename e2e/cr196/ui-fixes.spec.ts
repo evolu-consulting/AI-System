@@ -1,0 +1,32 @@
+// CR-196 đợt A · sửa lỗi soát UI (#1 lối vào CÔNG TY trên điện thoại, #5 nút «×» ≥ 44px, #2 chip sau khi tạo).
+// Người làm: quản trị `an` ở công ty `slice`; chỉ cần đăng nhập, không ghi dữ liệu.
+import { expect, test } from "@playwright/test";
+import { CO, goCompany, loginAs, newPage, WHO } from "./_cr196-kit";
+
+test("điện thoại: menu tài khoản có «Nhân viên & sơ đồ» và «Nhóm quyền», không còn «Thành viên & điểm đối tác» trùng nhãn", async ({
+  browser,
+}) => {
+  const page = await newPage(browser, 390);
+  await loginAs(page, CO.slice, WHO.an);
+  await goCompany(page, "/company/staff?tab=members");
+  await page.getByRole("button", { name: "Tài khoản" }).click();
+  await expect(page.getByRole("menuitem", { name: "Nhân viên & sơ đồ" })).toBeVisible();
+  await page.getByRole("menuitem", { name: "Nhóm quyền" }).click();
+  await expect(page).toHaveURL(/\/company\/roles/);
+  await page.context().close();
+});
+
+test("điện thoại: nút đóng hộp thoại cao và rộng ≥ 44px", async ({ browser }) => {
+  const page = await newPage(browser, 390);
+  await loginAs(page, CO.slice, WHO.an);
+  await goCompany(page, "/company/staff?tab=members");
+  await page.getByTestId("staff-add").click();
+  const box = await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Đóng" })
+    .first()
+    .boundingBox();
+  expect(box?.width ?? 0).toBeGreaterThanOrEqual(44);
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  await page.context().close();
+});

@@ -11,6 +11,7 @@ import {
   menuActions,
   movedParts,
   pickUsername,
+  receiverRule,
   STATUS_META,
   showEmailCol,
   staffErrorKey,
@@ -111,5 +112,18 @@ describe("staff.lib", () => {
     expect(pickUsername(false, "", "trang.pham")).toBe("trang.pham");
     expect(pickUsername(false, "", undefined)).toBe("");
     expect(pickUsername(true, "tp1", "trang.pham")).toBe("tp1");
+  });
+});
+
+describe("receiverRule (CR-196 #6)", () => {
+  const base = { loaded: true, movable: 0, selfId: "me", leaverId: "x", platform: false };
+  test("không có việc ⇒ không bắt chọn người nhận, người thao tác đứng tên", () => {
+    expect(receiverRule(base)).toEqual({ nothing: true, fallback: "me", needPick: false });
+  });
+  test("có việc, chưa tải xong, người Evolu hoặc tự cho mình nghỉ ⇒ phải chọn", () => {
+    expect(receiverRule({ ...base, movable: 2 }).needPick).toBe(true);
+    expect(receiverRule({ ...base, loaded: false }).needPick).toBe(true);
+    expect(receiverRule({ ...base, platform: true }).needPick).toBe(true);
+    expect(receiverRule({ ...base, leaverId: "me" }).needPick).toBe(true);
   });
 });

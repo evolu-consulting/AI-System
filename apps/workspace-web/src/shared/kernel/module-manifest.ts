@@ -42,6 +42,8 @@ export type AccountEntry = {
   labelKey: string;
   icon: NavIconType;
   testId?: string;
+  /** CR-196: chỉ hiện ở menu tài khoản trên điện thoại (desktop đã có ở thanh bên). */
+  mobileOnly?: true;
 };
 
 export type ModuleManifest<TNavItem extends NavEntry = NavEntry> = {

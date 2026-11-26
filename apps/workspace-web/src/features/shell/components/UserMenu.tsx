@@ -44,7 +44,7 @@ function MenuBody({ user, role, name, company, close, onLogout }: BodyProps) {
   const qc = useQueryClient();
   const packs = useShellPacks();
   // CR-120: mục tài khoản do module đóng góp (Community: Tường nhà · Cài đặt chung) + Cài đặt Sổ Hợp Tác chỉ khi có gói contracts.
-  const extra = buildAccountEntries(MODULES, (p) => packs[p] === true);
+  const extra = buildAccountEntries(MODULES, (p) => packs[p] === true, user.kind === "external");
   return (
     <>
       <div className="px-4 pt-3 pb-1.5">
@@ -64,7 +64,7 @@ function MenuBody({ user, role, name, company, close, onLogout }: BodyProps) {
           role="menuitem"
           data-testid={e.testId}
           onClick={close}
-          className="flex items-center gap-2.5 px-4 py-2.5 text-label hover:bg-sunk"
+          className={`flex items-center gap-2.5 px-4 py-2.5 text-label hover:bg-sunk ${e.mobileOnly ? "md:hidden" : ""}`}
         >
           <e.icon width={18} height={18} /> {t(e.labelKey)}
         </Link>

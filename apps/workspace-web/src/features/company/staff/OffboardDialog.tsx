@@ -22,11 +22,13 @@ import { fetchOrgPeoplePage } from "~/features/org/api";
 import { PersonPick } from "~/shared/ui/PersonPick";
 import { fetchOffboardPreview, offboardStaff } from "./api";
 import { OffboardBlocked } from "./OffboardBlocked";
-import { blockedDetails, kindKey, movedParts, staffErrorKey } from "./staff.lib";
+import { blockedDetails, kindKey, movedParts, receiverRule, staffErrorKey } from "./staff.lib";
 
 type Props = {
   row: StaffRow | null;
   needReason: boolean;
+  /** Người đang thao tác: người nhận dự phòng khi không có gì để chuyển (server luôn ghi một người nhận). */
+  selfId?: string;
   onClose: () => void;
   onChanged: () => void;
 };
@@ -60,21 +62,33 @@ export function OffboardDialog(p: Props) {
       );
   }, [def, row]);
 
+  const items = (preview.data?.items ?? []).filter((i) => i.count > 0);
+  // Không có việc để chuyển ⇒ không bắt chọn người nhận (người thao tác đứng tên khi không chọn).
+  const { nothing, fallback, needPick } = receiverRule({
+    loaded: preview.data !== undefined,
+    movable: items.length,
+    selfId: p.selfId,
+    leaverId: row?.user_id,
+    platform: p.needReason,
+  });
   const go = useMutation({
     mutationFn: () => {
-      if (!receiver.id) throw new Error("no_receiver");
-      return offboardStaff((row as StaffRow).user_id, { receiver_id: receiver.id }, reason);
+      const rid = receiver.id || (nothing ? fallback : "");
+      if (!rid) throw new Error("no_receiver");
+      return offboardStaff((row as StaffRow).user_id, { receiver_id: rid }, reason);
     },
     onSuccess: (r) => {
       const moved = movedParts(r.moved)
         .map((m) => t(`company.offboard.moved.${m.kind}`, { count: m.count }))
         .join(", ");
       toast.success(
-        t("company.staff.toast.offboarded", {
-          name: row?.display_name,
-          receiver: receiver.name || t("company.offboard.receiver"),
-          moved: moved || t("company.offboard.nothing"),
-        }),
+        moved
+          ? t("company.staff.toast.offboarded", {
+              name: row?.display_name,
+              receiver: receiver.name || t("company.offboard.receiver"),
+              moved,
+            })
+          : t("company.staff.toast.offboardedNone", { name: row?.display_name }),
       );
       p.onChanged();
       p.onClose();
@@ -92,7 +106,6 @@ export function OffboardDialog(p: Props) {
       );
     },
   });
-  const items = (preview.data?.items ?? []).filter((i) => i.count > 0);
   const pending = preview.isPending && row !== null;
 
   return (
@@ -134,24 +147,32 @@ export function OffboardDialog(p: Props) {
               )}
             </div>
           )}
-          <Field
-            id="ob-receiver"
-            label={t("company.offboard.receiver")}
-            description={t("company.offboard.receiverHint")}
-            error={err}
-            required
-          >
-            <PersonPick
-              source="company-offboard-receiver"
-              fetchPage={(q, off, s) => fetchOrgPeoplePage(q, off, s)}
-              value={receiver.id}
-              valueName={receiver.name}
-              onChange={(id, name) => setReceiver({ id, name })}
-              placeholder={t("company.offboard.receiverPlaceholder")}
-              excludeId={row?.user_id}
-              ariaLabel={t("company.offboard.receiver")}
-            />
-          </Field>
+          {needPick && (
+            <Field
+              id="ob-receiver"
+              label={t("company.offboard.receiver")}
+              description={t("company.offboard.receiverHint")}
+              error={err}
+              required
+            >
+              <PersonPick
+                source="company-offboard-receiver"
+                fetchPage={(q, off, s) => fetchOrgPeoplePage(q, off, s)}
+                value={receiver.id}
+                valueName={receiver.name}
+                onChange={(id, name) => setReceiver({ id, name })}
+                placeholder={t("company.offboard.receiverPlaceholder")}
+                excludeId={row?.user_id}
+                ariaLabel={t("company.offboard.receiver")}
+                fill
+              />
+            </Field>
+          )}
+          {err && !needPick && (
+            <p role="alert" className="m-0 text-danger">
+              {err}
+            </p>
+          )}
           {p.needReason && (
             <Field id="ob-reason" label={t("company.offboard.reason")} required>
               <Input value={reason} onChange={(e) => setReason(e.target.value)} />
@@ -160,7 +181,7 @@ export function OffboardDialog(p: Props) {
           {blocked && <OffboardBlocked blockers={blocked} />}
         </DialogBody>
         <DialogFooter>
-          <Button variant="outline" onClick={p.onClose}>
+          <Button variant="quiet" onClick={p.onClose}>
             {t("company.common.cancel")}
           </Button>
           <Button

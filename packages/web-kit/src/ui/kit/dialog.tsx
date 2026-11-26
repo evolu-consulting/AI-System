@@ -54,7 +54,7 @@ export function DialogContent({
         {showCloseButton && (
           <P.Close
             data-slot="dialog-close"
-            className="absolute top-5 right-4 flex size-6 items-center justify-center rounded-sm opacity-70 transition-opacity duration-[var(--duration-fast)] hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none [&_svg]:size-4"
+            className="absolute top-5 right-4 flex size-6 max-md:top-2.5 max-md:right-1.5 max-md:size-11 items-center justify-center rounded-sm opacity-70 transition-opacity duration-[var(--duration-fast)] hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none [&_svg]:size-4"
           >
             <XIcon />
             <span className="sr-only">{closeLabel}</span>

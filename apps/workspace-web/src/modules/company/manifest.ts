@@ -30,4 +30,21 @@ export const companyManifest: ModuleManifest = {
       bottom: false,
     },
   ],
+  // Điện thoại không có thanh bên: hai màn CÔNG TY vào qua menu tài khoản (nhãn trùng thanh bên).
+  accountMenu: [
+    {
+      to: `${B}/staff`,
+      labelKey: "company.nav.staff",
+      icon: Network,
+      testId: "acct-company-staff",
+      mobileOnly: true,
+    },
+    {
+      to: `${B}/roles`,
+      labelKey: "company.nav.roles",
+      icon: ShieldCheck,
+      testId: "acct-company-roles",
+      mobileOnly: true,
+    },
+  ],
 };

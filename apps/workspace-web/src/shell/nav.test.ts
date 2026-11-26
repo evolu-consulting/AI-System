@@ -63,10 +63,18 @@ describe("một khung: mọi mục của mọi module cùng dạng (CR-121 C-5)"
 
 describe("buildAccountEntries", () => {
   test("Community đóng góp Tường nhà chỉ khi gói community bật (Cài đặt là MỘT mục chung ở UserMenu)", () => {
-    expect(buildAccountEntries(MODULES, partner).map((e) => e.labelKey)).toEqual([
+    expect(buildAccountEntries(MODULES, partner, true).map((e) => e.labelKey)).toEqual([
       "contracts.shell.menuProfile",
     ]);
-    expect(buildAccountEntries(MODULES, contractsOnly)).toEqual([]);
+    expect(buildAccountEntries(MODULES, contractsOnly).filter((e) => !e.mobileOnly)).toEqual([]);
+  });
+  test("CR-196 · nhân viên nội bộ có hai lối CÔNG TY (chỉ điện thoại), nhãn trùng thanh bên; đối tác không có", () => {
+    const co = buildAccountEntries(MODULES, nobody).filter((e) => e.mobileOnly);
+    expect(co.map((e) => [e.to, e.labelKey])).toEqual([
+      ["/company/staff", "company.nav.staff"],
+      ["/company/roles", "company.nav.roles"],
+    ]);
+    expect(buildAccountEntries(MODULES, nobody, true)).toEqual([]);
   });
 });
 

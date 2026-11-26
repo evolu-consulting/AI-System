@@ -45,7 +45,7 @@ export function TitlesTab() {
         </div>
       ) : items.length === 0 ? (
         <p className="py-8 text-center text-sm text-muted-foreground">
-          {t("company.titles.empty")}
+          {t(canStaffAdmin ? "company.titles.empty" : "company.titles.emptyView")}
         </p>
       ) : (
         <TitleRows

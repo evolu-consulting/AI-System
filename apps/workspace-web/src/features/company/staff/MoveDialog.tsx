@@ -85,11 +85,12 @@ export function MoveDialog(p: {
               clearable
               excludeId={row?.user_id}
               ariaLabel={t("company.staff.move.manager")}
+              fill
             />
           </Field>
         </DialogBody>
         <DialogFooter>
-          <Button variant="outline" onClick={p.onClose}>
+          <Button variant="quiet" onClick={p.onClose}>
             {t("company.common.cancel")}
           </Button>
           <Button busy={save.isPending} onClick={() => save.mutate()}>

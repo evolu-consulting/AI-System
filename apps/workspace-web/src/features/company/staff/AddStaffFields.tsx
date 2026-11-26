@@ -105,6 +105,7 @@ export function AddStaffFields({ f, set, username, roleId, canPerm, mgr, setMgr,
           placeholder={t("company.staff.create.managerNone")}
           clearable
           ariaLabel={t("company.staff.create.manager")}
+          fill
         />
       </Field>
     </>

@@ -40,7 +40,12 @@ export function LevelPicker(p: {
                   disabled={off}
                   title={off ? t("company.roles.aboveCeiling") : undefined}
                   aria-label={t(levelLabelKey(area, lv))}
-                  className={cn("min-h-11 rounded-md border sm:min-h-9", off && "opacity-50")}
+                  className={cn(
+                    "min-h-11 rounded-md border sm:min-h-9",
+                    off && "opacity-50",
+                    // Chỉ xem: nút bị khoá nhưng vẫn đọc rõ (không mờ như nút hỏng).
+                    p.disabled && !off && "disabled:text-foreground disabled:opacity-100",
+                  )}
                 >
                   {t(levelLabelKey(area, lv))}
                 </ToggleGroupItem>

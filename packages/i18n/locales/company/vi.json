@@ -106,6 +106,7 @@
       "empty": "Chưa có nhân viên nào.",
       "emptyFiltered": "Không có nhân viên khớp bộ lọc.",
       "titleEmpty": "Chưa có chức danh",
+      "titlePick": "Chọn chức danh",
       "extraPrefix": "Kiêm {{names}}",
       "addExtra": "Kiêm nhiệm",
       "addTitle": "Thêm chức danh mới…",
@@ -163,6 +164,7 @@
         "moved": "Đã chuyển {{name}} sang {{department}}.",
         "titleChanged": "Đã đổi chức danh của {{name}}.",
         "offboarded": "{{name}} đã nghỉ việc. Đã chuyển cho {{receiver}}: {{moved}}.",
+        "offboardedNone": "{{name}} đã nghỉ việc. Không có việc nào cần chuyển.",
         "reopened": "Đã mở lại tài khoản {{name}}.",
         "passwordReset": "Đã cấp lại mật khẩu tạm cho {{name}}."
       },
@@ -193,7 +195,7 @@
       "blockedTitle": "Chưa cho nghỉ được",
       "blockedBody": "Có mục không chuyển được cho người nhận. Chưa có gì bị thay đổi.",
       "receiverPlaceholder": "Chọn người nhận",
-      "noReceiver": "Chọn người nhận trước khi cho nghỉ.",
+      "noReceiver": "Chọn người nhận để tiếp tục.",
       "toMove": "Việc sẽ chuyển",
       "count": "{{kind}}: {{count}}",
       "todoLabel": "Cách xử lý: {{todo}}",
@@ -250,7 +252,8 @@
         "actions": "Thao tác"
       },
       "usage": "{{count}} người",
-      "empty": "Chưa có chức danh nào.",
+      "empty": "Chưa có chức danh. Bấm «+ Thêm chức danh» để tạo.",
+      "emptyView": "Công ty chưa đặt chức danh.",
       "noSuggestion": "Không gợi ý",
       "form": {
         "addTitle": "Thêm chức danh",
@@ -290,6 +293,7 @@
       "form": {
         "createTitle": "Tạo nhóm quyền",
         "editTitle": "Sửa nhóm quyền",
+        "viewTitle": "Nhóm quyền {{name}}",
         "name": "Tên nhóm quyền",
         "nameLocked": "Nhóm mặc định không đổi tên.",
         "nameRequired": "Nhập tên nhóm quyền.",
