@@ -46,17 +46,26 @@ describe("CR-118 · password → change → TOTP → home theo vai", () => {
 
 describe("CR-118 · capsOf / homeFor (FeatureGate apps khi có, không thì theo me.kind)", () => {
   test("đối tác: không bao giờ có SHT, kể cả khi apps (lỗi) ghi contracts", () => {
-    expect(capsOf(partner, null)).toEqual({ contracts: false, community: true });
+    expect(capsOf(partner, null)).toEqual({ contracts: false, community: true, company: false });
     expect(capsOf(partner, ["contracts", "community"])).toEqual({
       contracts: false,
       community: true,
+      company: false,
     });
   });
   test("nội bộ: theo apps của /pack/me; chưa có ⇒ cả hai (server vẫn là nguồn thật)", () => {
-    expect(capsOf(member, null)).toEqual({ contracts: true, community: true });
-    expect(capsOf(legacy, null)).toEqual({ contracts: true, community: true });
-    expect(capsOf(member, ["community"])).toEqual({ contracts: false, community: true });
-    expect(capsOf(member, ["contracts"])).toEqual({ contracts: true, community: false });
+    expect(capsOf(member, null)).toEqual({ contracts: true, community: true, company: true });
+    expect(capsOf(legacy, null)).toEqual({ contracts: true, community: true, company: true });
+    expect(capsOf(member, ["community"])).toEqual({
+      contracts: false,
+      community: true,
+      company: true,
+    });
+    expect(capsOf(member, ["contracts"])).toEqual({
+      contracts: true,
+      community: false,
+      company: true,
+    });
   });
   test("home theo default_app của /pack/me: chỉ khi module đó mở được, không thì home cũ", () => {
     const both = capsOf(member, ["contracts", "community"], "community");
@@ -79,9 +88,9 @@ describe("CR-118 · capsOf / homeFor (FeatureGate apps khi có, không thì theo
     expect(landing(capsOf(member, ["community"], "community"), undefined)).toBe("/community");
   });
   test("home: có SHT ⇒ /contracts, chỉ community ⇒ /community", () => {
-    expect(homeFor({ contracts: true, community: true })).toBe("/contracts");
-    expect(homeFor({ contracts: false, community: true })).toBe("/community");
-    expect(homeFor({ contracts: true, community: false })).toBe("/contracts");
+    expect(homeFor({ contracts: true, community: true, company: true })).toBe("/contracts");
+    expect(homeFor({ contracts: false, community: true, company: true })).toBe("/community");
+    expect(homeFor({ contracts: true, community: false, company: true })).toBe("/contracts");
   });
 });
 
@@ -123,5 +132,18 @@ describe("CR-118 · bouncesToSso: /community* không dội sang AI System, SHT g
     expect(bouncesToSso("/community")).toBe(false);
     expect(bouncesToSso("/community/profile/o/s")).toBe(false);
     expect(bouncesToSso("/login")).toBe(false);
+  });
+});
+
+describe("CR-196 A13 · module company (CÔNG TY)", () => {
+  test("/company/* mở cho người nội bộ (không cần gói), chặn người ngoài; contracts/community giữ nguyên", () => {
+    expect(moduleOf("/company/staff?tab=members")).toBe("company");
+    expect(canOpen("/company/staff", capsOf(member, ["community"]))).toBe(true);
+    expect(canOpen("/company/staff", capsOf(member, null))).toBe(true);
+    expect(canOpen("/company/roles", capsOf(partner, null))).toBe(false);
+    expect(canOpen("/company/roles", capsOf(partner, ["company"]))).toBe(false);
+    expect(canOpen("/contracts", capsOf(member, ["community"]))).toBe(false);
+    expect(canOpen("/contracts", capsOf(member, ["contracts"]))).toBe(true);
+    expect(canOpen("/community", capsOf(partner, null))).toBe(true);
   });
 });

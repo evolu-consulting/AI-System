@@ -27,7 +27,13 @@ export function stepOf<U>(res: LoginReply<U>): LoginStep<U> {
 }
 
 /** `home` = khoá gói trang chủ server chọn (`/pack/me.home`: default_app user → công ty, chỉ gói user đọc được). */
-export type AccessCaps = { contracts: boolean; community: boolean; home?: string | null };
+export type AccessCaps = {
+  contracts: boolean;
+  community: boolean;
+  /** CR-196 · module lõi `company` (CÔNG TY): không cần gói, mở cho mọi người nội bộ; người ngoài bị chặn. */
+  company: boolean;
+  home?: string | null;
+};
 /** Khoá app (= `AppManifest.key` = khoá catalog) hoặc "public" (trang công khai / không thuộc app nào). */
 export type WebModule = string;
 
@@ -45,10 +51,11 @@ export function capsOf(
   home: string | null = null,
 ): AccessCaps {
   const external = user?.kind === "external";
-  if (!apps) return { contracts: !external, community: true };
+  if (!apps) return { contracts: !external, community: true, company: !external };
   return {
     contracts: !external && apps.includes("contracts"),
     community: apps.includes("community"),
+    company: !external,
     ...(home ? { home } : {}),
   };
 }
