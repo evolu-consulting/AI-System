@@ -4,7 +4,7 @@
 import { Button } from "@ai/web-kit/ui/kit/button";
 import { useTranslation } from "react-i18next";
 import { EmbeddedTab } from "../components/EmbeddedTab";
-import { MEMBER_VIEWS, type MemberView } from "../lib/workspace-tabs";
+import { type MemberView, memberViewsFor } from "../lib/workspace-tabs";
 
 export function MembersTab({
   view,
@@ -21,7 +21,7 @@ export function MembersTab({
         aria-label={t("tenants.members.sections")}
         className="flex flex-wrap items-center gap-1"
       >
-        {MEMBER_VIEWS.map((v) => (
+        {memberViewsFor(true).map((v) => (
           <Button
             key={v}
             size="sm"

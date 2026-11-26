@@ -7,11 +7,12 @@ import { companyError } from "./errors";
 
 export const X_SUPPORT_REASON_HEADER = "X-Support-Reason";
 
+/** `%` hỏng (decodeURIComponent ném) ⇒ coi như thiếu (null ⇒ 422), không lưu nguyên văn. */
 function decodeHeader(v: string | undefined): string | undefined {
   try {
     return v === undefined ? v : decodeURIComponent(v);
   } catch {
-    return v;
+    return undefined;
   }
 }
 

@@ -155,6 +155,15 @@ export function TenantDetailPage() {
             : undefined
         }
       />
+      {isPlatform ? null : (
+        <p
+          role="note"
+          data-testid="tenant-admin-moved-banner"
+          className="mb-3 rounded-md border border-border bg-muted px-3 py-2 text-body text-muted-foreground"
+        >
+          {t("tenants.movedBanner")}
+        </p>
+      )}
       <Tabs
         value={current}
         onValueChange={(v) => void navigate({ search: { tab: v as TenantTab }, replace: true })}

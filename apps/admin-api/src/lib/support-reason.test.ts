@@ -31,6 +31,10 @@ describe("CR-196 A11b · requireSupportReason", () => {
   it("lý do mã hoá URL (header ASCII) được giải mã", () => {
     expect(run(ctx("platform_admin", "platform", encodeURIComponent("cứu hộ")))).toBe("cứu hộ");
   });
+  it("CR-196 A12 · lý do có % hỏng (decode lỗi) ⇒ coi như thiếu ⇒ 422, không lưu nguyên văn", () => {
+    expect(run(ctx("platform_admin", "platform", "100%"))).toBe("422 REASON_REQUIRED");
+    expect(run(ctx("platform_admin", "platform", "%E0%A4%A"))).toBe("422 REASON_REQUIRED");
+  });
   it("người công ty ⇒ không cần lý do (undefined)", () => {
     expect(run(ctx("tenant_admin", "cty"))).toBeUndefined();
   });

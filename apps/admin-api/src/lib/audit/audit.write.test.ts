@@ -56,11 +56,17 @@ describe("ADM-BR-04 · allowlist không chứa khoá cấm", () => {
 describe("CR-196 A11b · quyết định nhãn hỗ trợ", () => {
   const evolu = { isPlatform: true, tenantId: "P" };
   it("isSupportWrite: người Evolu + tenant khác ⇒ true; tenant nền tảng, toàn hệ thống, người công ty ⇒ false", () => {
-    expect(isSupportWrite(evolu, "X")).toBe(true);
-    expect(isSupportWrite(evolu, "P")).toBe(false);
-    expect(isSupportWrite(evolu, null)).toBe(false);
-    expect(isSupportWrite({ isPlatform: false, tenantId: "X" }, "X")).toBe(false);
-    expect(isSupportWrite({ isPlatform: false, tenantId: "X" }, "Y")).toBe(false);
+    expect(isSupportWrite(evolu, "X", "user")).toBe(true);
+    expect(isSupportWrite(evolu, "P", "user")).toBe(false);
+    expect(isSupportWrite(evolu, null, "user")).toBe(false);
+    expect(isSupportWrite({ isPlatform: false, tenantId: "X" }, "X", "user")).toBe(false);
+    expect(isSupportWrite({ isPlatform: false, tenantId: "X" }, "Y", "user")).toBe(false);
+  });
+  it("CR-196 A12 · isSupportWrite: việc vận hành nền tảng (tenant, quota, entitlement, feature) ⇒ không nhãn; user/group/grant/config ⇒ nhãn", () => {
+    for (const e of ["tenant", "quota", "entitlement", "feature"])
+      expect(isSupportWrite(evolu, "X", e)).toBe(false);
+    for (const e of ["user", "group", "grant", "config"])
+      expect(isSupportWrite(evolu, "X", e)).toBe(true);
   });
   it("normalizeSupportReason: trim, rỗng/quá 500 ⇒ null", () => {
     expect(normalizeSupportReason(" a ")).toBe("a");

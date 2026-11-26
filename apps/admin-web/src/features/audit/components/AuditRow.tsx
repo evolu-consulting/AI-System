@@ -29,7 +29,22 @@ export const AuditRow = memo(function AuditRow({ item, search }: Props) {
       >
         {initial}
       </span>
-      <span className="min-w-0 flex-1 truncate text-body">{sentence}</span>
+      <span className="min-w-0 flex-1 truncate text-body">
+        {sentence}
+        {item.summary?.support_reason ? (
+          <span
+            className="ml-2 text-label text-muted-foreground"
+            data-testid="audit-support-reason"
+          >
+            {t("audit.supportReason", { reason: item.summary.support_reason })}
+          </span>
+        ) : null}
+      </span>
+      {item.summary?.support ? (
+        <span title={item.summary.support_reason}>
+          <StatusBadge tone="warn">{t("audit.supportBadge")}</StatusBadge>
+        </span>
+      ) : null}
       <StatusBadge tone="off">{t(`audit.entityLabel.${entityKey(item.entity)}`)}</StatusBadge>
       {item.entity_version !== null ? (
         <span className="shrink-0 rounded-sm bg-muted px-1.5 py-0.5 font-mono text-caption text-muted-foreground">

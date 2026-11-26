@@ -1006,6 +1006,7 @@
       "processRuns": "Concurrent process runs",
       "processRunsHint": "From 1 to 1000. Runs waiting for review still count."
     },
+    "movedBanner": "Staff, job titles and permission groups are now managed under COMPANY in the workspace",
     "tab": {
       "profile": "Profile",
       "apps": "Apps",
@@ -2627,7 +2628,7 @@
     "defaultRole": {
       "viewer": "View only",
       "editor": "Staff",
-      "owner": "Full access"
+      "owner": "Manager"
     },
     "pack": {
       "contracts": "Contracts",
@@ -2692,7 +2693,7 @@
     "callout": {
       "title": "App permissions have 3 tiers",
       "tier1": "Company: turn the app on and set the ceiling (Off/View/Edit/Admin) in the Apps & Packs tab.",
-      "tier2": "Role: each app has default roles (Full access/Staff/View only) and custom roles, each with one level.",
+      "tier2": "Role: each app has default roles (Manager/Staff/View only) and custom roles, each with one level.",
       "tier3": "User: assigned to roles. The effective level is the highest among their roles, never above the company ceiling.",
       "other": "Chat AI is only on/off per company; Studio and Admin follow system roles, so they have no roles here."
     },
@@ -2742,6 +2743,8 @@
     "emptyFiltered": "No changes match the filters.",
     "today": "Today",
     "yesterday": "Yesterday",
+    "supportBadge": "Evolu support action",
+    "supportReason": "Reason: {reason}",
     "viewChanges": "View changes",
     "loadMore": "Load more",
     "scope": {

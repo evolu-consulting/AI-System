@@ -28,12 +28,13 @@ function callOf(d: Deps, c: Context<AppVars>): svc.TitleCall {
   return { ctx: d, actor: c.get("actor"), scope: c.get("scope") };
 }
 /** Route ghi: người Evolu phải có lý do (header `X-Support-Reason`, 422 REASON_REQUIRED) trước khi đọc body. */
+const reasons = new WeakMap<Context<AppVars>, string | undefined>();
 const reasonGuard: MiddlewareHandler<AppVars> = async (c, next) => {
-  requireSupportReason(c);
+  reasons.set(c, requireSupportReason(c)); // CR-196 A12: kiểm tra đúng một lần; writeCall chỉ đọc lại
   await next();
 };
 function writeCall(d: Deps, c: Context<AppVars>): svc.TitleCall {
-  return { ...callOf(d, c), supportReason: requireSupportReason(c) };
+  return { ...callOf(d, c), supportReason: reasons.get(c) };
 }
 const tenantQ = (c: Context<AppVars>) => parseQuery(c, TenantQuery).tenant_id;
 

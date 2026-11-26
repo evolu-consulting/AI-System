@@ -1006,6 +1006,7 @@
       "processRuns": "Số lượt chạy quy trình cùng lúc",
       "processRunsHint": "Từ 1 đến 1000. Lượt đang chờ duyệt vẫn được tính."
     },
+    "movedBanner": "Nhân viên, chức danh, nhóm quyền giờ quản lý ở mục CÔNG TY trong trang làm việc",
     "tab": {
       "profile": "Hồ sơ",
       "apps": "Ứng dụng",
@@ -2627,7 +2628,7 @@
     "defaultRole": {
       "viewer": "Chỉ xem",
       "editor": "Nhân viên",
-      "owner": "Toàn quyền"
+      "owner": "Quản lý"
     },
     "pack": {
       "contracts": "Hợp đồng",
@@ -2692,7 +2693,7 @@
     "callout": {
       "title": "Quyền theo ứng dụng gồm 3 tầng",
       "tier1": "Công ty: bật ứng dụng và đặt mức trần (Tắt/Xem/Sửa/Quản trị) ở tab Ứng dụng & Gói.",
-      "tier2": "Vai: mỗi ứng dụng có vai mặc định (Toàn quyền/Nhân viên/Chỉ xem) và vai tuỳ biến, mỗi vai một mức.",
+      "tier2": "Vai: mỗi ứng dụng có vai mặc định (Quản lý/Nhân viên/Chỉ xem) và vai tuỳ biến, mỗi vai một mức.",
       "tier3": "Người dùng: gán vào vai. Quyền thực tế là mức cao nhất trong các vai, không vượt mức trần công ty.",
       "other": "Chat AI chỉ bật/tắt theo công ty; Studio và Admin phân theo vai hệ thống nên không có vai ở đây."
     },
@@ -2742,6 +2743,8 @@
     "emptyFiltered": "Không có thay đổi nào khớp bộ lọc.",
     "today": "Hôm nay",
     "yesterday": "Hôm qua",
+    "supportBadge": "Thao tác hỗ trợ của Evolu",
+    "supportReason": "Lý do: {reason}",
     "viewChanges": "Xem thay đổi",
     "loadMore": "Tải thêm",
     "scope": {

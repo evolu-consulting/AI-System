@@ -62,6 +62,7 @@ export async function insertAuditRows(
       v.action, v.entity, v.entity_id, v.entity_name, ${meta.v}::int, v.entity_version, v.before, v.after,
       v.summary || case
         when a.is_platform and v.tenant_id is not null and v.tenant_id <> a.tenant_id
+          and v.entity not in ('tenant', 'quota', 'entitlement', 'feature') -- CR-196 A12: việc vận hành nền tảng
           then jsonb_build_object('support', true)
             || case when ${meta.supportReason ?? null}::text is null then '{}'::jsonb
                     else jsonb_build_object('support_reason', ${meta.supportReason ?? null}::text) end

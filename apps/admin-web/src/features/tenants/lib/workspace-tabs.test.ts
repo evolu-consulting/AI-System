@@ -1,13 +1,20 @@
 // CR-121 c14 · ADM-FR-76/81 · trang công ty có đúng 5 tab cho cả hai vai; khóa cũ chuyển sang tab mới + mục con.
 import { describe, expect, it } from "bun:test";
-import { activeTab, legacyTab, TAB_LABEL, TENANT_TABS, visibleTabs } from "./workspace-tabs";
+import {
+  activeTab,
+  legacyTab,
+  memberViewsFor,
+  TAB_LABEL,
+  TENANT_TABS,
+  visibleTabs,
+} from "./workspace-tabs";
 
 describe("CR-121 c14 · workspace-tabs", () => {
-  it("platform_admin VÀ tenant_admin thấy đúng 5 tab theo thứ tự Hồ sơ · Ứng dụng · Quy trình · Thành viên · Cài đặt", () => {
+  it("platform_admin thấy đủ 5 tab Hồ sơ · Ứng dụng · Quy trình · Thành viên · Cài đặt; tenant_admin không thấy Thành viên", () => {
     const want = ["profile", "apps", "processes", "members", "settings"];
     expect([...TENANT_TABS]).toEqual(want);
     expect([...visibleTabs(true)]).toEqual(want);
-    expect([...visibleTabs(false)]).toEqual(want);
+    expect([...visibleTabs(false)]).toEqual(want.filter((t) => t !== "members"));
     expect(Object.keys(TAB_LABEL)).toEqual(want);
   });
 
@@ -15,7 +22,8 @@ describe("CR-121 c14 · workspace-tabs", () => {
     expect(activeTab(undefined, false)).toBe("profile");
     expect(activeTab("overview" as never, true)).toBe("profile");
     expect(activeTab("workflow-tools" as never, false)).toBe("profile");
-    expect(activeTab("members", false)).toBe("members");
+    expect(activeTab("members", true)).toBe("members");
+    expect(activeTab("members", false)).toBe("profile"); // URL cũ của tenant_admin ⇒ tab còn lại
     expect(activeTab("processes", false)).toBe("processes");
   });
 
@@ -29,5 +37,10 @@ describe("CR-121 c14 · workspace-tabs", () => {
     expect(legacyTab("quota")).toEqual({ tab: "settings", at: "quota" });
     expect(legacyTab("workflow-tools")).toBeUndefined();
     expect(legacyTab(undefined)).toBeUndefined();
+  });
+
+  it("CR-196 A12 · mục con Thành viên: platform_admin đủ 6, tenant_admin không có mục nào", () => {
+    expect(memberViewsFor(true)).toHaveLength(6);
+    expect(memberViewsFor(false)).toEqual([]);
   });
 });

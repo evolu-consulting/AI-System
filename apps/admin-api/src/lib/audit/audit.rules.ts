@@ -110,15 +110,30 @@ export function containsForbiddenKey(v: unknown): boolean {
 /** Số ký tự tối đa của lý do hỗ trợ. */
 export const SUPPORT_REASON_MAX = 500;
 
+/** CR-196 A12: entity là việc VẬN HÀNH của nền tảng (công ty, hạn mức, quyền dùng app, tính năng; tạo công ty/onboarding) — không gắn nhãn hỗ trợ. Khớp SQL ở `@ai/db` `insertAuditRows`. */
+export const PLATFORM_OPS_ENTITIES: readonly string[] = [
+  "tenant",
+  "quota",
+  "entitlement",
+  "feature",
+];
+
 /**
- * CR-196 A11b · BR-QT-3: ghi này là «Thao tác hỗ trợ của Evolu»? ⇔ actor là người Evolu (platform) và hàng thuộc
- * tenant KHÁC tenant của actor. `rowTenantId` null (toàn hệ thống) ⇒ không. Luật SQL tương ứng ở `@ai/db` `insertAuditRows`.
+ * CR-196 A11b/A12 · BR-QT-3: ghi này là «Thao tác hỗ trợ của Evolu»? ⇔ actor là người Evolu (platform), hàng thuộc
+ * tenant KHÁC tenant của actor, và entity KHÔNG phải việc vận hành nền tảng (chỉ sửa nội bộ công ty: user, group, grant,
+ * config, chức danh, nhóm quyền). `rowTenantId` null ⇒ không. Luật SQL tương ứng ở `@ai/db` `insertAuditRows`.
  */
 export function isSupportWrite(
   actor: { isPlatform: boolean; tenantId: string },
   rowTenantId: string | null,
+  entity: string,
 ): boolean {
-  return actor.isPlatform && rowTenantId !== null && rowTenantId !== actor.tenantId;
+  return (
+    actor.isPlatform &&
+    rowTenantId !== null &&
+    rowTenantId !== actor.tenantId &&
+    !PLATFORM_OPS_ENTITIES.includes(entity)
+  );
 }
 
 /** Chuẩn hoá lý do: trim; rỗng hoặc > 500 ký tự ⇒ null (không hợp lệ). */

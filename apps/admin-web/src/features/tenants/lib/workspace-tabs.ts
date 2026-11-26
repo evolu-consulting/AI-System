@@ -31,8 +31,16 @@ export const TAB_LABEL = {
   settings: "tenants.tab.settings",
 } as const satisfies Record<TenantTab, string>;
 
-/** Cả hai vai thấy đủ 5 tab (Q6); tham số giữ để chỗ gọi cũ không đổi. */
-export const visibleTabs = (_isPlatform: boolean): readonly TenantTab[] => TENANT_TABS;
+/**
+ * CR-196 A12 (BR-QT-1/7): platform_admin thấy đủ 5 tab; tenant_admin KHÔNG thấy «Thành viên»
+ * (nhân viên, chức danh, nhóm quyền quản lý ở mục CÔNG TY trong workspace-web).
+ */
+export const visibleTabs = (isPlatform: boolean): readonly TenantTab[] =>
+  isPlatform ? TENANT_TABS : TENANT_TABS.filter((t) => t !== "members");
+
+/** Mục con Thành viên theo vai: tenant_admin không có mục nào (tab ẩn). */
+export const memberViewsFor = (isPlatform: boolean): readonly MemberView[] =>
+  isPlatform ? MEMBER_VIEWS : [];
 
 export type LegacyTabTarget = { tab: TenantTab; view?: MemberView; at?: "quota" };
 
@@ -64,7 +72,7 @@ export function legacyTab(old: unknown): LegacyTabTarget | undefined {
   }
 }
 
-/** Tab trên URL không hợp lệ (vd `overview`) ⇒ "profile". */
-export function activeTab(tab: TenantTab | undefined, _isPlatform: boolean): TenantTab {
-  return tab && TENANT_TABS.includes(tab) ? tab : "profile";
+/** Tab trên URL không hợp lệ hoặc không thuộc vai (vd `overview`, `members` của tenant_admin) ⇒ "profile". */
+export function activeTab(tab: TenantTab | undefined, isPlatform: boolean): TenantTab {
+  return tab && visibleTabs(isPlatform).includes(tab) ? tab : "profile";
 }

@@ -329,6 +329,7 @@ describe("CR-196 A11b · nhãn «Thao tác hỗ trợ của Evolu» trong audit"
     who: { userId: string },
     scope: Parameters<typeof configWrite>[0]["scope"],
     supportReason?: string,
+    entity: "group" | "quota" | "tenant" = "group",
   ) =>
     configWrite(
       { ctx: { db }, scope, actor: who, supportReason },
@@ -336,7 +337,7 @@ describe("CR-196 A11b · nhãn «Thao tác hỗ trợ của Evolu» trong audit"
       async (_tx, ch) => {
         ch.changed({ entity: "group", tenantId });
         ch.audit(
-          auditOf("update", "group", {
+          auditOf("update", entity, {
             entityId: null,
             entityName: "G",
             tenantId,
@@ -374,6 +375,18 @@ describe("CR-196 A11b · nhãn «Thao tác hỗ trợ của Evolu» trong audit"
     const [p] = await owner<{ id: string }[]>`select id from admin.tenants where key = 'platform'`;
     await write(p?.id ?? "", { userId: ROOT }, { kind: "platform" }, "x");
     expect(await summariesOf(from)).toEqual([{ note: "x" }]);
+  });
+
+  test("CR-196 A12 · việc vận hành nền tảng (quota, tạo/onboard công ty = entity tenant) ⇒ không nhãn; sửa user ⇒ có nhãn", async () => {
+    const from = await lastSeq();
+    await write(TX, { userId: ROOT }, { kind: "platform" }, "x", "quota");
+    await write(TX, { userId: ROOT }, { kind: "platform" }, "x", "tenant");
+    expect(await summariesOf(from)).toEqual([{ note: "x" }, { note: "x" }]);
+    const from2 = await lastSeq();
+    await write(TX, { userId: ROOT }, { kind: "platform" }, "Cứu hộ");
+    expect(await summariesOf(from2)).toEqual([
+      { note: "x", support: true, support_reason: "Cứu hộ" },
+    ]);
   });
 
   test("recordAudit (không bump) của người Evolu trên công ty khác ⇒ support=true", async () => {

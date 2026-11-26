@@ -11,6 +11,7 @@ import { LoadingState } from "@/components/shared/states/LoadingState";
 import { NotFoundState } from "@/components/shared/states/NotFoundState";
 import { UnsavedGuard } from "@/components/shared/UnsavedGuard";
 import { ApiError } from "@/lib/api-error";
+import { useSession } from "@/lib/auth/use-session";
 import { useRolesDraft } from "../hooks/use-roles-draft";
 import { sortPacks } from "../lib/levels";
 import { CheckPermissionDialog } from "./CheckPermissionDialog";
@@ -64,6 +65,7 @@ function SaveBar({
 export function RolesPanel({ tenantId, onDirtyChange }: Props) {
   const { t } = useTranslation();
   const draft = useRolesDraft(tenantId);
+  const isPlatform = useSession((s) => s.me?.role) === "platform_admin";
   const [checking, setChecking] = useState<User | null>(null);
   const dirty = draft.pending > 0;
   useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
@@ -82,7 +84,10 @@ export function RolesPanel({ tenantId, onDirtyChange }: Props) {
       />
     );
   }
-  const packs = sortPacks([...new Set(draft.views.map((v) => v.pack))]);
+  // CR-196 A12: tenant_admin không thấy vai của gói Hợp đồng (quản lý trong workspace-web); knowledge giữ.
+  const packs = sortPacks([...new Set(draft.views.map((v) => v.pack))]).filter(
+    (p) => isPlatform || p !== "contracts",
+  );
   return (
     <div className="space-y-6">
       <Callout />
