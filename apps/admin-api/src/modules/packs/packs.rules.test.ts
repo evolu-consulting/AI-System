@@ -20,14 +20,14 @@ describe("packs.rules", () => {
     expect(packFeatureKeys("my_pk")).toEqual(["my-pk-read", "my-pk-write", "my-pk-admin"]);
     expect(packGroupKeys("my_pk")).toEqual(["my-pk-owner", "my-pk-editor", "my-pk-viewer"]);
     expect(roleGroupRows("pk").map((r) => r.name.vi)).toEqual([
-      "pk – Toàn quyền",
+      "pk – Quản lý",
       "pk – Nhân viên",
       "pk – Chỉ xem",
     ]);
   });
   test("friendly-groups · tên thân thiện cho contracts/knowledge, có en + mô tả", () => {
     expect(roleGroupRows("contracts").map((r) => r.name.vi)).toEqual([
-      "Sổ Hợp Tác – Toàn quyền",
+      "Sổ Hợp Tác – Quản lý",
       "Sổ Hợp Tác – Nhân viên",
       "Sổ Hợp Tác – Chỉ xem",
     ]);

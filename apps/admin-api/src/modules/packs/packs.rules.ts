@@ -19,8 +19,8 @@ const PACK_LABEL: Record<string, { vi: string; en: string }> = {
 
 const ROLE_LABEL: Record<PackRole, { vi: string; en: string; descVi: string }> = {
   owner: {
-    vi: "Toàn quyền",
-    en: "Full access",
+    vi: "Quản lý",
+    en: "Manager",
     descVi: "Xem, sửa và quản trị mọi thứ trong",
   },
   editor: {
