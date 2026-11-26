@@ -85,7 +85,7 @@ export function StaffTab() {
     <section className="flex flex-col gap-4" data-testid="company-staff-tab">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="m-0 text-sm text-dim">
-          {lv.canStaffAdmin ? "" : t("company.common.viewOnly")}
+          {lv.canStaffAdmin || lv.loading ? "" : t("company.common.viewOnly")}
         </p>
         {lv.canStaffAdmin && (
           <Button data-testid="staff-add" onClick={() => setAdding(true)}>
