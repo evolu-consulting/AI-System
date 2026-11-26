@@ -7,4 +7,5 @@ export const COMPANY_I18N_PENDING = [
   "company.roles.",
   "company.titles.",
   "company.levels.",
+  "company.errors.",
 ] as const;
