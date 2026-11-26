@@ -17,13 +17,15 @@ describe("start-when · chữ nghiệp vụ", () => {
         { fact: "creator_department", op: "in", value: ["mua-hang"] },
       ],
     } as const;
-    expect(whenText(w, { "mua-hang": "Mua hàng" }, t)).toBe("value(≥|500)anddept(Mua hàng)");
+    expect(whenText(w as never, { "mua-hang": "Mua hàng" }, t)).toBe(
+      "value(≥|500)anddept(Mua hàng)",
+    );
   });
   test("mã phòng không có tên ⇒ giữ mã (không rỗng)", () => {
     const w = {
       op: "or",
       conds: [{ fact: "submitter_group_ids", op: "in", value: ["x"] }],
     } as const;
-    expect(whenText(w, {}, t)).toBe("dept(x)");
+    expect(whenText(w as never, {}, t)).toBe("dept(x)");
   });
 });

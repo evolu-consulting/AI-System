@@ -51,7 +51,7 @@ describe("body POST ký", () => {
         { ...mark({ id: "e" }), kind: "field", status: "mine" },
       ],
       "internal",
-      "Hùng",
+      true,
     );
     expect(body.marks.map((m) => m.placement)).toEqual(["field", "free", "seam", "initials"]);
     expect(body.marks[0]?.field_id).toBe("f1");

@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import {
   betaId,
   ID3,
+  loginAdmin,
   loginAs,
   loginUI,
   PW,
@@ -21,8 +22,8 @@ const KT = ID3.group.acmeKeToan;
 test("ADM-FR-62 · M3-R01 · '+ Tạo group': key 'Ke Toan 2' → chuẩn hoá 'ke-toan-2'; điền Tên, Mô tả → 'Tạo group' → /groups/<uuid> + toast 'Đã tạo Kế toán 2'", async ({
   page,
 }) => {
-  await loginAs(page, "acme", "binh");
-  await page.goto("/groups");
+  await loginAdmin(page);
+  await page.goto("/groups?tenant=acme");
   await page.getByRole("link", { name: "+ Tạo group" }).click();
   await expect(page).toHaveURL(/\/groups\/new/);
   await expect(page.getByRole("heading", { level: 1, name: "Group mới" })).toBeVisible();

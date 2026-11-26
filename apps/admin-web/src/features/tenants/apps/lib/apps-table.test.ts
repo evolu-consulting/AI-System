@@ -13,6 +13,8 @@ const job = (slot: string, status: "on" | "off"): FlowJob => ({
   reason: status === "off" ? "noProcess" : null,
   rules: 0,
   routingLoaded: true,
+  source: status === "on" ? "company" : "none",
+  appOff: false,
 });
 const groups: FlowGroup[] = [
   { app: "contracts", jobs: [job("contracts.approval", "on"), job("contracts.intake", "on")] },

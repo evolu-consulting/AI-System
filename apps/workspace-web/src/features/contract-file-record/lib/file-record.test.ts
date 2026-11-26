@@ -4,20 +4,21 @@ import type { ESignStateOut } from "@ai/contracts/pack-contracts";
 import type { RecordLine } from "~/features/contract-approval/lib/record-view";
 import { evidenceStepsOf, mimeKind, nameOf, signBlock } from "./file-record";
 
-const line = (stage: string, fileIds: string[], signatureId: string | null = null): RecordLine => ({
-  key: stage + fileIds.join(),
-  stage,
-  action: "approve",
-  who: "A",
-  onBehalf: null,
-  at: "2026-11-12T00:00:00Z",
-  note: null,
-  hasEvidence: true,
-  readable: true,
-  signatureId,
-  fileIds,
-  evidenceId: "e",
-});
+const line = (stage: string, fileIds: string[], signatureId: string | null = null): RecordLine =>
+  ({
+    key: stage + fileIds.join(),
+    stage,
+    action: "approve",
+    who: "A",
+    onBehalf: null,
+    at: "2026-11-12T00:00:00Z",
+    note: null,
+    hasEvidence: true,
+    readable: true,
+    signatureId,
+    fileIds,
+    evidenceId: "e",
+  }) as unknown as RecordLine;
 const base = {
   configured: true,
   enabled: true,

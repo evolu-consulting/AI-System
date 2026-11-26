@@ -29,7 +29,7 @@ describe("LoginForm", () => {
     const out = form({});
     expect(out).toContain("Mã công ty");
     expect(out).toContain('name="tenant_key"');
-    expect(out).toContain("Email");
+    expect(out).toContain("Tên đăng nhập hoặc email");
     expect(out).toContain('type="password"');
     expect(out).toContain('aria-label="Hiện mật khẩu"');
     expect(out).toContain(">Đăng nhập</button>");

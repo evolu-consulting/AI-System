@@ -81,9 +81,9 @@ describe("quote form logic", () => {
       best: null,
       reputation: null,
       inStock: true,
-    } as never;
-    expect(hintLines(h, "buy").lead).toBe("Khớp hàng đang có:");
-    expect(hintLines(h, "sell").lead).toBe("Băng keo:");
+    };
+    expect(hintLines(h as never, "buy").lead).toBe("Khớp hàng đang có:");
+    expect(hintLines(h as never, "sell").lead).toBe("Băng keo:");
     const h2 = { ...h, onHand: "1250.5000" } as never;
     expect(hintLines(h2, "buy").text).toContain(
       `đang có ${(1250.5).toLocaleString(numLocale())} cuộn`,

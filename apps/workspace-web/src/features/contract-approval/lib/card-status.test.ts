@@ -8,22 +8,23 @@ import type { TimelineRow } from "./engine-card";
 
 const NOW = Date.parse("2026-11-08T09:00:00Z");
 const fmt = (iso: string) => `@${iso.slice(0, 10)}`;
-const row = (o: Partial<TimelineRow>): TimelineRow => ({
-  idx: 1,
-  name: "Duyệt kế toán",
-  group: "Kế toán",
-  headOnly: false,
-  status: "open",
-  due: null,
-  escalatedTo: null,
-  decidedBy: null,
-  decidedAt: null,
-  feedback: null,
-  skipWhen: null,
-  ownerOverride: false,
-  overdue: false,
-  ...o,
-});
+const row = (o: Partial<TimelineRow>): TimelineRow =>
+  ({
+    idx: 1,
+    name: "Duyệt kế toán",
+    group: "Kế toán",
+    headOnly: false,
+    status: "open",
+    due: null,
+    escalatedTo: null,
+    decidedBy: null,
+    decidedAt: null,
+    feedback: null,
+    skipWhen: null,
+    ownerOverride: false,
+    overdue: false,
+    ...o,
+  }) as TimelineRow;
 const me = { canAct: true, now: NOW, fmt };
 const other = { ...me, canAct: false };
 const keys = (l: ReturnType<typeof rowStatusLines>) => [l.state.key, l.reason.key, l.next.key];

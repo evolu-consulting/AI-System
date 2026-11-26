@@ -27,9 +27,9 @@ describe("bố cục xoè quạt", () => {
     const p1 = pages[1];
     expect(p1?.visible).toEqual({
       l: (p1?.left ?? 0) + (p1?.width ?? 0) - FAN_PX,
-      t: p1?.top,
+      t: p1?.top ?? 0,
       w: FAN_PX,
-      h: p1?.height,
+      h: p1?.height ?? 0,
     });
     // dải trang i nằm sát nhau, không chồng lên trang đầu
     const p0 = pages[0];
@@ -39,9 +39,9 @@ describe("bố cục xoè quạt", () => {
     const { pages } = layoutFan(sizes(3), W, "bottom", 0);
     const p1 = pages[1];
     expect(p1?.visible).toEqual({
-      l: p1?.left,
+      l: p1?.left ?? 0,
       t: (p1?.top ?? 0) + (p1?.height ?? 0) - FAN_PX,
-      w: p1?.width,
+      w: p1?.width ?? 0,
       h: FAN_PX,
     });
     expect(pages[0]?.top).toBeLessThan(p1?.top ?? 0);

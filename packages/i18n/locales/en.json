@@ -886,7 +886,7 @@
           "READINESS_TOOL_MISSING": "Step \"{stage}\" uses a function the company does not have.",
           "READINESS_STEP_ORDER": "Step \"{stage}\" must come right after an approval step.",
           "READINESS_STEP_LOCKED": "Step \"{stage}\" is fixed by the platform — it cannot be edited on a copy.",
-          "READINESS_ASSIGNEE_MISSING": "Step \"{stage}\": choose the responsible group."
+          "READINESS_ASSIGNEE_MISSING": "Step \"{stage}\": choose {key}."
         }
       }
     },
@@ -1064,7 +1064,8 @@
       "title": "Company directory",
       "verified": "Verified",
       "verifiedWhy": "Turn on after checking the tax code with the tax authority.",
-      "verifiedBy": "Verified on {date} by {name}."
+      "verifiedBy": "Verified on {date} by {name}.",
+      "needProfile": "To turn on the directory, first enter the legal name and tax code in the company profile."
     },
     "company": {
       "card": {

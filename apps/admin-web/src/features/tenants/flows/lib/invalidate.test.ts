@@ -6,7 +6,10 @@ describe("CR-121 f8 · invalidateCompanyFlows", () => {
   it("gọi invalidate đúng các khoá của công ty (năng lực + luật + thư viện + lượt chạy + vai)", async () => {
     const calls: unknown[] = [];
     await invalidateCompanyFlows(
-      { invalidateQueries: async (f) => void calls.push(f?.queryKey) } as never,
+      {
+        invalidateQueries: async (f: { queryKey?: unknown } | undefined) =>
+          void calls.push(f?.queryKey),
+      } as never,
       "T1",
     );
     expect(calls).toEqual([

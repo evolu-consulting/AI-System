@@ -38,7 +38,7 @@ async function seedContracts(): Promise<void> {
     const groups: [string, string, string][] = [
       [G.viewer, "contracts-viewer", "Chỉ xem"],
       [G.editor, "contracts-editor", "Nhân viên"],
-      [G.owner, "contracts-owner", "Toàn quyền"],
+      [G.owner, "contracts-owner", "Quản lý"],
       [G.custom, "contracts-quan-ly", "Quản lý HĐ"],
       [G.dept, "pb-ke-toan", "Kế toán PB"],
     ];
@@ -49,7 +49,7 @@ async function seedContracts(): Promise<void> {
     const roles: [string, string, string, string, string, boolean][] = [
       [R.viewer, "viewer", "Chỉ xem", "read", G.viewer, true],
       [R.editor, "editor", "Nhân viên", "write", G.editor, true],
-      [R.owner, "owner", "Toàn quyền", "admin", G.owner, true],
+      [R.owner, "owner", "Quản lý", "admin", G.owner, true],
       [R.custom, "quan-ly", "Quản lý HĐ", "write", G.custom, false],
     ];
     for (const [id, key, vi, level, group, def] of roles) {
@@ -89,7 +89,9 @@ test.beforeEach(async () => {
 
 const block = (page: Page) => page.getByRole("region", { name: "Ứng dụng Hợp đồng" });
 const rolesTable = (page: Page) => block(page).getByRole("table", { name: "Vai của Hợp đồng" });
-const roleRow = (page: Page, name: string) =>
+// CR-196 D5: «Toàn quyền» đổi thành «Quản lý» (không khớp «Quản lý HĐ»).
+const QL = /^\s*Quản lý(?! HĐ)/;
+const roleRow = (page: Page, name: string | RegExp) =>
   rolesTable(page).getByRole("row").filter({ hasText: name });
 const userRow = (page: Page, username: string) =>
   page
@@ -119,12 +121,12 @@ test("ADM-FR-80 · ADM-FR-82 · platform_admin: 3 vai mặc định không sửa
   await page.goto("/access?tenant=acme");
   await expect(page.getByRole("heading", { level: 2, name: "Phân quyền" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Vai theo ứng dụng", selected: true })).toBeVisible();
-  for (const n of ["Toàn quyền", "Nhân viên", "Chỉ xem", "Quản lý HĐ"]) {
+  for (const n of [QL, "Nhân viên", "Chỉ xem", "Quản lý HĐ"]) {
     await expect(roleRow(page, n)).toBeVisible();
   }
   await expect(page.getByText("Mức cao nhất công ty cho phép: Quản trị")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Sửa vai Toàn quyền" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Xoá vai Toàn quyền" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Sửa vai Quản lý", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Xoá vai Quản lý", exact: true })).toHaveCount(0);
   await expect(status(page, "Không có thay đổi")).toBeVisible();
 
   await block(page).getByRole("button", { name: "Tạo vai" }).click();
@@ -210,7 +212,7 @@ test("ADM-FR-82 AC5 · Kiểm tra quyền của lan: Xem 'qua nhóm Kế toán P
   await expect(anSec.getByText("quyền ngoài vai")).toHaveCount(0);
 });
 
-test("ADM-BR-12 · công ty chỉ có entitlement tới Sửa ⇒ vai Toàn quyền (Quản trị) 'không hiệu lực'; an (Chỉ xem + Nhân viên) vẫn Sửa", async ({
+test("ADM-BR-12 · công ty chỉ có entitlement tới Sửa ⇒ vai Quản lý (Quản trị) 'không hiệu lực'; an (Chỉ xem + Nhân viên) vẫn Sửa", async ({
   page,
 }) => {
   await withOwner(
@@ -220,7 +222,7 @@ test("ADM-BR-12 · công ty chỉ có entitlement tới Sửa ⇒ vai Toàn quy�
   await loginAdmin(page);
   await page.goto("/access?tenant=acme");
   await expect(page.getByText("Mức cao nhất công ty cho phép: Sửa")).toBeVisible();
-  await expect(roleRow(page, "Toàn quyền")).toContainText("không hiệu lực");
+  await expect(roleRow(page, QL)).toContainText("không hiệu lực");
   await expect(roleRow(page, "Nhân viên")).not.toContainText("không hiệu lực");
   await expect(userRow(page, "an")).toContainText("Hợp đồng: Sửa");
 });

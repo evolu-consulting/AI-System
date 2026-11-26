@@ -111,7 +111,14 @@ export async function goCompany(page: Page, url: string): Promise<void> {
     await nav.getByRole("link", { name: "Nhóm quyền", exact: true }).click();
     return;
   }
-  await nav.getByRole("link", { name: "Nhân viên & sơ đồ", exact: true }).click();
+  const phone = (page.viewportSize()?.width ?? 1440) < 768;
+  if (phone) {
+    // Điện thoại: thanh bên ẩn, lối vào CÔNG TY nằm trong menu «Tài khoản».
+    await page.getByRole("button", { name: "Tài khoản" }).click();
+    await page.getByRole("menuitem", { name: "Nhân viên & sơ đồ" }).click();
+  } else {
+    await nav.getByRole("link", { name: "Nhân viên & sơ đồ", exact: true }).click();
+  }
   const tab = u.searchParams.get("tab");
   if (tab) await page.getByTestId(`company-tab-${tab}`).click();
 }

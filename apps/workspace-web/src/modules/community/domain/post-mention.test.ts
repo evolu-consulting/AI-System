@@ -37,7 +37,7 @@ describe("mentionIds / mentionScope", () => {
       mentionScope({
         type: "note",
         cats: ["a"],
-        audience: { mode: "suppliers", cats: [], companies: [] },
+        audience: { mode: "suppliers", cats: [], companies: [], tenants: [] },
       }),
     ).toEqual({
       type: "note",

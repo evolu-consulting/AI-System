@@ -8,25 +8,26 @@ import { expiryNote, factRows, initials, timeAgo } from "./format";
 import { applyMask, detectHits } from "./mask";
 import { canViewPost, defaultAudience } from "./visibility";
 
-const post = (o: Partial<PostView>): PostView => ({
-  id: "x",
-  type: "sell",
-  authorOrgId: "host",
-  authorOrgName: "H",
-  authorName: "n",
-  authorSide: "host",
-  createdAt: new Date().toISOString(),
-  edited: false,
-  status: "active",
-  title: "T",
-  body: "B",
-  fields: {},
-  cats: [],
-  media: [],
-  commentCount: 0,
-  actions: [],
-  ...o,
-});
+const post = (o: Partial<PostView>): PostView =>
+  ({
+    id: "x",
+    type: "sell",
+    authorOrgId: "host",
+    authorOrgName: "H",
+    authorName: "n",
+    authorSide: "host",
+    createdAt: new Date().toISOString(),
+    edited: false,
+    status: "active",
+    title: "T",
+    body: "B",
+    fields: {},
+    cats: [],
+    media: [],
+    commentCount: 0,
+    actions: [],
+    ...o,
+  }) as PostView;
 
 describe("filters", () => {
   const all = [
@@ -82,16 +83,27 @@ describe("audience", () => {
     c: string[],
   ) => previewRecipients(a, t, c, partners).map((p) => p.id);
   test("preview theo chế độ (HT-04..HT-11)", () => {
-    expect(ids({ mode: "all", cats: [], companies: [] }, "sell", [])).toEqual([
+    expect(ids({ mode: "all", cats: [], companies: [], tenants: [] }, "sell", [])).toEqual([
       "s1",
       "b1",
       "b2",
       "x",
     ]);
-    expect(ids({ mode: "suppliers", cats: [], companies: [] }, "note", [])).toEqual(["s1", "x"]);
-    expect(ids({ mode: "buyers", cats: [], companies: [] }, "note", [])).toEqual(["b1", "b2", "x"]);
-    expect(ids({ mode: "cats", cats: ["Đóng gói"], companies: [] }, "sell", [])).toEqual(["b1"]);
-    expect(ids({ mode: "companies", cats: [], companies: ["x"] }, "sell", [])).toEqual(["x"]);
+    expect(ids({ mode: "suppliers", cats: [], companies: [], tenants: [] }, "note", [])).toEqual([
+      "s1",
+      "x",
+    ]);
+    expect(ids({ mode: "buyers", cats: [], companies: [], tenants: [] }, "note", [])).toEqual([
+      "b1",
+      "b2",
+      "x",
+    ]);
+    expect(
+      ids({ mode: "cats", cats: ["Đóng gói"], companies: [], tenants: [] }, "sell", []),
+    ).toEqual(["b1"]);
+    expect(ids({ mode: "companies", cats: [], companies: ["x"], tenants: [] }, "sell", [])).toEqual(
+      ["x"],
+    );
   });
   test("mặc định theo loại (D2) dùng nhóm hàng của bài", () => {
     expect(defaultAudience("sell").mode).toBe("cats");
@@ -100,13 +112,15 @@ describe("audience", () => {
     expect(ids(undefined, "buy", ["Đóng gói"])).toEqual(["s1"]); // Cần mua ⇒ NCC nhóm hàng
   });
   test("văn bản + lỗi", () => {
-    expect(audienceError({ mode: "companies", cats: [], companies: [] })).not.toBeNull();
-    expect(audienceError({ mode: "cats", cats: [], companies: [] })).toBeNull();
+    expect(
+      audienceError({ mode: "companies", cats: [], companies: [], tenants: [] }),
+    ).not.toBeNull();
+    expect(audienceError({ mode: "cats", cats: [], companies: [], tenants: [] })).toBeNull();
     expect(previewText([])).toContain("Chưa có");
     expect(previewText(partners.slice(0, 4))).toContain("và 1 công ty khác");
-    expect(audienceSummary({ mode: "suppliers", cats: [], companies: [] }, "note")).toBe(
-      "Chỉ nhà cung cấp",
-    );
+    expect(
+      audienceSummary({ mode: "suppliers", cats: [], companies: [], tenants: [] }, "note"),
+    ).toBe("Chỉ nhà cung cấp");
   });
 });
 
@@ -139,7 +153,10 @@ describe("visibility (hien-thi.md)", () => {
     expect(canViewPost({ ...base, status: "archived" }, s1)).toBe(false); // HT-15
     expect(canViewPost({ ...base, hidden: true }, s1)).toBe(false); // HT-16
     expect(
-      canViewPost({ ...base, audience: { mode: "buyers", cats: [], companies: [] } }, s1),
+      canViewPost(
+        { ...base, audience: { mode: "buyers", cats: [], companies: [], tenants: [] } },
+        s1,
+      ),
     ).toBe(false); // HT-04
   });
   test("bài đối tác: chỉ chủ quản và chính họ (HT-20..23, HT-30)", () => {

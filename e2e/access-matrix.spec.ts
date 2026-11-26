@@ -6,7 +6,6 @@ import {
   apiAsAdmin,
   ID,
   loginAdmin,
-  loginAs,
   resetFixture,
   seedPhapChe,
   TENANT_ID,
@@ -26,9 +25,10 @@ const cell = (page: Page, feature: string, group: string) =>
 const dirty = (page: Page, n: number) =>
   page.getByRole("status").filter({ hasText: `${n} thay đổi chưa lưu` });
 const openMatrix = async (page: Page, tenant = "acme", user = "binh") => {
-  await loginAs(page, tenant, user);
-  // CR-112: Phân quyền là tab của workspace công ty; `/access` chuyển tới tab đó (tenant_admin: công ty mình).
-  await page.goto("/access");
+  // CR-196 A12: tenant_admin không còn thấy màn này trong admin-web ⇒ platform_admin xem công ty acme.
+  void user;
+  await loginAdmin(page);
+  await page.goto(`/access?tenant=${tenant}`);
   await expect(page.getByRole("heading", { level: 2, name: "Phân quyền" })).toBeVisible();
   await page.getByRole("tab", { name: "Ma trận", exact: true }).click(); // tab con mặc định là "Vai theo ứng dụng"
   await expect(grid(page)).toBeVisible();

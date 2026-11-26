@@ -1064,7 +1064,8 @@
       "title": "Danh bạ công ty",
       "verified": "Đã xác minh",
       "verifiedWhy": "Bật sau khi đối chiếu mã số thuế với cơ quan thuế.",
-      "verifiedBy": "Xác minh ngày {date} bởi {name}."
+      "verifiedBy": "Xác minh ngày {date} bởi {name}.",
+      "needProfile": "Muốn bật danh bạ, hãy điền tên pháp lý và mã số thuế ở Hồ sơ công ty trước."
     },
     "company": {
       "card": {

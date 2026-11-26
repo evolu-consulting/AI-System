@@ -11,7 +11,7 @@ import {
   reloadLatest,
   versionOf,
 } from "./support/conflict";
-import { ID, loginAdmin, loginAs, resetFixture, toast, withOwner } from "./support/helpers";
+import { ID, loginAdmin, resetFixture, toast, withOwner } from "./support/helpers";
 
 test.describe.configure({ mode: "serial" });
 test.beforeEach(() => {
@@ -111,8 +111,8 @@ test("M3-AC09 · ADM-FR-62 · ADM-FR-32 · ADM-FR-35 · ADM-FR-36 · F3 → F4: 
   await withOwner(async (sql) => {
     await sql`delete from admin.groups where key <> 'beta-testers'`;
   });
-  await loginAs(page, "acme", "binh");
-  await page.goto("/groups");
+  await loginAdmin(page); // CR-196 A12: tenant_admin không còn màn Group ở admin-web
+  await page.goto("/groups?tenant=acme");
   await page.getByRole("link", { name: "+ Tạo group" }).click();
   await page.getByRole("textbox", { name: "Key", exact: true }).fill("ke-toan");
   await page.getByRole("textbox", { name: "Tên", exact: true }).fill("Kế toán");
@@ -124,7 +124,7 @@ test("M3-AC09 · ADM-FR-62 · ADM-FR-32 · ADM-FR-35 · ADM-FR-36 · F3 → F4: 
   await expect(toast(page, "Đã thêm 2 người, 1 username không tìm thấy")).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "Không tìm thấy: an.vu" })).toBeVisible();
 
-  await page.goto("/access");
+  await page.goto("/access?tenant=acme");
   await expect(page.getByRole("heading", { level: 2, name: "Phân quyền" })).toBeVisible();
   await page.getByRole("tab", { name: "Ma trận", exact: true }).click(); // tab con mặc định là "Vai theo ứng dụng"
   await page.getByRole("checkbox", { name: "Kế toán cho group Kế toán" }).check();

@@ -47,17 +47,18 @@ describe("điều kiện Có/Không", () => {
       expect(issues([ifStage(op, v), end]).filter((p) => p.includes("conds"))).toEqual([]);
   });
   test("CR-123 u15 · editor phát boolean THẬT (cùng dạng với Bắt đầu khi), đọc lại giữ đúng", () => {
+    const cond = { from: `fact|${bool.key}`, type: "boolean" as const, op: "eq", value: "true" };
     const d = {
       op: "and" as const,
-      conds: [{ from: `fact|${bool.key}`, type: "boolean" as const, op: "eq", value: "true" }],
+      conds: [cond],
       yes: 2,
       no: null,
     };
     const e = draftToIf(d);
     expect(e.when.conds[0]?.value).toBe(true);
-    expect(
-      draftToIf({ ...d, conds: [{ ...d.conds[0], value: "false" }] }).when.conds[0]?.value,
-    ).toBe(false);
+    expect(draftToIf({ ...d, conds: [{ ...cond, value: "false" }] }).when.conds[0]?.value).toBe(
+      false,
+    );
     expect(ifToDraft(e).conds[0]).toMatchObject({ type: "boolean", value: "true" });
   });
   test("def cũ lưu chuỗi 'true'/'false' ở vế dữ kiện ⇒ editor đọc thành Có/Không (lưu lại là boolean)", () => {

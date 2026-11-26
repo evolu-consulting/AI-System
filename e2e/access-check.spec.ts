@@ -3,7 +3,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import {
   loginAdmin,
-  loginAs,
   resetFixture,
   seedPhapChe,
   toast,
@@ -23,8 +22,8 @@ const openCheck = async (
   tenant = "acme",
   as: "binh" | "admin" = "binh",
 ) => {
-  if (as === "admin") await loginAdmin(page);
-  else await loginAs(page, "acme", "binh");
+  void as; // CR-196 A12: tenant_admin không còn màn Phân quyền ở admin-web ⇒ luôn platform_admin.
+  await loginAdmin(page);
   await page.goto(`/access?tab=check&user=${user}&tenant=${tenant}`);
   await expect(page.getByRole("heading", { level: 3, name: "Command" })).toBeVisible();
 };
@@ -139,7 +138,7 @@ test("ADM-FR-34 · M3-R12 · lan: bao-cao thiếu thành viên beta → nút 'Th
 test("ADM-FR-36 · M3-R13 · username không có trong tenant → 'Không tìm thấy người dùng này trong công ty.'", async ({
   page,
 }) => {
-  await loginAs(page, "acme", "binh");
+  await loginAdmin(page);
   await page.goto("/access?tab=check&user=khong-co&tenant=acme");
   await expect(page.getByText("Không tìm thấy người dùng này trong công ty.")).toBeVisible();
 });

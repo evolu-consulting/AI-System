@@ -22,6 +22,7 @@ const co = {
   theme: "auto" as const,
   own_names: [] as string[],
   own_tax_ids: [] as string[],
+  has_cover: false,
 };
 const state = () =>
   buildState(

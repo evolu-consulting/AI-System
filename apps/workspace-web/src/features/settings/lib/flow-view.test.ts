@@ -10,26 +10,27 @@ beforeAll(async () => {
 });
 const t = (k: string, o?: Record<string, unknown>) => i18n.t(k, o) as string;
 
-const g = (key: string, step: number, e: Partial<CurrentGraphStage> = {}): CurrentGraphStage => ({
-  key,
-  step,
-  name: key,
-  kind: "review",
-  department: null,
-  provider: null,
-  after: "auto",
-  backTo: [],
-  branch: [],
-  ifs: null,
-  nextStep: null,
-  terminal: false,
-  needDigital: false,
-  node: null,
-  exec: null,
-  waitBranches: [],
-  outcome: null,
-  ...e,
-});
+const g = (key: string, step: number, e: Partial<CurrentGraphStage> = {}): CurrentGraphStage =>
+  ({
+    key,
+    step,
+    name: key,
+    kind: "review",
+    department: null,
+    provider: null,
+    after: "auto",
+    backTo: [],
+    branch: [],
+    ifs: null,
+    nextStep: null,
+    terminal: false,
+    needDigital: false,
+    node: null,
+    exec: null,
+    waitBranches: [],
+    outcome: null,
+    ...e,
+  }) as CurrentGraphStage;
 function flow(graph: CurrentGraphStage[]): CurrentFlow {
   const f = toCurrentFlow({
     def_id: "11111111-1111-4111-8111-111111111111",

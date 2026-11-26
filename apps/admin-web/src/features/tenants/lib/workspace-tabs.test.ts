@@ -6,12 +6,13 @@ import {
   memberViewsFor,
   TAB_LABEL,
   TENANT_TABS,
+  type TenantTab,
   visibleTabs,
 } from "./workspace-tabs";
 
 describe("CR-121 c14 · workspace-tabs", () => {
   it("platform_admin thấy đủ 5 tab Hồ sơ · Ứng dụng · Quy trình · Thành viên · Cài đặt; tenant_admin không thấy Thành viên", () => {
-    const want = ["profile", "apps", "processes", "members", "settings"];
+    const want: TenantTab[] = ["profile", "apps", "processes", "members", "settings"];
     expect([...TENANT_TABS]).toEqual(want);
     expect([...visibleTabs(true)]).toEqual(want);
     expect([...visibleTabs(false)]).toEqual(want.filter((t) => t !== "members"));

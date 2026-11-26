@@ -19,6 +19,7 @@ const view = (
   change: "none",
   can_change: true,
   digital: { enabled: false, assigned: false },
+  profile_caption: null,
   ...o,
 });
 const noop = () => {};
@@ -40,6 +41,7 @@ const item = {
   method: "draw",
   image: png,
   created_at: "2026-11-02T08:30:00.000Z",
+  caption: null,
 } as const;
 
 describe("màn chặn", () => {

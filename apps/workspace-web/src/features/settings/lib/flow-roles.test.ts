@@ -18,22 +18,23 @@ const stage = (
   key: string,
   role: string | null,
   assigned: CurrentGraphStage["assigned"] = null,
-): CurrentGraphStage => ({
-  key,
-  step: 0,
-  name: `Bước ${key}`,
-  kind: "review",
-  department: null,
-  provider: null,
-  after: "review",
-  backTo: [],
-  branch: [],
-  ifs: null,
-  nextStep: null,
-  terminal: false,
-  role: role ? { key: role, label: role } : null,
-  assigned,
-});
+): CurrentGraphStage =>
+  ({
+    key,
+    step: 0,
+    name: `Bước ${key}`,
+    kind: "review",
+    department: null,
+    provider: null,
+    after: "review",
+    backTo: [],
+    branch: [],
+    ifs: null,
+    nextStep: null,
+    terminal: false,
+    role: role ? { key: role, label: role } : null,
+    assigned,
+  }) as unknown as CurrentGraphStage;
 const group = { kind: "group" as const, id: G, name: "Pháp chế", members: [{ id: U, name: "An" }] };
 const flow = (graph: CurrentGraphStage[]) => ({ defId: "f", graph }) as unknown as CurrentFlow;
 

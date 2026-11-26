@@ -4,7 +4,6 @@ import { expect, type Page, test } from "@playwright/test";
 import {
   ID3,
   loginAdmin,
-  loginAs,
   resetFixture,
   rowOf,
   TENANT_ID,
@@ -18,8 +17,9 @@ test.beforeEach(() => {
 });
 
 const openUsers = async (page: Page, qs = "") => {
-  await loginAs(page, "acme", "binh");
-  await page.goto(`/users${qs}`);
+  // CR-196 A12: tenant_admin không còn thấy màn này trong admin-web ⇒ platform_admin xem công ty acme.
+  await loginAdmin(page);
+  await page.goto(`/users${qs ? `${qs}&tenant=acme` : "?tenant=acme"}`);
   await expect(page.getByRole("table", { name: "Users" })).toBeVisible();
 };
 

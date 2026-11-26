@@ -111,7 +111,7 @@ describe("meStream", () => {
     const f = fake();
     const s = createMeStream({ transport: f.transport, wait: f.wait });
     s.subscribe("msg.new", () => {});
-    f.conns[0]?.fail(new ApiError(403, "FORBIDDEN", ""));
+    f.conns[0]?.fail(new ApiError(403, "FORBIDDEN" as never, ""));
     await tick();
     expect(f.waits).toEqual([]);
     expect(s.active()).toBe(0);
@@ -129,7 +129,7 @@ describe("meStream", () => {
       () => resyncs++,
     );
     f.conns[0]?.open();
-    f.conns[0]?.fail(new ApiError(403, "FORBIDDEN", ""));
+    f.conns[0]?.fail(new ApiError(403, "FORBIDDEN" as never, ""));
     await tick();
     expect(resyncs).toBe(0);
     s.subscribe("msg.read", () => {});
@@ -147,7 +147,7 @@ describe("meStream", () => {
     const f = fake();
     const s = createMeStream({ transport: f.transport, wait: f.wait });
     s.subscribe("msg.new", () => {});
-    f.conns[0]?.fail(new ApiError(429, "RATE", ""));
+    f.conns[0]?.fail(new ApiError(429, "RATE" as never, ""));
     await tick();
     expect(f.waits).toEqual([1000]);
   });

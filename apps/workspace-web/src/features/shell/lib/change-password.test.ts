@@ -18,7 +18,7 @@ describe("CR-187 · submitChangePassword", () => {
 
   test("sai mật khẩu hiện tại (400 INVALID_CURRENT_PASSWORD) ⇒ lỗi ở ô hiện tại", async () => {
     const port = portOf(async () => {
-      throw new ApiError(400, "INVALID_CURRENT_PASSWORD", "x");
+      throw new ApiError(400, "INVALID_CURRENT_PASSWORD" as never, "x");
     });
     const r = await submitChangePassword(port, ok);
     expect(r).toMatchObject({ ok: false, field: "current" });

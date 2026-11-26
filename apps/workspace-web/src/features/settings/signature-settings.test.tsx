@@ -1,11 +1,12 @@
 // CR-181 · s5 · Cài đặt › Chữ ký: người thường thấy form khoá, bỏ hết cách tạo bị chặn, thân PUT đúng schema, «Chữ ký số» khoá, yêu cầu đổi, nhóm «Chung».
-import { describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import {
   SIGNATURE_SETTINGS_DEFAULT,
   SignatureSettingsSchema,
   type SignatureSettingsView,
 } from "@ai/contracts/signature";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import i18n from "i18next";
 import { renderToStaticMarkup } from "react-dom/server";
 import { signatureKeys } from "./api-signature";
 import { buildNavGroups } from "./components/SettingsNav";
@@ -13,6 +14,17 @@ import { DigitalCard } from "./components/SignatureAside";
 import { SignaturePane } from "./components/SignaturePane";
 import { navFromKey, pickNav } from "./lib/section-key";
 import { putBody, toggleMethod } from "./lib/signature-form";
+
+// Test đọc khoá thô: file khác trong cùng mẻ `bun test` có thể đã nạp i18n (vi) ⇒ ép "cimode" (t trả khoá), xong trả lại.
+let prevLng = "";
+beforeAll(async () => {
+  if (!i18n.isInitialized) return;
+  prevLng = i18n.language;
+  await i18n.changeLanguage("cimode");
+});
+afterAll(async () => {
+  if (i18n.isInitialized && prevLng) await i18n.changeLanguage(prevLng);
+});
 
 const view = (can_edit: boolean): SignatureSettingsView => ({
   settings: SIGNATURE_SETTINGS_DEFAULT,
@@ -27,7 +39,7 @@ function html(can_edit: boolean, requests?: unknown) {
   if (requests) qc.setQueryData(signatureKeys.requests, requests);
   return renderToStaticMarkup(
     <QueryClientProvider client={qc}>
-      <SignaturePane />
+      <SignaturePane owner={can_edit} />
     </QueryClientProvider>,
   );
 }

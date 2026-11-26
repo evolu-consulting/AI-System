@@ -121,7 +121,7 @@ describe("mock · hành động, luồng, lộ dấu hiệu", () => {
         body: "",
         cats: [],
         media: [],
-        audience: { mode: "all", cats: [], companies: [] },
+        audience: { mode: "all", cats: [], companies: [], tenants: [] },
         fields: { product: "A", qty: "1", area: "HCM", neededBy: "2026-12-01", budget: "" },
       }),
     ).rejects.toThrow("422");
@@ -140,7 +140,12 @@ describe("mock · sửa bài thay danh sách tệp (CR-147)", () => {
   test("PATCH media thay toàn bộ: bớt một tệp, thêm một tệp; vắng media ⇒ giữ nguyên", async () => {
     const m = createMockApi();
     m.setPersona("abc");
-    const mk = (label: string) => ({ kind: "file" as const, label, fileId: crypto.randomUUID() });
+    const mk = (label: string) => ({
+      id: crypto.randomUUID(),
+      kind: "file" as const,
+      label,
+      fileId: crypto.randomUUID(),
+    });
     const post = await m.api.createPost({
       type: "buy",
       title: "A",

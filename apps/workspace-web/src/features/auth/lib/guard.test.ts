@@ -121,36 +121,56 @@ describe("redirectIfAuthed", () => {
 });
 
 describe("bouncesHome · /community khi Bảng tin chưa bật (ADR-0044)", () => {
-  const internalNoFeed = { contracts: true, community: false };
+  const internalNoFeed = { contracts: true, community: false, company: false };
   test("nhân viên nội bộ vào /community khi chưa bật ⇒ KHÔNG đẩy về Tổng quan (trang nói rõ vì sao)", () => {
     expect(bouncesHome("/community", internalNoFeed, "/contracts")).toBe(false);
   });
   test("module khác không mở được vẫn về home; đối tác (không có SHT) vào /contracts ⇒ về home", () => {
     expect(
-      bouncesHome("/contracts/list", { contracts: false, community: true }, "/community"),
+      bouncesHome(
+        "/contracts/list",
+        { contracts: false, community: true, company: false },
+        "/community",
+      ),
     ).toBe(true);
-    expect(bouncesHome("/community", { contracts: false, community: false }, "/contracts")).toBe(
-      true,
-    );
+    expect(
+      bouncesHome(
+        "/community",
+        { contracts: false, community: false, company: false },
+        "/contracts",
+      ),
+    ).toBe(true);
   });
   test("mở được ⇒ không đẩy", () => {
-    expect(bouncesHome("/community", { contracts: true, community: true }, "/contracts")).toBe(
-      false,
-    );
+    expect(
+      bouncesHome("/community", { contracts: true, community: true, company: false }, "/contracts"),
+    ).toBe(false);
   });
 });
 
 // CR-181 · /my-signature (trang tài khoản dùng chung) không phải «app lạ»: không bị đẩy về home (lỗi: menu «Chữ ký của tôi» hiện Tổng quan).
 describe("bouncesHome · trang tài khoản /my-signature", () => {
   test("mở được với nhân viên lẫn đối tác, không bị đẩy về home", () => {
-    expect(bouncesHome("/my-signature", { contracts: true, community: true }, "/contracts")).toBe(
-      false,
-    );
-    expect(bouncesHome("/my-signature", { contracts: false, community: true }, "/community")).toBe(
-      false,
-    );
-    expect(bouncesHome("/my-signature", { contracts: true, community: false }, "/community")).toBe(
-      false,
-    );
+    expect(
+      bouncesHome(
+        "/my-signature",
+        { contracts: true, community: true, company: false },
+        "/contracts",
+      ),
+    ).toBe(false);
+    expect(
+      bouncesHome(
+        "/my-signature",
+        { contracts: false, community: true, company: false },
+        "/community",
+      ),
+    ).toBe(false);
+    expect(
+      bouncesHome(
+        "/my-signature",
+        { contracts: true, community: false, company: false },
+        "/community",
+      ),
+    ).toBe(false);
   });
 });
