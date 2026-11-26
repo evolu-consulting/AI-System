@@ -2,10 +2,12 @@
 // `enablePack` của module packs, AppError. Test/CLI gọi `onboardTenant(db, spec, actorId)`.
 import { PASSWORD_MAX_LEN, PASSWORD_MIN_LEN } from "@ai/contracts/common";
 import { type Db, withScope } from "@ai/db";
+import { sql } from "drizzle-orm";
 import { auditOf } from "../../lib/audit/audit.write";
 import type { Actor as AuthActor } from "../../lib/auth-middleware";
 import { configWrite } from "../../lib/config/config-write";
 import { appError } from "../../lib/errors";
+import { assignRole, companyRoleIdByKey } from "../company/public";
 import { featureIdByKey, grantEntitlement } from "../features/features.entitlements";
 import { setJobTitle } from "../org/org.service";
 import { addPackMembers, enablePack } from "../packs/packs.service";
@@ -38,6 +40,38 @@ export type OnboardOpts = {
   /** false => `--no-force-change`. */
   forceChange?: boolean;
 };
+
+/**
+ * CR-196 A9: `role` của người nội bộ do nhóm quyền suy ra ⇒ onboarding đặt NHÓM: tenant_admin ⇒ «Quản lý», member ⇒ «Nhân viên».
+ * Người đã ở nhóm hợp mức (quản trị đã có perm=admin; member đang ở nhóm tuỳ biến không phải quản trị) ⇒ giữ nguyên, không ghi.
+ * Đi đường `assignRole` (khoá quản trị, kiểm quản trị cuối, EMAIL_REQUIRED cho nhóm perm=admin, audit).
+ */
+async function setCompanyRoleFor(
+  db: Db,
+  c: Parameters<typeof assignRole>[0],
+  userId: string,
+  role: "tenant_admin" | "member",
+): Promise<void> {
+  const cur = await withScope(db, { kind: "platform" }, async (tx) => {
+    const rows = (await tx.execute(sql`select u.tenant_id, u.company_role_id, cr.perm_level
+      from admin.users u left join admin.company_roles cr
+        on cr.tenant_id = u.tenant_id and cr.id = u.company_role_id where u.id = ${userId}::uuid`)) as unknown as {
+      tenant_id: string;
+      company_role_id: string | null;
+      perm_level: string | null;
+    }[];
+    const r = rows[0];
+    if (!r) throw appError("NOT_FOUND");
+    const admin = r.perm_level === "admin";
+    if (r.company_role_id && admin === (role === "tenant_admin"))
+      return { tenant: r.tenant_id, id: null };
+    return {
+      tenant: r.tenant_id,
+      id: await companyRoleIdByKey(tx, r.tenant_id, role === "tenant_admin" ? "manager" : "staff"),
+    };
+  });
+  if (cur.id) await assignRole(c, cur.tenant, userId, { role_id: cur.id });
+}
 
 export function onboardPorts(db: Db, actorId: string, o: OnboardOpts = {}): OnboardPorts {
   const { savePassword, probeSink } = o;
@@ -78,7 +112,9 @@ export function onboardPorts(db: Db, actorId: string, o: OnboardOpts = {}): Onbo
       return { id: r.user.id, tempPassword: r.temp_password };
     },
     updateUser: async (id, version, set) => {
-      await updateUser(await asUser(), id, { version, ...set });
+      const { role, ...rest } = set;
+      if (Object.keys(rest).length > 0) await updateUser(await asUser(), id, { version, ...rest });
+      if (role) await setCompanyRoleFor(db, await asUser(), id, role);
     },
     setJobTitle: async (tenantId, userId, title) => {
       await setJobTitle(await asUser(), tenantId, userId, { job_title: title });

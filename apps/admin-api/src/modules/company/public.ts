@@ -10,3 +10,4 @@ export {
   linkContractsRoles,
   seedCompanyRoles,
 } from "./company-seed.repo";
+export { assignRole } from "./roles.service";
