@@ -12,7 +12,7 @@ Gọi API chỉ ở `ww/features/company/staff/api.ts`; luật thuần ở `staf
 
 ## Làm
 - [x] A14a Bảng/thẻ nhân viên, chip, lọc phòng/nhóm, tìm, menu ⋯ (Chuyển phòng ban, Cấp lại mật khẩu tạm, Mở lại tài khoản)
-- [ ] A14b Hộp «Thêm nhân viên»
+- [x] A14b Hộp «Thêm nhân viên»
 - [ ] A17 Hộp «Cho nghỉ việc» + proxy `/company/staff/` → hub (rsbuild + nginx)
 - [ ] Xoá `i18n-pending.ts` + mã chết `features/org` (OrgPage, MemberCells)
 
@@ -39,3 +39,12 @@ Công ty xem danh sách nhân viên theo chip trạng thái, lọc theo phòng b
 - Kịch bản: cấp lại mật khẩu tạm hiện một lần kèm nút Chép [test: e2e/cr196-staff.spec.ts » cấp lại mật khẩu tạm]
 - Kịch bản: chip Đã nghỉ chỉ có Mở lại tài khoản [test: e2e/cr196-staff.spec.ts » chip Đã nghỉ]
 - Kịch bản: menu theo quyền, trạng thái và dòng của mình [test: apps/workspace-web/src/features/company/staff/staff.lib.test.ts » quyền: cột email và menu]
+
+### MODIFIED sht/cong-ty-nhan-vien.md
+#### Yêu cầu: Thêm nhân viên
+Quản trị nhập họ tên, hệ thống gợi ý tên đăng nhập (sửa được); nhóm quyền tự điền theo chức danh; tạo xong mật khẩu tạm hiện một lần kèm nút Chép.
+- Kịch bản: khi nhập họ tên thì tên đăng nhập tự gợi ý và tạo xong hiện mật khẩu tạm một lần [test: e2e/cr196-add-staff.spec.ts » thêm nhân viên: tên đăng nhập tự gợi ý]
+- Kịch bản: khi trùng người đang làm thì báo ngay tại ô, trùng người đã nghỉ thì hỏi mở lại tài khoản [test: e2e/cr196-add-staff.spec.ts » tên đăng nhập trùng người đang làm]
+- Kịch bản: khi tên đăng nhập sai định dạng thì báo lỗi tiếng Việt [test: e2e/cr196-add-staff.spec.ts » sửa tên đăng nhập sai định dạng]
+- Kịch bản: người chỉ xem không thấy nút Thêm nhân viên [test: e2e/cr196-add-staff.spec.ts » người chỉ xem]
+- Kịch bản: tên đăng nhập hiển thị theo gợi ý hoặc chữ đã gõ [test: apps/workspace-web/src/features/company/staff/staff.lib.test.ts » tên đăng nhập: chưa sửa]

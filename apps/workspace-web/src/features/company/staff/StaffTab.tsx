@@ -2,9 +2,8 @@
 // Chỉ đọc khi không có Nhân viên: Quản trị (ẩn cột email, nút Thêm, menu ⋯). Máy chủ luôn kiểm lại quyền.
 import type { StaffRow } from "@ai/contracts/company";
 import { Button } from "@ai/web-kit/ui/kit/button";
+import { ICONS } from "@ai/web-kit/ui/kit/icons";
 import { Skeleton } from "@ai/web-kit/ui/kit/skeleton";
-import { toast } from "@ai/web-kit/ui/toast";
-import { useMutation } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSession } from "~/features/auth/hooks/use-session";
@@ -14,13 +13,14 @@ import { useCompanyLevels } from "../lib/use-company-levels";
 import { useRoles } from "../roles/use-roles";
 import { useSuggestRoles, useTitles } from "../titles";
 import { localName } from "../titles/titles-logic";
-import { reopenStaff, resetStaffPassword } from "./api";
+import { AddStaffDialog } from "./AddStaffDialog";
 import { MoveDialog } from "./MoveDialog";
 import { StaffFilters } from "./StaffFilters";
 import { StaffList } from "./StaffList";
-import { type Chip, chipStatus, type MenuAction, showEmailCol, staffErrorKey } from "./staff.lib";
+import { type Chip, chipStatus, type MenuAction, showEmailCol } from "./staff.lib";
 import { type TempPassword, TempPasswordDialog } from "./TempPasswordDialog";
 import { useDepartments, useReloadStaff, useStaffList } from "./use-staff";
+import { useStaffActions } from "./use-staff-actions";
 
 export function StaffTab() {
   const { t, i18n } = useTranslation();
@@ -36,6 +36,8 @@ export function StaffTab() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [moving, setMoving] = useState<StaffRow | null>(null);
+  const [adding, setAdding] = useState(false);
+  const isPlatform = useSession((s) => s.me?.role === "platform_admin");
   const [temp, setTemp] = useState<TempPassword | null>(null);
   useEffect(() => {
     const h = setTimeout(() => {
@@ -68,40 +70,27 @@ export function StaffTab() {
     reload,
   };
 
-  const reset = useMutation({
-    mutationFn: (r: StaffRow) => resetStaffPassword(r.user_id).then((x) => ({ r, x })),
-    onSuccess: ({ r, x }) => {
-      toast.success(t("company.staff.toast.passwordReset", { name: r.display_name }));
-      setTemp({
-        title: t("company.staff.reset.doneTitle", { name: r.display_name }),
-        username: r.username,
-        password: x.temp_password,
-      });
-    },
-    onError: (e) => toast.error(t(staffErrorKey(e).key)),
-  });
-  const reopen = useMutation({
-    mutationFn: (r: StaffRow) => reopenStaff(r.user_id).then((x) => ({ r, x })),
-    onSuccess: ({ r, x }) => {
-      toast.success(t("company.staff.toast.reopened", { name: r.display_name }));
-      setTemp({
-        title: t("company.staff.create.doneTitle"),
-        username: x.username,
-        password: x.temp_password,
-      });
-      reload();
-    },
-    onError: (e) => toast.error(t(staffErrorKey(e).key)),
-  });
+  const { reset, reopen } = useStaffActions(setTemp, reload);
   const onAction = (a: MenuAction, r: StaffRow) => {
     if (a === "move") setMoving(r);
     else if (a === "reset") reset.mutate(r);
     else if (a === "reopen") reopen.mutate(r);
   };
+  const Add = ICONS.add;
   const filtered = q || dept || role || chip !== "all";
   return (
     <section className="flex flex-col gap-4" data-testid="company-staff-tab">
-      {!lv.canStaffAdmin && <p className="m-0 text-sm text-dim">{t("company.common.viewOnly")}</p>}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="m-0 text-sm text-dim">
+          {lv.canStaffAdmin ? "" : t("company.common.viewOnly")}
+        </p>
+        {lv.canStaffAdmin && (
+          <Button data-testid="staff-add" onClick={() => setAdding(true)}>
+            <Add aria-hidden="true" />
+            {t("company.staff.add")}
+          </Button>
+        )}
+      </div>
       <StaffFilters
         chip={chip}
         setChip={(c) => {
@@ -167,6 +156,20 @@ export function StaffTab() {
           }}
         />
       </div>
+      <AddStaffDialog
+        open={adding}
+        onOpenChange={setAdding}
+        canPerm={lv.canPermAdmin}
+        needReason={isPlatform}
+        onDone={(r) => {
+          setTemp({
+            title: t("company.staff.create.doneTitle"),
+            username: r.username,
+            password: r.temp_password,
+          });
+          reload();
+        }}
+      />
       <MoveDialog row={moving} onClose={() => setMoving(null)} onChanged={reload} />
       <TempPasswordDialog value={temp} onClose={() => setTemp(null)} />
     </section>

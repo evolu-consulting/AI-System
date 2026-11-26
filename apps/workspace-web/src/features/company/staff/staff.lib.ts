@@ -57,6 +57,10 @@ export function checkCreate(f: CreateForm): CreateCheck {
   return { ok: true };
 }
 
+/** Tên đăng nhập hiển thị: người dùng đã sửa thì giữ chữ họ gõ, chưa sửa thì theo gợi ý từ họ tên. */
+export const pickUsername = (touched: boolean, typed: string, suggested: string | undefined) =>
+  touched ? typed : (suggested ?? "");
+
 /** Nhóm quyền tự điền: gợi ý của chức danh, không có thì nhóm mặc định «staff». */
 export function autoRoleId(
   suggested: string | null | undefined,

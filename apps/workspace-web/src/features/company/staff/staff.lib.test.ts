@@ -10,6 +10,7 @@ import {
   groupBlockers,
   menuActions,
   movedParts,
+  pickUsername,
   STATUS_META,
   showEmailCol,
   staffErrorKey,
@@ -99,5 +100,10 @@ describe("staff.lib", () => {
         { kind: "contract", count: 2 },
       ]),
     ).toEqual([{ kind: "contract", count: 2 }]);
+  });
+  test("tên đăng nhập: chưa sửa theo gợi ý, đã sửa giữ chữ đã gõ", () => {
+    expect(pickUsername(false, "", "trang.pham")).toBe("trang.pham");
+    expect(pickUsername(false, "", undefined)).toBe("");
+    expect(pickUsername(true, "tp1", "trang.pham")).toBe("tp1");
   });
 });

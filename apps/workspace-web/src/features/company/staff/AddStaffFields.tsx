@@ -1,0 +1,112 @@
+// CR-196 A14b · các ô của hộp «Thêm nhân viên» (tách khỏi AddStaffDialog cho gọn): họ tên → cấp quản lý.
+import { Field } from "@ai/web-kit/ui/kit/field";
+import { Input } from "@ai/web-kit/ui/kit/input";
+import { useTranslation } from "react-i18next";
+import { fetchOrgPeoplePage } from "~/features/org/api";
+import { OptionSelect } from "~/shared/ui/OptionSelect";
+import { PersonPick } from "~/shared/ui/PersonPick";
+import { useRoles } from "../roles/use-roles";
+import { useTitles } from "../titles";
+import { localName } from "../titles/titles-logic";
+import { useDepartments } from "./use-staff";
+
+export type AddForm = {
+  name: string;
+  typed: string;
+  touched: boolean;
+  email: string;
+  dept: string;
+  title: string;
+  role: string;
+};
+type Props = {
+  f: AddForm;
+  set: (o: Partial<AddForm>) => void;
+  username: string;
+  roleId: string;
+  canPerm: boolean;
+  mgr: { id: string; name: string };
+  setMgr: (m: { id: string; name: string }) => void;
+  fe: (k: string) => string | undefined;
+};
+
+export function AddStaffFields({ f, set, username, roleId, canPerm, mgr, setMgr, fe }: Props) {
+  const { t, i18n } = useTranslation();
+  const depts = useDepartments();
+  const titles = useTitles().data?.items ?? [];
+  const roles = useRoles().data?.items ?? [];
+  return (
+    <>
+      <Field id="st-name" label={t("company.staff.create.name")} error={fe("name")} required>
+        <Input value={f.name} onChange={(e) => set({ name: e.target.value })} autoComplete="off" />
+      </Field>
+      <Field
+        id="st-username"
+        label={t("company.staff.create.username")}
+        description={t("company.staff.create.usernameHint")}
+        error={fe("username")}
+        required
+      >
+        <Input
+          value={username}
+          onChange={(e) => set({ typed: e.target.value, touched: true })}
+          autoComplete="off"
+          autoCapitalize="none"
+        />
+      </Field>
+      <Field id="st-email" label={t("company.staff.create.email")} error={fe("email")}>
+        <Input type="email" value={f.email} onChange={(e) => set({ email: e.target.value })} />
+      </Field>
+      <Field id="st-dept" label={t("company.staff.create.department")}>
+        <OptionSelect value={f.dept} onValueChange={(v) => set({ dept: v })}>
+          <option value="">{t("company.staff.create.departmentNone")}</option>
+          {depts.map((d) => (
+            <option key={d.group_id} value={d.group_id}>
+              {d.name}
+            </option>
+          ))}
+        </OptionSelect>
+      </Field>
+      <Field id="st-title" label={t("company.staff.create.titlePrimary")}>
+        <OptionSelect
+          value={f.title}
+          onValueChange={(v) => set({ title: v, role: "" })}
+          placeholder={t("company.staff.create.titlePlaceholder")}
+        >
+          {titles.map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.name}
+            </option>
+          ))}
+        </OptionSelect>
+      </Field>
+      <Field
+        id="st-role"
+        label={t("company.staff.create.role")}
+        description={canPerm ? undefined : t("company.staff.create.roleLocked")}
+        error={fe("roleId")}
+        required
+      >
+        <OptionSelect value={roleId} onValueChange={(v) => set({ role: v })} disabled={!canPerm}>
+          {roles.map((r) => (
+            <option key={r.id} value={r.id}>
+              {localName(r.name, i18n.language)}
+            </option>
+          ))}
+        </OptionSelect>
+      </Field>
+      <Field id="st-manager" label={t("company.staff.create.manager")}>
+        <PersonPick
+          source="company-staff-manager"
+          fetchPage={(q, off, s) => fetchOrgPeoplePage(q, off, s)}
+          value={mgr.id}
+          valueName={mgr.name}
+          onChange={(id, n) => setMgr({ id, name: n })}
+          placeholder={t("company.staff.create.managerNone")}
+          clearable
+          ariaLabel={t("company.staff.create.manager")}
+        />
+      </Field>
+    </>
+  );
+}
