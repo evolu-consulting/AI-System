@@ -1,7 +1,7 @@
 // ADM-FR-36 · M3-R13 · e2e tab "Quyền hiệu lực" của drawer sửa user (test-plan E-AUT; tên file đổi từ users-access để mẫu `users`
 // của FE4a không khớp nhầm). Dùng chung AccessExplainer, CHỈ ĐỌC. Nhãn nguyên văn plan-frontend §5.
 import { expect, type Page, test } from "@playwright/test";
-import { loginAs, resetFixture, rowOf } from "./support/helpers";
+import { loginAdmin, resetFixture, rowOf } from "./support/helpers";
 
 test.describe.configure({ mode: "serial" });
 test.beforeEach(() => {
@@ -9,8 +9,8 @@ test.beforeEach(() => {
 });
 
 const openDrawer = async (page: Page, username: string) => {
-  await loginAs(page, "acme", "binh");
-  await page.goto("/users");
+  await loginAdmin(page); // CR-196 A12: tenant_admin không còn bảng Users ở admin-web ⇒ platform_admin
+  await page.goto("/users?tenant=acme");
   await expect(page.getByRole("table", { name: "Users" })).toBeVisible();
   await rowOf(page, "Users", username).getByRole("button", { name: "Thao tác khác" }).click();
   await page.getByRole("menuitem", { name: "Sửa", exact: true }).click();

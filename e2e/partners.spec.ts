@@ -1,6 +1,6 @@
 // ADM-FR-74, ADM-FR-75 · e2e Đối tác (CR-102a com-c1-ext-identity): tenant_admin thêm công ty đối tác, thêm tài khoản, thấy mật khẩu tạm một lần, Users có badge "Đối tác".
 import { expect, type Page, test } from "@playwright/test";
-import { loginToShell, PW, resetFixture, rowOf } from "./support/helpers";
+import { loginToShell, PW, resetFixture, rowOf, seedAdmin } from "./support/helpers";
 
 test.describe.configure({ mode: "serial" });
 test.beforeAll(() => {
@@ -10,14 +10,15 @@ test.beforeAll(() => {
 const COMPANY = "Cong ty Doi tac E2E";
 const USERNAME = "dt.nam";
 
+// CR-196 A12: tenant_admin không còn tab Thành viên ở admin-web ⇒ platform_admin mở mục con Đối tác của công ty acme.
 const asBinh = async (page: Page) => {
-  await loginToShell(page, "acme", "binh", PW);
-  // CR-112: `/partners` chuyển tới tab Đối tác của workspace (tiêu đề tab là h2; bảng chỉ có khi đã có công ty đối tác).
-  await page.goto("/partners");
+  const a = seedAdmin();
+  await loginToShell(page, "platform", a.username, a.password);
+  await page.goto("/partners?tenant=acme");
   await expect(page.getByRole("heading", { level: 2, name: "Đối tác", exact: true })).toBeVisible();
 };
 
-test("ADM-FR-74 · mục con 'Đối tác' của tab Thành viên có cho tenant_admin; thêm công ty → hiện trong bảng, 0/0 tài khoản", async ({
+test("ADM-FR-74 · mục con 'Đối tác' của tab Thành viên có cho platform_admin (tenant_admin: ẩn, xem CÔNG TY); thêm công ty → hiện trong bảng, 0/0 tài khoản", async ({
   page,
 }) => {
   await asBinh(page);
@@ -73,8 +74,9 @@ test("ADM-FR-75 · thêm tài khoản → mật khẩu tạm 16 ký tự hiện 
 });
 
 test("ADM-FR-75 · /users hiện badge 'Đối tác' bên cạnh tài khoản đối tác", async ({ page }) => {
-  await loginToShell(page, "acme", "binh", PW);
-  await page.goto("/users");
+  const a = seedAdmin();
+  await loginToShell(page, "platform", a.username, a.password);
+  await page.goto("/users?tenant=acme");
   // Ô tài khoản chứa cả tên đăng nhập lẫn badge "Đối tác" ⇒ tên cell là "dt.nam Đối tác", khớp theo tiền tố (không exact).
   const row = rowOf(page, "Users", /^dt\.nam\b/);
   await expect(row).toBeVisible();
@@ -96,4 +98,14 @@ test("ADM-FR-74 · vô hiệu công ty (xác nhận) → trạng thái 'Đã vô
   const drawer = page.getByRole("dialog", { name: `Tài khoản của ${COMPANY}` });
   await expect(drawer.getByRole("button", { name: "+ Thêm tài khoản" })).toHaveCount(0);
   await expect(rowOf(page, "Tài khoản", USERNAME)).toContainText("Đã vô hiệu");
+});
+
+test("ADM-FR-74 · CR-196 A12 · tenant_admin binh: không có mục con Đối tác (tab Thành viên ẩn), /partners chuyển về Hồ sơ kèm banner CÔNG TY", async ({
+  page,
+}) => {
+  await loginToShell(page, "acme", "binh", PW);
+  await page.goto("/partners");
+  await expect(page.getByRole("tab", { name: "Hồ sơ", selected: true })).toBeVisible();
+  await expect(page.getByTestId("tenant-admin-moved-banner")).toContainText("mục CÔNG TY");
+  await expect(page.getByTestId("members-view-partners")).toHaveCount(0);
 });

@@ -48,7 +48,7 @@ Trạng thái gộp: chưa gộp
 - Kịch bản: A13 người dùng cũ sau backfill giữ quyền [test: packages/db/src/cr196-backfill.int.test.ts » Q3 · chạy backfill]
 
 ## Lỗi sản phẩm
-- `tools/scripts/src/seed-niti.ts` (đường `provisionWith` / `provisionExtraJourneyTenant` ở `tools/scripts/src/seed-e2e-journey.ts:131`): công ty dựng bằng script KHÔNG có nhóm quyền công ty (`admin.company_roles` rỗng, `users.company_role_id` NULL) vì chỉ `enablePack`/onboard gọi `seedCompanyRoles`. Tái hiện: dựng tenant bằng seed-niti, `GET /admin/company/roles` ⇒ `items: []`. Hệ quả: tenant UAT/demo dựng bằng script sau CR-196 không dùng được màn Nhân viên/Nhóm quyền. Cách né trong e2e: `e2e/cr196/_cr196-stack.ts` gọi `admin.seed_company_roles` bằng SQL. Cần sửa seed-niti gọi cùng hàm.
+- (đã xử lý bởi A20: trigger seed nhóm quyền khi tạo công ty; stack e2e không còn gieo bằng SQL)
 - Admin-web, tenant_admin (BR-QT-1/7 bỏ có chủ ý) làm 4 ca cũ đỏ trên evotest (run root@1): `e2e/access-user-tab.spec.ts` (ADM-FR-36 · lan: bảng «Users»), `e2e/groups-list.spec.ts` (ADM-FR-62 · M3-R24: tab «Thành viên» không còn), `e2e/partners.spec.ts` (ADM-FR-74: mục con «Đối tác»), `e2e/users.spec.ts` (ADM-FR-04 · BR-09: bảng «Users»). Không phải lỗi sản phẩm: ca viết cho hành vi đã gỡ; chưa sửa (xem «Việc còn lại»).
 
 ## Việc còn lại

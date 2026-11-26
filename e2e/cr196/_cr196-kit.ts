@@ -33,8 +33,13 @@ export const newPage = async (browser: Browser, w = 1440): Promise<Page> =>
   ).newPage();
 
 /** Đăng nhập Sổ Hợp Tác bằng một nhân vật của công ty `co`. */
-export const loginAs = (page: Page, co: string, user: string): Promise<void> =>
-  loginCw(page, envOf(co), user);
+export async function loginAs(page: Page, co: string, user: string): Promise<void> {
+  await loginCw(page, envOf(co), user);
+  // Chờ trang đích sau đăng nhập (Tổng quan) rồi mới đi tiếp: không thì chuyển trang sau đăng nhập ghi đè lệnh goto của spec.
+  await expect(page.getByRole("heading", { name: "Tổng quan", level: 1 })).toBeVisible({
+    timeout: 30_000,
+  });
+}
 
 export const toast = (page: Page, text: string | RegExp): Locator =>
   page.getByRole("status").filter({ hasText: text }).first();

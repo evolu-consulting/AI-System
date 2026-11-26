@@ -8,9 +8,9 @@ test.beforeEach(() => {
   resetFixture();
 });
 
-// CR-112: `/groups` chuyển tới tab Nhóm của workspace công ty (tenant_admin: công ty mình); tiêu đề tab là h2.
+// CR-112: `/groups?tenant=acme` chuyển tới tab Nhóm của workspace công ty (platform_admin); CR-196 A12: tenant_admin không còn mục này; tiêu đề tab là h2.
 const openGroups = async (page: Page) => {
-  await page.goto("/groups");
+  await page.goto("/groups?tenant=acme");
   await expect(page.getByRole("heading", { level: 2, name: "Groups", exact: true })).toBeVisible();
 };
 const keyIn = (key: string) => new RegExp(`(?<![\\w-])${key}(?![\\w-])`);
@@ -24,23 +24,20 @@ const rowMenu = async (page: Page, key: string, item: string) => {
   await page.getByRole("menuitem", { name: item, exact: true }).click();
 };
 
-test("ADM-FR-62 · M3-R24 · tenant_admin binh: menu không còn link 'Groups'/'Phân quyền'; mở công ty mình từ sidebar → tab Nhóm thấy heading, bảng, '+ Tạo group'; không có combobox Tenant; chỉ group acme", async ({
+test("ADM-FR-62 · M3-R24 · CR-196 A12 · tenant_admin binh: menu không có 'Groups'/'Phân quyền'; công ty mình không có tab Thành viên (nhóm quản lý ở CÔNG TY); /groups chuyển về Hồ sơ kèm banner", async ({
   page,
 }) => {
   await loginAs(page, "acme", "binh");
   const nav = page.getByRole("navigation");
   await expect(nav.getByRole("link", { name: "Groups", exact: true })).toHaveCount(0);
   await expect(nav.getByRole("link", { name: "Phân quyền", exact: true })).toHaveCount(0);
-  await nav.getByRole("link", { name: "Công ty", exact: true }).click(); // CR-121 c10: tenant_admin vào thẳng công ty mình
+  await nav.getByRole("link", { name: "Công ty", exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/tenants/${TENANT_ID.acme}`));
-  // CR-121 c14: Nhóm là mục con của tab Thành viên
-  await page.getByRole("tab", { name: "Thành viên" }).click();
-  await page.getByTestId("members-view-groups").click();
-  await expect(page.getByRole("heading", { level: 2, name: "Groups", exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "+ Tạo group" })).toBeVisible();
-  await expect(page.getByRole("combobox", { name: "Tenant" })).toHaveCount(0);
-  await expect(groupRow(page, "ke-toan")).toHaveCount(1);
-  await expect(page.getByRole("table", { name: "Groups" })).not.toContainText("globex");
+  await expect(page.getByRole("tab", { name: "Thành viên" })).toHaveCount(0);
+  await page.goto("/groups");
+  await expect(page.getByRole("tab", { name: "Hồ sơ", selected: true })).toBeVisible();
+  await expect(page.getByTestId("tenant-admin-moved-banner")).toContainText("mục CÔNG TY");
+  await expect(page.getByRole("link", { name: "+ Tạo group" })).toHaveCount(0);
 });
 
 test("ADM-FR-62 · M3-R06 · platform admin: /groups chưa chọn công ty → danh sách công ty và KHÔNG gọi /admin/groups; /groups?tenant=acme → workspace acme tab Nhóm có bảng", async ({
@@ -65,7 +62,7 @@ test("ADM-FR-62 · M3-R06 · platform admin: /groups chưa chọn công ty → d
 test("ADM-FR-62 · M3-R02 · acme: beta-testers có 'Có sẵn' + 'Thấy các feature đang Beta'; ke-toan 3 thành viên, 1 feature, Agent '—'; có kinh-doanh", async ({
   page,
 }) => {
-  await loginAs(page, "acme", "binh");
+  await loginAdmin(page);
   await openGroups(page);
   const beta = groupRow(page, "beta-testers");
   await expect(beta.getByText("Có sẵn")).toBeVisible();
@@ -80,7 +77,7 @@ test("ADM-FR-62 · M3-R02 · acme: beta-testers có 'Có sẵn' + 'Thấy các f
 test("ADM-FR-62 · M3-R23 · ô tìm 'Tìm theo tên, key…' lọc theo tên/key; không khớp → empty state có 'Xoá bộ lọc'", async ({
   page,
 }) => {
-  await loginAs(page, "acme", "binh");
+  await loginAdmin(page);
   await openGroups(page);
   const search = page.getByRole("searchbox", { name: "Tìm theo tên, key…" });
   await search.fill("kinh");
@@ -95,7 +92,7 @@ test("ADM-FR-62 · M3-R23 · ô tìm 'Tìm theo tên, key…' lọc theo tên/ke
 test("ADM-FR-62 · M3-R02 · menu ⋯ của beta-testers: 'Xoá' có aria-disabled=true; menu của ke-toan: 'Sửa' và 'Xoá'", async ({
   page,
 }) => {
-  await loginAs(page, "acme", "binh");
+  await loginAdmin(page);
   await openGroups(page);
   await groupRow(page, "beta-testers").getByRole("button", { name: "Thao tác khác" }).click();
   await expect(page.getByRole("menuitem", { name: "Xoá", exact: true })).toHaveAttribute(
@@ -114,7 +111,7 @@ test("ADM-FR-62 · M3-R02 · menu ⋯ của beta-testers: 'Xoá' có aria-disabl
 test("ADM-FR-62 · M3-R04 · xoá kinh-doanh: alertdialog 'Xoá Kinh doanh?' + gõ 'kinh-doanh' mới bật 'Xoá group' → toast 'Đã xoá Kinh doanh', hàng biến mất, DELETE 204", async ({
   page,
 }) => {
-  await loginAs(page, "acme", "binh");
+  await loginAdmin(page);
   await openGroups(page);
   await rowMenu(page, "kinh-doanh", "Xoá");
   const dialog = page.getByRole("alertdialog", { name: "Xoá Kinh doanh?" });

@@ -7,7 +7,6 @@ import {
   rowOf,
   seedAdmin,
   TENANT_ID,
-  USER_ID,
   withOwner,
 } from "./support/helpers";
 
@@ -16,11 +15,6 @@ test.beforeAll(() => {
   resetFixture();
 });
 
-const asBinh = async (page: Page) => {
-  await loginToShell(page, "acme", "binh", PW);
-  await page.goto("/users");
-  await expect(page.getByRole("table", { name: "Users" })).toBeVisible();
-};
 const asAdmin = async (page: Page, tenant = "acme") => {
   const a = seedAdmin();
   await loginToShell(page, "platform", a.username, a.password);
@@ -28,6 +22,8 @@ const asAdmin = async (page: Page, tenant = "acme") => {
   await page.goto(`/users?tenant=${tenant}`);
   await expect(page.getByRole("table", { name: "Users" })).toBeVisible();
 };
+// CR-196 A12: tenant_admin không còn bảng Users ở admin-web ⇒ các ca thao tác người dùng chạy bằng platform_admin (nhân sự Evolu hỗ trợ).
+const asBinh = (page: Page) => asAdmin(page);
 const rowMenu = async (page: Page, username: string, item: string) => {
   await rowOf(page, "Users", username).getByRole("button", { name: "Thao tác khác" }).click();
   await page.getByRole("menuitem", { name: item, exact: true }).click();
@@ -37,17 +33,14 @@ const openCreate = async (page: Page) => {
   return page.getByRole("dialog", { name: "Tạo user" });
 };
 
-test("ADM-FR-04 · BR-09 · binh: bảng chỉ có user acme, hàng 'binh (bạn)' chỉ có menu 'Sửa', không có combobox Tenant", async ({
+test("ADM-FR-04 · BR-09 · CR-196 A12 · binh (tenant_admin): /users không còn bảng Users, mở Hồ sơ công ty mình kèm banner chỉ sang CÔNG TY", async ({
   page,
 }) => {
-  await asBinh(page);
-  await expect(rowOf(page, "Users", "binh (bạn)")).toBeVisible();
-  await expect(rowOf(page, "Users", "lan")).toBeVisible();
-  await expect(rowOf(page, "Users", "khang")).toHaveCount(0);
-  await expect(page.getByRole("combobox", { name: "Công ty" })).toHaveCount(0);
-  await rowOf(page, "Users", "binh (bạn)").getByRole("button", { name: "Thao tác khác" }).click();
-  await expect(page.getByRole("menuitem")).toHaveCount(1);
-  await expect(page.getByRole("menuitem", { name: "Sửa" })).toBeVisible();
+  await loginToShell(page, "acme", "binh", PW);
+  await page.goto("/users");
+  await expect(page.getByRole("tab", { name: "Hồ sơ", selected: true })).toBeVisible();
+  await expect(page.getByTestId("tenant-admin-moved-banner")).toContainText("mục CÔNG TY");
+  await expect(page.getByRole("table", { name: "Users" })).toHaveCount(0);
 });
 
 test("ADM-FR-04 · ADM-FR-76 · M1-R14 · admin: /users?tenant=acme → workspace acme tab Người dùng, không còn combobox Tenant, '+ Tạo user' bật", async ({
@@ -166,14 +159,6 @@ test("ADM-BR-08 · M1-AC05 · admin khoá hoa (tenant_admin duy nhất) → 'Cô
   ).toBeVisible();
 });
 
-test("ADM-BR-09 · AC-A09 · binh mở /users?drawer=edit&user=<user globex> → drawer 'Không tìm thấy'", async ({
-  page,
-}) => {
-  await loginToShell(page, "acme", "binh", PW);
-  await page.goto(`/users?drawer=edit&user=${USER_ID.globexAn}`);
-  await expect(page.getByText("Không tìm thấy").first()).toBeVisible();
-});
-
 test("ADM-FR-04 · M1-R19 · phân trang: tenant bulk có 55 user → trang 1 có 50 hàng, 'Sau' sang trang 2 còn 5 hàng", async ({
   page,
 }) => {
@@ -191,11 +176,15 @@ test("ADM-FR-01 · M1-R07 · phiên hết hạn giữa chừng: dialog 'Phiên �
   const drawer = await openCreate(page);
   await drawer.getByRole("textbox", { name: "Tên đăng nhập" }).fill("zz1");
   await drawer.getByRole("textbox", { name: "Tên hiển thị" }).fill("Zed Mot");
-  await withOwner((sql) => sql`update admin.users set active = false where id = ${USER_ID.binh}`);
+  await withOwner(
+    (sql) => sql`update admin.users set active = false where username = ${seedAdmin().username}`,
+  );
   await drawer.getByRole("button", { name: "Tạo user", exact: true }).click();
   const expired = page.getByRole("dialog", { name: "Phiên đăng nhập đã hết hạn" });
   await expect(expired).toBeVisible();
-  await withOwner((sql) => sql`update admin.users set active = true where id = ${USER_ID.binh}`);
+  await withOwner(
+    (sql) => sql`update admin.users set active = true where username = ${seedAdmin().username}`,
+  );
   await expired.getByLabel("Mật khẩu", { exact: true }).fill(PW);
   await expired.getByRole("button", { name: "Đăng nhập", exact: true }).click();
   await expect(expired).toBeHidden();
