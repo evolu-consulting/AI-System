@@ -64,6 +64,7 @@ import { SECRETS_PROTECTED_PREFIXES } from "./modules/secrets/secrets.mount";
 import { mountSignatures, SIGNATURE_PROTECTED_PREFIXES } from "./modules/signatures/public";
 import type { ResolveBridge } from "./modules/sources/resolve.bridge";
 import { mountSources, SOURCE_PROTECTED_PREFIXES } from "./modules/sources/sources.mount";
+import { mountStaffOffboard } from "./modules/staff-offboard/public";
 // HUB-NFR-04 · H1-R26 · dựng app Hono của hub-api (plan H1 §4). Factory thuần: không đọc env, để test in-process.
 // Middleware: request_id → logger (child có request_id) → CORS. Lỗi theo `CHAT_API_ERRORS` (contract chat).
 
@@ -269,6 +270,7 @@ const corsOf = (cfg: AppConfig): MiddlewareHandler =>
 function mountSignaturesIf(app: Hono<AppVars>, deps: AppDeps, config?: ConfigCache): void {
   if (deps.db && config)
     mountSignatures(app, { db: deps.db, view: config, hubAudit: deps.hubAudit });
+  if (deps.db) mountStaffOffboard(app, { db: deps.db }); // CR-196 A10 · /company/staff/:id/offboard*
 }
 
 export function createApp(cfg: AppConfig, depsIn: AppDeps = {}): Hono<AppVars> {

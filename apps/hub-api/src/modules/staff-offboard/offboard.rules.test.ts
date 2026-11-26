@@ -1,0 +1,70 @@
+import { describe, expect, it } from "bun:test";
+import {
+  contractsReceiverBlock,
+  defaultReceiver,
+  leaverBlock,
+  lockCodeOf,
+  offboardBellTitle,
+  type Person,
+  receiverOk,
+  reviewMoveBlock,
+} from "./offboard.rules";
+
+const p = (id: string, o: Partial<Person> = {}): Person => ({
+  id,
+  usable: true,
+  internal: true,
+  platform: false,
+  name: id,
+  staffLevel: "view",
+  contractsLevel: "write",
+  ...o,
+});
+
+describe("offboard.rules", () => {
+  it("leaverBlock: thứ tự FORBIDDEN → SELF_OFFBOARD → NOT_FOUND; platform được làm", () => {
+    const admin = p("a", { staffLevel: "admin" });
+    expect(leaverBlock({ id: "a", role: "member", person: p("a") }, "b", p("b"))).toBe("FORBIDDEN");
+    expect(leaverBlock({ id: "a", role: "member", person: admin }, "b", undefined)).toBe(
+      "NOT_FOUND",
+    );
+    expect(leaverBlock({ id: "a", role: "member", person: admin }, "a", admin)).toBe(
+      "SELF_OFFBOARD",
+    );
+    expect(leaverBlock({ id: "a", role: "member", person: admin }, "b", p("b"))).toBeNull();
+    expect(
+      leaverBlock({ id: "z", role: "platform_admin", person: undefined }, "b", p("b")),
+    ).toBeNull();
+    const lockedAdmin = p("a", { staffLevel: "admin", usable: false });
+    expect(leaverBlock({ id: "a", role: "tenant_admin", person: lockedAdmin }, "b", p("b"))).toBe(
+      "FORBIDDEN",
+    );
+  });
+  it("receiverOk / defaultReceiver: đang làm, nội bộ, khác người nghỉ", () => {
+    expect(receiverOk("l", p("r"))).toBe(true);
+    expect(receiverOk("l", p("l"))).toBe(false);
+    expect(receiverOk("l", p("r", { usable: false }))).toBe(false);
+    expect(receiverOk("l", p("r", { internal: false }))).toBe(false);
+    expect(defaultReceiver("l", p("m"))).toBe("m");
+    expect(defaultReceiver("l", p("m", { usable: false }))).toBeNull();
+    expect(defaultReceiver("l", undefined)).toBeNull();
+  });
+  it("reviewMoveBlock: việc nhóm duyệt chuyển được; ngoài nhóm / giao đích danh ⇒ chặn", () => {
+    const t = { kind: "review", need: "one", groupId: "g", inGroup: true };
+    expect(reviewMoveBlock(t)).toBeNull();
+    expect(reviewMoveBlock({ ...t, inGroup: null })).toBeNull();
+    expect(reviewMoveBlock({ ...t, inGroup: false })).toBe("TARGET_NOT_IN_GROUP");
+    expect(reviewMoveBlock({ ...t, kind: "ask" })).toBe("TASK_NOT_CLAIMABLE");
+    expect(reviewMoveBlock({ ...t, groupId: null })).toBe("TASK_NOT_CLAIMABLE");
+  });
+  it("contractsReceiverBlock, offboardBellTitle, lockCodeOf", () => {
+    expect(contractsReceiverBlock("none")).toBe("RECEIVER_NO_CONTRACTS");
+    expect(contractsReceiverBlock(null)).toBe("RECEIVER_NO_CONTRACTS");
+    expect(contractsReceiverBlock("read")).toBeNull();
+    expect(offboardBellTitle(4, 2, "Hà")).toBe("Bạn nhận lại 4 việc và 2 hợp đồng từ Hà");
+    expect(offboardBellTitle(0, 2, "Hà")).toBe("Bạn nhận lại 2 hợp đồng từ Hà");
+    expect(offboardBellTitle(0, 0, "Hà")).toBeNull();
+    expect(lockCodeOf("LAST_STAFF_ADMIN")).toBe("LAST_STAFF_ADMIN");
+    expect(lockCodeOf("boom")).toBeNull();
+  });
+});

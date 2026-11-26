@@ -302,6 +302,13 @@
       "when": 1807500000000,
       "tag": "0042_cr196_company_roles_backfill",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1807600000000,
+      "tag": "0043_cr196_offboard_lock",
+      "breakpoints": true
     }
   ]
 }

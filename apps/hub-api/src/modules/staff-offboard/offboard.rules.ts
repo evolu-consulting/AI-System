@@ -1,0 +1,82 @@
+// CR-196 A10 · luật thuần của «Cho nghỉ việc» (BR-NG-1/3/7): ai được làm, người nhận hợp lệ, mục duyệt chuyển được, chữ chuông gộp.
+import { reassignBlock } from "../processes/public";
+
+export const BLOCKERS_MAX = 50;
+
+/** Một người đọc từ admin.users + company_roles (một câu, đã lọc đúng công ty). */
+export type Person = {
+  id: string;
+  usable: boolean;
+  internal: boolean;
+  platform: boolean;
+  name: string;
+  staffLevel: string | null;
+  contractsLevel: string | null;
+};
+
+export type ActorRole = "platform_admin" | "tenant_admin" | "member";
+
+/** Thứ tự lỗi: người làm không có Nhân viên: Quản trị ⇒ FORBIDDEN · người nghỉ không thấy ⇒ NOT_FOUND · chính mình ⇒ SELF_OFFBOARD. */
+export function leaverBlock(
+  actor: { id: string; role: ActorRole; person: Person | undefined },
+  leaverId: string,
+  leaver: Person | undefined,
+): "FORBIDDEN" | "NOT_FOUND" | "SELF_OFFBOARD" | null {
+  const staffAdmin = actor.person?.usable === true && actor.person.staffLevel === "admin";
+  if (actor.role !== "platform_admin" && !staffAdmin) return "FORBIDDEN";
+  if (leaverId === actor.id) return "SELF_OFFBOARD";
+  if (!leaver || !leaver.internal || leaver.platform) return "NOT_FOUND";
+  return null;
+}
+
+/** BR-NG-3: người nhận đang làm, nội bộ, cùng công ty (đã lọc ở câu đọc), không phải người nghỉ. */
+export function receiverOk(leaverId: string, r: Person | undefined): r is Person {
+  return r !== undefined && r.usable && r.internal && !r.platform && r.id !== leaverId;
+}
+
+/** Người nhận mặc định = quản lý trực tiếp nếu hợp lệ, không thì null. */
+export function defaultReceiver(leaverId: string, manager: Person | undefined): string | null {
+  return receiverOk(leaverId, manager) ? manager.id : null;
+}
+
+/**
+ * Bước duyệt đang giữ chuyển được không: cùng luật «Giao cho người khác» (`reassignBlock`, quyền hệ thống) + người nhận phải trong nhóm.
+ * `inGroup` null = chưa chọn người nhận (xem trước) ⇒ không xét.
+ */
+export function reviewMoveBlock(t: {
+  kind: string;
+  need: string;
+  groupId: string | null;
+  inGroup: boolean | null;
+}): string | null {
+  const facts = { status: "open", kind: t.kind, need: t.need, groupId: t.groupId, head: null };
+  const block = reassignBlock({ userId: "", role: "platform_admin" }, facts);
+  if (block) return block;
+  return t.inGroup === false ? "TARGET_NOT_IN_GROUP" : null;
+}
+
+/** Hợp đồng: người nhận phải dùng được Hợp đồng (mức ≠ Không). */
+export function contractsReceiverBlock(contractsLevel: string | null): string | null {
+  return contractsLevel === null || contractsLevel === "none" ? "RECEIVER_NO_CONTRACTS" : null;
+}
+
+/** Chuông gộp cho người nhận (nghiep-vu «Nhận lại việc vì đồng nghiệp nghỉ»); 0 mục ⇒ null (không báo). */
+export function offboardBellTitle(tasks: number, contracts: number, from: string): string | null {
+  const parts = [tasks > 0 ? `${tasks} việc` : "", contracts > 0 ? `${contracts} hợp đồng` : ""];
+  const what = parts.filter(Boolean).join(" và ");
+  return what ? `Bạn nhận lại ${what} từ ${from}`.slice(0, 200) : null;
+}
+
+const LOCK_CODES = [
+  "FORBIDDEN",
+  "NOT_FOUND",
+  "SELF_OFFBOARD",
+  "LAST_PERM_ADMIN",
+  "LAST_STAFF_ADMIN",
+] as const;
+export type LockCode = (typeof LOCK_CODES)[number];
+
+/** Mã lỗi do `admin.offboard_lock` RAISE (MESSAGE = mã); lỗi khác ⇒ null (ném lại nguyên lỗi). */
+export function lockCodeOf(message: string | undefined): LockCode | null {
+  return (LOCK_CODES as readonly string[]).includes(message ?? "") ? (message as LockCode) : null;
+}

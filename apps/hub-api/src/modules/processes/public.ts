@@ -5,6 +5,8 @@ export { processError } from "./core/errors";
 export type { ProcessStartPort } from "./core/ports";
 export type { HandoffShape } from "./defs/def.rules";
 export type { RunAccess } from "./domain/runs/run-access.rules";
+// CR-196 A10 · luật «Giao cho người khác» dùng lại khi cho nghỉ việc (staff-offboard).
+export { reassignBlock } from "./domain/tasks/claim.rules";
 export { eventFlowsOf } from "./library/event-flow.repo";
 export { COMMUNITY_FLOW_TEMPLATE } from "./library/flow-templates.community";
 export {
