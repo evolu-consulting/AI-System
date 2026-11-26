@@ -32,8 +32,8 @@ Trạng thái gộp: chưa gộp
 ### ADDED admin/nhom-quyen-cong-ty.md
 #### Yêu cầu: Nhóm quyền công ty và role suy ra
 Mỗi người nội bộ thuộc một nhóm quyền (4 khu vực: Hợp đồng, Nhân viên, Phân quyền, Việc); `tenant_admin` ⇔ nhóm có Phân quyền: Quản trị.
-- Kịch bản: khi gán nhóm có Phân quyền: Quản trị thì role = tenant_admin; chỉ Nhân viên: Quản trị thì member [test: packages/db/src/cr196-company-roles.int.test.ts » gán nhóm có perm admin ⇒ tenant_admin; chỉ staff admin ⇒ member]
-- Kịch bản: khi đổi Phân quyền của nhóm thì thành viên đổi theo, platform_admin và người ngoài giữ nguyên [test: packages/db/src/cr196-company-roles.int.test.ts » đổi perm_level của nhóm ⇒ thành viên theo; platform_admin và người ngoài không đổi]
+- Kịch bản: khi gán nhóm có Phân quyền: Quản trị thì role = tenant_admin; chỉ Nhân viên: Quản trị thì member [test: packages/db/src/cr196-company-roles.int.test.ts » gán nhóm có perm admin ⇒ tenant_admin]
+- Kịch bản: khi đổi Phân quyền của nhóm thì thành viên đổi theo, platform_admin và người ngoài giữ nguyên [test: packages/db/src/cr196-company-roles.int.test.ts » đổi perm_level của nhóm ⇒ thành viên theo]
 - Kịch bản: nhóm công ty này không thấy/ghi nhóm công ty khác [test: packages/db/src/cr196-company-roles.int.test.ts » BR-NQ-1 · RLS]
 - Kịch bản: xoá vai Hợp đồng đang được nhóm dùng bị chặn [test: packages/db/src/cr196-company-roles.int.test.ts » BR-NQ-6 · FK RESTRICT]
 - Kịch bản: seed 3 nhóm mặc định chạy lại không tạo thêm [test: packages/db/src/cr196-company-roles.int.test.ts » seed_company_roles idempotent]
