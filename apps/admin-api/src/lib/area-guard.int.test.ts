@@ -191,7 +191,7 @@ describe("CR-196 A6 · /auth/me company", () => {
     const me = await getMe(ctx, actor(MGR, "member"));
     expect(me.company).toEqual({
       role_id: roleId.manager as string,
-      role_name: "Quản lý",
+      role_name: "Manager", // users.locale mặc định en
       levels: { contracts: "admin", staff: "admin", perm: "admin", task: "all" },
     });
   });
