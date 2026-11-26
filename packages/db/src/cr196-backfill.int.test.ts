@@ -95,6 +95,7 @@ let before: Record<string, Row>;
 beforeAll(async () => {
   await resetTestDb(OWNER);
   await runMigrations({ url: OWNER, appEnv: "test" });
+  await owner.unsafe("alter table admin.tenants disable trigger tenants_seed_roles"); // trạng thái «trước» A20: chưa có nhóm
   await owner`insert into admin.tenants (id, key, name) values (${A}, 'acme', 'Acme'), (${B}, 'bravo', 'Bravo')`;
   await owner`insert into admin.external_orgs (id, tenant_id, name) values (${ORG}, ${A}, 'NCC')`;
   await owner`insert into admin.features (key, name) values

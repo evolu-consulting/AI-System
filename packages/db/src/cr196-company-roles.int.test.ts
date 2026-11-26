@@ -53,6 +53,7 @@ const mkRole = async (tx: Tx, t: string, key: string, perm: string, staff = "vie
 beforeAll(async () => {
   await resetTestDb(OWNER);
   await runMigrations({ url: OWNER, appEnv: "test" });
+  await owner.unsafe("alter table admin.tenants disable trigger tenants_seed_roles"); // trạng thái «trước» A20: chưa có nhóm
   await owner`insert into admin.tenants (id, key, name) values (${ACME}, 'acme', 'Acme'), (${GLOBEX}, 'globex', 'Globex')`;
   await owner`insert into admin.external_orgs (id, tenant_id, name) values (${ORG}, ${ACME}, 'NCC')`;
   await owner.unsafe("alter table admin.users disable trigger users_derive_role"); // người chưa có nhóm (trước mặc định 0044)
