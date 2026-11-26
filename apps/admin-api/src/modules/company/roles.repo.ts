@@ -179,7 +179,8 @@ export type SyncTarget = { roleId: string; oldGroupId: string | null } | { userI
 /**
  * Đồng bộ group Hợp đồng theo nhóm quyền, MỘT câu (CTE xoá + chèn), không đụng người nhóm khác. Group mong muốn = group vai
  * Hợp đồng của nhóm (mức Không ⇒ không group).
- * - `roleId` (đổi mức nhóm): người của nhóm chỉ rời group CŨ của nhóm (`oldGroupId`) — group dư từ backfill giữ nguyên.
+ * - `roleId` (đổi mức nhóm): người của nhóm rời group CŨ của nhóm (`oldGroupId`) và group dư (backfill) có mức CAO hơn mức
+ *   mới (mức Hợp đồng là nguồn, V4); group dư mức ≤ mức mới (vd group người ký) giữ nguyên.
  * - `userId` (đổi nhóm của người): rời mọi group vai Hợp đồng khác group mong muốn (dọn phần dư, plan §5.3).
  * Xoá xét mọi người; chèn chỉ người đang làm, chưa nghỉ, không bị công ty khoá (như A5 `addUsersToContractsGroups`).
  */
@@ -195,7 +196,8 @@ export async function syncContractsMembership(
     tx,
     sql`with m as (
         select u.id, case when cr.contracts_level = 'none' then null else ar.group_id end as want,
-          (u.active and u.deactivated_at is null and not u.locked_by_tenant) as live
+          (u.active and u.deactivated_at is null and not u.locked_by_tenant) as live,
+          case cr.contracts_level when 'read' then 1 when 'write' then 2 when 'admin' then 3 else 0 end as lvl
         from admin.users u
         left join admin.company_roles cr on cr.tenant_id = u.tenant_id and cr.id = u.company_role_id
         left join admin.app_roles ar on ar.tenant_id = cr.tenant_id and ar.id = cr.contracts_role_id
@@ -206,7 +208,8 @@ export async function syncContractsMembership(
         delete from admin.group_members gm using m, admin.app_roles x
         where gm.tenant_id = ${t}::uuid and gm.user_id = m.id and x.tenant_id = ${t}::uuid
           and x.pack = 'contracts' and x.group_id = gm.group_id and gm.group_id is distinct from m.want
-          and (${role === null}::boolean or gm.group_id = ${role?.oldGroupId ?? null}::uuid)
+          and (${role === null}::boolean or gm.group_id = ${role?.oldGroupId ?? null}::uuid
+            or case x.level when 'read' then 1 when 'write' then 2 when 'admin' then 3 else 0 end > m.lvl)
         returning 1),
       ins as (
         insert into admin.group_members (tenant_id, group_id, user_id, added_by)

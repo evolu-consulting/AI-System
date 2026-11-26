@@ -341,17 +341,24 @@ describe("CR-196 A7 · nhóm quyền", () => {
     expect(await userRole(holder as string)).toBe("tenant_admin");
   });
 
-  test("đổi mức nhóm: người chỉ rời group cũ của nhóm (giữ group dư từ backfill); người đã nghỉ không được thêm lại", async () => {
+  test("đổi mức nhóm: rời group cũ và group dư mức cao hơn; giữ group dư mức ≤ mức mới; người đã nghỉ không được thêm lại", async () => {
+    const signer = await createAppRole(platform(), A, {
+      pack: "contracts",
+      name: { vi: "Ký" },
+      level: "read",
+    });
     await owner`insert into admin.group_members (tenant_id, group_id, user_id)
       select ${A}, ar.group_id, ${V1} from admin.app_roles ar
-      where ar.tenant_id = ${A} and ar.pack = 'contracts' and ar.is_default and ar.key = 'owner'`;
+      where ar.tenant_id = ${A} and ar.pack = 'contracts' and (ar.key = 'owner' and ar.is_default or ar.id = ${signer.id})`;
+    const [sg] =
+      await owner`select g.key from admin.app_roles ar join admin.groups g on g.id = ar.group_id where ar.id = ${signer.id}`;
     const v = await roleOf(rid.viewer as string);
     const up = await call(M2, "PATCH", `/roles/${rid.viewer}`, {
       version: v.version,
       levels: L("write"),
     });
     expect(up.status).toBe(200);
-    expect(await cgroups(V1)).toEqual(["contracts-editor", "contracts-owner"]);
+    expect(await cgroups(V1)).toEqual(["contracts-editor", sg?.key].sort());
     expect(await cgroups(GONE)).toEqual(["contracts-editor"]);
     const s = await roleOf(rid.staff as string);
     const down = await call(M2, "PATCH", `/roles/${rid.staff}`, {
