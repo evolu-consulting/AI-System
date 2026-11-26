@@ -48,7 +48,11 @@ Trạng thái gộp: chưa gộp
 - Kịch bản: A13 người dùng cũ sau backfill giữ quyền [test: packages/db/src/cr196-backfill.int.test.ts » Q3 · chạy backfill]
 
 ## Lỗi sản phẩm
-(điền sau khi chạy evotest)
+- `tools/scripts/src/seed-niti.ts` (đường `provisionWith` / `provisionExtraJourneyTenant` ở `tools/scripts/src/seed-e2e-journey.ts:131`): công ty dựng bằng script KHÔNG có nhóm quyền công ty (`admin.company_roles` rỗng, `users.company_role_id` NULL) vì chỉ `enablePack`/onboard gọi `seedCompanyRoles`. Tái hiện: dựng tenant bằng seed-niti, `GET /admin/company/roles` ⇒ `items: []`. Hệ quả: tenant UAT/demo dựng bằng script sau CR-196 không dùng được màn Nhân viên/Nhóm quyền. Cách né trong e2e: `e2e/cr196/_cr196-stack.ts` gọi `admin.seed_company_roles` bằng SQL. Cần sửa seed-niti gọi cùng hàm.
+- Admin-web, tenant_admin (BR-QT-1/7 bỏ có chủ ý) làm 4 ca cũ đỏ trên evotest (run root@1): `e2e/access-user-tab.spec.ts` (ADM-FR-36 · lan: bảng «Users»), `e2e/groups-list.spec.ts` (ADM-FR-62 · M3-R24: tab «Thành viên» không còn), `e2e/partners.spec.ts` (ADM-FR-74: mục con «Đối tác»), `e2e/users.spec.ts` (ADM-FR-04 · BR-09: bảng «Users»). Không phải lỗi sản phẩm: ca viết cho hành vi đã gỡ; chưa sửa (xem «Việc còn lại»).
 
 ## Việc còn lại
-(điền sau khi chạy evotest)
+- 6 spec job `cr196` CHƯA chạy được tới ca nào (0 pass 0 fail): stack `_cr196-stack.ts` đỏ 3 lần liên tiếp vì lỗi test (thiếu nhóm quyền công ty; `name` nhóm là đối tượng {vi,en}). Lỗi cuối đã sửa ở commit cuối nhưng CHƯA chạy lại (hết 4 lượt e2e). Chạy: `run-tests.ps1 -Step e2e -Filter cr196`; đỏ nào sau đó là selector/nhãn của 5 spec cũ + hành trình (viết chưa từng chạy) ⇒ qc sửa rồi `test:lock:write`.
+- Sửa 4 ca root ở trên: chuyển sang platform_admin mở `/tenants/<acme>?tab=members` hoặc thay bằng khẳng định hành vi mới (tenant_admin không còn bảng Users/tab Thành viên).
+- Chưa rà: `e2e/contracts-web` (`legacy-routes.cw.ts`, `mobile-rules.cw.ts`, `org-visibility.cw.ts` còn `/contracts/settings/members`), ảnh nền `e2e/contracts-web/baseline/*/s01-login-*`, `e2e/deployed/02-contracts-pages.deployed.ts`, `e2e/app-roles.spec.ts` («Toàn quyền» ở RolesPanel admin-web, không đổi), `e2e/cr161/*`, `e2e/cr169/*` (mô tả «Toàn quyền» chỉ là chú thích). Chưa chạy job contracts-web.
+- tests/.lock đã ghi lại (1645 file, verify OK) kèm các file e2e chưa xanh — qc phải khoá lại sau khi sửa.
