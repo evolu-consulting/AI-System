@@ -20,7 +20,7 @@ const T1 = id(1);
 const T2 = id(2);
 const u = (n: number) => id(100 + n);
 
-const code = (p: Promise<unknown>) =>
+const code = (p: PromiseLike<unknown>) =>
   p.then(
     () => "ok",
     (e: { code?: string }) => e.code ?? String(e),
@@ -145,7 +145,7 @@ describe("luật chức danh", () => {
     const spare = await newTitle(T1, "M-spare");
     expect(
       await code(
-        owner`update hub.person_titles set title_id = ${spare} where tenant_id = ${T1} and user_id = ${u(11)} and title_id = ${ids[0]}`,
+        owner`update hub.person_titles set title_id = ${spare} where tenant_id = ${T1} and user_id = ${u(11)} and title_id = ${ids[0] as string}`,
       ),
     ).toBe("ok");
   });

@@ -284,8 +284,9 @@ describe("CR-196 A1 fix · khoá, NULL, ghi thẳng role, seed", () => {
     const U_CC = uid(9);
     await owner`insert into admin.users (id, tenant_id, username, password_hash, display_name, role)
       values (${U_CC}, ${ACME}, 'concur', 'x', 'Concur', 'member')`;
-    const [{ id: R }] =
-      await owner`insert into admin.company_roles (tenant_id, key, name, perm_level) values (${ACME}, 'concur', '{"vi":"Concur"}', 'none') returning id`;
+    const R = (
+      await owner`insert into admin.company_roles (tenant_id, key, name, perm_level) values (${ACME}, 'concur', '{"vi":"Concur"}', 'none') returning id`
+    )[0]?.id as string;
     const a = postgres(OWNER, { max: 1, onnotice: () => {} });
     const b = postgres(OWNER, { max: 1, onnotice: () => {} });
     let release: () => void = () => {};

@@ -226,7 +226,7 @@ describe("HUB-FR-75 · runHubMigrations (int, ai_system_h1_test)", () => {
       select p.proname as n from pg_proc p join pg_namespace s on s.oid = p.pronamespace
       where s.nspname = 'hub' and p.proname in ('cc_thread_page', 'cc_send', 'cc_mark_read', 'cc_file_add', 'cc_file_get',
         'cc_unread', 'cc_files_sweep', 'cc_thread_ensure', 'cc_msg_json', 'cc_ctx')`;
-    expect(gone).toEqual([]);
+    expect(gone.length).toBe(0);
     expect(await runHubMigrations({ url: URL, appEnv: "production" })).toEqual({
       hub: 0,
       hubDev: 0,
