@@ -68,6 +68,7 @@ beforeAll(async () => {
            (${NOGRP}, ${ACME}, 'nogrp', 'h', 'N', 'member'), (${GONE}, ${ACME}, 'gone', 'h', 'G', 'member')`;
   await owner`insert into admin.users (id, tenant_id, username, password_hash, display_name, role, kind, external_org_id)
     values (${EXT}, ${ACME}, 'ext', 'h', 'E', 'member', 'external', ${ORG})`;
+  await owner`update admin.users set company_role_id = null where id = ${NOGRP}`; // 0044 gán «Nhân viên» khi INSERT; test cần người chưa có nhóm
   await setRole(MGR, "manager");
   await setRole(STF, "staff");
   await setRole(GONE, "manager");
