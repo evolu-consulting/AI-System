@@ -191,6 +191,8 @@ export function createExternalUser(
   return createUserIn(c, org.tenantId, { ...input, role: "member" }, ext);
 }
 
+type ExtCreate = { orgId: string; guard: (tx: Tx) => Promise<void> };
+
 async function createUserIn(
   c: Call,
   tenantId: string,
