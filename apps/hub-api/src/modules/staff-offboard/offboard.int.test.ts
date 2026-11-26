@@ -68,7 +68,7 @@ beforeAll(async () => {
   await o`update admin.users set role = 'platform_admin' where id = ${P}`;
   await o`insert into admin.user_managers (tenant_id, user_id, manager_id) values (${w.T}, ${w.A}, ${w.H})`;
   await o`insert into admin.refresh_tokens (user_id, tenant_id, family_id, token_hash, client, expires_at)
-    values (${w.A}, ${w.T}, gen_random_uuid(), '\\x01', 'web', now() + interval '1 day')`;
+    values (${w.A}, ${w.T}, gen_random_uuid(), sha256(gen_random_uuid()::text::bytea), 'web', now() + interval '1 day')`;
   await contracts(w.A, 3);
   taskId = (await groupTask(o, w, w.G)).taskId;
   await o`update hub.review_tasks set claimed_by = ${w.A}, claimed_at = now() where id = ${taskId}`;
