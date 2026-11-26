@@ -120,5 +120,9 @@ export async function goCompany(page: Page, url: string): Promise<void> {
 export async function pickReceiver(page: Page, name: string): Promise<void> {
   const dlg = page.getByRole("dialog", { name: "Cho nghỉ việc" });
   await dlg.getByRole("button", { name: "Người nhận lại" }).click();
-  await page.getByRole("option", { name }).click();
+  await page
+    .getByRole("dialog")
+    .last()
+    .getByRole("button", { name: new RegExp(`^${name}`) })
+    .click();
 }
