@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { createDb } from "@ai/db";
 import { cloneMigratedTestDb, migrateFullTest } from "@ai/db/test-db";
 import postgres from "postgres";
-import { updateUser } from "../users/users.service";
+import { createUser, lockUser, updateUser } from "../users/users.service";
 import { type Client, makeClient, platformCall, seedRoles, U } from "./roles.int-fixture";
 
 const OWNER = process.env.TEST_DATABASE_URL;
@@ -189,5 +189,72 @@ describe("CR-196 A9 · nhóm quyền theo chức danh, Evolu, PATCH, ROLE_DERIVE
     await expect(
       updateUser(platformCall(db, pt), S1, { version: v, role: "tenant_admin" }),
     ).rejects.toMatchObject({ code: "ROLE_DERIVED" });
+  });
+});
+
+const hrCall = () => ({
+  ctx: { db },
+  actor: { userId: HR, tenantId: A, role: "member" as const },
+  scope: { kind: "tenant" as const, tenantId: A },
+});
+const code = (p: Promise<unknown>) =>
+  p.then(
+    () => "ok",
+    (e: { code?: string }) => e.code,
+  );
+
+describe("CR-196 A9 fix · Nhân viên: Quản trị không nâng quyền (Q4)", () => {
+  test("B1: tạo user qua /admin/users không được chọn nhóm, đặt tenant_admin hay tạo người có perm=admin ⇒ 403; tạo member thường vẫn được", async () => {
+    const base = { display_name: "X", locale: "vi" as const, role: "member" as const };
+    const mk = (o: object, u: string) =>
+      createUser(hrCall(), undefined, { ...base, username: u, ...o });
+    expect(await code(mk({ company_role_id: rid.staff }, "b1a"))).toBe("FORBIDDEN");
+    expect(await code(mk({ role: "tenant_admin", email: "b1@a.test" }, "b1b"))).toBe("FORBIDDEN");
+    expect(await code(mk({}, "b1c"))).toBe("ok");
+  });
+  test("B2: khoá, cấp lại mật khẩu, tắt 2FA, sửa email người đang là quản trị ⇒ 403 (đọc mức từ DB)", async () => {
+    expect(await code(lockUser(hrCall(), M2))).toBe("FORBIDDEN");
+    expect((await call(HR, "POST", `/staff/${M2}/reset-password`)).status).toBe(403);
+    const v = (await owner`select version from admin.users where id = ${M2}`)[0]?.version;
+    expect(await code(updateUser(hrCall(), M2, { version: v, email: "m2@a.test" }))).toBe(
+      "FORBIDDEN",
+    );
+  });
+  test("B3: nhóm gợi ý có perm=admin không áp cho người không có Phân quyền: Quản trị; HR cũng không gợi ý được; quản trị Phân quyền thì được", async () => {
+    const tm = await call(M1, "POST", "/titles", {
+      name: "Giám đốc",
+      suggested_role_id: rid.manager,
+    });
+    expect(tm.status).toBe(201);
+    expect(
+      (await call(HR, "POST", "/titles", { name: "GĐ2", suggested_role_id: rid.manager })).status,
+    ).toBe(403);
+    const r = await call(
+      HR,
+      "POST",
+      "/staff",
+      newStaff({ username: "b3", email: null, titles: { primary: tm.json.id, extras: [] } }),
+    );
+    expect((await rowOf(M1, r.json.user_id)).role.id).toBe(rid.staff);
+  });
+});
+
+describe("CR-196 A9 fix · M6/M7 cấp lại mật khẩu", () => {
+  test("M7: cấp lại mật khẩu chỉ cho «Chưa đăng nhập»: người đã đăng nhập ⇒ 400 already_logged_in", async () => {
+    const r = await call(M1, "POST", `/staff/${S1}/reset-password`);
+    expect(r.status).toBe(400);
+    expect(r.json.error.details.reason).toBe("already_logged_in");
+  });
+  test("M6: người Evolu cấp lại mật khẩu ⇒ nhật ký có support_reason", async () => {
+    const r = await client.asEvolu({
+      method: "POST",
+      path: `/staff/${S2}/reset-password?tenant_id=${A}`,
+      reason: "Khách quên",
+    });
+    expect(r.status).toBe(200);
+    const row = (
+      await owner`select summary from admin.audit_log where entity_id = ${S2} order by seq desc limit 1`
+    )[0];
+    expect(row?.summary.support_reason).toBe("Khách quên");
   });
 });

@@ -80,7 +80,7 @@ export async function usernamesLike(tx: Tx, t: string, base: string): Promise<st
   return r.map((x) => x.username);
 }
 
-export type Clash = { id: string; active: boolean; by: "username" | "email" };
+export type Clash = { id: string; active: boolean; kind: string; by: "username" | "email" };
 
 /** Người đã dùng tên đăng nhập/email (email không phân hoa/thường), mọi trạng thái; trùng tên đăng nhập xếp trước. */
 export async function findClashes(
@@ -90,7 +90,7 @@ export async function findClashes(
 ): Promise<Clash[]> {
   return run<Clash>(
     tx,
-    sql`select id, active, case when username = ${who.username}::text then 'username' else 'email' end as by
+    sql`select id, active, kind, case when username = ${who.username}::text then 'username' else 'email' end as by
       from admin.users where tenant_id = ${t}::uuid
         and (username = ${who.username}::text or (${who.email}::text is not null and lower(email) = lower(${who.email}::text)))
       order by (username = ${who.username}::text) desc, id`,
@@ -131,24 +131,25 @@ export async function setUserDepartment(
   tx: Tx,
   t: string,
   a: { userId: string; groupId: string | null; actorId: string },
-): Promise<boolean | "head"> {
+): Promise<{ result: boolean | "head"; before: string[] }> {
   const g = a.groupId;
   const [h] = await run<{ n: number }>(
     tx,
     sql`select count(*)::int as n from admin.departments where tenant_id = ${t}::uuid
       and head_user_id = ${a.userId}::uuid and group_id is distinct from ${g}::uuid`,
   );
-  if ((h?.n ?? 0) > 0) return "head";
-  const [r] = await run<{ ok: boolean }>(
+  if ((h?.n ?? 0) > 0) return { result: "head", before: [] };
+  const [r] = await run<{ ok: boolean; before: string[] | string }>(
     tx,
     sql`with dept as (select group_id from admin.departments where tenant_id = ${t}::uuid and group_id = ${g}::uuid for share),
       del as (delete from admin.group_members gm using admin.departments d
         where gm.tenant_id = ${t}::uuid and gm.user_id = ${a.userId}::uuid and d.tenant_id = gm.tenant_id
-          and d.group_id = gm.group_id and gm.group_id is distinct from ${g}::uuid returning 1),
+          and d.group_id = gm.group_id and gm.group_id is distinct from ${g}::uuid returning gm.group_id),
       ins as (insert into admin.group_members (tenant_id, group_id, user_id, added_by)
         select ${t}::uuid, group_id, ${a.userId}::uuid, ${a.actorId}::uuid from dept
         on conflict (group_id, user_id) do nothing returning 1)
-      select (${g}::uuid is null or exists (select 1 from dept)) as ok`,
+      select (${g}::uuid is null or exists (select 1 from dept)) as ok,
+        (select coalesce(json_agg(group_id), '[]'::json) from del) as before`,
   );
-  return r?.ok ?? false;
+  return { result: r?.ok ?? false, before: parse(r?.before ?? []) };
 }

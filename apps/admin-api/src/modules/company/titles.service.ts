@@ -13,6 +13,7 @@ import { configWrite } from "../../lib/config/config-write";
 import { appError, companyError } from "../../lib/errors";
 import { uniqueViolation } from "../../lib/pg-errors";
 import type { TestHooks } from "../../lib/test-hooks";
+import { isPermAdmin } from "../users/users.privilege";
 import { type Actor, resolveTenantScope } from "../users/users.rules";
 import * as repo from "./titles.repo";
 
@@ -38,8 +39,12 @@ export function listTitles(c: TitleCall, q: string | undefined): Promise<JobTitl
   }));
 }
 
-async function assertRole(tx: Tx, t: string, roleId: string | null | undefined): Promise<void> {
-  if (roleId && !(await repo.roleExists(tx, t, roleId))) throw appError("NOT_FOUND");
+/** Nhóm gợi ý phải cùng công ty; nhóm có Phân quyền: Quản trị chỉ người có Phân quyền: Quản trị (hoặc Evolu) được gợi ý (Q4). */
+async function assertRole(tx: Tx, c: TitleCall, t: string, roleId: string | null | undefined) {
+  if (!roleId) return;
+  const perm = await repo.rolePerm(tx, t, roleId);
+  if (perm === null) throw appError("NOT_FOUND");
+  if (perm === "admin" && !(await isPermAdmin(tx, c.actor))) throw appError("FORBIDDEN");
 }
 
 /** Bắt unique tên ⇒ 409 NAME_TAKEN (BR-CD-1). */
@@ -59,7 +64,7 @@ export function createTitle(
 ): Promise<JobTitle> {
   const t = tenantOf(c, q, "write");
   return configWrite(c, "group.save", async (tx, ch) => {
-    await assertRole(tx, t, input.suggested_role_id);
+    await assertRole(tx, c, t, input.suggested_role_id);
     const row = await nameGuard(
       repo.insertTitle(tx, t, input.name, input.suggested_role_id ?? null, JOB_TITLES_MAX),
     );
@@ -90,7 +95,7 @@ export function updateTitle(
     const cur = await repo.findTitle(tx, t, id, true);
     if (!cur) throw appError("NOT_FOUND");
     if (cur.version !== input.version) throw appError("VERSION_CONFLICT");
-    await assertRole(tx, t, input.suggested_role_id);
+    await assertRole(tx, c, t, input.suggested_role_id);
     const row = await nameGuard(
       repo.updateTitle(tx, t, id, {
         version: input.version,

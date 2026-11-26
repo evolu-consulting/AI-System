@@ -36,10 +36,6 @@ async function seed(): Promise<void> {
   await owner`insert into admin.users (tenant_id, username, password_hash, display_name, role, email)
     select t.id, 'u' || i, 'x', 'U ' || i, case when i = 0 then 'tenant_admin' else 'member' end, 'u' || i || '@x.test'
     from admin.tenants t, generate_series(0, 19) i`;
-  // CR-196 A9: gác `/admin/users*` theo khu vực ⇒ quản trị cần nhóm «Quản lý» (trigger suy tenant_admin).
-  await owner`select admin.seed_company_roles(${T0}::uuid)`;
-  await owner`update admin.users set company_role_id = (select id from admin.company_roles where tenant_id = ${T0} and key = 'manager')
-    where tenant_id = ${T0} and username = 'u0'`;
   await owner`insert into admin.groups (tenant_id, key, name)
     select t.id, 'g' || i, jsonb_build_object('vi', 'G ' || i) from admin.tenants t, generate_series(1, 199) i`;
   await owner`insert into admin.features (key, name) select 'f' || i, jsonb_build_object('vi', 'F ' || i)

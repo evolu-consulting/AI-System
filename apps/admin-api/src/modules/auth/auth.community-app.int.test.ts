@@ -13,12 +13,10 @@ import {
   PW,
   type Res,
 } from "../../../../../tests/acceptance/M1/_fixtures";
-import { grantManagerRoles } from "../company/company.int-helper";
 
 let env: Env;
 beforeAll(async () => {
   env = await createEnv();
-  await grantManagerRoles(env.owner);
 });
 afterAll(async () => {
   await env.owner`delete from admin.app_catalog where key = 'community'`;
@@ -28,7 +26,6 @@ beforeEach(async () => {
   await env.owner`delete from admin.users where kind = 'external'`;
   await env.owner`delete from admin.external_orgs`;
   await env.reset();
-  await grantManagerRoles(env.owner);
   await env.owner`insert into admin.app_catalog (key, name, url, audience, required_feature, sso, sort_order)
     values ('community', ${env.owner.json({ vi: "Cộng đồng" })}, 'https://community.test', 'all', null, true, 50)
     on conflict (key) do update set url = excluded.url, enabled = true, sso = true`;

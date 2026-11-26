@@ -17,14 +17,12 @@ import {
   TENANT_ID,
   USER_ID,
 } from "../../../../../tests/acceptance/M1/_fixtures";
-import { grantManagerRoles } from "../company/company.int-helper";
 
 const ACCESS_TTL = 900;
 
 let env: Env;
 beforeAll(async () => {
   env = await createEnv();
-  await grantManagerRoles(env.owner);
 });
 afterAll(async () => {
   await env.close();
@@ -34,7 +32,6 @@ beforeEach(async () => {
   await env.owner`delete from admin.users where kind = 'external'`;
   await env.owner`delete from admin.external_orgs`;
   await env.reset();
-  await grantManagerRoles(env.owner);
 });
 
 const errCode = (r: Res) => r.json?.error?.code as string | undefined;

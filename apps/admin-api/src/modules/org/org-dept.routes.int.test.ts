@@ -14,19 +14,16 @@ import {
   TENANT_ID,
   USER_ID,
 } from "../../../../../tests/acceptance/M1/_fixtures";
-import { grantManagerRoles } from "../company/company.int-helper";
 
 let env: Env;
 beforeAll(async () => {
   env = await createEnv();
-  await grantManagerRoles(env.owner);
 });
 afterAll(async () => {
   await env.close();
 });
 beforeEach(async () => {
   await env.reset();
-  await grantManagerRoles(env.owner);
 });
 
 const code = (r: { json?: { error?: { code?: string } } }) => r.json?.error?.code;

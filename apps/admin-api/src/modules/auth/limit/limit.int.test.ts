@@ -127,10 +127,6 @@ beforeAll(async () => {
     (${ID.dan}, ${TID}, 'dan', null, ${h}, 'D', 'member'), (${ID.leg}, ${TID}, 'leg', null, ${LEGACY}, 'L', 'member'),
     (${ID.eve}, ${TID}, 'eve', null, ${h}, 'E', 'member'), (${ID.fay}, ${TID}, 'fay', null, ${h}, 'F', 'member')`;
   await owner`update admin.users set must_change_password = false where tenant_id = ${TID}`;
-  // CR-196 A9: gác `/admin/users*` theo khu vực ⇒ quản trị cần nhóm «Quản lý» (trigger suy tenant_admin).
-  await owner`select admin.seed_company_roles(${TID}::uuid)`;
-  await owner`update admin.users set company_role_id = (select id from admin.company_roles where tenant_id = ${TID} and key = 'manager')
-    where tenant_id = ${TID} and username = 'boss'`;
   const { privateKey, publicKey } = generateKeyPairSync("ed25519");
   keys = await loadJwtKeys({
     JWT_PRIVATE_KEY: privateKey.export({ type: "pkcs8", format: "pem" }).toString(),

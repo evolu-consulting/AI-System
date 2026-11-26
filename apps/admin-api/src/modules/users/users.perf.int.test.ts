@@ -40,10 +40,6 @@ beforeAll(async () => {
   await owner`insert into admin.users (tenant_id, username, email, password_hash, display_name, role)
     select ${TID}, 'u' || lpad(g::text, 5, '0'), 'u' || g || '@perf.test', ${hash}, 'User ' || g, 'member'
     from generate_series(1, ${N - 1}) g`;
-  // CR-196 A9: gác `/admin/users*` theo khu vực ⇒ quản trị cần nhóm «Quản lý» (trigger suy tenant_admin).
-  await owner`select admin.seed_company_roles(${TID}::uuid)`;
-  await owner`update admin.users set company_role_id = (select id from admin.company_roles where tenant_id = ${TID} and key = 'manager')
-    where tenant_id = ${TID} and username = 'boss'`;
   await owner`analyze admin.users`;
   const { privateKey, publicKey } = generateKeyPairSync("ed25519");
   const keys = await loadJwtKeys({

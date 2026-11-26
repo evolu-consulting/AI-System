@@ -1,6 +1,4 @@
-// ADM-FR-04, ADM-FR-05, ADM-FR-63, ADM-BR-08, ADM-BR-09 · nghiệp vụ users (plan M1 §5 "Users"). Không biết HTTP.
-// Hành động ghi = một `configWrite` (transaction + scope + bump/NOTIFY sau commit, plan M3 §5.1–5.2), hành động đọc = một
-// withScope theo scope của actor; repo vẫn lọc tenant_id (tenant_admin luôn tenant mình).
+// ADM-FR-04, ADM-FR-05, ADM-FR-63, ADM-BR-08, ADM-BR-09 · nghiệp vụ users (plan M1 §5). Không biết HTTP; ghi = một `configWrite` (tx + scope + bump/NOTIFY sau commit).
 import { randomBytes } from "node:crypto";
 import type { Locale } from "@ai/contracts/common";
 import type {
@@ -29,10 +27,16 @@ import type { LoginLimiter } from "../auth/limit/limit.redis";
 import { auditLockClear, clearAccountLock } from "../auth/limit/limit.service";
 import { canResetTotpFor } from "../auth/totp/totp.rules";
 import { adminResetTotp } from "../auth/totp/totp.service";
-import { assertAreaAdmins, companyRoleIdByKey, seedCompanyRoles } from "../company/public";
+import {
+  assertAreaAdmins,
+  companyRoleIdByKey,
+  lockAreaAdmins,
+  seedCompanyRoles,
+} from "../company/public";
 import { PLATFORM_TENANT_KEY } from "../tenants/tenants.rules";
 import { companyRoleFor, joinContractsGroup, roleIsDerived } from "./users.company-role";
 import { mapUserConflict, toUser, userAudit } from "./users.dto";
+import { assertCreatePrivilege, assertTargetPrivilege } from "./users.privilege";
 import type { UserRow } from "./users.repo";
 import * as repo from "./users.repo";
 import {
@@ -51,7 +55,7 @@ import {
 } from "./users.rules";
 
 export type UsersCtx = { db: Db; hooks?: TestHooks; limiter?: LoginLimiter; now?: () => Date };
-export type Call = { ctx: UsersCtx; actor: Actor; scope: DbScope };
+export type Call = { ctx: UsersCtx; actor: Actor; scope: DbScope; supportReason?: string };
 
 export { mapUserConflict, toUser, userAudit };
 
@@ -113,16 +117,11 @@ async function reread(tx: Tx, u: { tenantId: string; id: string }): Promise<User
   return toUser(row);
 }
 
-/**
- * Mọi thao tác ghi lên user: khoá hàng tenant rồi hàng user bằng FOR NO KEY UPDATE (thứ tự tenant → user như khoá
- * tenant) và trả bản đọc lại sau khi giữ khoá — so `version`, BR-08 đều trên bản này. NO KEY UPDATE (không phải
- * FOR UPDATE) vì INSERT refresh_tokens lấy FOR KEY SHARE trên hàng tenant/user qua FK: FOR UPDATE xung đột với nó
- * và gây deadlock với login/refresh song song (review vòng 2 N1). NO KEY UPDATE vẫn xung đột với nhau và với
- * FOR SHARE nên PATCH/BR-08/createUser vẫn tuần tự.
- */
+/** Mọi ghi lên user: khoá hàng tenant rồi user (FOR NO KEY UPDATE: không deadlock với login/refresh), kiểm đặc quyền (Q4), trả bản đọc lại sau khoá. */
 async function lockTarget(tx: Tx, a: Actor, seen: UserRow): Promise<UserRow> {
   await repo.findTenantBrief(tx, seen.tenantId, { lock: "no key update" });
   if (!(await repo.lockUserRow(tx, seen.tenantId, seen.id))) throw appError("NOT_FOUND");
+  await assertTargetPrivilege(tx, a, seen);
   return mustFindUser(tx, a, seen.id);
 }
 
@@ -209,6 +208,7 @@ async function createUserIn(
     if (ext) await ext.guard(tx);
     fail(checkRoleAssignment(c.actor, t.key === PLATFORM_TENANT_KEY, input.role));
     const cr = await companyRoleFor(tx, tenantId, input, !!ext);
+    await assertCreatePrivilege(tx, c.actor, input, cr);
     const email = input.email ?? null;
     const created = await insertAndRead(tx, {
       tenantId,
@@ -300,12 +300,14 @@ export function lockUser(c: Call, id: string): Promise<User> {
     const seen = await mustFindUser(tx, c.actor, id);
     fail(checkSelfAction(c.actor, seen.id, "lock"));
     if (!seen.active) return toUser(seen);
+    await lockAreaAdmins(tx, seen.tenantId);
     const u = await lockTarget(tx, c.actor, seen);
     await afterLock(c.ctx.hooks, "user.save", "locked");
     if (!u.active) return toUser(u);
     await guardLastAdmin(tx, u, { active: false });
     await repo.updateUser(tx, u, { active: false }, { by: c.actor.userId });
     await revokeUserSessions(tx, { tenantId: u.tenantId, userId: u.id, reason: "user_locked" });
+    await assertAreaAdmins(tx, u.tenantId);
     ch.changed({ entity: "user", tenantId: u.tenantId });
     await afterLock(c.ctx.hooks, "user.save", "rows");
     return rereadAudited(tx, ch, "lock", u);
@@ -338,13 +340,13 @@ export function unlockUser(c: Call, id: string): Promise<User> {
 export function logoutAll(c: Call, id: string): Promise<void> {
   return withScope(c.ctx.db, c.scope, async (tx) => {
     const u = await mustFindUser(tx, c.actor, id);
+    await assertTargetPrivilege(tx, c.actor, u);
     await revokeUserSessions(tx, { tenantId: u.tenantId, userId: u.id, reason: "logout_all" });
   });
 }
 
 /** Reset (M1-R17): mật khẩu tạm 16 ký tự trả một lần, bắt đổi, xoá khoá tạm, thu hồi mọi phiên. */
 export async function resetPassword(c: Call, id: string): Promise<{ temp_password: string }> {
-  // Chính mình luôn thấy được nên kiểm trước khi tra; băm (~22 ms) ngoài transaction.
   fail(checkSelfAction(c.actor, id, "reset_password"));
   const temp = await newTempPassword();
   return withScope(c.ctx.db, c.scope, async (tx) => {
@@ -356,7 +358,7 @@ export async function resetPassword(c: Call, id: string): Promise<{ temp_passwor
     // Không bump config_version → audit tường minh, câu cuối của transaction (plan M4 §4.1).
     const after = await reread(tx, u);
     const e = userAudit("update", toUser(u), after, { password_reset: true });
-    await recordAudit(tx, { ...e, actorId: c.actor.userId });
+    await recordAudit(tx, { ...e, actorId: c.actor.userId, supportReason: c.supportReason });
     return { temp_password: temp.pw };
   });
 }

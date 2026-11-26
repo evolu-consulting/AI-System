@@ -39,6 +39,8 @@ export type StaffCall = {
   supportReason?: string;
 };
 
+const reject = (reason: StaffRejectReason) => appError("VALIDATION_ERROR", { reason });
+
 const isPlatform = (c: StaffCall) => c.actor.role === "platform_admin";
 
 /** Mức khu vực của người gọi (người Evolu: toàn quyền). Một câu. */
@@ -76,7 +78,7 @@ async function newTemp(): Promise<{ pw: string; hash: string }> {
 /** BR-NV-4: trùng người đang làm ⇒ 409 USERNAME_TAKEN/EMAIL_TAKEN; trùng người đã nghỉ ⇒ 409 STAFF_LEFT_EXISTS kèm user_id. */
 async function assertFree(tx: Tx, t: string, who: { username: string; email: string | null }) {
   const clashes = await repo.findClashes(tx, t, who);
-  const live = clashes.find((x) => x.active);
+  const live = clashes.find((x) => x.active || x.kind !== "internal");
   if (live) throw appError(live.by === "username" ? "USERNAME_TAKEN" : "EMAIL_TAKEN");
   const left = clashes[0];
   if (left) throw companyError("STAFF_LEFT_EXISTS", { user_id: left.id });
@@ -85,17 +87,20 @@ async function assertFree(tx: Tx, t: string, who: { username: string; email: str
 /** BR-CD-5: chọn nhóm quyền; người gọi không có Phân quyền: Quản trị ⇒ nhóm gợi ý của chức danh chính, không có ⇒ «Nhân viên». */
 async function pickRole(tx: Tx, t: string, input: StaffCreate, canChoose: boolean) {
   const def = await companyRoleIdByKey(tx, t, "staff");
+  if (!def) throw appError("INVALID_REFERENCE", { field: "role_id" });
   const sug = input.titles?.primary
     ? await repo.suggestedRoleOf(tx, t, input.titles.primary)
     : null;
-  const id = resolveCreateRole({
+  const want = resolveCreateRole({
     canChoose,
     requested: input.role_id,
     titleSuggested: sug,
-    defaultId: def ?? input.role_id,
+    defaultId: def,
   });
-  const role = await findCompanyRole(tx, t, id);
+  const role = await findCompanyRole(tx, t, want);
   if (!role) throw appError("INVALID_REFERENCE", { field: "role_id" });
+  // Q4: gợi ý của chức danh không được nâng quyền người không có Phân quyền: Quản trị.
+  if (!canChoose && role.perm_level === "admin") return (await findCompanyRole(tx, t, def)) ?? role;
   return role;
 }
 
@@ -114,18 +119,21 @@ async function applyOrg(
   ch: ConfigSink,
   w: { t: string; actorId: string; userId: string },
   o: { department_id?: string | null; manager_id?: string | null },
-): Promise<void> {
+): Promise<string[]> {
+  let before: string[] = [];
   if (o.department_id !== undefined) {
-    const r = await repo.setUserDepartment(tx, w.t, {
+    const d = await repo.setUserDepartment(tx, w.t, {
       userId: w.userId,
       groupId: o.department_id,
       actorId: w.actorId,
     });
-    if (r === "head") throw appError("VALIDATION_ERROR", { reason: "member_is_head" });
-    if (!r) throw appError("NOT_FOUND");
+    if (d.result === "head") throw reject("member_is_head");
+    if (!d.result) throw appError("NOT_FOUND");
+    before = d.before;
     ch.changed({ entity: "group", tenantId: w.t });
   }
   if (o.manager_id !== undefined) await setManagerIn(tx, ch, w, { manager_id: o.manager_id });
+  return before;
 }
 
 export async function createStaff(
@@ -188,7 +196,7 @@ export async function reopenStaff(
     const seen = await users.findUserRow(tx, t, id);
     const locked = seen ? await repo.lockStaff(tx, t, id) : null;
     if (!seen || !locked || locked.kind !== "internal") throw appError("NOT_FOUND");
-    if (locked.active) throw appError("VALIDATION_ERROR", { reason: "staff_not_left" });
+    if (locked.active) throw reject("staff_not_left");
     const roleId = await companyRoleIdByKey(tx, t, "staff");
     if (!roleId) throw appError("NOT_FOUND");
     await users.updateUser(
@@ -217,7 +225,7 @@ export async function reopenStaff(
   return { user_id: id, username, temp_password: temp.pw, reopened: true };
 }
 
-/** BR-NV-3: «Cấp lại mật khẩu tạm» huỷ mật khẩu cũ (đổi hash, bắt đổi, thu hồi phiên). Người đã nghỉ ⇒ 422. */
+/** BR-NV-3: «Cấp lại mật khẩu tạm» chỉ cho «Chưa đăng nhập» (huỷ mật khẩu cũ, thu hồi phiên); đã nghỉ/đã đăng nhập ⇒ 400. Người đã đăng nhập: dùng quên mật khẩu. */
 export async function resetStaffPassword(
   c: StaffCall,
   q: string | undefined,
@@ -226,7 +234,8 @@ export async function resetStaffPassword(
   const t = tenantOf(c, q, "write");
   const row = await withScope(c.ctx.db, c.scope, (tx) => users.findUserRow(tx, t, id));
   if (row?.kind !== "internal") throw appError("NOT_FOUND");
-  if (!row.active) throw appError("VALIDATION_ERROR", { reason: "staff_left" });
+  if (!row.active) throw reject("staff_left");
+  if (!row.mustChangePassword || row.lastLoginAt !== null) throw reject("already_logged_in");
   return resetPassword(c as UsersCall, id);
 }
 
@@ -243,7 +252,7 @@ export function updateStaff(
     await lockOrgTree(tx, t);
     const u = await titles.lockInternalUser(tx, t, id);
     if (!u) throw appError("NOT_FOUND");
-    await applyOrg(tx, ch, { ...w, userId: id }, input);
+    const before = await applyOrg(tx, ch, { ...w, userId: id }, input);
     if (input.department_id !== undefined)
       ch.audit(
         auditOf("update", "user", {
@@ -252,7 +261,7 @@ export function updateStaff(
           tenantId: t,
           before: null,
           after: null,
-          summary: { department_id: input.department_id },
+          summary: { department_id: input.department_id, before: { department_ids: before } },
         }),
       );
     ch.changed({ entity: "user", tenantId: t });

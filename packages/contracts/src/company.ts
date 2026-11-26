@@ -215,6 +215,15 @@ export const StaffCreateResponseSchema = z.strictObject({
 });
 export type StaffCreateResponse = z.infer<typeof StaffCreateResponseSchema>;
 
+/** `VALIDATION_ERROR.details.reason` của API nhân viên (400). */
+export const STAFF_REJECT_REASONS = [
+  "member_is_head",
+  "staff_not_left",
+  "staff_left",
+  "already_logged_in",
+] as const;
+export type StaffRejectReason = (typeof STAFF_REJECT_REASONS)[number];
+
 /** `PATCH /admin/company/staff/:id` (A9) — đổi phòng ban (null = ra khỏi phòng) và/hoặc cấp quản lý (null = bỏ). */
 export const StaffUpdateSchema = z
   .strictObject({

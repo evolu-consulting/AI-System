@@ -28,14 +28,13 @@ export async function findTitle(tx: Tx, t: string, id: string, lock = false) {
   )[0];
 }
 
-export async function roleExists(tx: Tx, t: string, roleId: string): Promise<boolean> {
-  return (
-    rows(
-      await tx.execute(
-        sql`select 1 from admin.company_roles where tenant_id = ${t}::uuid and id = ${roleId}::uuid`,
-      ),
-    ).length > 0
+export async function rolePerm(tx: Tx, t: string, roleId: string): Promise<string | null> {
+  const r = rows<{ perm_level: string }>(
+    await tx.execute(
+      sql`select perm_level from admin.company_roles where tenant_id = ${t}::uuid and id = ${roleId}::uuid`,
+    ),
   );
+  return r[0]?.perm_level ?? null;
 }
 
 export async function insertTitle(

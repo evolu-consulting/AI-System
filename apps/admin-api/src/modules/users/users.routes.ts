@@ -1,5 +1,5 @@
 // ADM-FR-04, ADM-FR-05, ADM-FR-63, ADM-BR-05, ADM-BR-09 · /admin/users* (spec M1 §3).
-// CR-196 A9: gác theo khu vực Nhân viên (đọc ≥ Xem, ghi/xoá = Quản trị); platform_admin qua. Không đủ mức → 403 trước khi tra thực thể hay parse body.
+// CR-196 A9: MỌI route (cả đọc: có email) cần Nhân viên: Quản trị — người chỉ Xem dùng `/admin/company/staff`; platform_admin qua. Không đủ mức → 403 trước khi tra thực thể hay parse body.
 import {
   UserCreateRequestSchema,
   UserListQuerySchema,
@@ -32,9 +32,8 @@ export function usersRoutes(d: AuthDeps & { hooks?: TestHooks }): Hono<AppVars> 
     actor: c.get("actor"),
     scope: c.get("scope"),
   });
-  const view = requireArea(d, "staff", "view") as unknown as MiddlewareHandler<AppVars>;
   const admin = requireArea(d, "staff", "admin") as unknown as MiddlewareHandler<AppVars>;
-  r.use("*", requireAuth(d), (c, next) => (c.req.method === "GET" ? view : admin)(c, next));
+  r.use("*", requireAuth(d), admin);
 
   r.get("/", async (c) => c.json(await listUsers(call(c), parseQuery(c, UserListQuerySchema))));
   r.post("/", async (c) => {
