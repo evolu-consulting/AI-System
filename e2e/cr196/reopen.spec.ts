@@ -57,14 +57,27 @@ async function ensureRole(name: string, levels: Json): Promise<string> {
   if (r.status >= 300) throw new Error(`tạo nhóm «${name}» → ${r.status}`);
   return String(r.json.id);
 }
-async function createStaff(p: { u: string; name: string }, role: string): Promise<string> {
+const mailOf = (p: { u: string }): string => `${p.u}@e2e-cr196.test`;
+/** Người thuộc nhóm có Phân quyền: Quản trị phải có email (M1-R16) ⇒ truyền `email` cho mọi người vào nhóm quản trị. */
+async function createStaff(
+  p: { u: string; name: string },
+  role: string,
+  email?: string,
+): Promise<string> {
   const r = await api(CO.off, WHO.an, "POST", "/admin/company/staff", {
     display_name: p.name,
     username: p.u,
     role_id: role,
+    ...(email ? { email } : {}),
   });
-  if (r.status !== 201 && r.status !== 200) throw new Error(`tạo ${p.u} → ${r.status}`);
+  if (r.status !== 201 && r.status !== 200)
+    throw new Error(`tạo ${p.u} → ${r.status} ${errCode(r.json)}`);
   return String(r.json.temp_password);
+}
+/** Mã lỗi nghiệp vụ của phản hồi (không in nội dung). */
+function errCode(j: Json): string {
+  const e = j.error as { code?: unknown } | undefined;
+  return typeof e?.code === "string" ? e.code : "";
 }
 async function setRoleId(u: string, roleId: string): Promise<void> {
   const r = await api(
@@ -74,7 +87,7 @@ async function setRoleId(u: string, roleId: string): Promise<void> {
     `/admin/company/members/${await userIdOf(CO.off, u)}/role`,
     { role_id: roleId },
   );
-  if (r.status !== 200) throw new Error(`đổi nhóm ${u} → ${r.status}`);
+  if (r.status !== 200) throw new Error(`đổi nhóm ${u} → ${r.status} ${errCode(r.json)}`);
 }
 /** An cho nghỉ việc qua API thật (hub), người nhận lại là An. */
 async function leave(u: string): Promise<void> {
@@ -87,7 +100,7 @@ async function leave(u: string): Promise<void> {
     { receiver_id: an },
     "hub",
   );
-  if (r.status !== 200) throw new Error(`cho nghỉ ${u} → ${r.status}`);
+  if (r.status !== 200) throw new Error(`cho nghỉ ${u} → ${r.status} ${errCode(r.json)}`);
 }
 type Row = { user_id: string; username: string; status: string; role: { name: string } | null };
 async function rowOf(u: string): Promise<Row | undefined> {
@@ -157,32 +170,47 @@ test.beforeAll(async () => {
     });
     if (r.status >= 300) throw new Error(`đặt ngôn ngữ → ${r.status}`);
   };
-  opTok = await firstLogin(P.op.u, await createStaff(P.op, roleOp));
+  opTok = await firstLogin(P.op.u, await createStaff(P.op, roleOp, mailOf(P.op)));
   await setVi(opTok);
   hrTok = await firstLogin(P.hr.u, await createStaff(P.hr, roleHr));
   await setVi(hrTok);
   await createStaff(P.nghi, roleLow);
   await createStaff(P.trung, roleLow);
-  await createStaff(P.cu, roleOp); // từng là quản trị…
+  await createStaff(P.cu, roleOp, mailOf(P.cu)); // từng là quản trị…
   await setRoleId(P.cu.u, roleLow); // …bị hạ xuống nhóm thường rồi mới cho nghỉ
   for (const p of [P.nghi, P.trung, P.cu]) await leave(p.u);
   // Q13: người đang làm, từng là quản trị (có email), đã đăng nhập, rồi được An hạ xuống nhóm thường.
-  await firstLogin(P.ha.u, await createStaff(P.ha, roleOp, `${P.ha.u}@e2e-cr196.test`));
+  await firstLogin(P.ha.u, await createStaff(P.ha, roleOp, mailOf(P.ha)));
   await setRoleId(P.ha.u, roleLow);
 });
 
-/** Đưa người spec này tạo về nhóm thường: không để quản trị/HR thừa trong công ty dùng chung; ném lỗi nếu việc dọn thất bại. */
+/**
+ * Đưa mọi người ĐANG LÀM do spec này tạo (quản trị `op`, HR `hr`, `cu`/`ha` nếu chưa kịp hạ) về nhóm thường, kể cả khi `beforeAll` hỏng giữa chừng:
+ * không để quản trị/HR thừa trong công ty dùng chung. Tìm nhóm thường theo tên (không dựa biến có thể chưa gán); người đã nghỉ bỏ qua.
+ */
 test.afterAll(async () => {
   try {
-    if (roleLow) {
-      for (const u of [P.op.u, P.hr.u]) {
-        if (!(await rowOf(u))) continue;
-        await setRoleId(u, roleLow);
-      }
-      for (const u of [P.op.u, P.hr.u]) {
-        const r = await rowOf(u);
-        if (r && r.role?.name !== ROLE.low) throw new Error(`dọn: ${u} chưa về nhóm thường`);
-      }
+    const all = async () =>
+      (
+        (await api(CO.off, WHO.an, "GET", "/admin/company/staff?limit=100")).json as unknown as {
+          items: Row[];
+        }
+      ).items.filter(
+        (x) =>
+          ([P.op.u, P.hr.u, P.cu.u, P.ha.u] as string[]).includes(x.username) &&
+          x.status !== "left",
+      );
+    const todo = (await all()).filter((x) => x.role?.name !== ROLE.low);
+    if (todo.length > 0) {
+      const roles = (await api(CO.off, WHO.an, "GET", "/admin/company/roles")).json as unknown as {
+        items: { id: string; name: { vi: string } }[];
+      };
+      const low = roles.items.find((r) => r.name.vi === ROLE.low)?.id;
+      if (!low) throw new Error(`dọn: không thấy nhóm «${ROLE.low}»`);
+      for (const x of todo) await setRoleId(x.username, low);
+      const left = (await all()).filter((x) => x.role?.name !== ROLE.low);
+      if (left.length > 0)
+        throw new Error(`dọn: ${left.map((x) => x.username).join(", ")} chưa về nhóm thường`);
     }
   } finally {
     for (const pg of pages)

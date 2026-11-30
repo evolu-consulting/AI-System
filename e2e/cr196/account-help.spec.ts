@@ -201,7 +201,9 @@ async function demoteLeftovers(): Promise<void> {
     (await api(CO.slice, WHO.an, "GET", "/admin/company/staff?limit=100")).json as unknown as {
       items: { user_id: string; username: string; role: { name: string } | null }[];
     };
-  const rows = (await list()).items.filter((x) => [P.op.u, P.co.u, P.hr.u].includes(x.username));
+  const rows = (await list()).items.filter((x) =>
+    ([P.op.u, P.co.u, P.hr.u] as string[]).includes(x.username),
+  );
   if (rows.length === 0) return; // chưa ai được tạo
   if (!lowId) throw new Error(`dọn: không thấy nhóm «${ROLE.low}»`);
   for (const x of rows) {
@@ -211,7 +213,7 @@ async function demoteLeftovers(): Promise<void> {
     if (r.status !== 200) throw new Error(`dọn: đưa ${x.username} về nhóm thường → ${r.status}`);
   }
   const left = (await list()).items.filter(
-    (x) => [P.op.u, P.co.u, P.hr.u].includes(x.username) && x.role?.name !== ROLE.low,
+    (x) => ([P.op.u, P.co.u, P.hr.u] as string[]).includes(x.username) && x.role?.name !== ROLE.low,
   );
   if (left.length > 0)
     throw new Error(`dọn: còn ${left.map((x) => x.username).join(", ")} chưa về nhóm thường`);
