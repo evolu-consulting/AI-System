@@ -13,7 +13,7 @@ Mọi người cũ đã được xếp vào nhóm quyền theo quyền đang có
 | `hung.dinh` (Thủ quỹ) | Chỉ xem | |
 
 ## 1. Kịch bản
-Làm U15–U18 **trước U10** (U10 cho «UAT Thử» nghỉ việc). Người có quyền cao hơn mình, quản trị công ty và người đã nghỉ: quản lý nhân viên không cấp lại mật khẩu được, phải nhờ đội Evolu (BR-NV-8).
+Làm U15–U18 **trước U10** (U10 cho «UAT Thử» nghỉ việc). Chỉ quản trị công ty (Phân quyền: Quản trị) cấp lại được mật khẩu; người chỉ có Nhân viên: Quản trị thì không. Không cấp lại cho chính mình, quản trị công ty khác hay người đã nghỉ; tài khoản quản trị công ty thì nhờ đội Evolu (BR-NV-8, Q11).
 
 | Mã | Người | Bước bấm | Điểm cần nhìn | Đạt/Không |
 |---|---|---|---|---|
