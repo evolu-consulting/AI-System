@@ -42,7 +42,7 @@ Không giao diện, e2e, migration, không đổi `/admin/users` (`users.service
 ## Delta (so với docs/current)
 Trạng thái gộp: chưa gộp
 
-### MODIFIED company/nhan-vien-api.md
+### ADDED company/nhan-vien-tai-khoan.md
 #### Yêu cầu: Cấp lại mật khẩu tạm
 Người có Nhân viên: Quản trị cấp lại mật khẩu tạm cho cả người đã từng đăng nhập; người đó bị đăng xuất mọi nơi và phải đổi mật khẩu; nhật ký ghi người làm, người bị, không ghi bí mật.
 - Kịch bản: khi người đã đăng nhập được cấp lại thì mật khẩu cũ hỏng, mật khẩu tạm dùng được và bắt đổi, mọi phiên bị thu hồi, đúng một dòng nhật ký không có bí mật [test: apps/admin-api/src/modules/company/staff.account.int.test.ts » thành công: mật khẩu cũ hỏng]
