@@ -352,25 +352,42 @@ type Measure = {
   vw: number;
   hOverflow: boolean;
 };
-/** Đo thô trong trình duyệt: lời hỏi, nút, vùng cuộn, chân hộp; `covered` = có điểm (4 góc, tâm) của nút bị phần tử khác che. */
-/** Có điểm (4 góc, tâm) của nút «Mở lại tài khoản» bị phần tử khác che không. */
-function buttonCovered(page: Page): Promise<boolean> {
+/**
+ * Dò 9 điểm của nút «Mở lại tài khoản» (4 góc thụt vào quá phần bo, 4 trung điểm cạnh cách mép 1px, tâm).
+ * Trả "" nếu phần tử trên cùng tại mọi điểm là chính nút; không thì nêu điểm bị che và thẻ/data-slot của phần tử che (không in nội dung).
+ */
+function buttonCovered(page: Page): Promise<string> {
   return page.evaluate(() => {
     const btn = [...document.querySelectorAll('[role="dialog"] [role="alert"] button')].find((b) =>
       b.textContent?.includes("Mở lại tài khoản"),
     );
-    if (!btn) return true;
+    if (!btn) return "không có nút";
     const r = btn.getBoundingClientRect();
-    const pts = [
-      [r.left + 1, r.top + 1],
-      [r.right - 1, r.top + 1],
-      [r.left + 1, r.bottom - 1],
-      [r.right - 1, r.bottom - 1],
-      [r.left + r.width / 2, r.top + r.height / 2],
+    const rad = Number.parseFloat(getComputedStyle(btn).borderTopLeftRadius) || 0;
+    const ix = Math.min(rad + 1, r.width / 2);
+    const iy = Math.min(rad + 1, r.height / 2);
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    const pts: [string, number, number][] = [
+      ["góc trên-trái", r.left + ix, r.top + iy],
+      ["góc trên-phải", r.right - ix, r.top + iy],
+      ["góc dưới-trái", r.left + ix, r.bottom - iy],
+      ["góc dưới-phải", r.right - ix, r.bottom - iy],
+      ["cạnh trên", cx, r.top + 1],
+      ["cạnh dưới", cx, r.bottom - 1],
+      ["cạnh trái", r.left + 1, cy],
+      ["cạnh phải", r.right - 1, cy],
+      ["tâm", cx, cy],
     ];
-    return pts.some(([x, y]) => !btn.contains(document.elementFromPoint(x as number, y as number)));
+    for (const [name, x, y] of pts) {
+      const el = document.elementFromPoint(x, y);
+      if (!el || !btn.contains(el))
+        return `bị che ở ${name} bởi <${el?.tagName.toLowerCase()}> data-slot=${el?.getAttribute("data-slot")}`;
+    }
+    return "";
   });
 }
+/** Đo thô trong trình duyệt: lời hỏi, nút, vùng cuộn, chân hộp. */
 function measureAsk(page: Page): Promise<Measure> {
   return page.evaluate((ask) => {
     const rc = (e: Element): Rect => {
@@ -414,7 +431,7 @@ async function askGeometry(page: Page, withButton: boolean): Promise<string> {
   if (!inside(m.btn)) return "nút không trọn trong vùng nhìn thấy";
   if (m.btn.bottom - m.btn.top < 44)
     return `nút cao ${Math.round(m.btn.bottom - m.btn.top)}px < 44`;
-  return (await buttonCovered(page)) ? "nút bị che" : "ok";
+  return (await buttonCovered(page)) || "ok";
 }
 async function phonePage(browser: import("@playwright/test").Browser): Promise<Page> {
   return (
