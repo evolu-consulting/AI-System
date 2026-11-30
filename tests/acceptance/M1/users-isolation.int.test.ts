@@ -160,7 +160,11 @@ describe("ADM-BR-08 · M1-AC05 · luôn còn ≥ 1 admin", () => {
     const admin = await env.token("platform", "admin");
     expect((await act(binh, USER_ID.chi, "lock")).status).toBe(200);
     expectErr(await act(admin, USER_ID.binh, "lock"), "LAST_ADMIN");
-    expect((await act(binh, USER_ID.chi, "unlock")).status).toBe(200);
+    // CR-196 Q12 (BR-NV-2): quản trị công ty không mở lại được quản trị công ty khác (kể cả người mình khoá) ⇒ 403, chi vẫn bị khoá;
+    // chỉ platform_admin (Evolu) mở lại.
+    expect((await act(binh, USER_ID.chi, "unlock")).status).toBe(403);
+    expect((await userRow(USER_ID.chi))?.active).toBe(false);
+    expect((await act(admin, USER_ID.chi, "unlock")).status).toBe(200);
     expect((await act(admin, USER_ID.binh, "lock")).status).toBe(200);
   });
 

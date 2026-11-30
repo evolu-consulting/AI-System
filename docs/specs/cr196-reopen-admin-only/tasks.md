@@ -49,7 +49,7 @@ Chỉ người có Phân quyền: Quản trị (đang làm) mở lại được 
 - Kịch bản: khi người Evolu mở lại người từng là quản trị thì cần lý do, nhật ký có lý do và cờ vẫn bật [test: apps/admin-api/src/modules/company/staff.reopen.int.test.ts » Evolu mở lại được người từng là quản trị]
 - Kịch bản: khi đối tác hoặc công ty khác thì như trước [test: apps/admin-api/src/modules/company/staff.reopen.int.test.ts » đối tác và công ty khác qua reopen]
 - Kịch bản: khi gỡ khoá tạm của người đang làm thì người chỉ có Nhân viên: Quản trị vẫn làm được [test: apps/admin-api/src/modules/company/staff.reopen.int.test.ts » unlock gỡ khoá tạm của người đang làm]
-- Kịch bản: khi so cờ can_reopen với kết quả POST trên cùng ma trận thì khớp [test: apps/admin-api/src/modules/company/staff.reopen.int.test.ts » cờ trong danh sách (status=left) = kết quả POST]
+- Kịch bản: khi so cờ can_reopen với kết quả POST trên cùng ma trận thì khớp [test: apps/admin-api/src/modules/company/staff.reopen.int.test.ts » cờ can_reopen khớp POST trên cùng ma trận]
 - Kịch bản: khi xét luật thuần thì đúng thứ tự và đủ ca [test: apps/admin-api/src/modules/company/staff.rules.test.ts » thứ tự: không phải nội bộ → đang làm → người gọi không phải quản trị công ty → từng/đang là quản trị]
 - Kịch bản: khi cờ máy chủ bật thì menu dòng đã nghỉ có «Mở lại tài khoản» dù người dùng không có Nhân viên: Quản trị, tắt thì không có mục nào [test: apps/workspace-web/src/features/company/staff/staff.lib.test.ts » menu ⋯ theo cờ × trạng thái]
 - Kịch bản: khi máy chủ từ chối người từng là quản trị thì ra câu nhờ đội Evolu [test: apps/workspace-web/src/features/company/staff/staff.lib.test.ts » lỗi cấp lại mật khẩu → khoá chữ nghiệp vụ]
@@ -62,11 +62,11 @@ Cột `admin.users.was_company_admin` do trigger `users_derive_role` đặt khi 
 
 #### Yêu cầu: Hộp Thêm nhân viên khi trùng người đã nghỉ
 Quản trị công ty được hỏi «Mở lại tài khoản người này?»; người khác thấy lời nhắc nhờ quản trị công ty mở lại.
-- Kịch bản: khi người dùng không có Phân quyền: Quản trị thì không có nút mở lại, chỉ có lời nhắc [test: thủ công — hộp Thêm nhân viên chỉ ẩn nút theo canPerm, e2e do QC viết sau lát này]
+- Kịch bản: khi người dùng không có Phân quyền: Quản trị thì không có nút mở lại, chỉ có lời nhắc [test: e2e/cr196/reopen.spec.ts » hộp Thêm nhân viên trùng người đã nghỉ: người chỉ có Nhân viên: Quản trị thấy lời nhắc nhờ quản trị công ty, không có nút mở lại]
 
 ## Sửa Delta của lát chưa gộp (trái Q12)
 - `cr196-account-help`: dòng «người đã nghỉ chỉ có Mở lại» nay theo cờ `can_reopen`.
 - `cr196-reset-admin-only`: ghi chú «`/reopen`: Nhân viên: Quản trị» đã bị Q12 thay.
 
 ## Việc còn lại
-- Test khoá đỏ vì luật mới (không sửa): `tests/acceptance/M1/users-isolation.int.test.ts » ADM-BR-08 · M1-R11 · acme có binh + chi: binh lock chi → 200; admin lock binh → 409; unlock chi rồi lock binh → 200`. Lý do: binh (quản trị công ty) khoá chi (quản trị công ty) rồi unlock lại, nay bị từ chối (người từng/đang là quản trị chỉ Evolu mở lại, Q12). QC cập nhật. Có thể còn e2e `e2e/cr196/*` có ca HR mở lại (QC rà).
+- [x] QC: `tests/acceptance/M1/users-isolation.int.test.ts » ADM-BR-08 · M1-R11 · acme có binh + chi` sửa theo Q12 (binh mở khoá chi ⇒ 403, chi vẫn khoá; platform_admin mở khoá chi rồi khoá binh). e2e mới `e2e/cr196/reopen.spec.ts` (5 ca, công ty `off`); e2e cũ (journey-a A12, staff.spec «chip Đã nghỉ») do An thao tác nên giữ nguyên. Chưa chạy e2e (điều phối chạy).

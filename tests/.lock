@@ -571,6 +571,7 @@ ce077b3d7759c6eaeba1c459de9bafd2225795ba42082315241ea6c4eaacb0c5  e2e/cr196/add-
 98e5bf74e059bf1cdeff44c23f13a7ca07c8c87b3027c87fc72204eefcccaf4d  e2e/cr196/journey-a.spec.ts
 5b9f0db1c1c4105dd3309912bd26492f6f4cb784acba503a9d90ff1da6f25a73  e2e/cr196/offboard.spec.ts
 f4ad742cf7da28c32904720743ab35cc13b9e0d0fd48656d96e525a00f12c51a  e2e/cr196/playwright.cr196.config.ts
+60fbeada8604250954efa8988c9b3fc9bb2ff0e60feb40fce3851120eba37eef  e2e/cr196/reopen.spec.ts
 d8242f29dd4be12c781d70929052cb800482c2e4be4dd045399b96996a468cee  e2e/cr196/roles.spec.ts
 e666e6b8662faa3f8de3920edfaa1d5f8d549aefa56ed9216796e335e90c9785  e2e/cr196/staff.spec.ts
 9f971addde82856af7d08aaaba298fa3198400f60b3a66d5e01b252be8bb43f9  e2e/cr196/titles.spec.ts
@@ -1083,7 +1084,7 @@ a7aec832a880a19c2cefbdde51021de1f704ad6175e54c39a13f803ec6b99c99  tests/acceptan
 62fe822163f0b4c8d36e74c8e76bbccc17a00e906090eca65cef2bdfa70aeed7  tests/acceptance/M1/seed.int.test.ts
 507f9181e95078b9cef4d78da70d9172f82d4fc238d71a982c877a305c6ad24e  tests/acceptance/M1/server.int.test.ts
 b9f34e8bebe2da659cf10289b85dfc2545be9eafb8ee433906b8a1a14e0edf29  tests/acceptance/M1/tenants.int.test.ts
-20e9c16fe0c22b9b43d0bb89e6c3019f1becb20e793cdcb8bd095fa71a82de5f  tests/acceptance/M1/users-isolation.int.test.ts
+72dbd7485a59c0310a74ea715b567bdc5dc873facd6bbb4d4f7807d7da163d24  tests/acceptance/M1/users-isolation.int.test.ts
 3f7f18bd4a28111bdd6b9b1d48a1966cad3dc727651319f341faf7914a0f2f4f  tests/acceptance/M1/users.int.test.ts
 2c20a20a2453022fb18bd05048ea06fc14ce647d35bd192a4077fdb9fdb736df  tests/acceptance/M1D/perf/visibility.perf.int.test.ts
 fb7750ef7e6460a84ed9a621f145f3fc6fce30e6713bab874b7c42b4d6911c42  tests/acceptance/M1D/visibility.int.test.ts
