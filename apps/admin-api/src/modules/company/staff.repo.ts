@@ -160,15 +160,23 @@ export async function setUserDepartment(
   return { result: r?.ok ?? false, before: parse(r?.before ?? []) };
 }
 
-export type AccountRow = AccountFacts & { totp: boolean };
+export type AccountRow = AccountFacts & { totp: boolean; contractsReal: readonly string[] };
 
-/** Hạng contracts-* → mức Hợp đồng (3 admin, 2 write, 1 read). */
-const CONTRACTS_BY_RANK = ["none", "read", "write", "admin"] as const;
+const NOMINAL: Record<string, readonly string[]> = {
+  none: [],
+  read: ["read"],
+  write: ["read", "write"],
+  admin: ["read", "write", "admin"],
+};
 
 /**
- * BR-NV-8 · MỘT câu cho cả tập `ids`: trạng thái, role, mức 4 khu vực THẬT đang có hiệu lực và đã bật 2FA chưa.
- * Mức Hợp đồng = cao hơn của (nhóm quyền, feature contracts-* nhận qua group đang thuộc hoặc cấp trực tiếp, còn hiệu lực:
- * entitlement chưa thu hồi, feature không `off`) — gồm cả group ngoài nhóm quyền. Chưa có nhóm quyền ⇒ levels null.
+ * BR-NV-8 · MỘT câu cho cả tập `ids`: trạng thái, role, nhóm quyền (staff/perm/task thực thi thật qua `requireArea` →
+ * `findGuardRow`/`user_area_levels`), đã bật 2FA, và việc Hợp đồng:
+ *  - `contractsReal` (NGƯỜI GỌI): việc của feature `contracts-<việc>` có entitlement chưa thu hồi và không `off`, cấp cho
+ *    group người đó thuộc — như hub `pack-guard.middleware.ts` (`grantsOf`, `packAccessInput`); grant user lẻ bị bỏ qua
+ *    (D-11). Gói không dùng được (`contracts-read` thiếu entitlement hoặc `off`) ⇒ rỗng cho mọi người.
+ *  - `contracts` (ĐỐI TƯỢNG, thận trọng): quyền thật ∪ mọi grant group/user lẻ bất kể trạng thái feature (RLS
+ *    `contracts.org_is_owner` chỉ nhìn group) ∪ mức danh nghĩa của nhóm quyền. Gói không dùng được ⇒ rỗng.
  */
 export async function accountFacts(
   tx: Tx,
@@ -185,35 +193,52 @@ export async function accountFacts(
     staff: string | null;
     perm: string | null;
     task: string | null;
-    grant_rank: number | null;
+    real_acts: string[] | null;
+    any_acts: string[] | null;
+    pack_on: boolean;
     totp: boolean;
   }>(
     tx,
     sql`select u.id, u.active, u.kind, u.role, cr.contracts_level as contracts, cr.staff_level as staff,
-        cr.perm_level as perm, cr.task_level as task, g.rank as grant_rank,
+        cr.perm_level as perm, cr.task_level as task, g.real_acts, g.any_acts,
+        exists (select 1 from admin.features f
+          join admin.feature_entitlements fe on fe.feature_id = f.id and fe.tenant_id = u.tenant_id and fe.revoked_at is null
+          where f.key = 'contracts-read' and f.status <> 'off') as pack_on,
         exists (select 1 from admin.user_totp tt where tt.tenant_id = u.tenant_id and tt.user_id = u.id
           and tt.enabled_at is not null) as totp
       from admin.users u
       left join admin.company_roles cr on cr.tenant_id = u.tenant_id and cr.id = u.company_role_id
       left join lateral (
-        select max(case f.key when 'contracts-admin' then 3 when 'contracts-write' then 2 else 1 end)::int as rank
+        select array_agg(distinct substr(f.key, 11)) filter (where fg.group_id is not null and f.status <> 'off'
+            and exists (select 1 from admin.feature_entitlements fe where fe.tenant_id = u.tenant_id
+              and fe.feature_id = f.id and fe.revoked_at is null)
+            and fg.group_id in (select gm.group_id from admin.group_members gm
+              where gm.tenant_id = u.tenant_id and gm.user_id = u.id)) as real_acts,
+          array_agg(distinct substr(f.key, 11)) as any_acts
         from admin.feature_grants fg
-        join admin.features f on f.id = fg.feature_id
-        where fg.tenant_id = u.tenant_id and f.key in ('contracts-read', 'contracts-write', 'contracts-admin')
-          and f.status <> 'off'
-          and exists (select 1 from admin.feature_entitlements fe where fe.tenant_id = u.tenant_id
-            and fe.feature_id = f.id and fe.revoked_at is null)
-          and (fg.user_id = u.id or fg.group_id in (select gm.group_id from admin.group_members gm
-            where gm.tenant_id = u.tenant_id and gm.user_id = u.id))) g on true
+        join admin.features f on f.id = fg.feature_id and f.key in ('contracts-read', 'contracts-write', 'contracts-admin')
+        where fg.tenant_id = u.tenant_id and (fg.user_id = u.id or fg.group_id in (
+          select gm.group_id from admin.group_members gm where gm.tenant_id = u.tenant_id and gm.user_id = u.id))) g on true
       where u.tenant_id = ${t}::uuid and u.id = any(${pgArray(ids, "uuid")})`,
   );
   return rows.map((r) => {
-    const role = r.contracts && r.staff && r.perm && r.task;
-    const own = CONTRACTS_BY_RANK.indexOf(r.contracts as (typeof CONTRACTS_BY_RANK)[number]);
-    const eff = CONTRACTS_BY_RANK[Math.max(own, r.grant_rank ?? 0, 0)];
-    const levels = role
-      ? ({ contracts: eff, staff: r.staff, perm: r.perm, task: r.task } as AreaLevels)
+    const real = r.pack_on ? (r.real_acts ?? []) : [];
+    const cons = r.pack_on
+      ? [...new Set([...real, ...(r.any_acts ?? []), ...(NOMINAL[r.contracts ?? "none"] ?? [])])]
+      : [];
+    const has = r.contracts && r.staff && r.perm && r.task;
+    const levels = has
+      ? ({ contracts: r.contracts, staff: r.staff, perm: r.perm, task: r.task } as AreaLevels)
       : null;
-    return { id: r.id, active: r.active, kind: r.kind, role: r.role, levels, totp: r.totp };
+    return {
+      id: r.id,
+      active: r.active,
+      kind: r.kind,
+      role: r.role,
+      levels,
+      totp: r.totp,
+      contracts: cons,
+      contractsReal: real,
+    };
   });
 }

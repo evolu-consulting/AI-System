@@ -43,7 +43,12 @@ function denyError(d: AccountDenial): Error {
 function actorOf(c: StaffCall, rows: repo.AccountRow[]): AccountActor {
   const platform = isPlatform(c);
   const mine = rows.find((r) => r.id === c.actor.userId);
-  return { id: c.actor.userId, platform, levels: platform ? null : (mine?.levels ?? null) };
+  return {
+    id: c.actor.userId,
+    platform,
+    levels: platform ? null : (mine?.levels ?? null),
+    contracts: platform ? [] : (mine?.contractsReal ?? []),
+  };
 }
 
 /**
