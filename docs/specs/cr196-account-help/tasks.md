@@ -42,7 +42,7 @@ Không giao diện, e2e, migration, không đổi `/admin/users` (`users.service
 - Không dùng `configWrite`: hai việc này không đổi cấu hình (như `resetPassword`/`disableUserTotp` cũ, audit tường minh `recordAudit`, không bump `config_version`).
 
 ## Việc còn lại (qc)
-- [ ] qc: gỡ phần «Tắt 2FA» trong `e2e/cr196/account-help.spec.ts` (ca Q6, mục `disable2fa`, chữ «Tắt 2FA»), rồi `test:lock:write`. Lát này không đụng file khoá.
+- [x] qc: gỡ phần «Tắt 2FA» trong `e2e/cr196/account-help.spec.ts` (ca Q6, mục `disable2fa`, chữ «Tắt 2FA»), rồi `test:lock:write`. Lát này không đụng file khoá.
 - UI đã xong (lượt này). Mật khẩu tạm của «Mở lại tài khoản» cũng không còn nằm trong `data` của mutation.
 - [x] (qc, e2e đã đổi — xem Delta) bước «Cấp lại mật khẩu»/«Tắt 2FA» nay có hộp xác nhận (nút `account-confirm`, chữ «Cấp lại mật khẩu» / «Tắt 2FA»); mục menu «Cấp lại mật khẩu tạm» giờ hiện cả với người đã đăng nhập; «Tắt 2FA» chỉ khi người đó đã bật. Tìm trong e2e `m4-2fa`, `staff.spec`, `journey-a` mọi chỗ bấm `resetPassword`/`Cấp lại mật khẩu`.
 - UAT (điều phối ghi docs/uat cuối đợt): (1) nhân viên đã đăng nhập ⋯ → Cấp lại mật khẩu tạm → xác nhận → thấy mật khẩu một lần, đóng rồi không xem lại; người đó đăng nhập bằng mật khẩu tạm và bị bắt đổi. (2) Huỷ ở hộp xác nhận: không đổi gì. (3) Người đã bật 2FA ⋯ → Tắt 2FA → xác nhận; lần sau chỉ cần mật khẩu; người chưa bật không có mục này. (4) Dòng quản trị công ty / người quyền cao hơn: không có hai mục; nếu danh sách cũ còn mục thì bấm ra câu «nhờ đội Evolu». (5) Điện thoại: mục menu và nút xác nhận ≥ 44px.
