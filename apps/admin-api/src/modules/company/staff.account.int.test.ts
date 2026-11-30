@@ -219,9 +219,10 @@ describe("CR-196 · không có «Tắt 2FA» ở CÔNG TY (Q6 bỏ)", () => {
   test("POST /staff/:id/disable-2fa ⇒ 404, dữ liệu không đổi", async () => {
     await arm(LOWER);
     const before = await snap(LOWER);
-    // Không có route ⇒ Hono trả «404 Not Found» dạng chữ thường (không JSON): fixture parse JSON thì ném SyntaxError.
-    const r = await post(OP, LOWER, "disable-2fa").catch((e: unknown) => e);
-    expect(r).toBeInstanceOf(SyntaxError);
+    // Không có route ⇒ Hono trả «404 Not Found» dạng chữ thường (không JSON); 404 nghiệp vụ là JSON ⇒ json null phân biệt được.
+    const r = await post(OP, LOWER, "disable-2fa");
+    expect(r.status).toBe(404);
+    expect(r.json).toBeNull();
     expect(await snap(LOWER)).toEqual(before);
   });
 });

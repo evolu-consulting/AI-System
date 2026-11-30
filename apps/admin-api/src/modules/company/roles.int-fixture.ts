@@ -137,7 +137,9 @@ export async function makeClient(db: Db, pt: string): Promise<Client> {
       body: r.body === undefined ? undefined : JSON.stringify(r.body),
     });
     const text = await res.text();
-    return { status: res.status, json: text ? JSON.parse(text) : null };
+    // Chỉ parse khi là JSON: 404 của Hono (không có route) là chữ thường, phải phân biệt được với 404 nghiệp vụ (JSON).
+    const isJson = (res.headers.get("content-type") ?? "").includes("json");
+    return { status: res.status, json: text && isJson ? JSON.parse(text) : null };
   };
   const tokenOf = (sub: string, tid: string, role: "member" | "platform_admin") =>
     signAccessToken(keys, { sub, tid, role, sid: null });

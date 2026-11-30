@@ -257,7 +257,13 @@ test("CR-196 Q8 · cờ cũ: người bị nâng quyền sau khi mở danh sách
   const done = op.waitForResponse(isReset);
   await dlg.getByRole("button", { name: "Cấp lại mật khẩu", exact: true }).click();
   expect((await done).status()).toBe(403);
-  await expect(toast(op, "Người này có quyền cao hơn bạn. Nhờ đội Evolu.")).toBeVisible();
+  // Toast lỗi render role="alert" (không phải "status" như toast thành công).
+  await expect(
+    op
+      .getByRole("alert")
+      .filter({ hasText: "Người này có quyền cao hơn bạn. Nhờ đội Evolu." })
+      .first(),
+  ).toBeVisible();
   await expect(op.getByTestId("temp-password")).toHaveCount(0);
   await expect(dlg).toHaveCount(0);
   // Danh sách đã nạp lại ⇒ mục biến mất.
