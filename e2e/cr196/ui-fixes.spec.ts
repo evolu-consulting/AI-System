@@ -11,6 +11,8 @@ test("điện thoại: menu tài khoản có «Nhân viên & sơ đồ» và «N
   await goCompany(page, "/company/staff?tab=members");
   await page.getByRole("button", { name: "Tài khoản" }).click();
   await expect(page.getByRole("menuitem", { name: "Nhân viên & sơ đồ" })).toBeVisible();
+  // Menu đã mở và đã có mục mới ⇒ mục cũ trùng nhãn phải không còn (không phải vì menu chưa vẽ).
+  await expect(page.getByRole("menuitem", { name: "Thành viên & điểm đối tác" })).toHaveCount(0);
   await page.getByRole("menuitem", { name: "Nhóm quyền" }).click();
   await expect(page).toHaveURL(/\/company\/roles/);
   await page.context().close();

@@ -45,5 +45,15 @@ Trạng thái gộp: chưa gộp
 - Kịch bản: khi lưu lỗi thì đọc lại mức từ máy chủ [test: apps/workspace-web/src/features/settings/visibility.test.tsx » lưu lỗi: báo lỗi, không coi là đã lưu, có đọc lại]
 - Kịch bản: khi mở menu tài khoản thì không có «Thành viên & điểm đối tác» [test: apps/workspace-web/src/features/shell/components/user-menu-items.test.ts » UserMenu không còn liên kết /contracts/settings]
 
+- Kịch bản: khi chủ gói đổi mức rồi tải lại thì còn mức mới [test: e2e/cr196/visibility.spec.ts » N6 · chủ gói thấy đúng mức máy chủ trả, đổi mức, chờ lưu, tải lại vẫn còn mức mới]
+- Kịch bản: khi không phải chủ gói thì không có mục «Công ty» và không thấy ô, kể cả ?sec=co [test: e2e/cr196/visibility.spec.ts » N6 · người không phải chủ gói không có mục «Công ty» và không thấy ô (kể cả ?sec=co)]
+- Kịch bản: khi lưu lỗi thì báo, đọc lại mức thật [test: e2e/cr196/visibility.spec.ts » N6 · lưu lỗi (PUT bị chặn): báo lỗi, có đọc lại GET, mức hiện là mức thật của máy chủ]
+- Kịch bản: khi lưu lỗi rồi đọc lại cũng lỗi thì ô khoá, không hiện mức [test: e2e/cr196/visibility.spec.ts » N6 · lưu lỗi rồi đọc lại cũng lỗi: ô khoá, không hiện mức nào]
+- Kịch bản: khi 390px thì ô cao ≥ 44px, không tràn ngang [test: e2e/cr196/visibility.spec.ts » N6 · 390px: vùng bấm của ô ≥ 44px, không tràn ngang]
+- Kịch bản: khi quyền chưa nạp (/auth/me chưa về) thì Nhóm quyền không báo «Chỉ xem» [test: e2e/cr196/visibility.spec.ts » N1 · Nhóm quyền: trong lúc /auth/me chưa về không báo «Chỉ xem», về xong có nút Tạo nhóm quyền]
+- Kịch bản: khi mở menu tài khoản trên điện thoại thì không có «Thành viên & điểm đối tác» [test: e2e/cr196/ui-fixes.spec.ts » điện thoại: menu tài khoản có «Nhân viên & sơ đồ» và «Nhóm quyền», không còn «Thành viên & điểm đối tác» trùng nhãn]
+
 ## Việc còn lại
-- **chờ qc** (e2e/baseline đã khoá, lát này không sửa): `e2e/cr196/ui-fixes.spec.ts` (nếu còn bước bấm «Thành viên & điểm đối tác») và baseline `shell-account-menu` (menu mất 1 mục) cần cập nhật; thêm ca e2e: mở Cài đặt › Công ty thấy ô, đổi mức rồi tải lại còn nguyên, người không phải chủ gói KHÔNG thấy mục «Công ty» nên KHÔNG thấy ô (`allowedSections` ở `features/settings/lib/section-key.ts:22-23` chỉ trả mục `flow` cho họ; link `?sec=co` rơi về mục đó), 390px vùng bấm ≥ 44px.
+- Hiệu lực thật N2 (ở `org` người không liên quan không thấy HĐ, sang `tenant` thì thấy) CHƯA phủ ở e2e: kit chưa có đường dựng HĐ qua API. Phủ ở int: `tests/acceptance/CR-127/Q1/starter-scope.int.test.ts:21`, `reviewer-visible.int.test.ts:28`, `cf-esign/signer-visible.int.test.ts:31`.
+- `visibility.spec.ts` ca «không phải chủ gói»: bản sửa cuối (chờ hộp Cài đặt mở bằng ?sec=co thay vì nút «Tài khoản») CHƯA chạy lại trên evotest (hết 3 lượt cr196); lượt 2 đã thấy hộp mở đúng chỉ với mục «Quy trình duyệt», «Chữ ký».
+- Baseline `shell-account-menu`: xem kết quả chụp trong báo cáo qc (win32 không chụp được từ máy này).
