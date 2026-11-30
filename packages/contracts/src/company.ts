@@ -174,6 +174,10 @@ export const StaffRowSchema = z.strictObject({
   title_primary: z.strictObject({ id: Uuid, name: z.string() }).nullable(),
   title_extras: z.array(z.strictObject({ id: Uuid, name: z.string() })).max(TITLES_EXTRAS_MAX),
   version: z.number().int().min(1),
+  /** BR-NV-8: máy chủ tính (cùng luật với POST). Người gọi không có Nhân viên: Quản trị ⇒ luôn false. Chỉ để hiển thị. */
+  can_reset_password: z.boolean(),
+  /** BR-NV-8: như trên và người đó đã bật 2FA. */
+  can_disable_2fa: z.boolean(),
 });
 export type StaffRow = z.infer<typeof StaffRowSchema>;
 
@@ -224,6 +228,10 @@ export const STAFF_REJECT_REASONS = [
 ] as const;
 export type StaffRejectReason = (typeof STAFF_REJECT_REASONS)[number];
 
+/** `ACCOUNT_ACTION_DENIED.details.reason` (403): cấp lại mật khẩu / tắt 2FA bị từ chối (BR-NV-8, Q7–Q8). */
+export const ACCOUNT_DENY_REASONS = ["protected", "higher_level", "unknown_level"] as const;
+export type AccountDenyReason = (typeof ACCOUNT_DENY_REASONS)[number];
+
 /** `PATCH /admin/company/staff/:id` (A9) — đổi phòng ban (null = ra khỏi phòng) và/hoặc cấp quản lý (null = bỏ). */
 export const StaffUpdateSchema = z
   .strictObject({
@@ -236,9 +244,13 @@ export const StaffUpdateSchema = z
 export type StaffUpdate = z.infer<typeof StaffUpdateSchema>;
 export const StaffUpdateResponseSchema = z.strictObject({ user_id: Uuid });
 
-/** `POST /admin/company/staff/:id/reset-password` — mật khẩu tạm mới, hiện một lần (BR-NV-3). */
+/** `POST /admin/company/staff/:id/reset-password` — mật khẩu tạm mới, hiện một lần (BR-NV-3, BR-NV-8: cả người đã đăng nhập; thu hồi mọi phiên). */
 export const StaffResetResponseSchema = z.strictObject({ temp_password: z.string().min(8) });
 export type StaffResetResponse = z.infer<typeof StaffResetResponseSchema>;
+
+/** `POST /admin/company/staff/:id/disable-2fa` — tắt 2FA hộ, giữ phiên; chưa bật ⇒ 409 TOTP_NOT_ENABLED. Không có thân. */
+export const StaffDisable2faResponseSchema = z.strictObject({ user_id: Uuid });
+export type StaffDisable2faResponse = z.infer<typeof StaffDisable2faResponseSchema>;
 
 /** `GET /admin/company/staff/suggest-username?name=` (BR-NV-5): gợi ý không dấu, trùng thì thêm số. */
 export const UsernameSuggestQuerySchema = z.strictObject({
@@ -323,5 +335,7 @@ export const COMPANY_AREA_ERRORS = {
   REASON_REQUIRED: 422,
   /** Tên đăng nhập/email trùng người đã nghỉ ⇒ hỏi mở lại (BR-NV-4); `details.user_id`. */
   STAFF_LEFT_EXISTS: 409,
+  /** Cấp lại mật khẩu / tắt 2FA: quản trị công ty hoặc người mức cao hơn mình (BR-NV-8); `details.reason` = AccountDenyReason. */
+  ACCOUNT_ACTION_DENIED: 403,
 } as const;
 export type CompanyAreaErrorCode = keyof typeof COMPANY_AREA_ERRORS;

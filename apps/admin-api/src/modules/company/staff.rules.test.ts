@@ -1,5 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import { baseUsername, canSeeEmail, pickUsername, resolveCreateRole } from "./staff.rules";
+import type { AreaLevels } from "@ai/contracts/company";
+import {
+  type AccountFacts,
+  accountDenial,
+  baseUsername,
+  canSeeEmail,
+  pickUsername,
+  resolveCreateRole,
+} from "./staff.rules";
 
 describe("staff.rules", () => {
   test("baseUsername: tên + họ không dấu", () => {
@@ -22,5 +30,64 @@ describe("staff.rules", () => {
     expect(resolveCreateRole({ ...a, canChoose: true })).toBe("r");
     expect(resolveCreateRole({ ...a, canChoose: false })).toBe("t");
     expect(resolveCreateRole({ ...a, canChoose: false, titleSuggested: null })).toBe("d");
+  });
+});
+
+const LV = (o: Partial<AreaLevels> = {}): AreaLevels => ({
+  contracts: "write",
+  staff: "admin",
+  perm: "none",
+  task: "assign",
+  ...o,
+});
+const me = (levels: AreaLevels | null = LV()) => ({ id: "me", platform: false, levels });
+const who = (o: Partial<AccountFacts> = {}): AccountFacts => ({
+  id: "t",
+  active: true,
+  kind: "internal",
+  role: "member",
+  levels: LV({ staff: "view" }),
+  ...o,
+});
+
+describe("accountDenial (BR-NV-8, Q7, Q8)", () => {
+  test("cho phép: đồng mức hoặc thấp hơn ở mọi khu vực", () => {
+    expect(accountDenial(me(), who())).toBeNull();
+    expect(accountDenial(me(), who({ levels: LV({ contracts: "read", task: "own" }) }))).toBeNull();
+  });
+  test("từ chối theo thứ tự: đối tác → chính mình → đã nghỉ → thiếu Nhân viên: Quản trị", () => {
+    expect(accountDenial(me(), who({ kind: "external" }))).toBe("not_found");
+    expect(accountDenial(me(), who({ id: "me" }))).toBe("self");
+    expect(accountDenial(me(), who({ active: false }))).toBe("left");
+    expect(accountDenial(me(LV({ staff: "view" })), who())).toBe("no_staff_admin");
+    expect(accountDenial(me(null), who())).toBe("no_staff_admin");
+  });
+  test("quản trị công ty: tenant_admin hoặc Phân quyền: Quản trị ⇒ protected", () => {
+    expect(accountDenial(me(), who({ role: "tenant_admin" }))).toBe("protected");
+    expect(accountDenial(me(), who({ levels: LV({ perm: "admin" }) }))).toBe("protected");
+    expect(accountDenial(me(LV({ perm: "admin" })), who({ role: "tenant_admin" }))).toBe(
+      "protected",
+    );
+  });
+  test("mức cao hơn ở BẤT KỲ khu vực nào ⇒ higher", () => {
+    expect(accountDenial(me(), who({ levels: LV({ contracts: "admin" }) }))).toBe("higher");
+    expect(accountDenial(me(), who({ levels: LV({ task: "all" }) }))).toBe("higher");
+    expect(
+      accountDenial(
+        me(LV({ staff: "admin", task: "own" })),
+        who({ levels: LV({ task: "assign", staff: "view" }) }),
+      ),
+    ).toBe("higher");
+  });
+  test("không xác định được mức ⇒ từ chối (fail-closed)", () => {
+    expect(accountDenial(me(), who({ levels: null }))).toBe("unknown_level");
+    const bad = { ...LV(), contracts: "x" } as unknown as AreaLevels;
+    expect(accountDenial(me(), who({ levels: bad }))).toBe("unknown_level");
+  });
+  test("người Evolu: chỉ chặn đối tác, đã nghỉ; không so mức, không chặn quản trị", () => {
+    const evolu = { id: "pu", platform: true, levels: null };
+    expect(accountDenial(evolu, who({ role: "tenant_admin", levels: null }))).toBeNull();
+    expect(accountDenial(evolu, who({ kind: "external" }))).toBe("not_found");
+    expect(accountDenial(evolu, who({ active: false }))).toBe("left");
   });
 });

@@ -1,8 +1,14 @@
 // CR-196 A9 · SQL nhân viên. Mỗi hàm MỘT câu cố định, theo tập; mọi câu lọc tenant_id (RLS vẫn áp).
-import type { StaffListQuery, StaffListResponse } from "@ai/contracts/company";
+import type { AreaLevels, StaffListQuery, StaffListResponse } from "@ai/contracts/company";
 import type { Tx } from "@ai/db";
 import { type SQL, sql } from "drizzle-orm";
-import { likeArg } from "../../lib/sql";
+import { likeArg, pgArray } from "../../lib/sql";
+import type { AccountFacts } from "./staff.rules";
+
+/** Hàng danh sách do SQL trả (cờ `can_*` do service gắn sau, từ `accountFacts`). */
+export type StaffListRaw = Omit<StaffListResponse, "items"> & {
+  items: Omit<StaffListResponse["items"][number], "can_reset_password" | "can_disable_2fa">[];
+};
 
 const run = async <T>(tx: Tx, q: SQL): Promise<T[]> => (await tx.execute(q)) as unknown as T[];
 const parse = <T>(v: T | string): T => (typeof v === "string" ? (JSON.parse(v) as T) : v);
@@ -25,12 +31,12 @@ export async function listStaff(
   t: string,
   f: ListFilter,
   email: boolean,
-): Promise<StaffListResponse> {
+): Promise<StaffListRaw> {
   const like = f.q ? likeArg(f.q) : null;
   const st = f.status ?? null;
   const role = f.role_id ?? null;
   const dept = f.department_id ?? null;
-  const [r] = await run<{ data: StaffListResponse | string }>(
+  const [r] = await run<{ data: StaffListRaw | string }>(
     tx,
     sql`with base as (
         select u.id, u.username, u.display_name, u.email, u.company_role_id, u.version, ${STATUS_SQL} as status
@@ -67,7 +73,7 @@ export async function listStaff(
             where pt.tenant_id = ${t}::uuid and pt.user_id = p.id and not pt.is_primary), '[]'::json)
         ) order by lower(p.display_name), p.id) from page p), '[]'::json)) as data`,
   );
-  return parse(r?.data as StaffListResponse | string);
+  return parse(r?.data as StaffListRaw | string);
 }
 
 /** Tên đăng nhập đã dùng quanh `base` (base, base2, …) — một câu, tối đa 200. */
@@ -152,4 +158,62 @@ export async function setUserDepartment(
         (select coalesce(json_agg(group_id), '[]'::json) from del) as before`,
   );
   return { result: r?.ok ?? false, before: parse(r?.before ?? []) };
+}
+
+export type AccountRow = AccountFacts & { totp: boolean };
+
+/** Hạng contracts-* → mức Hợp đồng (3 admin, 2 write, 1 read). */
+const CONTRACTS_BY_RANK = ["none", "read", "write", "admin"] as const;
+
+/**
+ * BR-NV-8 · MỘT câu cho cả tập `ids`: trạng thái, role, mức 4 khu vực THẬT đang có hiệu lực và đã bật 2FA chưa.
+ * Mức Hợp đồng = cao hơn của (nhóm quyền, feature contracts-* nhận qua group đang thuộc hoặc cấp trực tiếp, còn hiệu lực:
+ * entitlement chưa thu hồi, feature không `off`) — gồm cả group ngoài nhóm quyền. Chưa có nhóm quyền ⇒ levels null.
+ */
+export async function accountFacts(
+  tx: Tx,
+  t: string,
+  ids: readonly string[],
+): Promise<AccountRow[]> {
+  if (ids.length === 0) return [];
+  const rows = await run<{
+    id: string;
+    active: boolean;
+    kind: string;
+    role: string;
+    contracts: string | null;
+    staff: string | null;
+    perm: string | null;
+    task: string | null;
+    grant_rank: number | null;
+    totp: boolean;
+  }>(
+    tx,
+    sql`select u.id, u.active, u.kind, u.role, cr.contracts_level as contracts, cr.staff_level as staff,
+        cr.perm_level as perm, cr.task_level as task, g.rank as grant_rank,
+        exists (select 1 from admin.user_totp tt where tt.tenant_id = u.tenant_id and tt.user_id = u.id
+          and tt.enabled_at is not null) as totp
+      from admin.users u
+      left join admin.company_roles cr on cr.tenant_id = u.tenant_id and cr.id = u.company_role_id
+      left join lateral (
+        select max(case f.key when 'contracts-admin' then 3 when 'contracts-write' then 2 else 1 end)::int as rank
+        from admin.feature_grants fg
+        join admin.features f on f.id = fg.feature_id
+        where fg.tenant_id = u.tenant_id and f.key in ('contracts-read', 'contracts-write', 'contracts-admin')
+          and f.status <> 'off'
+          and exists (select 1 from admin.feature_entitlements fe where fe.tenant_id = u.tenant_id
+            and fe.feature_id = f.id and fe.revoked_at is null)
+          and (fg.user_id = u.id or fg.group_id in (select gm.group_id from admin.group_members gm
+            where gm.tenant_id = u.tenant_id and gm.user_id = u.id))) g on true
+      where u.tenant_id = ${t}::uuid and u.id = any(${pgArray(ids, "uuid")})`,
+  );
+  return rows.map((r) => {
+    const role = r.contracts && r.staff && r.perm && r.task;
+    const own = CONTRACTS_BY_RANK.indexOf(r.contracts as (typeof CONTRACTS_BY_RANK)[number]);
+    const eff = CONTRACTS_BY_RANK[Math.max(own, r.grant_rank ?? 0, 0)];
+    const levels = role
+      ? ({ contracts: eff, staff: r.staff, perm: r.perm, task: r.task } as AreaLevels)
+      : null;
+    return { id: r.id, active: r.active, kind: r.kind, role: r.role, levels, totp: r.totp };
+  });
 }

@@ -1,4 +1,4 @@
-// CR-196 A9 · BR-NV-1..7: nhân viên (danh sách gộp, tạo kèm phòng/chức danh/quản lý/nhóm, mở lại, cấp lại mật khẩu, đổi phòng/quản lý).
+// CR-196 A9 · BR-NV-1..7: nhân viên (danh sách gộp, tạo kèm phòng/chức danh/quản lý/nhóm, mở lại, đổi phòng/quản lý (cấp lại mật khẩu/tắt 2FA: staff.account.ts)).
 // Mọi ghi = một tx `configWrite`: lockAreaAdmins ĐẦU tiên (trừ PATCH phòng/quản lý, không đổi quản trị) → … → assertAreaAdmins.
 import { randomBytes } from "node:crypto";
 import type {
@@ -7,7 +7,6 @@ import type {
   StaffListQuery,
   StaffListResponse,
   StaffRejectReason,
-  StaffResetResponse,
   StaffUpdate,
   UsernameSuggestResponse,
 } from "@ai/contracts/company";
@@ -23,11 +22,11 @@ import * as users from "../users/public";
 import { joinContractsGroup } from "../users/users.company-role";
 import { mapUserConflict, toUser, userAudit } from "../users/users.dto";
 import { type Actor, isEmailRequired } from "../users/users.rules";
-import { resetPassword, type Call as UsersCall } from "../users/users.service";
 import { findGuardRow } from "./company.repo";
 import { assertAreaAdmins, lockAreaAdmins } from "./company.service";
 import { companyRoleIdByKey, findCompanyRole } from "./company-seed.repo";
 import { syncContractsMembership } from "./roles.repo";
+import { withAccountFlags } from "./staff.account";
 import * as repo from "./staff.repo";
 import { baseUsername, canSeeEmail, pickUsername, resolveCreateRole } from "./staff.rules";
 import * as titles from "./titles.repo";
@@ -56,7 +55,7 @@ export function listStaff(c: StaffCall, q: StaffListQuery): Promise<StaffListRes
   return withScope(c.ctx.db, c.scope, async (tx) => {
     const lv = await callerLevels(tx, c, t);
     const email = canSeeEmail({ platform: isPlatform(c), staff: lv.staff });
-    return repo.listStaff(tx, t, q, email);
+    return withAccountFlags(tx, c, t, await repo.listStaff(tx, t, q, email));
   });
 }
 
@@ -224,20 +223,6 @@ export async function reopenStaff(
     return after.username;
   });
   return { user_id: id, username, temp_password: temp.pw, reopened: true };
-}
-
-/** BR-NV-3: «Cấp lại mật khẩu tạm» chỉ cho «Chưa đăng nhập» (huỷ mật khẩu cũ, thu hồi phiên); đã nghỉ/đã đăng nhập ⇒ 400. Người đã đăng nhập: dùng quên mật khẩu. */
-export async function resetStaffPassword(
-  c: StaffCall,
-  q: string | undefined,
-  id: string,
-): Promise<StaffResetResponse> {
-  const t = tenantOf(c, q, "write");
-  const row = await withScope(c.ctx.db, c.scope, (tx) => users.findUserRow(tx, t, id));
-  if (row?.kind !== "internal") throw appError("NOT_FOUND");
-  if (!row.active) throw reject("staff_left");
-  if (!row.mustChangePassword || row.lastLoginAt !== null) throw reject("already_logged_in");
-  return resetPassword(c as UsersCall, id);
 }
 
 /** PATCH phòng ban/quản lý. Khoá cơ cấu (advisory) trước; không đổi quản trị nên không cần lockAreaAdmins (tránh đảo thứ tự khoá). */

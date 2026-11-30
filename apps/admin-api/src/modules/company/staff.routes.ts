@@ -13,6 +13,7 @@ import type { AppVars, AuthDeps } from "../../lib/auth-middleware";
 import { parseIdParam, parseJson, parseQuery } from "../../lib/http";
 import { requireSupportReason } from "../../lib/support-reason";
 import type { TestHooks } from "../../lib/test-hooks";
+import * as account from "./staff.account";
 import * as svc from "./staff.service";
 
 type Deps = AuthDeps & { hooks?: TestHooks };
@@ -54,7 +55,10 @@ export function staffRoutes(d: Deps): Hono<AppVars> {
     c.json(await svc.reopenStaff(call(d, c), tenantQ(c), parseIdParam(c))),
   );
   r.post("/:id/reset-password", guard(d, "admin"), reasonGuard, async (c) =>
-    c.json(await svc.resetStaffPassword(call(d, c), tenantQ(c), parseIdParam(c))),
+    c.json(await account.resetStaffPassword(call(d, c), tenantQ(c), parseIdParam(c))),
+  );
+  r.post("/:id/disable-2fa", guard(d, "admin"), reasonGuard, async (c) =>
+    c.json(await account.disableStaffTotp(call(d, c), tenantQ(c), parseIdParam(c))),
   );
   r.patch("/:id", guard(d, "admin"), reasonGuard, async (c) => {
     const id = parseIdParam(c);

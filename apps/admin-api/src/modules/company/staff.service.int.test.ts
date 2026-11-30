@@ -254,10 +254,10 @@ describe("CR-196 A9 fix · Nhân viên: Quản trị không nâng quyền (Q4)",
 });
 
 describe("CR-196 A9 fix · M6/M7 cấp lại mật khẩu", () => {
-  test("M7: cấp lại mật khẩu chỉ cho «Chưa đăng nhập»: người đã đăng nhập ⇒ 400 already_logged_in", async () => {
+  test("M7 (đổi theo Q5): cấp lại mật khẩu cho cả người đã đăng nhập ⇒ 200; chi tiết ở staff.account.int.test.ts", async () => {
     const r = await call(M1, "POST", `/staff/${S1}/reset-password`);
-    expect(r.status).toBe(400);
-    expect(r.json.error.details.reason).toBe("already_logged_in");
+    expect(r.status).toBe(200);
+    expect(typeof r.json.temp_password).toBe("string");
   });
   test("M6: người Evolu cấp lại mật khẩu ⇒ nhật ký có support_reason", async () => {
     const r = await client.asEvolu({

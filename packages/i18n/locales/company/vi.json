@@ -340,6 +340,7 @@
       "SELF_OFFBOARD": "Bạn không thể cho chính mình nghỉ việc.",
       "REASON_REQUIRED": "Nhập lý do.",
       "STAFF_LEFT_EXISTS": "Tên đăng nhập hoặc email này thuộc một người đã nghỉ việc. Mở lại tài khoản cũ?",
+      "ACCOUNT_ACTION_DENIED": "Không thực hiện được với người này (quản trị công ty hoặc mức cao hơn bạn). Nhờ đội Evolu.",
       "NAME_TAKEN": "Tên này đã có. Chọn tên khác.",
       "VERSION_CONFLICT": "Dữ liệu vừa được người khác sửa. Tải lại rồi làm lại.",
       "FORBIDDEN": "Bạn không có quyền thực hiện thao tác này.",
