@@ -54,6 +54,7 @@ Không giao diện, e2e, migration, không đổi `/admin/users` (`users.service
 - UI: gỡ `already_logged_in` khỏi contract + i18n + `REJECTS` (toàn repo không còn nơi phát/đọc).
 - UI: thành công hay 403/404/409 đều nạp lại danh sách; chặn bấm lặp bằng `createAccountRunner` + nút khoá khi đang gửi.
 - Ngoài phạm vi (ghi): 4 test fail sẵn ở packages/contracts (MySignatureView, múi giờ tenant).
+- qc: «Tắt 2FA» ở CÔNG TY đã bỏ khỏi đợt A, e2e account-help chỉ còn cấp lại mật khẩu. Ca int `disable-2fa` ở `apps/admin-api/src/modules/company/staff.account.int.test.ts:219` đang kiểm SyntaxError (Hono trả chữ thường), cần đổi sang kiểm mã 404 thật.
 
 ## Delta (so với docs/current)
 Trạng thái gộp: chưa gộp
@@ -90,7 +91,7 @@ Menu ⋯ hiện «Cấp lại mật khẩu tạm» theo cờ máy chủ; hỏi x
 - Kịch bản: khi máy chủ từ chối thì ra đúng khoá chữ theo lý do [test: apps/workspace-web/src/features/company/staff/staff.lib.test.ts » lỗi cấp lại mật khẩu → khoá chữ nghiệp vụ]
 - Kịch bản: khi bấm Huỷ ở hộp xác nhận thì không gọi API [test: e2e/cr196/account-help.spec.ts » CR-196 Q5 · Huỷ ở hộp xác nhận ⇒ không có request POST cấp lại, hộp đóng, không hiện mật khẩu]
 - Kịch bản: khi cấp lại cho người đã đăng nhập thì một POST, mật khẩu hiện một lần, phiên cũ mất, mật khẩu cũ hỏng, mật khẩu tạm bắt đổi [test: e2e/cr196/account-help.spec.ts » CR-196 Q5 · cấp lại mật khẩu tạm cho người ĐÃ đăng nhập: đúng một POST, hiện một lần, đóng rồi biến mất]
-- Kịch bản: khi dòng của mình, quản trị công ty hay người mức cao hơn thì không có mục «Cấp lại mật khẩu tạm» [test: e2e/cr196/account-help.spec.ts » CR-196 Q7 · BR-NV-8 · giao diện không đưa hai mục cho: chính mình, quản trị công ty, người mức cao hơn]
+- Kịch bản: khi dòng của mình, quản trị công ty hay người mức cao hơn thì không có mục «Cấp lại mật khẩu tạm» [test: e2e/cr196/account-help.spec.ts » CR-196 Q7 · BR-NV-8 · giao diện không đưa mục «Cấp lại mật khẩu tạm» cho: chính mình, quản trị công ty, người mức cao hơn]
 - Kịch bản: khi người chỉ xem thì không có menu ⋯ [test: e2e/cr196/account-help.spec.ts » CR-196 Q7 · người chỉ xem (không có Nhân viên: Quản trị): không có menu ⋯]
 - Kịch bản: khi cờ cũ rồi bấm thì hiện câu lỗi nghiệp vụ, không hiện mật khẩu, danh sách nạp lại [test: e2e/cr196/account-help.spec.ts » CR-196 Q8 · cờ cũ: người bị nâng quyền sau khi mở danh sách ⇒ câu lỗi nghiệp vụ, không hiện mật khẩu, danh sách nạp lại, mục biến mất]
 - Kịch bản: khi điện thoại 390px thì nút ⋯, mục menu, nút xác nhận cao ≥ 44px và không tràn ngang [test: e2e/cr196/account-help.spec.ts » CR-196 Q5 · điện thoại 390px: nút ⋯, mục menu, nút xác nhận cao ≥ 44px, trang không tràn ngang]

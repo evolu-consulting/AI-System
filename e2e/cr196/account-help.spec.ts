@@ -1,24 +1,10 @@
 // biome-ignore-all lint/suspicious/noUndeclaredEnvVars: biến e2e/test, không ảnh hưởng cache build
-// CR-196 (lát cr196-account-help) · «Cấp lại mật khẩu tạm» và «Tắt 2FA» ở CÔNG TY › Nhân viên (Q5–Q9, BR-NV-8).
+// CR-196 (lát cr196-account-help) · «Cấp lại mật khẩu tạm» ở CÔNG TY › Nhân viên (Q5–Q9, BR-NV-8).
 // Người thao tác `Hạnh Nhân Sự` (nhóm riêng: Nhân viên: Quản trị, Phân quyền: Không) KHÔNG phải người tạo dữ liệu (An tạo qua API) — N2.
 // Mọi đối tượng do spec tự tạo trong công ty `slice` (tên đăng nhập `ah.*`), không đụng người dùng của spec khác.
-// Không in mật khẩu/mật khẩu tạm/bí mật 2FA: chỉ so sánh trả về boolean hoặc mã trạng thái.
+// Không in mật khẩu/mật khẩu tạm: chỉ so sánh trả về boolean hoặc mã trạng thái.
 import { type Browser, type Page, test } from "@playwright/test";
-import { codeFor } from "../support/totp";
-import {
-  API,
-  api,
-  CO,
-  envOf,
-  expect,
-  goCompany,
-  loginAs,
-  PW,
-  roleIdOf,
-  setRole,
-  toast,
-  WHO,
-} from "./_cr196-kit";
+import { API, api, CO, envOf, expect, goCompany, loginAs, PW, toast, WHO } from "./_cr196-kit";
 
 test.describe.configure({ mode: "serial" });
 
@@ -30,7 +16,6 @@ const P = {
   op: { u: "ah.vien", name: "Hạnh Nhân Sự" },
   dang: { u: "ah.dang", name: "Lan Đăng Nhập" },
   huy: { u: "ah.huy", name: "Mai Huỷ Thử" },
-  tfa: { u: "ah.2fa", name: "Hoa Hai Bước" },
   co: { u: "ah.co", name: "Cúc Cờ Cũ" },
   cao: { u: "ah.cao", name: "Đạt Cao Hơn" },
 } as const;
@@ -48,13 +33,6 @@ async function authPost(path: string, body: unknown, token?: string) {
 }
 const loginApi = (user: string, password: string) =>
   authPost("/auth/login", { tenant_key: E.tenantKey, username: user, password });
-const meOf = async (token: string) => {
-  const r = await fetch(`${API}/auth/me`, {
-    headers: { ...JSON_HEADERS, authorization: `Bearer ${token}` },
-  });
-  const text = await r.text();
-  return { status: r.status, json: (text ? JSON.parse(text) : {}) as Json };
-};
 
 /** Đăng nhập lần đầu bằng mật khẩu tạm, đổi sang mật khẩu mới; trả access token của phiên có được. */
 async function firstLogin(user: string, temp: string): Promise<string> {
@@ -119,10 +97,8 @@ async function openMembers(page: Page): Promise<void> {
 const menuOf = (page: Page, u: string) => page.getByTestId(`staff-menu-${u}`);
 const item = (page: Page, name: string) => page.getByRole("menuitem", { name, exact: true });
 const resetItem = "Cấp lại mật khẩu tạm";
-const offItem = "Tắt 2FA";
 const confirmOf = (page: Page, title: string) => page.getByRole("alertdialog", { name: title });
 const resetTitle = (n: string) => `Cấp lại mật khẩu tạm cho ${n}?`;
-const offTitle = (n: string) => `Tắt 2FA của ${n}?`;
 /** Đếm POST tới đường dẫn khớp `re` (cả khi chưa có phản hồi). */
 function countPosts(page: Page, re: RegExp): () => number {
   let n = 0;
@@ -132,16 +108,11 @@ function countPosts(page: Page, re: RegExp): () => number {
   return () => n;
 }
 const RESET_RE = /\/company\/staff\/[^/]+\/reset-password/;
-const OFF_RE = /\/company\/staff\/[^/]+\/disable-2fa/;
 const isReset = (r: { request: () => { method: () => string }; url: () => string }) =>
   r.request().method() === "POST" && RESET_RE.test(r.url());
-const isOff = (r: { request: () => { method: () => string }; url: () => string }) =>
-  r.request().method() === "POST" && OFF_RE.test(r.url());
 
 let op: Page;
 let t1: Page; // phiên thật của người đã đăng nhập (đối tượng cấp lại mật khẩu)
-let tfaToken = "";
-let tfaSecret = "";
 
 test.beforeAll(async ({ browser }) => {
   const roleOp = await ensureRole(ROLE.op, {
@@ -179,18 +150,6 @@ test.beforeAll(async ({ browser }) => {
   await firstLogin(P.huy.u, await createStaff(P.huy, roleLow));
   await firstLogin(P.co.u, await createStaff(P.co, roleLow));
   await firstLogin(P.cao.u, await createStaff(P.cao, roleHigh));
-  // Đối tượng đã bật 2FA bằng API; giữ phiên đã bật nó.
-  // 2FA tự bật chỉ cho quản trị (member → 403): tạo ở nhóm «Quản lý», bật xong hạ về nhóm thấp (2FA vẫn bật).
-  tfaToken = await firstLogin(
-    P.tfa.u,
-    await createStaff(P.tfa, await roleIdOf(CO.slice, "Quản lý")),
-  );
-  const setup = await authPost("/auth/totp/setup", { current_password: NEW_PW }, tfaToken);
-  if (setup.status !== 200) throw new Error(`setup 2FA → ${setup.status}`);
-  tfaSecret = String(setup.json.secret);
-  const en = await authPost("/auth/totp/enable", { code: codeFor(tfaSecret, 0) }, tfaToken);
-  if (en.status !== 200) throw new Error(`bật 2FA → ${en.status}`);
-  await setRole(CO.slice, P.tfa.u, ROLE.low);
   op = await ctxPage(browser);
   await openMembers(op);
 });
@@ -248,51 +207,7 @@ test("CR-196 Q5 · cấp lại mật khẩu tạm cho người ĐÃ đăng nhậ
   await again.context().close();
 });
 
-test("CR-196 Q6 · Tắt 2FA: mục chỉ hiện khi đã bật · Huỷ không gọi · xác nhận ⇒ mục biến mất, phiên còn, đăng nhập mới không hỏi mã", async () => {
-  // Người chưa bật 2FA: có «Cấp lại…» nhưng KHÔNG có «Tắt 2FA».
-  await menuOf(op, P.huy.u).click();
-  await expect(item(op, resetItem)).toBeVisible();
-  await expect(item(op, offItem)).toHaveCount(0);
-  await op.keyboard.press("Escape");
-  // Điều kiện đầu: người này thật sự đang bị hỏi mã khi đăng nhập, phiên cũ dùng được.
-  expect((await loginApi(P.tfa.u, NEW_PW)).json.totp_token).toEqual(expect.any(String));
-  expect((await meOf(tfaToken)).json.totp_enabled).toBe(true);
-  const posts = countPosts(op, OFF_RE);
-  // Huỷ.
-  await menuOf(op, P.tfa.u).click();
-  await item(op, offItem).click();
-  const dlg = confirmOf(op, offTitle(P.tfa.name));
-  await expect(dlg).toBeVisible();
-  await expect(dlg).toContainText(P.tfa.name);
-  await dlg.getByRole("button", { name: "Huỷ", exact: true }).click();
-  await expect(dlg).toHaveCount(0);
-  expect(posts()).toBe(0);
-  expect((await meOf(tfaToken)).json.totp_enabled).toBe(true);
-  // Xác nhận.
-  await menuOf(op, P.tfa.u).click();
-  await item(op, offItem).click();
-  await expect(dlg).toBeVisible();
-  const done = op.waitForResponse(isOff);
-  await dlg.getByRole("button", { name: "Tắt 2FA", exact: true }).click();
-  expect((await done).status()).toBe(200);
-  await expect(toast(op, `Đã tắt 2FA của ${P.tfa.name}`)).toBeVisible();
-  expect(posts()).toBe(1);
-  await expect(op.getByTestId("temp-password")).toHaveCount(0);
-  // Mục biến mất sau khi nạp lại danh sách; «Cấp lại…» vẫn còn.
-  await menuOf(op, P.tfa.u).click();
-  await expect(item(op, resetItem)).toBeVisible();
-  await expect(item(op, offItem)).toHaveCount(0);
-  await op.keyboard.press("Escape");
-  // Phiên đang mở còn dùng được; đăng nhập mới không hỏi mã.
-  const me = await meOf(tfaToken);
-  expect(me.status).toBe(200);
-  expect(me.json.totp_enabled).toBe(false);
-  const fresh = await loginApi(P.tfa.u, NEW_PW);
-  expect(fresh.json.status).toBe("authenticated");
-  expect(fresh.json.totp_token).toBeUndefined();
-});
-
-test("CR-196 Q7 · BR-NV-8 · giao diện không đưa hai mục cho: chính mình, quản trị công ty, người mức cao hơn", async () => {
+test("CR-196 Q7 · BR-NV-8 · giao diện không đưa mục «Cấp lại mật khẩu tạm» cho: chính mình, quản trị công ty, người mức cao hơn", async () => {
   const cases: [string, string][] = [
     [P.op.u, "chính mình"],
     [WHO.an, "quản trị công ty"],
@@ -302,7 +217,6 @@ test("CR-196 Q7 · BR-NV-8 · giao diện không đưa hai mục cho: chính mì
     await menuOf(op, u).click();
     await expect(item(op, "Chuyển phòng ban")).toBeVisible(); // menu đã mở (không phải kiểm rỗng)
     await expect(item(op, resetItem)).toHaveCount(0);
-    await expect(item(op, offItem)).toHaveCount(0);
     await op.keyboard.press("Escape");
   }
 });
