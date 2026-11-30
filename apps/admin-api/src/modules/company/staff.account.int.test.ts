@@ -1,6 +1,6 @@
 // CR-196 · BR-NV-8, Q5–Q9: «Cấp lại mật khẩu tạm» (cả người đã đăng nhập) và «Tắt 2FA» ở CÔNG TY, qua HTTP + DB thật.
 // Người thao tác OP = Nhân viên: Quản trị (Hợp đồng Ghi, Việc Giao việc), KHÔNG có Phân quyền: Quản trị, không tạo ra các đối tượng.
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { createDb, hashPassword, verifyPassword } from "@ai/db";
 import { cloneMigratedTestDb, migrateFullTest } from "@ai/db/test-db";
 import postgres from "postgres";
@@ -67,6 +67,9 @@ beforeAll(async () => {
   await owner`update admin.feature_entitlements set revoked_at = null where feature_id = ${f} and tenant_id = ${A}`;
   await owner`insert into admin.feature_grants (tenant_id, feature_id, group_id) values (${A}, ${f}, ${g})`;
   await owner`insert into admin.group_members (tenant_id, group_id, user_id) values (${A}, ${g}, ${GRP})`;
+});
+/** Mỗi test đếm audit từ mốc riêng. */
+beforeEach(async () => {
   nextSeq = Number((await owner`select coalesce(max(seq), 0) as m from admin.audit_log`)[0]?.m);
 });
 afterAll(async () => {
@@ -76,7 +79,7 @@ afterAll(async () => {
 
 /** Đưa đối tượng về trạng thái đã đăng nhập, mật khẩu cũ, có một phiên, đã bật 2FA. */
 async function arm(u: string, totp = true) {
-  await owner`update admin.users set password_hash = ${oldHash}, must_change_password = false, last_login_at = now(), active = true where id = ${u}`;
+  await owner`update admin.users set password_hash = ${oldHash}, must_change_password = false, last_login_at = now() where id = ${u}`;
   await owner`delete from admin.refresh_tokens where user_id = ${u}`;
   await owner`insert into admin.refresh_tokens (user_id, tenant_id, family_id, token_hash, client, expires_at)
     values (${u}, ${A}, gen_random_uuid(), decode(md5(${u}) || md5('x'), 'hex'), 'web', now() + interval '1 day')`;
