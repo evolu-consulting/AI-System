@@ -41,7 +41,7 @@ Nguồn: e2e `m4-2fa` ca 11 và 14 đỏ vì màn Thành viên ở Admin đã �
 | # | Câu hỏi | Chốt |
 |---|---|---|
 | Q5 | Nhân viên quên mật khẩu sau lần đăng nhập đầu? | Nhân viên: Quản trị cấp lại mật khẩu tạm cho cả người đã từng đăng nhập (thay giới hạn «chỉ khi chưa đăng nhập» ở BR-NV-3). Có hỏi xác nhận. Người đó bị đăng xuất mọi nơi và phải đổi mật khẩu ở lần đăng nhập kế |
-| Q6 | Nhân viên mất thiết bị 2FA? | Nhân viên: Quản trị có «Tắt 2FA» (chỉ hiện khi người đó đã bật). Có hỏi xác nhận. Giữ phiên đang mở như luật cũ ADM-FR-08 Q10 |
+| Q6 | Nhân viên mất thiết bị 2FA? | **Bỏ (người dùng, 2026-11-30: «2FA hiện chưa cần»).** Không làm «Tắt 2FA» ở CÔNG TY. Lý do: chỉ quản trị công ty và đội Evolu bật được 2FA (`totp.routes.ts`), nhân viên thường bị từ chối, nên thao tác này hầu như không dùng tới. 2FA đang có của quản trị (tự bật/tắt, Evolu tắt hộ ở Admin) giữ nguyên |
 | Q7 | Áp dụng cho ai? | Không cho tài khoản của chính mình, quản trị công ty (Phân quyền: Quản trị / tenant_admin), người đã nghỉ, đối tác, công ty khác. Những người này nhờ đội Evolu |
 | Q8 (tự quyết, an toàn) | Người có mức cao hơn người thao tác? | Từ chối nếu ở bất kỳ khu vực nào (Hợp đồng, Nhân viên, Phân quyền, Việc) mức của người kia cao hơn mức của người thao tác: cấp lại mật khẩu là chiếm được tài khoản, tức là nâng quyền. Máy chủ kiểm trong cùng giao dịch, theo quyền thật đang có hiệu lực (kể cả quyền Hợp đồng cấp qua group ngoài nhóm quyền). Giao diện chỉ hiện thao tác máy chủ cho phép |
-| Q9 | Nhật ký | Cả hai thao tác ghi nhật ký (ai làm, cho ai, việc gì); không ghi mật khẩu tạm hay bí mật 2FA |
+| Q9 | Nhật ký | Cấp lại mật khẩu ghi nhật ký (ai làm, cho ai); không ghi mật khẩu tạm |
