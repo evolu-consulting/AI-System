@@ -10,18 +10,17 @@ import type {
   StaffUpdate,
   UsernameSuggestResponse,
 } from "@ai/contracts/company";
-import { type ConfigSink, type Db, type DbScope, hashPassword, type Tx, withScope } from "@ai/db";
+import { type ConfigSink, hashPassword, type Tx, withScope } from "@ai/db";
 import { auditOf } from "../../lib/audit/audit.write";
 import { configWrite } from "../../lib/config/config-write";
 import { appError, companyError } from "../../lib/errors";
-import type { TestHooks } from "../../lib/test-hooks";
 import { generateTempPassword } from "../auth/auth.rules";
 import { setManagerIn } from "../org/org.service";
 import { lockOrgTree, tenantOf } from "../org/org.shared";
 import * as users from "../users/public";
 import { joinContractsGroup } from "../users/users.company-role";
 import { mapUserConflict, toUser, userAudit } from "../users/users.dto";
-import { type Actor, isEmailRequired } from "../users/users.rules";
+import { isEmailRequired } from "../users/users.rules";
 import { findGuardRow } from "./company.repo";
 import { assertAreaAdmins, lockAreaAdmins } from "./company.service";
 import { companyRoleIdByKey, findCompanyRole } from "./company-seed.repo";
@@ -29,15 +28,8 @@ import { syncContractsMembership } from "./roles.repo";
 import { withAccountFlags } from "./staff.account";
 import * as repo from "./staff.repo";
 import { baseUsername, canSeeEmail, pickUsername, resolveCreateRole } from "./staff.rules";
+import type { StaffCall } from "./staff.types";
 import * as titles from "./titles.repo";
-
-export type StaffCall = {
-  ctx: { db: Db; hooks?: TestHooks };
-  actor: Actor;
-  scope: DbScope;
-  /** Lý do hỗ trợ của người Evolu → `summary.support_reason`. */
-  supportReason?: string;
-};
 
 const reject = (reason: StaffRejectReason) => appError("VALIDATION_ERROR", { reason });
 

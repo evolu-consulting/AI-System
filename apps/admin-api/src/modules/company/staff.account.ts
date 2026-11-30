@@ -14,7 +14,7 @@ import { toUser, userAudit } from "../users/users.dto";
 import { lockAreaAdmins } from "./company.service";
 import * as repo from "./staff.repo";
 import { type AccountActor, type AccountDenial, accountDenial } from "./staff.rules";
-import type { StaffCall } from "./staff.service";
+import type { StaffCall } from "./staff.types";
 
 const isPlatform = (c: StaffCall) => c.actor.role === "platform_admin";
 

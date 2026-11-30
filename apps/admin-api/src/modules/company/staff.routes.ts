@@ -15,6 +15,7 @@ import { requireSupportReason } from "../../lib/support-reason";
 import type { TestHooks } from "../../lib/test-hooks";
 import * as account from "./staff.account";
 import * as svc from "./staff.service";
+import type { StaffCall } from "./staff.types";
 
 type Deps = AuthDeps & { hooks?: TestHooks };
 const TenantQuery = StaffListQuerySchema.pick({ tenant_id: true }).extend({
@@ -29,7 +30,7 @@ const reasonGuard: MiddlewareHandler<AppVars> = async (c, next) => {
   reasons.set(c, requireSupportReason(c));
   await next();
 };
-const call = (d: Deps, c: Context<AppVars>): svc.StaffCall => ({
+const call = (d: Deps, c: Context<AppVars>): StaffCall => ({
   ctx: d,
   actor: c.get("actor"),
   scope: c.get("scope"),

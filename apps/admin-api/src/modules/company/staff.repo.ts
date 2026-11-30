@@ -184,19 +184,7 @@ export async function accountFacts(
   ids: readonly string[],
 ): Promise<AccountRow[]> {
   if (ids.length === 0) return [];
-  const rows = await run<{
-    id: string;
-    active: boolean;
-    kind: string;
-    role: string;
-    contracts: string | null;
-    staff: string | null;
-    perm: string | null;
-    task: string | null;
-    real_acts: string[] | null;
-    any_acts: string[] | null;
-    pack_on: boolean;
-  }>(
+  const rows = await run<RawAccountRow>(
     tx,
     sql`select u.id, u.active, u.kind, u.role, cr.contracts_level as contracts, cr.staff_level as staff,
         cr.perm_level as perm, cr.task_level as task, g.real_acts, g.any_acts,
@@ -218,23 +206,40 @@ export async function accountFacts(
           select gm.group_id from admin.group_members gm where gm.tenant_id = u.tenant_id and gm.user_id = u.id))) g on true
       where u.tenant_id = ${t}::uuid and u.id = any(${pgArray(ids, "uuid")})`,
   );
-  return rows.map((r) => {
-    const real = r.pack_on ? (r.real_acts ?? []) : [];
-    const cons = r.pack_on
-      ? [...new Set([...real, ...(r.any_acts ?? []), ...(NOMINAL[r.contracts ?? "none"] ?? [])])]
-      : [];
-    const has = r.contracts && r.staff && r.perm && r.task;
-    const levels = has
-      ? ({ contracts: r.contracts, staff: r.staff, perm: r.perm, task: r.task } as AreaLevels)
-      : null;
-    return {
-      id: r.id,
-      active: r.active,
-      kind: r.kind,
-      role: r.role,
-      levels,
-      contracts: cons,
-      contractsReal: real,
-    };
-  });
+  return rows.map(toAccountRow);
+}
+
+/** Hàng thô của câu `accountFacts` (tên cột DB). */
+type RawAccountRow = {
+  id: string;
+  active: boolean;
+  kind: string;
+  role: string;
+  contracts: string | null;
+  staff: string | null;
+  perm: string | null;
+  task: string | null;
+  real_acts: string[] | null;
+  any_acts: string[] | null;
+  pack_on: boolean;
+};
+
+function toAccountRow(r: RawAccountRow): AccountRow {
+  const real = r.pack_on ? (r.real_acts ?? []) : [];
+  const cons = r.pack_on
+    ? [...new Set([...real, ...(r.any_acts ?? []), ...(NOMINAL[r.contracts ?? "none"] ?? [])])]
+    : [];
+  const has = r.contracts && r.staff && r.perm && r.task;
+  const levels = has
+    ? ({ contracts: r.contracts, staff: r.staff, perm: r.perm, task: r.task } as AreaLevels)
+    : null;
+  return {
+    id: r.id,
+    active: r.active,
+    kind: r.kind,
+    role: r.role,
+    levels,
+    contracts: cons,
+    contractsReal: real,
+  };
 }
