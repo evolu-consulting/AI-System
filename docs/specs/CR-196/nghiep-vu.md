@@ -138,7 +138,7 @@ Tab «Nhân viên»:
 - Bảng: Nhân viên (ảnh, tên, tên đăng nhập, nhãn «Trưởng phòng») · Phòng ban · Chức danh (chính + dòng «Kiêm …») · Cấp quản lý · Nhóm quyền (kèm mức Hợp đồng, Việc) · Trạng thái · «⋯».
 - Chức danh chính: ô chọn từ danh sách, có mục «+ Thêm chức danh mới…». Nút «+ Kiêm nhiệm» mở hộp tick nhiều chức danh.
 - Nhóm quyền: ô chọn trên dòng, chỉ người có Phân quyền: Quản trị; không có trên dòng của chính mình. Người khác thấy chữ.
-- Menu «⋯» (Nhân viên: Quản trị, không có trên dòng của mình): «Chuyển phòng ban», «Cấp lại mật khẩu tạm» (khi chưa đăng nhập), «Cho nghỉ việc…».
+- Menu «⋯» (Nhân viên: Quản trị, không có trên dòng của mình): «Chuyển phòng ban», «Cấp lại mật khẩu tạm» (hỏi xác nhận), «Tắt 2FA» (khi người đó đã bật, hỏi xác nhận), «Cho nghỉ việc…». Điều kiện hai mục giữa: BR-NV-8.
 - Điện thoại: bảng thành thẻ, mỗi thẻ một người.
 
 Tab «Chức danh»: bảng Chức danh · Đang dùng (số người, tính cả kiêm nhiệm) · Nhóm quyền gợi ý · «Sửa», «Xoá».
@@ -182,6 +182,7 @@ Mã NV = nhân viên, CD = chức danh, NQ = nhóm quyền, GV = giao việc, QV
 - **BR-NV-5** Tên đăng nhập gợi ý từ họ tên không dấu (trang.pham), trùng thì thêm số. Đăng nhập nhận cả tên đăng nhập và email; email không được trùng trong công ty.
 - **BR-NV-6** Chuyển phòng không đổi người làm của việc dở và người phụ trách hợp đồng.
 - **BR-NV-7** Cấp quản lý phải đang làm, không tạo vòng. Luật này đã có, giữ nguyên.
+- **BR-NV-8** «Cấp lại mật khẩu tạm» (cả người đã từng đăng nhập) và «Tắt 2FA»: cần Nhân viên: Quản trị. Không áp dụng cho chính mình, quản trị công ty, người đã nghỉ, đối tác, hoặc người có mức cao hơn mình ở bất kỳ khu vực nào; khi đó nhờ đội Evolu. Cấp lại mật khẩu thì người đó bị đăng xuất mọi nơi. Mỗi lần ghi nhật ký, không ghi bí mật (Q5–Q9 `decisions.md`).
 
 ### Chức danh
 

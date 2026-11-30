@@ -34,3 +34,14 @@ Trạng thái: **đã duyệt nghiệp vụ 2026-11-26** — nguồn chi tiết 
 | Q2 | Một người mấy nhóm quyền? | Một nhóm |
 | Q3 | Người có quyền Hợp đồng cao nhất nhưng chưa là quản trị công ty, backfill vào đâu? | Nhóm riêng «Quản lý hợp đồng», không thêm quyền nhân sự |
 | Q4 | Ai là quản trị công ty (tenant_admin: quy trình, AI, bí mật, nguồn dữ liệu)? | Chỉ người có Phân quyền: Quản trị. Nhân viên: Quản trị chỉ quản lý nhân sự (gác bằng `requireArea`), không thành tenant_admin |
+
+## Chốt thêm 2026-11-30 (người dùng chọn «Thêm cả hai»)
+Nguồn: e2e `m4-2fa` ca 11 và 14 đỏ vì màn Thành viên ở Admin đã ẩn với quản trị công ty (A12); menu nhân viên ở CÔNG TY chỉ cấp lại mật khẩu được cho người chưa từng đăng nhập và không có «Tắt 2FA».
+
+| # | Câu hỏi | Chốt |
+|---|---|---|
+| Q5 | Nhân viên quên mật khẩu sau lần đăng nhập đầu? | Nhân viên: Quản trị cấp lại mật khẩu tạm cho cả người đã từng đăng nhập (thay giới hạn «chỉ khi chưa đăng nhập» ở BR-NV-3). Có hỏi xác nhận. Người đó bị đăng xuất mọi nơi và phải đổi mật khẩu ở lần đăng nhập kế |
+| Q6 | Nhân viên mất thiết bị 2FA? | Nhân viên: Quản trị có «Tắt 2FA» (chỉ hiện khi người đó đã bật). Có hỏi xác nhận. Giữ phiên đang mở như luật cũ ADM-FR-08 Q10 |
+| Q7 | Áp dụng cho ai? | Không cho tài khoản của chính mình, quản trị công ty (Phân quyền: Quản trị / tenant_admin), người đã nghỉ, đối tác, công ty khác. Những người này nhờ đội Evolu |
+| Q8 (tự quyết, an toàn) | Người có mức cao hơn người thao tác? | Từ chối nếu ở bất kỳ khu vực nào (Hợp đồng, Nhân viên, Phân quyền, Việc) mức của người kia cao hơn mức của người thao tác: cấp lại mật khẩu là chiếm được tài khoản, tức là nâng quyền. Máy chủ kiểm trong cùng giao dịch, theo quyền thật đang có hiệu lực (kể cả quyền Hợp đồng cấp qua group ngoài nhóm quyền). Giao diện chỉ hiện thao tác máy chủ cho phép |
+| Q9 | Nhật ký | Cả hai thao tác ghi nhật ký (ai làm, cho ai, việc gì); không ghi mật khẩu tạm hay bí mật 2FA |
