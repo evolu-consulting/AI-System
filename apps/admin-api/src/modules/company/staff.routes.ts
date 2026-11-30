@@ -57,9 +57,6 @@ export function staffRoutes(d: Deps): Hono<AppVars> {
   r.post("/:id/reset-password", guard(d, "admin"), reasonGuard, async (c) =>
     c.json(await account.resetStaffPassword(call(d, c), tenantQ(c), parseIdParam(c))),
   );
-  r.post("/:id/disable-2fa", guard(d, "admin"), reasonGuard, async (c) =>
-    c.json(await account.disableStaffTotp(call(d, c), tenantQ(c), parseIdParam(c))),
-  );
   r.patch("/:id", guard(d, "admin"), reasonGuard, async (c) => {
     const id = parseIdParam(c);
     const body = await parseJson(c, StaffUpdateSchema);

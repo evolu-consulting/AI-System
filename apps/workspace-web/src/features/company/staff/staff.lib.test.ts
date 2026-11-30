@@ -30,7 +30,6 @@ const row = (o: Partial<StaffRow>): StaffRow => ({
   title_extras: [],
   version: 1,
   can_reset_password: false,
-  can_disable_2fa: false,
   ...o,
 });
 const err = (status: number, code: string, details?: unknown) =>
@@ -53,31 +52,20 @@ describe("staff.lib", () => {
     expect(STATUS_META.locked.key).toBe("company.staff.status.locked");
     expect(menuActions(row({ status: "left" }), true, "x")).toEqual(["reopen"]);
     expect(menuActions(row({}), true, "u1")).toEqual(["move"]);
-    expect(
-      menuActions(row({ can_reset_password: true, can_disable_2fa: true }), true, "u1"),
-    ).toEqual(["move"]);
+    expect(menuActions(row({ can_reset_password: true }), true, "u1")).toEqual(["move"]);
   });
   test("menu ⋯ theo cờ × trạng thái", () => {
     const R = { can_reset_password: true };
-    const T = { can_disable_2fa: true };
     for (const status of ["active", "locked"] as const) {
       expect(menuActions(row({ status, ...R }), true, "x")).toEqual(["move", "reset", "offboard"]);
-      expect(menuActions(row({ status, ...T }), true, "x")).toEqual([
-        "move",
-        "disable2fa",
-        "offboard",
-      ]);
-      expect(menuActions(row({ status, ...R, ...T }), true, "x")).toEqual([
-        "move",
-        "reset",
-        "disable2fa",
-        "offboard",
-      ]);
+      expect(menuActions(row({ status }), true, "x")).toEqual(["move", "offboard"]);
     }
+    // không còn mục «Tắt 2FA» ở CÔNG TY (Q6 bỏ)
+    expect(menuActions(row({ ...R }), true, "x") as string[]).not.toContain("disable2fa");
     // đã nghỉ: chỉ mở lại, dù cờ nào
-    expect(menuActions(row({ status: "left", ...R, ...T }), true, "x")).toEqual(["reopen"]);
+    expect(menuActions(row({ status: "left", ...R }), true, "x")).toEqual(["reopen"]);
     // không phải quản trị: không menu
-    expect(menuActions(row({ ...R, ...T }), false, "x")).toEqual([]);
+    expect(menuActions(row({ ...R }), false, "x")).toEqual([]);
   });
   test("hộp Thêm: kiểm tra từng ô", () => {
     const ok = { name: "Trang Phạm", username: "trang.pham", email: "", roleId: "r" };
@@ -111,16 +99,13 @@ describe("staff.lib", () => {
     );
     expect(staffErrorKey(new Error("x")).key).toBe("company.errors.UNKNOWN");
   });
-  test("lỗi cấp lại mật khẩu / tắt 2FA → khoá chữ nghiệp vụ", () => {
+  test("lỗi cấp lại mật khẩu → khoá chữ nghiệp vụ", () => {
     for (const reason of ["protected", "higher_level", "unknown_level"])
       expect(staffErrorKey(err(403, "ACCOUNT_ACTION_DENIED", { reason })).key).toBe(
         `company.staff.err.denied.${reason}`,
       );
     expect(staffErrorKey(err(403, "ACCOUNT_ACTION_DENIED", { reason: "lạ" })).key).toBe(
       "company.staff.err.denied.unknown_level",
-    );
-    expect(staffErrorKey(err(409, "TOTP_NOT_ENABLED")).key).toBe(
-      "company.staff.err.totp_not_enabled",
     );
     expect(staffErrorKey(err(403, "SELF_ACTION_FORBIDDEN")).key).toBe("company.staff.err.self");
     expect(staffErrorKey(err(404, "NOT_FOUND")).key).toBe("company.staff.err.not_found");

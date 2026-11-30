@@ -7,7 +7,7 @@ import type { AccountFacts } from "./staff.rules";
 
 /** Hàng danh sách do SQL trả (cờ `can_*` do service gắn sau, từ `accountFacts`). */
 export type StaffListRaw = Omit<StaffListResponse, "items"> & {
-  items: Omit<StaffListResponse["items"][number], "can_reset_password" | "can_disable_2fa">[];
+  items: Omit<StaffListResponse["items"][number], "can_reset_password">[];
 };
 
 const run = async <T>(tx: Tx, q: SQL): Promise<T[]> => (await tx.execute(q)) as unknown as T[];
@@ -160,7 +160,7 @@ export async function setUserDepartment(
   return { result: r?.ok ?? false, before: parse(r?.before ?? []) };
 }
 
-export type AccountRow = AccountFacts & { totp: boolean; contractsReal: readonly string[] };
+export type AccountRow = AccountFacts & { contractsReal: readonly string[] };
 
 const NOMINAL: Record<string, readonly string[]> = {
   none: [],
@@ -171,7 +171,7 @@ const NOMINAL: Record<string, readonly string[]> = {
 
 /**
  * BR-NV-8 · MỘT câu cho cả tập `ids`: trạng thái, role, nhóm quyền (staff/perm/task thực thi thật qua `requireArea` →
- * `findGuardRow`/`user_area_levels`), đã bật 2FA, và việc Hợp đồng:
+ * `findGuardRow`/`user_area_levels`), và việc Hợp đồng:
  *  - `contractsReal` (NGƯỜI GỌI): việc của feature `contracts-<việc>` có entitlement chưa thu hồi và không `off`, cấp cho
  *    group người đó thuộc — như hub `pack-guard.middleware.ts` (`grantsOf`, `packAccessInput`); grant user lẻ bị bỏ qua
  *    (D-11). Gói không dùng được (`contracts-read` thiếu entitlement hoặc `off`) ⇒ rỗng cho mọi người.
@@ -196,16 +196,13 @@ export async function accountFacts(
     real_acts: string[] | null;
     any_acts: string[] | null;
     pack_on: boolean;
-    totp: boolean;
   }>(
     tx,
     sql`select u.id, u.active, u.kind, u.role, cr.contracts_level as contracts, cr.staff_level as staff,
         cr.perm_level as perm, cr.task_level as task, g.real_acts, g.any_acts,
         exists (select 1 from admin.features f
           join admin.feature_entitlements fe on fe.feature_id = f.id and fe.tenant_id = u.tenant_id and fe.revoked_at is null
-          where f.key = 'contracts-read' and f.status <> 'off') as pack_on,
-        exists (select 1 from admin.user_totp tt where tt.tenant_id = u.tenant_id and tt.user_id = u.id
-          and tt.enabled_at is not null) as totp
+          where f.key = 'contracts-read' and f.status <> 'off') as pack_on
       from admin.users u
       left join admin.company_roles cr on cr.tenant_id = u.tenant_id and cr.id = u.company_role_id
       left join lateral (
@@ -236,7 +233,6 @@ export async function accountFacts(
       kind: r.kind,
       role: r.role,
       levels,
-      totp: r.totp,
       contracts: cons,
       contractsReal: real,
     };

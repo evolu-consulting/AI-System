@@ -1,14 +1,13 @@
-// CR-196 · BR-NV-8, Q5–Q9: cấp lại mật khẩu tạm (cả người đã đăng nhập) và tắt 2FA hộ ở CÔNG TY.
+// CR-196 · BR-NV-8, Q5–Q9: cấp lại mật khẩu tạm (cả người đã đăng nhập) ở CÔNG TY.
 // Một tx `withScope`: lockAreaAdmins (tenant NO KEY UPDATE, như mọi ghi đổi nhóm quyền/quản trị) → khoá hàng người → đọc
 // mức THẬT của cả hai (một câu) → kiểm luật → ghi. Đổi nhóm quyền cần cùng khoá tenant nên không chen được giữa kiểm và ghi.
 import { randomBytes } from "node:crypto";
 import type { StaffRow } from "@ai/contracts/company";
 import { hashPassword, type Tx, withScope } from "@ai/db";
-import { auditOf, recordAudit } from "../../lib/audit/audit.write";
+import { recordAudit } from "../../lib/audit/audit.write";
 import { appError, companyError } from "../../lib/errors";
 import { generateTempPassword } from "../auth/auth.rules";
 import { revokeUserSessions } from "../auth/auth.service";
-import { adminResetTotp } from "../auth/totp/totp.service";
 import { tenantOf } from "../org/org.shared";
 import * as users from "../users/public";
 import { toUser, userAudit } from "../users/users.dto";
@@ -53,7 +52,7 @@ function actorOf(c: StaffCall, rows: repo.AccountRow[]): AccountActor {
 
 /**
  * Cờ `can_*` cho một trang: MỘT câu `accountFacts` cho cả trang + người gọi (số câu không phụ thuộc số hàng).
- * Người gọi không có Nhân viên: Quản trị ⇒ mọi cờ false (không ai biết 2FA của ai qua cờ).
+ * Người gọi không có Nhân viên: Quản trị ⇒ mọi cờ false.
  */
 export async function withAccountFlags(
   tx: Tx,
@@ -69,7 +68,7 @@ export async function withAccountFlags(
   const items = list.items.map((i) => {
     const row = byId.get(i.user_id);
     const ok = canAny && row !== undefined && accountDenial(actor, row) === null;
-    return { ...i, can_reset_password: ok, can_disable_2fa: ok && row?.totp === true };
+    return { ...i, can_reset_password: ok };
   });
   return { items, total: list.total, counts: list.counts };
 }
@@ -107,28 +106,4 @@ export async function resetStaffPassword(
     await recordAudit(tx, { ...e, actorId: c.actor.userId, supportReason: c.supportReason });
   });
   return { temp_password: pw };
-}
-
-/** Q6: xoá dữ liệu 2FA (chưa bật ⇒ 409 TOTP_NOT_ENABLED, sau khi kiểm quyền), GIỮ phiên; audit `delete user_totp`. */
-export async function disableStaffTotp(
-  c: StaffCall,
-  q: string | undefined,
-  id: string,
-): Promise<{ user_id: string }> {
-  const t = tenantOf(c, q, "write");
-  await withScope(c.ctx.db, c.scope, async (tx) => {
-    await guarded(tx, c, t, id);
-    const who = await users.findUserRow(tx, t, id);
-    if (!who) throw appError("NOT_FOUND");
-    const before = { enabled: true, ...(await adminResetTotp(tx, { tenantId: t, userId: id })) };
-    const e = auditOf("delete", "user_totp", {
-      entityId: id,
-      entityName: who.username,
-      tenantId: t,
-      before,
-      after: null,
-    });
-    await recordAudit(tx, { ...e, actorId: c.actor.userId, supportReason: c.supportReason });
-  });
-  return { user_id: id };
 }

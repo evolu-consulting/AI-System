@@ -1,4 +1,4 @@
-// CR-196 A9 · BR-NV-1..7: nhân viên (danh sách gộp, tạo kèm phòng/chức danh/quản lý/nhóm, mở lại, đổi phòng/quản lý (cấp lại mật khẩu/tắt 2FA: staff.account.ts)).
+// CR-196 A9 · BR-NV-1..7: nhân viên (danh sách gộp, tạo kèm phòng/chức danh/quản lý/nhóm, mở lại, đổi phòng/quản lý (cấp lại mật khẩu: staff.account.ts)).
 // Mọi ghi = một tx `configWrite`: lockAreaAdmins ĐẦU tiên (trừ PATCH phòng/quản lý, không đổi quản trị) → … → assertAreaAdmins.
 import { randomBytes } from "node:crypto";
 import type {

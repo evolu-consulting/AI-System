@@ -1,4 +1,4 @@
-// CR-196 · BR-NV-8, Q5–Q9: «Cấp lại mật khẩu tạm» (cả người đã đăng nhập) và «Tắt 2FA» ở CÔNG TY, qua HTTP + DB thật.
+// CR-196 · BR-NV-8, Q5–Q9: «Cấp lại mật khẩu tạm» (cả người đã đăng nhập) ở CÔNG TY, qua HTTP + DB thật.
 // Người thao tác OP = Nhân viên: Quản trị (Hợp đồng Ghi, Việc Giao việc), KHÔNG có Phân quyền: Quản trị, không tạo ra các đối tượng.
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { createDb, hashPassword, verifyPassword } from "@ai/db";
@@ -116,29 +116,27 @@ afterAll(async () => {
   await owner.end();
 });
 
-/** Đưa đối tượng về trạng thái đã đăng nhập, mật khẩu cũ, có một phiên, đã bật 2FA. */
-async function arm(u: string, totp = true) {
+/** Đưa đối tượng về trạng thái đã đăng nhập, mật khẩu cũ, có một phiên. */
+async function arm(u: string) {
   await owner`update admin.users set password_hash = ${oldHash}, must_change_password = false, last_login_at = now() where id = ${u}`;
   await owner`delete from admin.refresh_tokens where user_id = ${u}`;
   await owner`insert into admin.refresh_tokens (user_id, tenant_id, family_id, token_hash, client, expires_at)
     values (${u}, ${A}, gen_random_uuid(), decode(md5(${u}) || md5('x'), 'hex'), 'web', now() + interval '1 day')`;
-  await owner`delete from admin.user_totp where user_id = ${u}`;
-  if (totp)
-    await owner`insert into admin.user_totp (user_id, tenant_id, secret_ct, secret_iv, enabled_at)
-      values (${u}, ${A}, decode(repeat('00', 36), 'hex'), decode(repeat('00', 12), 'hex'), now())`;
 }
 async function snap(u: string) {
   const r = (
     await owner`select u.password_hash as h, u.must_change_password as m,
-      (select count(*)::int from admin.user_totp t where t.user_id = u.id) as totp,
       (select count(*)::int from admin.refresh_tokens r where r.user_id = u.id and r.revoked_at is null) as tokens,
       (select count(*)::int from admin.audit_log a where a.entity_id = u.id and a.seq > ${nextSeq}) as audits
       from admin.users u where u.id = ${u}`
   )[0];
-  return { ...r } as { h: string; m: boolean; totp: number; tokens: number; audits: number };
+  return { ...r } as { h: string; m: boolean; tokens: number; audits: number };
 }
-const post = (who: string, target: string, action: "reset-password" | "disable-2fa") =>
-  client.call(who, "POST", `/staff/${target}/${action}`);
+const post = (
+  who: string,
+  target: string,
+  action: "reset-password" | "disable-2fa" = "reset-password",
+) => client.call(who, "POST", `/staff/${target}/${action}`);
 
 type Denied = [
   name: string,
@@ -217,50 +215,32 @@ describe("CR-196 · cấp lại mật khẩu tạm cho người đã đăng nh�
   });
 });
 
-describe("CR-196 · tắt 2FA (Q6)", () => {
-  test("thành công: dữ liệu TOTP mất, phiên còn, audit đúng người; gọi lại ⇒ 409 TOTP_NOT_ENABLED", async () => {
+describe("CR-196 · không có «Tắt 2FA» ở CÔNG TY (Q6 bỏ)", () => {
+  test("POST /staff/:id/disable-2fa ⇒ 404, dữ liệu không đổi", async () => {
     await arm(LOWER);
     const before = await snap(LOWER);
     const r = await post(OP, LOWER, "disable-2fa");
-    expect(r.status).toBe(200);
-    const after = await snap(LOWER);
-    expect(after.totp).toBe(0);
-    expect(after.tokens).toBe(1);
-    expect(after.h).toBe(before.h);
-    expect(after.audits).toBe(1);
-    const row = (
-      await owner`select actor_id, entity, action, before, after from admin.audit_log where entity_id = ${LOWER} and seq > ${nextSeq}`
-    )[0];
-    expect([row?.actor_id, row?.entity, row?.action]).toEqual([OP, "user_totp", "delete"]);
-    expect(JSON.stringify(row)).not.toContain("secret");
-    const again = await post(OP, LOWER, "disable-2fa");
-    expect([again.status, again.json.error.code]).toEqual([409, "TOTP_NOT_ENABLED"]);
-    expect((await snap(LOWER)).audits).toBe(1);
-  });
-  test("người không đủ quyền không biết 2FA đã bật hay chưa: bị từ chối quyền TRƯỚC khi kiểm 2FA", async () => {
-    await arm(CM, false);
-    const r = await post(OP, CM, "disable-2fa");
-    expect([r.status, r.json.error.code]).toEqual([403, "ACCOUNT_ACTION_DENIED"]);
+    expect(r.status).toBe(404);
+    expect(await snap(LOWER)).toEqual(before);
   });
 });
 
 describe("CR-196 · từ chối từng ca, dữ liệu không đổi (Q7, Q8)", () => {
-  for (const action of ["reset-password", "disable-2fa"] as const)
-    for (const [name, who, target, status, code, reason] of DENIED) {
-      test(`${action}: ${name} ⇒ ${status} ${code}`, async () => {
-        for (const u of [LOWER, CM, GRP, PERM, TASKUP, NOROLE, M1]) await arm(u);
-        const before = await snap(target);
-        const r = await post(who, target, action);
-        expect([r.status, r.json.error.code]).toEqual([status, code]);
-        if (reason) expect(r.json.error.details.reason).toBe(reason);
-        if (target !== FOREIGN && target !== EXT && target !== GONE) {
-          expect(await snap(target)).toEqual(before);
-        }
-        const ok =
-          await owner`select count(*)::int as n from admin.audit_log where seq > ${nextSeq} and entity_id = ${target}`;
-        expect(ok[0]?.n).toBe(0);
-      });
-    }
+  for (const [name, who, target, status, code, reason] of DENIED) {
+    test(`reset-password: ${name} ⇒ ${status} ${code}`, async () => {
+      for (const u of [LOWER, CM, GRP, PERM, TASKUP, NOROLE, M1]) await arm(u);
+      const before = await snap(target);
+      const r = await post(who, target);
+      expect([r.status, r.json.error.code]).toEqual([status, code]);
+      if (reason) expect(r.json.error.details.reason).toBe(reason);
+      if (target !== FOREIGN && target !== EXT && target !== GONE) {
+        expect(await snap(target)).toEqual(before);
+      }
+      const ok =
+        await owner`select count(*)::int as n from admin.audit_log where seq > ${nextSeq} and entity_id = ${target}`;
+      expect(ok[0]?.n).toBe(0);
+    });
+  }
 });
 
 const REAL: [name: string, who: string, target: string][] = [
@@ -271,25 +251,24 @@ const REAL: [name: string, who: string, target: string][] = [
 ];
 
 describe("CR-196 · mức Hợp đồng = quyền THẬT của hub (group + entitlement), không danh nghĩa (BR-NV-8, Q8)", () => {
-  for (const action of ["reset-password", "disable-2fa"] as const)
-    for (const [name, who, target] of REAL) {
-      test(`${action}: ${name} ⇒ 403 higher_level, dữ liệu và cờ không đổi`, async () => {
-        await arm(target);
-        const before = await snap(target);
-        const r = await post(who, target, action);
-        expect([r.status, r.json.error.code]).toEqual([403, "ACCOUNT_ACTION_DENIED"]);
-        expect(r.json.error.details.reason).toBe("higher_level");
-        expect(await snap(target)).toEqual(before);
-        const list = await client.call(who, "GET", "/staff?limit=100");
-        const row = list.json.items.find((x: { user_id: string }) => x.user_id === target);
-        expect([row.can_reset_password, row.can_disable_2fa]).toEqual([false, false]);
-      });
-    }
+  for (const [name, who, target] of REAL) {
+    test(`reset-password: ${name} ⇒ 403 higher_level, dữ liệu và cờ không đổi`, async () => {
+      await arm(target);
+      const before = await snap(target);
+      const r = await post(who, target);
+      expect([r.status, r.json.error.code]).toEqual([403, "ACCOUNT_ACTION_DENIED"]);
+      expect(r.json.error.details.reason).toBe("higher_level");
+      expect(await snap(target)).toEqual(before);
+      const list = await client.call(who, "GET", "/staff?limit=100");
+      const row = list.json.items.find((x: { user_id: string }) => x.user_id === target);
+      expect(row.can_reset_password).toBe(false);
+    });
+  }
   test("người thao tác có quyền thật qua group ⇒ ngang mức thì được (OP→PEER), thấp hơn thì được (OP→LOWER)", async () => {
     await arm(PEER);
     await arm(LOWER);
-    expect((await post(OP, PEER, "reset-password")).status).toBe(200);
-    expect((await post(OP, LOWER, "disable-2fa")).status).toBe(200);
+    expect((await post(OP, PEER)).status).toBe(200);
+    expect((await post(OP, LOWER)).status).toBe(200);
   });
   for (const mode of ["entitlement bị thu hồi", "feature off"] as const)
     test(`contracts-read ${mode} ⇒ công ty không dùng được gói: khu vực Hợp đồng không chặn ai`, async () => {
@@ -301,8 +280,8 @@ describe("CR-196 · mức Hợp đồng = quyền THẬT của hub (group + enti
       try {
         await arm(LOWER);
         await arm(CM);
-        expect((await post(NOM, LOWER, "reset-password")).status).toBe(200);
-        expect((await post(OP, CM, "disable-2fa")).status).toBe(200);
+        expect((await post(NOM, LOWER)).status).toBe(200);
+        expect((await post(OP, CM)).status).toBe(200);
         const row = (await client.call(NOM, "GET", "/staff?limit=100")).json.items.find(
           (x: { user_id: string }) => x.user_id === CM,
         );
@@ -316,39 +295,27 @@ describe("CR-196 · mức Hợp đồng = quyền THẬT của hub (group + enti
 });
 
 describe("CR-196 · cờ trong danh sách khớp POST (BR-NV-8)", () => {
-  test("cùng ma trận: can_reset_password / can_disable_2fa của OP khớp kết quả POST; Nhân viên: Xem luôn false", async () => {
+  test("cùng ma trận: can_reset_password của OP khớp kết quả POST; Nhân viên: Xem luôn false", async () => {
     const targets = [OP, PEER, LOWER, CM, GRP, PERM, NOROLE, M1, S1, GONE, EXT];
-    for (const u of targets) if (u !== GONE && u !== EXT) await arm(u, u !== S1);
+    for (const u of targets) if (u !== GONE && u !== EXT) await arm(u);
     const list = await client.call(OP, "GET", "/staff?limit=100");
     expect(list.status).toBe(200);
     const flag = (u: string) =>
       list.json.items.find((x: { user_id: string }) => x.user_id === u) as
-        | { can_reset_password: boolean; can_disable_2fa: boolean }
+        | { can_reset_password: boolean }
         | undefined;
     for (const u of targets) {
       const f = flag(u);
       if (!f) continue; // đối tác không nằm trong danh sách nhân viên
-      const reset = await post(OP, u, "reset-password");
+      const reset = await post(OP, u);
       expect([u, f.can_reset_password]).toEqual([u, reset.status === 200]);
-      await arm(u, u !== S1);
-      const dis = await post(OP, u, "disable-2fa");
-      expect([u, f.can_disable_2fa]).toEqual([u, dis.status === 200]);
     }
-    expect(flag(LOWER)).toEqual(
-      expect.objectContaining({ can_reset_password: true, can_disable_2fa: true }),
-    );
-    expect(flag(S1)).toEqual(
-      expect.objectContaining({ can_reset_password: true, can_disable_2fa: false }),
-    );
-    expect(flag(OP)).toEqual(
-      expect.objectContaining({ can_reset_password: false, can_disable_2fa: false }),
-    );
+    expect(flag(LOWER)).toEqual(expect.objectContaining({ can_reset_password: true }));
+    expect(flag(S1)).toEqual(expect.objectContaining({ can_reset_password: true }));
+    expect(flag(OP)).toEqual(expect.objectContaining({ can_reset_password: false }));
     const low = await client.call(VIEWER_OP, "GET", "/staff?limit=100");
     expect(
-      low.json.items.every(
-        (x: { can_reset_password: boolean; can_disable_2fa: boolean }) =>
-          !x.can_reset_password && !x.can_disable_2fa,
-      ),
+      low.json.items.every((x: { can_reset_password: boolean }) => !x.can_reset_password),
     ).toBe(true);
   });
   test("số câu SQL của cờ không phụ thuộc số hàng: đúng 1 câu accountFacts cho trang 5 và trang 100", async () => {

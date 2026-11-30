@@ -77,7 +77,7 @@ export type AccountDenial =
 const LINEAR_AREAS = ["staff", "perm", "task"] as const;
 
 /**
- * BR-NV-8 · Q7–Q8: cấp lại mật khẩu / tắt 2FA có được áp cho `t` không? null = được. Thứ tự kiểm cố định:
+ * BR-NV-8 · Q7–Q8: cấp lại mật khẩu có được áp cho `t` không? null = được. Thứ tự kiểm cố định:
  * đối tác (404) → chính mình → đã nghỉ → người gọi thiếu Nhân viên: Quản trị → quản trị công ty → không rõ mức →
  * cao hơn: staff/perm/task so hạng; Hợp đồng so TỪNG VIỆC (tập của đối tượng phải nằm trong tập của người gọi).
  * Người Evolu (hỗ trợ): chỉ bị chặn ở ba ca đầu.

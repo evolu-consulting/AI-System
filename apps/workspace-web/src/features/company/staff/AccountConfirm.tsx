@@ -1,4 +1,4 @@
-// CR-196 · hộp xác nhận «Cấp lại mật khẩu tạm» / «Tắt 2FA» (nội dung ngắn, có tên người). Huỷ ⇒ không gọi API.
+// CR-196 · hộp xác nhận «Cấp lại mật khẩu tạm» (nội dung ngắn, có tên người). Huỷ ⇒ không gọi API.
 import type { StaffRow } from "@ai/contracts/company";
 import {
   AlertDialog,
@@ -10,28 +10,23 @@ import {
 } from "@ai/web-kit/ui/kit/alert-dialog";
 import { Button } from "@ai/web-kit/ui/kit/button";
 import { useTranslation } from "react-i18next";
-import type { AccountKind } from "./account-action";
 
-const NS: Record<AccountKind, string> = {
-  reset: "company.staff.reset",
-  disable2fa: "company.staff.disable2fa",
-};
+const NS = "company.staff.reset";
 
 export function AccountConfirm(p: {
-  target: { kind: AccountKind; row: StaffRow } | null;
+  target: StaffRow | null;
   pending: boolean;
   onCancel: () => void;
-  onConfirm: (kind: AccountKind, row: StaffRow) => void;
+  onConfirm: (row: StaffRow) => void;
 }) {
   const { t } = useTranslation();
-  const k = p.target?.kind ?? "reset";
-  const name = p.target?.row.display_name ?? "";
+  const name = p.target?.display_name ?? "";
   return (
     <AlertDialog open={p.target !== null} onOpenChange={(o) => !o && !p.pending && p.onCancel()}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{t(`${NS[k]}.confirmTitle`, { name })}</AlertDialogTitle>
-          <AlertDialogDescription>{t(`${NS[k]}.confirmBody`, { name })}</AlertDialogDescription>
+          <AlertDialogTitle>{t(`${NS}.confirmTitle`, { name })}</AlertDialogTitle>
+          <AlertDialogDescription>{t(`${NS}.confirmBody`, { name })}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <Button variant="quiet" disabled={p.pending} onClick={p.onCancel}>
@@ -40,9 +35,9 @@ export function AccountConfirm(p: {
           <Button
             disabled={p.pending}
             data-testid="account-confirm"
-            onClick={() => p.target && p.onConfirm(p.target.kind, p.target.row)}
+            onClick={() => p.target && p.onConfirm(p.target)}
           >
-            {t(`${NS[k]}.confirmAction`)}
+            {t(`${NS}.confirmAction`)}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

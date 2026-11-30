@@ -78,7 +78,7 @@ export function StaffTab() {
   const onAction = (a: MenuAction, r: StaffRow) => {
     if (a === "move") setMoving(r);
     else if (a === "offboard") setLeaving(r);
-    else if (a === "reset" || a === "disable2fa") setConfirm({ kind: a, row: r });
+    else if (a === "reset") setConfirm(r);
     else if (a === "reopen") reopen.mutate(r);
   };
   const Add = ICONS.add;

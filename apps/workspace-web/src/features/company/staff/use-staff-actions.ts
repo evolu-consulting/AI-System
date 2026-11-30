@@ -1,17 +1,17 @@
-// CR-196 A14 · thao tác của menu ⋯: «Mở lại tài khoản» (một chạm) và «Cấp lại mật khẩu tạm» / «Tắt 2FA» (có hỏi xác nhận trước).
+// CR-196 A14 · thao tác của menu ⋯: «Mở lại tài khoản» (một chạm) và «Cấp lại mật khẩu tạm» (có hỏi xác nhận trước).
 import type { StaffRow } from "@ai/contracts/company";
 import { toast } from "@ai/web-kit/ui/toast";
 import { useMutation } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { type AccountKind, createAccountRunner } from "./account-action";
-import { disableStaff2fa, reopenStaff, resetStaffPassword } from "./api";
+import { createAccountRunner } from "./account-action";
+import { reopenStaff, resetStaffPassword } from "./api";
 import { staffErrorKey } from "./staff.lib";
 import type { TempPassword } from "./TempPasswordDialog";
 
 export function useStaffActions(show: (t: TempPassword) => void, reload: () => void) {
   const { t } = useTranslation();
-  const [confirm, setConfirm] = useState<{ kind: AccountKind; row: StaffRow } | null>(null);
+  const [confirm, setConfirm] = useState<StaffRow | null>(null);
   const [pending, setPending] = useState(false);
   const onError = (e: unknown) => toast.error(t(staffErrorKey(e).key));
   // Không giữ mật khẩu trong `data` của mutation (cache): chỉ đưa thẳng cho hộp hiện một lần.
@@ -35,28 +35,19 @@ export function useStaffActions(show: (t: TempPassword) => void, reload: () => v
   const run = useMemo(
     () =>
       createAccountRunner({
-        call: (k, id) => (k === "reset" ? resetStaffPassword(id) : disableStaff2fa(id)),
+        call: resetStaffPassword,
         showTemp: show,
         doneTitle: (r) => t("company.staff.reset.doneTitle", { name: r.display_name }),
-        success: (k, r) =>
-          toast.success(
-            t(
-              k === "reset"
-                ? "company.staff.toast.passwordReset"
-                : "company.staff.toast.disabled2fa",
-              {
-                name: r.display_name,
-              },
-            ),
-          ),
+        success: (r) =>
+          toast.success(t("company.staff.toast.passwordReset", { name: r.display_name })),
         fail: onError,
         reload,
       }),
     [t, show, reload],
   );
-  const confirmed = async (k: AccountKind, r: StaffRow) => {
+  const confirmed = async (r: StaffRow) => {
     setPending(true);
-    await run(k, r);
+    await run(r);
     setPending(false);
     setConfirm(null);
   };

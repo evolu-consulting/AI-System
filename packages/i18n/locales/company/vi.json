@@ -114,7 +114,6 @@
         "label": "Thao tác",
         "move": "Chuyển phòng ban",
         "resetPassword": "Cấp lại mật khẩu tạm",
-        "disable2fa": "Tắt 2FA",
         "offboard": "Cho nghỉ việc…",
         "reopen": "Mở lại tài khoản"
       },
@@ -163,11 +162,6 @@
         "confirmBody": "Mật khẩu hiện tại của {{name}} hết hiệu lực và {{name}} bị đăng xuất mọi nơi. Ở lần đăng nhập kế, {{name}} phải đổi mật khẩu. Mật khẩu tạm chỉ hiện một lần.",
         "confirmAction": "Cấp lại mật khẩu"
       },
-      "disable2fa": {
-        "confirmTitle": "Tắt 2FA của {{name}}?",
-        "confirmBody": "Từ lần đăng nhập kế, {{name}} chỉ cần mật khẩu. Nên nhắc {{name}} bật lại 2FA.",
-        "confirmAction": "Tắt 2FA"
-      },
       "toast": {
         "created": "Đã tạo tài khoản {{name}}.",
         "moved": "Đã chuyển {{name}} sang {{department}}.",
@@ -175,14 +169,12 @@
         "offboarded": "{{name}} đã nghỉ việc. Đã chuyển cho {{receiver}}: {{moved}}.",
         "offboardedNone": "{{name}} đã nghỉ việc. Không có việc nào cần chuyển.",
         "reopened": "Đã mở lại tài khoản {{name}}.",
-        "passwordReset": "Đã cấp lại mật khẩu tạm cho {{name}}.",
-        "disabled2fa": "Đã tắt 2FA của {{name}}. Nhắc {{name}} bật lại."
+        "passwordReset": "Đã cấp lại mật khẩu tạm cho {{name}}."
       },
       "err": {
         "member_is_head": "Người này đang là trưởng phòng. Đổi trưởng phòng trước rồi chuyển.",
         "staff_left": "Tài khoản này đã nghỉ việc.",
-        "totp_not_enabled": "2FA của người này đã tắt rồi.",
-        "self": "Không dùng được cho chính bạn. Nhờ quản trị khác hoặc đội Evolu.",
+        "self": "Không dùng được cho chính bạn. Hãy dùng Đổi mật khẩu trong menu tài khoản.",
         "not_found": "Không tìm thấy người này. Tải lại danh sách.",
         "denied": {
           "protected": "Đây là tài khoản quản trị công ty. Nhờ đội Evolu.",
