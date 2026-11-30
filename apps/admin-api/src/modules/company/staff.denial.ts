@@ -10,7 +10,7 @@ import {
   reopenDenial,
 } from "./staff.rules";
 
-/** Lý do từ chối → lỗi HTTP (mã chuẩn có sẵn; chỉ `protected` dùng mã mới ACCOUNT_ACTION_DENIED). */
+/** Lý do từ chối → lỗi HTTP (mã chuẩn có sẵn; `protected` (đang là quản trị) và `was_admin` (từng là, Q13) dùng mã ACCOUNT_ACTION_DENIED). */
 export function denyError(d: AccountDenial): Error {
   switch (d) {
     case "not_found":
@@ -23,6 +23,8 @@ export function denyError(d: AccountDenial): Error {
       return appError("FORBIDDEN");
     case "protected":
       return companyError("ACCOUNT_ACTION_DENIED", { reason: "protected" });
+    case "was_admin":
+      return companyError("ACCOUNT_ACTION_DENIED", { reason: "was_admin" });
   }
 }
 
@@ -36,7 +38,7 @@ export function reopenDenyError(d: ReopenDenial): Error {
     case "no_perm_admin":
       return appError("FORBIDDEN");
     case "was_admin":
-      return companyError("ACCOUNT_ACTION_DENIED", { reason: "was_admin" });
+      return denyError("was_admin");
   }
 }
 

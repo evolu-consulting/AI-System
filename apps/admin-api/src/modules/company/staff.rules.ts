@@ -61,12 +61,18 @@ export type AccountFacts = {
   /** Q12: từng là quản trị công ty (cột `was_company_admin`, trigger đặt, không tự tắt). */
   wasAdmin: boolean;
 };
-export type AccountDenial = "not_found" | "self" | "left" | "no_perm_admin" | "protected";
+export type AccountDenial =
+  | "not_found"
+  | "self"
+  | "left"
+  | "no_perm_admin"
+  | "protected"
+  | "was_admin";
 
 /**
- * BR-NV-8 · Q11: cấp lại mật khẩu có được áp cho `t` không? null = được. Thứ tự kiểm cố định:
+ * BR-NV-8 · Q11, Q13: cấp lại mật khẩu có được áp cho `t` không? null = được. Thứ tự kiểm cố định:
  * đối tác (404) → chính mình → đã nghỉ → người Evolu (được) → người gọi không phải quản trị công ty (Phân quyền: Quản trị,
- * đang làm) → đối tượng là quản trị công ty. Không so mức hay quyền nào khác.
+ * đang làm) → đối tượng ĐANG là quản trị (`protected`) hoặc TỪNG là quản trị (`was_admin`). Không so mức hay quyền nào khác.
  */
 export function accountDenial(a: AccountActor, t: AccountFacts): AccountDenial | null {
   if (t.kind !== "internal") return "not_found";
@@ -74,13 +80,19 @@ export function accountDenial(a: AccountActor, t: AccountFacts): AccountDenial |
   if (!t.active) return "left";
   if (a.platform) return null;
   if (!a.active || a.levels?.perm !== "admin") return "no_perm_admin";
-  if (isAdmin(t)) return "protected";
-  return null;
+  const s = adminState(t);
+  return s === "current" ? "protected" : s === "former" ? "was_admin" : null;
 }
 
-/** Đối tượng đang là quản trị công ty (vai trò suy ra hoặc nhóm quyền có Phân quyền: Quản trị). */
-const isAdmin = (t: AccountFacts): boolean =>
-  t.role === "tenant_admin" || t.role === "platform_admin" || t.levels?.perm === "admin";
+/**
+ * Q12, Q13 · MỘT chỗ định nghĩa «đang hoặc từng là quản trị công ty»: `current` = vai trò suy ra tenant_admin/platform_admin hoặc
+ * nhóm quyền có Phân quyền: Quản trị; `former` = chỉ còn cờ `wasAdmin`; null = chưa từng.
+ */
+export function adminState(t: AccountFacts): "current" | "former" | null {
+  if (t.role === "tenant_admin" || t.role === "platform_admin" || t.levels?.perm === "admin")
+    return "current";
+  return t.wasAdmin ? "former" : null;
+}
 
 export type ReopenDenial = "not_found" | "not_left" | "no_perm_admin" | "was_admin";
 
@@ -94,5 +106,5 @@ export function reopenDenial(a: AccountActor, t: AccountFacts): ReopenDenial | n
   if (t.active) return "not_left";
   if (a.platform) return null;
   if (!a.active || a.levels?.perm !== "admin") return "no_perm_admin";
-  return t.wasAdmin || isAdmin(t) ? "was_admin" : null;
+  return adminState(t) ? "was_admin" : null;
 }

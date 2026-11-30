@@ -44,6 +44,35 @@ const audit = (tenant: string, user: string, o: { before?: Json; after?: Json; s
     values (${tenant}, 'update', 'user', ${user}, 'x', ${o.before === undefined ? null : owner.json(o.before)},
       ${o.after === undefined ? null : owner.json(o.after)}, ${owner.json(o.summary ?? {})})`;
 
+/** Nhật ký cũ: nguồn 2 (before/after.role), nguồn 3 (đổi nhóm), JSON lạ, id không phải uuid, tenant khác, đối tác. */
+async function seedAudit() {
+  await audit(T, U.audAfter, { before: { role: "member" }, after: { role: "tenant_admin" } });
+  await audit(T, U.audBefore, { before: { role: "tenant_admin" }, after: { role: "member" } });
+  await audit(T, U.grpBefore, {
+    summary: { company_role: { id: lower }, before: { company_role: { id: padm } } },
+  });
+  await audit(T, U.grpAfter, {
+    summary: { company_role: { id: padm.toUpperCase() }, before: { company_role: null } },
+  });
+  await audit(T, U.weird, { before: "tenant_admin", after: [1, "tenant_admin"], summary: [] });
+  await audit(T, U.weird, {
+    before: 5,
+    summary: { company_role: { id: "khong-phai-uuid" }, before: { company_role: "x" } },
+  });
+  await audit(T, U.weird, { summary: { company_role: { id: 12 }, before: 7 } });
+  await audit(T, U.never, {
+    before: { role: "member" },
+    after: { role: "member" },
+    summary: { company_role: { id: lower } },
+  });
+  // Dòng nhật ký mang tenant khác ⇒ không tính cho người của A (dù id nhóm là nhóm quản trị của A).
+  await audit(T2, U.crossTenant, {
+    after: { role: "tenant_admin" },
+    summary: { company_role: { id: padm } },
+  });
+  await audit(T, U.ext, { after: { role: "tenant_admin" } });
+}
+
 beforeAll(async () => {
   await resetTestDb(OWNER);
   await runMigrations({ url: OWNER, appEnv: "test" });
@@ -74,32 +103,7 @@ beforeAll(async () => {
   await mkUser(U.other, T2, "other", padm2);
   await owner`insert into admin.users (id, tenant_id, username, password_hash, display_name, role, kind, external_org_id)
     values (${U.ext}, ${T}, 'ext', 'h', 'e', 'member', 'external', ${ORG})`;
-  // Nhật ký: nguồn 2 (before/after.role), nguồn 3 (đổi nhóm), JSON lạ, id không phải uuid, tenant khác, đối tác.
-  await audit(T, U.audAfter, { before: { role: "member" }, after: { role: "tenant_admin" } });
-  await audit(T, U.audBefore, { before: { role: "tenant_admin" }, after: { role: "member" } });
-  await audit(T, U.grpBefore, {
-    summary: { company_role: { id: lower }, before: { company_role: { id: padm } } },
-  });
-  await audit(T, U.grpAfter, {
-    summary: { company_role: { id: padm.toUpperCase() }, before: { company_role: null } },
-  });
-  await audit(T, U.weird, { before: "tenant_admin", after: [1, "tenant_admin"], summary: [] });
-  await audit(T, U.weird, {
-    before: 5,
-    summary: { company_role: { id: "khong-phai-uuid" }, before: { company_role: "x" } },
-  });
-  await audit(T, U.weird, { summary: { company_role: { id: 12 }, before: 7 } });
-  await audit(T, U.never, {
-    before: { role: "member" },
-    after: { role: "member" },
-    summary: { company_role: { id: lower } },
-  });
-  // Dòng nhật ký mang tenant khác ⇒ không tính cho người của A (dù id nhóm là nhóm quản trị của A).
-  await audit(T2, U.crossTenant, {
-    after: { role: "tenant_admin" },
-    summary: { company_role: { id: padm } },
-  });
-  await audit(T, U.ext, { after: { role: "tenant_admin" } });
+  await seedAudit();
   // «Trước migration»: cờ false cho mọi người (cột cờ không thuộc danh sách cột của trigger nên không kích hoạt gì).
   await owner`update admin.users set was_company_admin = false`;
 });
@@ -218,5 +222,92 @@ describe("CR-196 Q12 · đổi perm_level của nhóm (trigger company_roles_fol
       "tenant_admin",
     );
     expect(await flag(c)).toBe(true);
+  });
+});
+
+const T3 = id(3, 1);
+const T4 = id(3, 2);
+const V = {
+  early: id(4, 1),
+  late: id(4, 2),
+  elsewhere: id(4, 3),
+  viaDeleted: id(4, 4),
+  viaOtherTenant: id(4, 5),
+  odd: id(4, 6),
+  bystander: id(4, 7),
+};
+const gdel = id(5, 1); // nhóm đã xoá (chỉ còn nhật ký)
+const gother = id(5, 2); // nhóm quản trị của công ty khác (chỉ còn nhật ký)
+const cfg = (t: string, role: string, summary: Json) =>
+  owner`insert into admin.audit_log (tenant_id, action, entity, entity_id, entity_name, summary)
+    values (${t}, 'update', 'config', ${role}, 'r', ${owner.json(summary)})`;
+const levels = (perm: string) => ({ contracts: "read", staff: "view", perm, task: "own" });
+const mkRole = async (key: string, perm: string) =>
+  (
+    await owner`insert into admin.company_roles (tenant_id, key, name, contracts_level, staff_level, perm_level, task_level)
+      values (${T3}, ${key}, jsonb_build_object('vi', ${key}::text), 'read', 'view', ${perm}, 'own') returning id`
+  )[0]?.id as string;
+const mkUser = (u: string, name: string, grp: string) =>
+  owner`insert into admin.users (id, tenant_id, username, password_hash, display_name, role, company_role_id)
+    values (${u}, ${T3}, ${name}, 'h', ${name}, 'member', ${grp})`;
+const userAudit = (u: string, summary: Json) =>
+  owner`insert into admin.audit_log (tenant_id, action, entity, entity_id, entity_name, summary)
+    values (${T3}, 'update', 'user', ${u}, 'x', ${owner.json(summary)})`;
+
+async function seedSource4() {
+  await owner`insert into admin.tenants (id, key, name) values (${T3}, 'w47c', 'C'), (${T4}, 'w47d', 'D')`;
+  const gdown = await mkRole("gdown", "admin");
+  const gplain = await mkRole("gplain", "none");
+  await mkUser(V.early, "early", gdown);
+  await mkUser(V.elsewhere, "elsewhere", gplain);
+  await mkUser(V.bystander, "bystander", gplain);
+  await owner`update admin.company_roles set perm_level = 'none' where id = ${gdown}`; // hạ (trigger đặt cờ cho người ĐANG ở nhóm)
+  await owner`update admin.users set was_company_admin = false`;
+  await cfg(T3, gdown, {
+    kind: "company_role",
+    before: { levels: levels("admin") },
+    after: { levels: levels("none") },
+  });
+  await mkUser(V.late, "late", gdown); // vào nhóm sau khi nhóm bị hạ
+  // nhóm đã xoá: create/delete ghi summary.levels; người cũ có nhật ký đổi nhóm trỏ tới nhóm đó
+  await cfg(T3, gdel, { kind: "company_role", levels: levels("admin") });
+  await mkUser(V.viaDeleted, "viadel", gplain);
+  await userAudit(V.viaDeleted, {
+    company_role: { id: gplain },
+    before: { company_role: { id: gdel } },
+  });
+  // nhóm của công ty khác trùng id: nhật ký ở T4 không tính cho người của T3
+  await owner`insert into admin.audit_log (tenant_id, action, entity, entity_id, entity_name, summary)
+    values (${T4}, 'update', 'config', ${gother}, 'r', ${owner.json({ kind: "company_role", levels: levels("admin") })})`;
+  await mkUser(V.viaOtherTenant, "viaother", gplain);
+  await userAudit(V.viaOtherTenant, { company_role: { id: gother } });
+  // JSON lạ, id không phải uuid, perm không phải chữ, kind khác
+  await mkUser(V.odd, "odd", gplain);
+  await userAudit(V.odd, { company_role: { id: "khong-phai-uuid" }, before: [1, 2] });
+  await cfg(T3, gplain, { kind: "company_role", levels: { perm: 7 }, before: "x", after: [] });
+  await cfg(T3, gplain, { kind: "khac", levels: levels("admin") });
+  await owner.unsafe(SQL0047);
+}
+
+describe("CR-196 Q12 · nguồn 4: nhóm từng có Phân quyền: Quản trị (đã bị hạ hoặc đã xoá)", () => {
+  beforeAll(seedSource4);
+
+  test("người ở nhóm đã bị hạ (có mặt lúc bị hạ) và người có nhật ký đổi nhóm trỏ nhóm đã xoá ⇒ bật cờ", async () => {
+    expect(await flag(V.early)).toBe(true);
+    expect(await flag(V.viaDeleted)).toBe(true);
+  });
+  test("vào nhóm sau khi bị hạ, nhóm khác, công ty khác, JSON lạ, id lạ, người chung nhóm thường ⇒ không bật, không lỗi", async () => {
+    for (const u of [V.late, V.elsewhere, V.viaOtherTenant, V.odd, V.bystander])
+      expect(await flag(u)).toBe(false);
+  });
+  test("không đánh dấu cả công ty: chỉ đúng người có dấu, chạy lại không đổi", async () => {
+    const q = async () =>
+      (
+        await owner`select id from admin.users where tenant_id = ${T3} and was_company_admin order by id`
+      ).map((r) => r.id);
+    const first = await q();
+    expect(first).toEqual([V.early, V.viaDeleted].sort());
+    await owner.unsafe(SQL0047);
+    expect(await q()).toEqual(first);
   });
 });

@@ -27,19 +27,41 @@ BEGIN
 END $$;
 --> statement-breakpoint
 -- Điền dữ liệu cũ, MỘT câu theo tập (không kích hoạt users_derive_role vì chỉ ghi cột cờ; không đổi version, không bump config).
--- Nguồn (thà nhờ Evolu nhầm còn hơn bỏ sót): (1) role hiện tại = tenant_admin; (2) nhật ký `user` có before/after.role = tenant_admin;
--- (3) nhật ký đổi nhóm (summary.company_role.id / summary.before.company_role.id) trỏ tới nhóm hiện có perm_level = admin.
--- Toán tử jsonb `->`/`->>` trả NULL khi JSON không phải object, id so dạng chữ ⇒ id không phải uuid không làm lỗi.
--- Giới hạn: nhật ký chỉ thêm (không có UPDATE/DELETE), không có job dọn; người bị hạ quyền mà không để lại dấu trong nhật ký thì không phát hiện được.
-WITH hits AS (
+-- Nguồn (thà nhờ Evolu nhầm còn hơn bỏ sót, nhưng không đánh dấu cả công ty):
+--  (1) role hiện tại = tenant_admin;
+--  (2) nhật ký `user` có before/after.role = tenant_admin;
+--  (3) nhật ký đổi nhóm của người (summary.company_role.id / summary.before.company_role.id) trỏ tới một nhóm ĐÃ TỪNG có
+--      perm = admin: nhóm hiện có perm_level = admin, hoặc nhóm có nhật ký `config` kind=company_role (roles.service: create/delete ghi
+--      summary.levels, update ghi summary.before.levels / summary.after.levels) với perm = admin, kể cả nhóm đã bị hạ hay bị xoá;
+--  (4) người ĐANG ở một nhóm đã bị hạ từ perm = admin và được tạo trước giờ nhóm bị hạ (không có nhật ký đổi nhóm: giả định họ đã
+--      ở nhóm đó lúc bị hạ; chỉ tính theo đúng nhóm đó).
+-- Toán tử jsonb `->`/`->>`/`#>>` trả NULL khi JSON không phải object; id so dạng chữ ⇒ id không phải uuid không làm lỗi.
+-- Giới hạn: nhật ký chỉ thêm (trigger chặn UPDATE/DELETE), không có job dọn theo hạn trong mã. Người được hạ quyền mà không để lại dấu
+-- nào trong nhật ký (ghi SQL thô), hoặc vào nhóm sau khi nhóm đã bị hạ, thì không bị đánh dấu.
+WITH admin_roles AS (
+  SELECT cr.tenant_id, lower(cr.id::text) AS rid, NULL::timestamptz AS demoted_at
+    FROM admin.company_roles cr WHERE cr.perm_level = 'admin'
+  UNION ALL
+  SELECT a.tenant_id, lower(a.entity_id::text),
+         CASE WHEN a.summary #>> '{before,levels,perm}' = 'admin' THEN a.at END
+    FROM admin.audit_log a
+   WHERE a.entity = 'config' AND a.entity_id IS NOT NULL AND a.tenant_id IS NOT NULL
+     AND a.summary ->> 'kind' = 'company_role'
+     AND 'admin' IN (a.summary #>> '{levels,perm}', a.summary #>> '{before,levels,perm}', a.summary #>> '{after,levels,perm}')
+), hits AS (
   SELECT a.tenant_id, a.entity_id AS user_id FROM admin.audit_log a
    WHERE a.entity = 'user' AND a.entity_id IS NOT NULL AND a.tenant_id IS NOT NULL
      AND (a.before ->> 'role' = 'tenant_admin' OR a.after ->> 'role' = 'tenant_admin')
   UNION
   SELECT a.tenant_id, a.entity_id FROM admin.audit_log a
-    JOIN admin.company_roles cr ON cr.tenant_id = a.tenant_id AND cr.perm_level = 'admin'
-     AND lower(cr.id::text) IN (lower(a.summary -> 'company_role' ->> 'id'), lower(a.summary -> 'before' -> 'company_role' ->> 'id'))
+    JOIN admin_roles r ON r.tenant_id = a.tenant_id
+     AND r.rid IN (lower(a.summary -> 'company_role' ->> 'id'), lower(a.summary -> 'before' -> 'company_role' ->> 'id'))
    WHERE a.entity = 'user' AND a.entity_id IS NOT NULL
+  UNION
+  SELECT u.tenant_id, u.id FROM admin.users u
+    JOIN admin_roles r ON r.tenant_id = u.tenant_id AND r.rid = lower(u.company_role_id::text)
+     AND r.demoted_at IS NOT NULL AND u.created_at <= r.demoted_at
+   WHERE u.kind = 'internal'
 )
 UPDATE admin.users u SET was_company_admin = true
  WHERE u.kind = 'internal' AND NOT u.was_company_admin

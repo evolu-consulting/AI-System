@@ -25,7 +25,7 @@ const LEFT = id(5); // nhân viên thường đã nghỉ
 const LEFT_ADMIN = id(6); // đang là quản trị, đã nghỉ
 const LEFT_WAS = id(7); // từng là quản trị (đã hạ xuống nhóm thường), đã nghỉ
 const OPA = id(9); // quản trị công ty + Nhân viên: Quản trị (đi được cửa /admin/users)
-const OPD = id(8); // quản trị bị hạ quyền trong DB (JWT cũ vẫn là quản trị)
+const OPD = id(8); // quản trị bị hạ trong DB còn Nhân viên: Quản trị, Phân quyền: Không (JWT cũ vẫn là quản trị)
 const OLD = "mat-khau-cu-2";
 
 const owner = postgres(OWNER, { max: 1, onnotice: () => {} });
@@ -63,7 +63,7 @@ beforeAll(async () => {
   await mkUser(LEFT_WAS, "leftwas2", g.padm as string, true);
   await mkUser(OPD, "opd2", g.padm as string, true);
   await owner`update admin.users set company_role_id = ${g.lower}, active = false where id = ${LEFT_WAS}`;
-  await owner`update admin.users set company_role_id = ${g.lower} where id = ${OPD}`;
+  await owner`update admin.users set company_role_id = ${g.hr} where id = ${OPD}`;
 });
 beforeEach(async () => {
   mark = Number((await owner`select coalesce(max(seq), 0) as m from admin.audit_log`)[0]?.m);
@@ -90,7 +90,12 @@ const unlock = (who: string, t: string) => client.call(who, "POST", `/admin/user
 
 /** Gọi `fn` rồi kiểm bị từ chối và đối tượng không đổi gì. */
 async function denied(u: string, fn: () => Promise<Res>, code: string) {
+  await owner`delete from admin.refresh_tokens where user_id = ${u}`;
+  await owner`insert into admin.refresh_tokens (user_id, tenant_id, family_id, token_hash, client, expires_at)
+    select id, tenant_id, gen_random_uuid(), decode(md5(id::text) || md5('x'), 'hex'), 'web', now() + interval '1 day'
+    from admin.users where id = ${u}`;
   const before = await snap(u);
+  expect(before.tokens).toBe(1); // phiên thật: sau ca từ chối phải còn nguyên
   const r = await fn();
   expect(r.status).toBeGreaterThanOrEqual(400);
   expect(r.json?.error?.code ?? r.json?.code).toBe(code);
@@ -239,15 +244,19 @@ describe("CR-196 Q12 · đối tác, công ty khác, gỡ khoá tạm", () => {
   });
 });
 
+/** Dựng lại các đối tượng đã nghỉ sau mỗi POST của ma trận. */
+const restore = async () => {
+  for (const [u, grp] of [
+    [LEFT, g.lower],
+    [LEFT_ADMIN, g.padm],
+    [LEFT_WAS, g.lower],
+  ] as const)
+    await setLeft(u, grp as string);
+  await owner`update admin.users set active = false where id = ${GONE}`;
+};
+
 describe("CR-196 Q12 · cờ can_reopen khớp POST trên cùng ma trận", () => {
   const targets = [LEFT, LEFT_ADMIN, LEFT_WAS, GONE];
-  const callers = { OP, HR, VIEWER } as const;
-  const restore = async () => {
-    await setLeft(LEFT, g.lower as string);
-    await setLeft(LEFT_ADMIN, g.padm as string);
-    await setLeft(LEFT_WAS, g.lower as string);
-    await owner`update admin.users set active = false where id = ${GONE}`;
-  };
   type Item = { user_id: string; can_reopen: boolean };
   const flagsOf = (r: Res): Record<string, boolean> => {
     expect(r.status).toBe(200);
@@ -269,12 +278,12 @@ describe("CR-196 Q12 · cờ can_reopen khớp POST trên cùng ma trận", () =
   const listPath = "/staff?status=left&limit=100";
   test("quản trị công ty: được với người thường, không với người từng/đang là quản trị", async () => {
     await restore();
-    const flags = await matrix(client.call(OP, "GET", listPath), (t) => reopen(callers.OP, t));
+    const flags = await matrix(client.call(OP, "GET", listPath), (t) => reopen(OP, t));
     expect(flags).toEqual({ [LEFT]: true, [LEFT_ADMIN]: false, [LEFT_WAS]: false, [GONE]: true });
   });
   test("HR và người chỉ Xem: mọi cờ false, POST đều bị từ chối", async () => {
     await restore();
-    for (const who of [callers.HR, callers.VIEWER]) {
+    for (const who of [HR, VIEWER]) {
       const flags = await matrix(client.call(who, "GET", listPath), (t) => reopen(who, t));
       expect(Object.values(flags).every((v) => v === false)).toBe(true);
     }

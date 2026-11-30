@@ -26,7 +26,7 @@ EN: Users > "+ Tạo user"; copy the one-time temporary password.
 
 EN: Row menu in Users: reset password, lock/unlock, sign out everywhere, disable 2FA.
 
-Nhân viên quên mật khẩu: chỉ quản trị công ty (người có Phân quyền: Quản trị) vào **CÔNG TY** > **Nhân viên & sơ đồ** > tab **Nhân viên**, bấm **⋯** ở dòng người đó, chọn **Cấp lại mật khẩu tạm** rồi xác nhận. Người đó bị đăng xuất mọi nơi và phải đổi mật khẩu ở lần đăng nhập kế. Người chỉ có Nhân viên: Quản trị không cấp lại được. Không áp cho chính bạn, quản trị công ty khác hoặc người đã nghỉ: nhờ đội Evolu.
+Nhân viên quên mật khẩu: chỉ quản trị công ty (người có Phân quyền: Quản trị) vào **CÔNG TY** > **Nhân viên & sơ đồ** > tab **Nhân viên**, bấm **⋯** ở dòng người đó, chọn **Cấp lại mật khẩu tạm** rồi xác nhận. Người đó bị đăng xuất mọi nơi và phải đổi mật khẩu ở lần đăng nhập kế. Người chỉ có Nhân viên: Quản trị không cấp lại được. Không áp cho chính bạn, người đang hoặc từng là quản trị công ty (kể cả đã chuyển sang nhóm thường) hoặc người đã nghỉ: nhờ đội Evolu.
 
 EN: Only company admins (Permissions: Admin) use COMPANY > Staff & org chart > Staff tab > ⋯ > Reissue temporary password. Staff: Admin alone is not enough. Not available for yourself, other company admins or people who have left: ask the Evolu team.
 

@@ -70,7 +70,7 @@ Quản trị công ty (Phân quyền: Quản trị, Q11) cấp lại mật khẩ
 Người dùng chỉ đăng nhập bằng mật khẩu; quên thì cấp mật khẩu tạm. CÔNG TY không có việc tắt 2FA.
 - Kịch bản: khi gọi POST /admin/company/staff/:id/disable-2fa thì 404 và dữ liệu không đổi [test: apps/admin-api/src/modules/company/staff.account.int.test.ts » POST /staff/:id/disable-2fa ⇒ 404]
 #### Yêu cầu: Ai được áp dụng (BR-NV-8)
-Chỉ áp cho nhân viên nội bộ đang làm (kể cả chưa từng đăng nhập); không áp cho chính mình, quản trị công ty khác (tenant_admin / Phân quyền: Quản trị), người đã nghỉ, đối tác, công ty khác. Không so mức hay quyền nào khác (Q11).
+Chỉ áp cho nhân viên nội bộ đang làm (kể cả chưa từng đăng nhập); không áp cho chính mình, quản trị công ty khác (tenant_admin / Phân quyền: Quản trị) hoặc người TỪNG là quản trị (Q13, lý do `was_admin`, chỉ Evolu), người đã nghỉ, đối tác, công ty khác. Không so mức hay quyền nào khác (Q11).
 - Kịch bản: khi áp ma trận luật thuần thì đúng từng ca [test: apps/admin-api/src/modules/company/staff.rules.test.ts » accountDenial (BR-NV-8, Q7, Q11)]
 - Kịch bản: khi gọi POST với từng ca bị từ chối thì đúng mã lỗi, dữ liệu và nhật ký không đổi [test: apps/admin-api/src/modules/company/staff.account.int.test.ts » từ chối từng ca, dữ liệu không đổi]
 #### Yêu cầu: Cờ trong danh sách

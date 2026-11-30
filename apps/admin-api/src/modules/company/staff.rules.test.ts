@@ -3,6 +3,7 @@ import type { AreaLevels } from "@ai/contracts/company";
 import {
   type AccountFacts,
   accountDenial,
+  adminState,
   baseUsername,
   canSeeEmail,
   pickUsername,
@@ -117,7 +118,30 @@ describe("reopenDenial (BR-NV-2, BR-NG-6, Q12)", () => {
     expect(reopenDenial(evolu, left({ kind: "external" }))).toBe("not_found");
     expect(reopenDenial(evolu, who())).toBe("not_left");
   });
-  test("accountDenial (Q11) không đổi: cờ wasAdmin một mình không chặn cấp lại mật khẩu", () => {
-    expect(accountDenial(me(), who({ wasAdmin: true }))).toBeNull();
+  test("adminState: đang là (vai trò hoặc nhóm) / chỉ từng là (cờ) / chưa từng", () => {
+    expect(adminState(who({ role: "tenant_admin", wasAdmin: true }))).toBe("current");
+    expect(adminState(who({ levels: LV({ perm: "admin" }) }))).toBe("current");
+    expect(adminState(who({ wasAdmin: true }))).toBe("former");
+    expect(adminState(who())).toBeNull();
+  });
+});
+
+describe("accountDenial (Q13): người từng là quản trị chỉ Evolu cấp lại mật khẩu", () => {
+  test("chỉ còn cờ wasAdmin (nay ở nhóm thường) ⇒ was_admin; đang là quản trị vẫn protected", () => {
+    expect(accountDenial(me(), who({ wasAdmin: true }))).toBe("was_admin");
+    expect(accountDenial(me(), who({ wasAdmin: true, role: "tenant_admin" }))).toBe("protected");
+    expect(accountDenial(me(), who({ wasAdmin: false }))).toBeNull();
+  });
+  test("thứ tự trước đó giữ nguyên: đối tác, chính mình, đã nghỉ, người gọi không phải quản trị công ty", () => {
+    expect(accountDenial(me(), who({ wasAdmin: true, kind: "external" }))).toBe("not_found");
+    expect(accountDenial(me(), who({ wasAdmin: true, id: "me" }))).toBe("self");
+    expect(accountDenial(me(), who({ wasAdmin: true, active: false }))).toBe("left");
+    expect(accountDenial(me(LV({ staff: "admin" })), who({ wasAdmin: true }))).toBe(
+      "no_perm_admin",
+    );
+  });
+  test("người Evolu vẫn cấp lại được cho người từng là quản trị", () => {
+    const evolu = { id: "pu", platform: true, active: true, levels: null };
+    expect(accountDenial(evolu, who({ wasAdmin: true }))).toBeNull();
   });
 });
