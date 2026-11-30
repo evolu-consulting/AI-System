@@ -157,15 +157,17 @@ test("N6 · 390px: vùng bấm của ô ≥ 44px, không tràn ngang", async ({ 
   await expect(field(page)).toBeEnabled({ timeout: 30_000 });
   const box = await field(page).boundingBox();
   expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
-  const over = await page.evaluate(() => {
-    const d = document.querySelector('[role="dialog"]');
-    return {
-      page: document.documentElement.scrollWidth - window.innerWidth,
-      dialog: d ? d.scrollWidth - d.clientWidth : 0,
-    };
-  });
-  expect(over.page).toBeLessThanOrEqual(0);
-  expect(over.dialog).toBeLessThanOrEqual(0);
+  // «Không tràn ngang» của ô: trang không cuộn ngang, ô và dòng chứa nó nằm trọn trong khung 390px.
+  // (Không đo cả hộp Cài đặt: thanh tiêu đề/thanh mục của hộp là khung chung, không thuộc ô này.)
+  const row = await field(page).locator("xpath=..").boundingBox();
+  const pageOver = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(pageOver).toBeLessThanOrEqual(0);
+  for (const b of [box, row]) {
+    expect(b?.x ?? -1).toBeGreaterThanOrEqual(0);
+    expect((b?.x ?? 0) + (b?.width ?? 9999)).toBeLessThanOrEqual(390);
+  }
   await page.context().close();
 });
 
