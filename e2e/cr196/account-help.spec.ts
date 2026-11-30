@@ -5,7 +5,20 @@
 // Không in mật khẩu/mật khẩu tạm/bí mật 2FA: chỉ so sánh trả về boolean hoặc mã trạng thái.
 import { type Browser, type Page, test } from "@playwright/test";
 import { codeFor } from "../support/totp";
-import { API, api, CO, envOf, expect, goCompany, loginAs, PW, toast, WHO } from "./_cr196-kit";
+import {
+  API,
+  api,
+  CO,
+  envOf,
+  expect,
+  goCompany,
+  loginAs,
+  PW,
+  roleIdOf,
+  setRole,
+  toast,
+  WHO,
+} from "./_cr196-kit";
 
 test.describe.configure({ mode: "serial" });
 
@@ -167,12 +180,17 @@ test.beforeAll(async ({ browser }) => {
   await firstLogin(P.co.u, await createStaff(P.co, roleLow));
   await firstLogin(P.cao.u, await createStaff(P.cao, roleHigh));
   // Đối tượng đã bật 2FA bằng API; giữ phiên đã bật nó.
-  tfaToken = await firstLogin(P.tfa.u, await createStaff(P.tfa, roleLow));
+  // 2FA tự bật chỉ cho quản trị (member → 403): tạo ở nhóm «Quản lý», bật xong hạ về nhóm thấp (2FA vẫn bật).
+  tfaToken = await firstLogin(
+    P.tfa.u,
+    await createStaff(P.tfa, await roleIdOf(CO.slice, "Quản lý")),
+  );
   const setup = await authPost("/auth/totp/setup", { current_password: NEW_PW }, tfaToken);
   if (setup.status !== 200) throw new Error(`setup 2FA → ${setup.status}`);
   tfaSecret = String(setup.json.secret);
   const en = await authPost("/auth/totp/enable", { code: codeFor(tfaSecret, 0) }, tfaToken);
   if (en.status !== 200) throw new Error(`bật 2FA → ${en.status}`);
+  await setRole(CO.slice, P.tfa.u, ROLE.low);
   op = await ctxPage(browser);
   await openMembers(op);
 });
