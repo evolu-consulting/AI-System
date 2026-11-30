@@ -29,8 +29,8 @@ Không đổi quyền, API, contract, migration, toast kit, e2e. Mutation ngoài
 - Nút trong lời hỏi dùng `size="sm"` (kit đã có `max-sm:min-h-11`) + class dự phòng.
 
 ## Việc còn lại (QC viết e2e, cần trình duyệt)
-- Không có toast sai: thêm nhân viên trùng người đã nghỉ ⇒ lời hỏi hiện, KHÔNG có toast «Dữ liệu vừa được người khác cập nhật — tải lại để xem.».
-- Ở 390px: bộ chọn `[data-testid="staff-reopen-ask"]` (role alert) và nút «Mở lại tài khoản» (`getByRole("button", { name: "Mở lại tài khoản" })`) nằm trọn trong vùng nhìn thấy, cao ≥ 44px. Người không có Phân quyền: Quản trị: thấy câu «Nhờ quản trị công ty mở lại tài khoản.», không có nút.
+- [x] (QC) Không có toast sai: thêm nhân viên trùng người đã nghỉ ⇒ lời hỏi hiện, KHÔNG có toast «Dữ liệu vừa được người khác cập nhật — tải lại để xem.».
+- [x] (QC) Ở 390px: bộ chọn `[data-testid="staff-reopen-ask"]` (role alert) và nút «Mở lại tài khoản» (`getByRole("button", { name: "Mở lại tài khoản" })`) nằm trọn trong vùng nhìn thấy, cao ≥ 44px. Người không có Phân quyền: Quản trị: thấy câu «Nhờ quản trị công ty mở lại tài khoản.», không có nút.
 
 ## Delta (so với docs/current)
 Trạng thái gộp: chưa gộp
@@ -46,4 +46,4 @@ Màn hình tự báo lỗi nghiệp vụ 409 thì không hiện thêm toast «d�
 Lời hỏi tự cuộn vào vùng nhìn thấy, nút cao ít nhất 44px; người không có Phân quyền: Quản trị chỉ thấy câu nhắc.
 - Kịch bản: khi có quyền thì thấy lời hỏi và nút Mở lại tài khoản [test: apps/workspace-web/src/features/company/staff/ReopenAsk.test.tsx » canPerm true thì có lời hỏi và nút Mở lại tài khoản]
 - Kịch bản: khi không có quyền thì chỉ thấy câu nhắc [test: apps/workspace-web/src/features/company/staff/ReopenAsk.test.tsx » canPerm false thì chỉ có câu nhắc, không có nút]
-- Kịch bản: cuộn ở 390px và không có toast sai [test: thủ công — cần trình duyệt, QC viết e2e]
+- Kịch bản: cuộn ở 390px và không có toast sai [test: e2e/cr196/reopen.spec.ts » CR-196 N12 · 390×844: lời hỏi và nút «Mở lại tài khoản» nằm trọn vùng cuộn, không bị chân hộp che, nút cao ≥ 44px, không tràn ngang]

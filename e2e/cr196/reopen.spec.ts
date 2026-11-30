@@ -290,6 +290,169 @@ test("CR-196 Q12 · BR-NV-2 · hộp Thêm nhân viên trùng người đã ngh�
   await expect(dlg.getByRole("button", { name: REOPEN })).toBeVisible();
 });
 
+const STALE = "Dữ liệu vừa được người khác cập nhật — tải lại để xem.";
+const LEFT_ASK = "Tài khoản này đã nghỉ việc";
+/** Ghi lại mọi lần câu `STALE` xuất hiện trong trang (kể cả thoáng qua) từ lúc gọi; đọc bằng `staleSeen`. */
+async function watchStale(page: Page): Promise<void> {
+  await page.evaluate((s) => {
+    const w = window as unknown as { __stale: boolean };
+    w.__stale = false;
+    new MutationObserver(() => {
+      if (document.body.textContent?.includes(s)) w.__stale = true;
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }, STALE);
+}
+const staleSeen = (page: Page): Promise<boolean> =>
+  page.evaluate(() => (window as unknown as { __stale: boolean }).__stale);
+
+async function submitAdd(page: Page, p: { u: string; name: string }) {
+  await page.getByRole("button", { name: "Thêm nhân viên" }).click();
+  const dlg = page.getByRole("dialog", { name: "Thêm nhân viên" });
+  await dlg.getByRole("textbox", { name: "Họ và tên" }).fill(p.name);
+  await dlg.getByRole("textbox", { name: "Tên đăng nhập" }).fill(p.u);
+  await watchStale(page);
+  const resp = page.waitForResponse(
+    (r) => r.request().method() === "POST" && /\/admin\/company\/staff$/.test(r.url()),
+  );
+  await dlg.getByRole("button", { name: "Tạo tài khoản" }).click();
+  return { dlg, status: (await resp).status() };
+}
+
+test("CR-196 N11 · trùng người đã nghỉ (409 thật): lời hỏi hiện, không có toast «Dữ liệu vừa được người khác cập nhật — tải lại để xem.»", async ({
+  browser,
+}) => {
+  const page = await ctxPage(browser);
+  pages.push(page);
+  await openMembers(page, P.op.u);
+  const { dlg, status } = await submitAdd(page, P.trung);
+  expect(status).toBe(409);
+  await expect(dlg.getByRole("alert").filter({ hasText: LEFT_ASK })).toBeVisible();
+  expect(await staleSeen(page)).toBe(false);
+});
+
+test("CR-196 N11 · trùng tên đăng nhập người đang làm (409 USERNAME_TAKEN): báo lỗi tại ô, không có toast «Dữ liệu vừa được người khác cập nhật — tải lại để xem.»", async ({
+  browser,
+}) => {
+  const page = await ctxPage(browser);
+  pages.push(page);
+  await openMembers(page, P.op.u);
+  const { dlg, status } = await submitAdd(page, P.ha);
+  expect(status).toBe(409);
+  await expect(dlg.getByText("Người này đã có trong công ty.")).toBeVisible();
+  await expect(dlg.getByRole("alert").filter({ hasText: LEFT_ASK })).toHaveCount(0);
+  expect(await staleSeen(page)).toBe(false);
+});
+
+type Rect = { top: number; bottom: number; left: number; right: number };
+type Measure = {
+  alert: Rect | null;
+  btn: Rect | null;
+  scroll: Rect | null;
+  footTop: number;
+  vw: number;
+  hOverflow: boolean;
+};
+/** Đo thô trong trình duyệt: lời hỏi, nút, vùng cuộn, chân hộp; `covered` = có điểm (4 góc, tâm) của nút bị phần tử khác che. */
+/** Có điểm (4 góc, tâm) của nút «Mở lại tài khoản» bị phần tử khác che không. */
+function buttonCovered(page: Page): Promise<boolean> {
+  return page.evaluate(() => {
+    const btn = [...document.querySelectorAll('[role="dialog"] [role="alert"] button')].find((b) =>
+      b.textContent?.includes("Mở lại tài khoản"),
+    );
+    if (!btn) return true;
+    const r = btn.getBoundingClientRect();
+    const pts = [
+      [r.left + 1, r.top + 1],
+      [r.right - 1, r.top + 1],
+      [r.left + 1, r.bottom - 1],
+      [r.right - 1, r.bottom - 1],
+      [r.left + r.width / 2, r.top + r.height / 2],
+    ];
+    return pts.some(([x, y]) => !btn.contains(document.elementFromPoint(x as number, y as number)));
+  });
+}
+function measureAsk(page: Page): Promise<Measure> {
+  return page.evaluate((ask) => {
+    const rc = (e: Element): Rect => {
+      const r = e.getBoundingClientRect();
+      return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
+    };
+    const dlg = document.querySelector('[role="dialog"]') as HTMLElement;
+    const alert = [...dlg.querySelectorAll('[role="alert"]')].find((e) =>
+      e.textContent?.includes(ask),
+    );
+    let sc = alert?.parentElement ?? null;
+    while (sc && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
+    const foot = [...dlg.querySelectorAll("button")].find((b) =>
+      b.textContent?.includes("Tạo tài khoản"),
+    )?.parentElement;
+    const btn = [...(alert?.querySelectorAll("button") ?? [])].find((b) =>
+      b.textContent?.includes("Mở lại tài khoản"),
+    );
+    return {
+      alert: alert ? rc(alert) : null,
+      btn: btn ? rc(btn) : null,
+      scroll: sc ? rc(sc) : null,
+      footTop: foot ? foot.getBoundingClientRect().top : Number.NaN,
+      vw: document.documentElement.clientWidth,
+      hOverflow: sc ? sc.scrollWidth > sc.clientWidth + 1 : false,
+    };
+  }, LEFT_ASK);
+}
+/** Chấm: lời hỏi (và nút nếu có) nằm trọn giữa mép trên vùng cuộn và mép trên chân hộp, trong bề ngang màn hình. */
+async function askGeometry(page: Page, withButton: boolean): Promise<string> {
+  const m = await measureAsk(page);
+  if (!m.alert || !m.scroll || Number.isNaN(m.footTop)) return "thiếu lời hỏi/vùng cuộn/chân hộp";
+  const { top, bottom: sb } = m.scroll;
+  const bottom = Math.min(sb, m.footTop);
+  const inside = (r: Rect) =>
+    r.top >= top - 0.5 && r.bottom <= bottom + 0.5 && r.left >= -0.5 && r.right <= m.vw + 0.5;
+  if (!inside(m.alert)) return "lời hỏi không trọn trong vùng nhìn thấy";
+  if (m.hOverflow) return "tràn ngang";
+  if (!withButton) return m.btn ? "có nút mở lại" : "ok";
+  if (!m.btn) return "không có nút";
+  if (!inside(m.btn)) return "nút không trọn trong vùng nhìn thấy";
+  if (m.btn.bottom - m.btn.top < 44)
+    return `nút cao ${Math.round(m.btn.bottom - m.btn.top)}px < 44`;
+  return (await buttonCovered(page)) ? "nút bị che" : "ok";
+}
+async function phonePage(browser: import("@playwright/test").Browser): Promise<Page> {
+  return (
+    await browser.newContext({
+      baseURL: E.cw,
+      locale: "vi-VN",
+      viewport: { width: 390, height: 844 },
+    })
+  ).newPage();
+}
+
+test("CR-196 N12 · 390×844: lời hỏi và nút «Mở lại tài khoản» nằm trọn vùng cuộn, không bị chân hộp che, nút cao ≥ 44px, không tràn ngang", async ({
+  browser,
+}) => {
+  const page = await phonePage(browser);
+  pages.push(page);
+  await openMembers(page, P.op.u);
+  const { dlg, status } = await submitAdd(page, P.trung);
+  expect(status).toBe(409);
+  await expect(dlg.getByRole("button", { name: REOPEN })).toBeVisible();
+  await expect.poll(() => askGeometry(page, true), { timeout: 10_000 }).toBe("ok");
+  expect(await staleSeen(page)).toBe(false);
+});
+
+test("CR-196 N12 · 390×844: người chỉ có Nhân viên: Quản trị thấy trọn lời nhắc nhờ quản trị công ty, không có nút mở lại", async ({
+  browser,
+}) => {
+  const page = await phonePage(browser);
+  pages.push(page);
+  await openMembers(page, P.hr.u);
+  const { dlg, status } = await submitAdd(page, P.trung);
+  expect(status).toBe(409);
+  await expect(
+    dlg.getByText("Tài khoản này đã nghỉ việc. Nhờ quản trị công ty mở lại tài khoản."),
+  ).toBeVisible();
+  await expect.poll(() => askGeometry(page, false), { timeout: 10_000 }).toBe("ok");
+});
+
 test("CR-196 Q12 · BR-NV-2 · quản trị công ty (không phải người tạo dữ liệu) mở lại nhân viên thường đã nghỉ: mật khẩu tạm hiện một lần, người đó vào lại", async ({
   browser,
 }) => {
