@@ -54,6 +54,7 @@ export function RoleDialog(p: Props) {
   }, [p.open, editing, i18n.language]);
 
   const save = useMutation({
+    meta: { ownConflict: true },
     mutationFn: async () => {
       if (editing?.is_default) return updateRole(editing.id, { version: editing.version, levels });
       const c = checkRoleName(name);

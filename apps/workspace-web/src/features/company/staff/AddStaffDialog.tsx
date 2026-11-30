@@ -20,6 +20,7 @@ import { useRoles } from "../roles/use-roles";
 import { useTitles } from "../titles";
 import { AddStaffFields } from "./AddStaffFields";
 import { createStaff, reopenStaff, suggestUsername } from "./api";
+import { ReopenAsk } from "./ReopenAsk";
 import { autoRoleId, type CreateForm, checkCreate, pickUsername, staffErrorKey } from "./staff.lib";
 
 type Props = {
@@ -73,6 +74,7 @@ export function AddStaffDialog(p: Props) {
     p.onOpenChange(false);
   };
   const create = useMutation({
+    meta: { ownConflict: true },
     mutationFn: () => {
       const form: CreateForm = { name: f.name, username, email: f.email, roleId };
       const c = checkCreate(form);
@@ -104,6 +106,7 @@ export function AddStaffDialog(p: Props) {
     },
   });
   const reopen = useMutation({
+    meta: { ownConflict: true },
     mutationFn: () => reopenStaff(left as string),
     onSuccess: (r) => {
       toast.success(t("company.staff.toast.reopened", { name: f.name.trim() }));
@@ -142,20 +145,11 @@ export function AddStaffDialog(p: Props) {
             </Field>
           )}
           {left && (
-            <div role="alert" className="rounded-md border border-rule bg-panel p-3 text-sm">
-              <p className="m-0 mb-2">
-                {t(
-                  p.canPerm
-                    ? "company.staff.create.reopenAsk"
-                    : "company.staff.create.reopenAskOther",
-                )}
-              </p>
-              {p.canPerm && (
-                <Button size="sm" busy={reopen.isPending} onClick={() => reopen.mutate()}>
-                  {t("company.staff.create.reopenYes")}
-                </Button>
-              )}
-            </div>
+            <ReopenAsk
+              canPerm={p.canPerm}
+              busy={reopen.isPending}
+              onReopen={() => reopen.mutate()}
+            />
           )}
         </DialogBody>
         <DialogFooter>

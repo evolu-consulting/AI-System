@@ -28,6 +28,7 @@ export function RoleSelect(p: {
   const roles = useRoles();
   const items = roles.data?.items ?? [];
   const set = useMutation({
+    meta: { ownConflict: true },
     mutationFn: (id: string) => assignRole(p.userId, id),
     onSuccess: (_r, id) => {
       const r = items.find((x) => x.id === id);

@@ -25,6 +25,7 @@ export function DeleteRoleDialog(p: {
   const { t, i18n } = useTranslation();
   const name = p.target ? localName(p.target.name, i18n.language) : "";
   const del = useMutation({
+    meta: { ownConflict: true },
     mutationFn: () => deleteRole(p.target?.id ?? ""),
     onSuccess: () => {
       toast.success(t("company.roles.toast.deleted", { name }));

@@ -3,7 +3,7 @@
 
 import { toast } from "@ai/web-kit/ui/toast";
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
-import { handlePackError } from "~/features/pack-state/lib/query-errors";
+import { type AppMutationMeta, handleAppError } from "~/features/pack-state/lib/query-errors";
 import { i18n } from "./i18n";
 
 /** Lỗi API mang `status` (ApiError của web-kit). */
@@ -15,19 +15,24 @@ export const isClientError = (err: unknown): boolean => {
 export const retryQuery = (failures: number, err: unknown): boolean =>
   failures < 1 && !isClientError(err);
 
-const fx = { conflict: () => toast(i18n.t("contracts.errors.conflict"), "late") };
-
-/** CR-118: 403 ở bất kỳ API ⇒ gói có thể vừa tắt ⇒ tải lại cờ (`/pack/me`, 304 rẻ) rồi xử lý lỗi gói như cũ. */
-const onError = (err: unknown) => {
+const fx = {
+  conflict: () => toast(i18n.t("contracts.errors.conflict"), "late"),
   // Nạp động: OpenFeature ra khỏi bundle đầu (chunk của vùng đã đăng nhập).
-  if ((err as { status?: unknown } | null)?.status === 403) {
-    void import("~/platform/features").then((m) => m.reportForbidden());
-  }
-  handlePackError(err, queryClient, fx);
+  forbidden: () => void import("~/platform/features").then((m) => m.reportForbidden()),
 };
 
+/** CR-118: 403 ở bất kỳ API ⇒ gói có thể vừa tắt ⇒ tải lại cờ (`/pack/me`, 304 rẻ) rồi xử lý lỗi gói như cũ.
+ *  CR-196 N11: mutation có `meta.ownConflict` tự báo 409 ⇒ bỏ toast 409 chung. */
+const onQueryError = (err: unknown) => handleAppError(err, queryClient, fx);
+const onMutationError = (
+  err: unknown,
+  _v: unknown,
+  _c: unknown,
+  mutation: { meta?: AppMutationMeta },
+) => handleAppError(err, queryClient, fx, mutation.meta);
+
 export const queryClient: QueryClient = new QueryClient({
-  queryCache: new QueryCache({ onError }),
-  mutationCache: new MutationCache({ onError }),
+  queryCache: new QueryCache({ onError: onQueryError }),
+  mutationCache: new MutationCache({ onError: onMutationError }),
   defaultOptions: { queries: { staleTime: 30_000, retry: retryQuery } },
 });

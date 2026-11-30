@@ -39,6 +39,7 @@ export function DeleteTitleDialog(p: {
   const others = p.all.filter((x) => x.id !== target?.id);
 
   const del = useMutation({
+    meta: { ownConflict: true },
     mutationFn: () => deleteTitle(target?.id ?? "", inUse ? replace : undefined),
     onSuccess: () => {
       toast.success(t("company.titles.toast.deleted", { name: target?.name }));

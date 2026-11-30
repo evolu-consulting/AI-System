@@ -72,6 +72,7 @@ export function OffboardDialog(p: Props) {
     platform: p.needReason,
   });
   const go = useMutation({
+    meta: { ownConflict: true },
     mutationFn: () => {
       const rid = receiver.id || (nothing ? fallback : "");
       if (!rid) throw new Error("no_receiver");

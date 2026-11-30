@@ -50,6 +50,7 @@ export function TitleDialog(p: {
   }, [p.open, editing]);
 
   const save = useMutation({
+    meta: { ownConflict: true },
     mutationFn: async () => {
       const c = checkTitleName(name);
       if (!c.ok) throw c;

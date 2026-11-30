@@ -16,6 +16,7 @@ export function useStaffActions(show: (t: TempPassword) => void, reload: () => v
   const onError = (e: unknown) => toast.error(t(staffErrorKey(e).key));
   // Không giữ mật khẩu trong `data` của mutation (cache): chỉ đưa thẳng cho hộp hiện một lần.
   const reopen = useMutation({
+    meta: { ownConflict: true },
     mutationFn: async (r: StaffRow) => {
       const x = await reopenStaff(r.user_id);
       show({

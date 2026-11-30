@@ -38,6 +38,7 @@ export function MoveDialog(p: {
     setErr(null);
   }, [row]);
   const save = useMutation({
+    meta: { ownConflict: true },
     mutationFn: () =>
       updateStaff((row as StaffRow).user_id, {
         department_id: dept || null,

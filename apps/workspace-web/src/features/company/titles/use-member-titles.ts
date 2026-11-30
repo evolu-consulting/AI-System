@@ -9,6 +9,7 @@ import { titleErrorKey } from "./titles-logic";
 export function useSetMemberTitles(userId: string, personName: string, onChanged: () => void) {
   const { t } = useTranslation();
   return useMutation({
+    meta: { ownConflict: true },
     mutationFn: (body: PersonTitlesSet) => setMemberTitles(userId, body),
     onSuccess: () => {
       toast.success(t("company.staff.toast.titleChanged", { name: personName }));
