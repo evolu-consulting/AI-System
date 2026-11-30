@@ -221,8 +221,8 @@ export type StaffCreateResponse = z.infer<typeof StaffCreateResponseSchema>;
 export const STAFF_REJECT_REASONS = ["member_is_head", "staff_not_left", "staff_left"] as const;
 export type StaffRejectReason = (typeof STAFF_REJECT_REASONS)[number];
 
-/** `ACCOUNT_ACTION_DENIED.details.reason` (403): cấp lại mật khẩu bị từ chối (BR-NV-8, Q7–Q8). */
-export const ACCOUNT_DENY_REASONS = ["protected", "higher_level", "unknown_level"] as const;
+/** `ACCOUNT_ACTION_DENIED.details.reason` (403): cấp lại mật khẩu bị từ chối (BR-NV-8, Q7, Q11). */
+export const ACCOUNT_DENY_REASONS = ["protected"] as const;
 export type AccountDenyReason = (typeof ACCOUNT_DENY_REASONS)[number];
 
 /** `PATCH /admin/company/staff/:id` (A9) — đổi phòng ban (null = ra khỏi phòng) và/hoặc cấp quản lý (null = bỏ). */

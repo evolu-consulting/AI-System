@@ -22,12 +22,17 @@ export const STATUS_META: Record<StaffStatus, { key: string; badge: BadgeKind }>
 export const showEmailCol = (canStaffAdmin: boolean) => canStaffAdmin;
 
 export type MenuAction = "move" | "reset" | "offboard" | "reopen";
-/** Mục menu ⋯ của một dòng. Không phải quản trị ⇒ không có menu. Dòng của mình không tự nghỉ. «Cấp lại mật khẩu» theo cờ máy chủ (BR-NV-8), không tự suy ra. */
+/**
+ * Mục menu ⋯ của một dòng. «Cấp lại mật khẩu» theo cờ máy chủ (BR-NV-8, Q11), không tự suy ra, và không cần Nhân viên: Quản trị:
+ * người chỉ có cờ này thấy menu chỉ có «reset». Các mục khác cần Nhân viên: Quản trị. Dòng của mình không tự nghỉ.
+ * Không có mục nào ⇒ mảng rỗng (không hiện nút ⋯).
+ */
 export function menuActions(row: StaffRow, canStaffAdmin: boolean, selfId: string): MenuAction[] {
-  if (!canStaffAdmin) return [];
+  const reset = row.can_reset_password ? (["reset"] as const) : [];
+  if (!canStaffAdmin) return row.user_id === selfId ? [] : [...reset];
   if (row.status === "left") return ["reopen"];
   if (row.user_id === selfId) return ["move"];
-  return ["move", ...(row.can_reset_password ? (["reset"] as const) : []), "offboard"];
+  return ["move", ...reset, "offboard"];
 }
 
 /** Chip trạng thái → tham số `status` của API (Tất cả ⇒ không lọc). */
@@ -84,10 +89,8 @@ const DIRECT = [
 /** Lỗi cấp lại mật khẩu (BR-NV-8). Mã lạ ⇒ null. */
 function accountErrorKey(code: string, status: number, reason?: string): string | null {
   if (code === "ACCOUNT_ACTION_DENIED") {
-    const r = (ACCOUNT_DENY_REASONS as readonly string[]).includes(reason ?? "")
-      ? reason
-      : "unknown_level";
-    return `company.staff.err.denied.${r}`;
+    const known = (ACCOUNT_DENY_REASONS as readonly string[]).includes(reason ?? "");
+    return known ? `company.staff.err.denied.${reason}` : "company.errors.ACCOUNT_ACTION_DENIED";
   }
   if (code === "SELF_ACTION_FORBIDDEN") return "company.staff.err.self";
   if (code === "NOT_FOUND" || status === 404) return "company.staff.err.not_found";

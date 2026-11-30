@@ -177,9 +177,7 @@
         "self": "Not available for your own account. Use Change password in the account menu.",
         "not_found": "This person was not found. Reload the list.",
         "denied": {
-          "protected": "This is a company admin account. Ask the Evolu team.",
-          "higher_level": "This person has higher permissions than you. Ask the Evolu team.",
-          "unknown_level": "This person's permissions could not be determined. Ask the Evolu team."
+          "protected": "This is a company admin account. Ask the Evolu team."
         },
         "staff_not_left": "This account has not left.",
         "manager_cycle": "That manager would create a loop: they report to this person."
@@ -349,7 +347,7 @@
       "SELF_OFFBOARD": "You cannot offboard yourself.",
       "REASON_REQUIRED": "Enter a reason.",
       "STAFF_LEFT_EXISTS": "This username or email belongs to someone who has left. Reopen the old account?",
-      "ACCOUNT_ACTION_DENIED": "Not allowed for this person (company admin or higher level than you). Ask the Evolu team.",
+      "ACCOUNT_ACTION_DENIED": "Not allowed for this person (company admin). Ask the Evolu team.",
       "NAME_TAKEN": "This name is taken. Pick another.",
       "VERSION_CONFLICT": "Someone else just changed this. Reload and try again.",
       "FORBIDDEN": "You do not have permission to do this.",

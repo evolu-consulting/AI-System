@@ -177,9 +177,7 @@
         "self": "Không dùng được cho chính bạn. Hãy dùng Đổi mật khẩu trong menu tài khoản.",
         "not_found": "Không tìm thấy người này. Tải lại danh sách.",
         "denied": {
-          "protected": "Đây là tài khoản quản trị công ty. Nhờ đội Evolu.",
-          "higher_level": "Người này có quyền cao hơn bạn. Nhờ đội Evolu.",
-          "unknown_level": "Chưa xác định được quyền của người này. Nhờ đội Evolu."
+          "protected": "Đây là tài khoản quản trị công ty. Nhờ đội Evolu."
         },
         "staff_not_left": "Tài khoản này chưa nghỉ việc.",
         "manager_cycle": "Cấp quản lý này tạo vòng: người đó đang là cấp dưới."
@@ -349,7 +347,7 @@
       "SELF_OFFBOARD": "Bạn không thể cho chính mình nghỉ việc.",
       "REASON_REQUIRED": "Nhập lý do.",
       "STAFF_LEFT_EXISTS": "Tên đăng nhập hoặc email này thuộc một người đã nghỉ việc. Mở lại tài khoản cũ?",
-      "ACCOUNT_ACTION_DENIED": "Không thực hiện được với người này (quản trị công ty hoặc mức cao hơn bạn). Nhờ đội Evolu.",
+      "ACCOUNT_ACTION_DENIED": "Không thực hiện được với người này (quản trị công ty). Nhờ đội Evolu.",
       "NAME_TAKEN": "Tên này đã có. Chọn tên khác.",
       "VERSION_CONFLICT": "Dữ liệu vừa được người khác sửa. Tải lại rồi làm lại.",
       "FORBIDDEN": "Bạn không có quyền thực hiện thao tác này.",

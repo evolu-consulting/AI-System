@@ -160,24 +160,21 @@ export async function setUserDepartment(
   return { result: r?.ok ?? false, before: parse(r?.before ?? []) };
 }
 
-export type AccountRow = AccountFacts & { contractsReal: readonly string[] };
+export type AccountRow = AccountFacts;
 
-const NOMINAL: Record<string, readonly string[]> = {
-  none: [],
-  read: ["read"],
-  write: ["read", "write"],
-  admin: ["read", "write", "admin"],
+/** Hàng thô của câu `accountFacts` (tên cột DB). */
+type RawAccountRow = {
+  id: string;
+  active: boolean;
+  kind: string;
+  role: string;
+  staff: string | null;
+  perm: string | null;
+  task: string | null;
+  contracts: string | null;
 };
 
-/**
- * BR-NV-8 · MỘT câu cho cả tập `ids`: trạng thái, role, nhóm quyền (staff/perm/task thực thi thật qua `requireArea` →
- * `findGuardRow`/`user_area_levels`), và việc Hợp đồng:
- *  - `contractsReal` (NGƯỜI GỌI): việc của feature `contracts-<việc>` có entitlement chưa thu hồi và không `off`, cấp cho
- *    group người đó thuộc — như hub `pack-guard.middleware.ts` (`grantsOf`, `packAccessInput`); grant user lẻ bị bỏ qua
- *    (D-11). Gói không dùng được (`contracts-read` thiếu entitlement hoặc `off`) ⇒ rỗng cho mọi người.
- *  - `contracts` (ĐỐI TƯỢNG, thận trọng): quyền thật ∪ mọi grant group/user lẻ bất kể trạng thái feature (RLS
- *    `contracts.org_is_owner` chỉ nhìn group) ∪ mức danh nghĩa của nhóm quyền. Gói không dùng được ⇒ rỗng.
- */
+/** BR-NV-8 · MỘT câu cho cả tập `ids`: trạng thái, vai trò và nhóm quyền (staff/perm/task thực thi thật qua `findGuardRow`). */
 export async function accountFacts(
   tx: Tx,
   t: string,
@@ -187,59 +184,19 @@ export async function accountFacts(
   const rows = await run<RawAccountRow>(
     tx,
     sql`select u.id, u.active, u.kind, u.role, cr.contracts_level as contracts, cr.staff_level as staff,
-        cr.perm_level as perm, cr.task_level as task, g.real_acts, g.any_acts,
-        exists (select 1 from admin.features f
-          join admin.feature_entitlements fe on fe.feature_id = f.id and fe.tenant_id = u.tenant_id and fe.revoked_at is null
-          where f.key = 'contracts-read' and f.status <> 'off') as pack_on
+        cr.perm_level as perm, cr.task_level as task
       from admin.users u
       left join admin.company_roles cr on cr.tenant_id = u.tenant_id and cr.id = u.company_role_id
-      left join lateral (
-        select array_agg(distinct substr(f.key, 11)) filter (where fg.group_id is not null and f.status <> 'off'
-            and exists (select 1 from admin.feature_entitlements fe where fe.tenant_id = u.tenant_id
-              and fe.feature_id = f.id and fe.revoked_at is null)
-            and fg.group_id in (select gm.group_id from admin.group_members gm
-              where gm.tenant_id = u.tenant_id and gm.user_id = u.id)) as real_acts,
-          array_agg(distinct substr(f.key, 11)) as any_acts
-        from admin.feature_grants fg
-        join admin.features f on f.id = fg.feature_id and f.key in ('contracts-read', 'contracts-write', 'contracts-admin')
-        where fg.tenant_id = u.tenant_id and (fg.user_id = u.id or fg.group_id in (
-          select gm.group_id from admin.group_members gm where gm.tenant_id = u.tenant_id and gm.user_id = u.id))) g on true
       where u.tenant_id = ${t}::uuid and u.id = any(${pgArray(ids, "uuid")})`,
   );
-  return rows.map(toAccountRow);
-}
-
-/** Hàng thô của câu `accountFacts` (tên cột DB). */
-type RawAccountRow = {
-  id: string;
-  active: boolean;
-  kind: string;
-  role: string;
-  contracts: string | null;
-  staff: string | null;
-  perm: string | null;
-  task: string | null;
-  real_acts: string[] | null;
-  any_acts: string[] | null;
-  pack_on: boolean;
-};
-
-function toAccountRow(r: RawAccountRow): AccountRow {
-  const real = r.pack_on ? (r.real_acts ?? []) : [];
-  const cons = r.pack_on
-    ? [...new Set([...real, ...(r.any_acts ?? []), ...(NOMINAL[r.contracts ?? "none"] ?? [])])]
-    : [];
-  const has = r.contracts && r.staff && r.perm && r.task;
-  const levels = has
-    ? ({ contracts: r.contracts, staff: r.staff, perm: r.perm, task: r.task } as AreaLevels)
-    : null;
-  return {
+  return rows.map((r) => ({
     id: r.id,
     active: r.active,
     kind: r.kind,
     role: r.role,
-    levels,
-    contracts: cons,
-    contractsReal: real,
-  };
+    levels:
+      r.contracts && r.staff && r.perm && r.task
+        ? ({ contracts: r.contracts, staff: r.staff, perm: r.perm, task: r.task } as AreaLevels)
+        : null,
+  }));
 }

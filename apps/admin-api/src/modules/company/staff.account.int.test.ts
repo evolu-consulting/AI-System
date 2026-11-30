@@ -1,10 +1,13 @@
-// CR-196 · BR-NV-8, Q5–Q9: «Cấp lại mật khẩu tạm» (cả người đã đăng nhập) ở CÔNG TY, qua HTTP + DB thật.
-// Người thao tác OP = Nhân viên: Quản trị (Hợp đồng Ghi, Việc Giao việc), KHÔNG có Phân quyền: Quản trị, không tạo ra các đối tượng.
+// CR-196 · BR-NV-8, Q5, Q7, Q9, Q11: «Cấp lại mật khẩu tạm» (cả người đã đăng nhập) ở CÔNG TY, qua HTTP + DB thật.
+// Người thao tác OP = quản trị công ty (Phân quyền: Quản trị), Nhân viên: Xem, KHÔNG tạo ra các đối tượng. Chỉ so quản trị, không so mức.
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
-import { createDb, hashPassword, verifyPassword } from "@ai/db";
+import { createDb, hashPassword, verifyPassword, withScope } from "@ai/db";
 import { cloneMigratedTestDb, migrateFullTest } from "@ai/db/test-db";
 import postgres from "postgres";
+import { isAppError } from "../../lib/errors";
 import { type Client, makeClient, seedRoles, U } from "./roles.int-fixture";
+import { resetStaffPassword } from "./staff.account";
+import { accountFacts } from "./staff.repo";
 
 const OWNER = process.env.TEST_DATABASE_URL;
 const API = process.env.TEST_ADMIN_API_DATABASE_URL;
@@ -12,21 +15,16 @@ if (!OWNER || !API) throw new Error("TEST_DATABASE_URL/TEST_ADMIN_API_DATABASE_U
 
 const { A, M1, S1, GONE, EXT, FOREIGN } = U;
 const id = (n: number) => `01900000-0000-7000-8000-00000000c1${String(10 + n)}`;
-const OP = id(0); // Nhân viên: Quản trị, Hợp đồng Ghi
-const PEER = id(1); // cùng nhóm với OP
-const LOWER = id(2); // thấp hơn ở mọi khu vực
-const CM = id(3); // Hợp đồng Quản trị qua nhóm quyền
-const GRP = id(4); // nhóm quyền thấp + Hợp đồng Quản trị qua group NGOÀI nhóm quyền
-const PERM = id(5); // nhóm có Phân quyền: Quản trị (trigger 0041 đặt role = tenant_admin)
-const NOROLE = id(6); // chưa có nhóm quyền
-const VIEWER_OP = id(7); // Nhân viên: Xem
-const TASKUP = id(8); // chỉ cao hơn OP ở khu vực Việc (mọi việc)
-const OPD = id(10); // như OP + grant contracts-admin TRỰC TIẾP (hub bỏ qua grant user lẻ)
-const REALADM = id(11); // admin Hợp đồng thật qua group
-const NOM = id(12); // Hợp đồng Quản trị danh nghĩa trên nhóm quyền, KHÔNG ở group nào
-const DIRONLY = id(13); // chỉ grant contracts-admin trực tiếp (đối tượng: tính cao, thận trọng)
-const WONLY = id(14); // quyền thật chỉ contracts-write
-const RONLY = id(15); // quyền thật chỉ contracts-read (không lồng trong tập của WONLY)
+const OP = id(0); // Phân quyền: Quản trị + Nhân viên: Xem (không Nhân viên: Quản trị)
+const HR = id(1); // Nhân viên: Quản trị, KHÔNG Phân quyền
+const LOGGED = id(2); // người thường đã đăng nhập
+const NEVER = id(3); // chưa từng đăng nhập (phải đổi mật khẩu)
+const CM = id(4); // Hợp đồng Quản trị qua nhóm quyền
+const GRP = id(5); // grant contracts-admin trực tiếp + qua group (quyền mà OP không có)
+const PERM2 = id(6); // quản trị công ty khác
+const NOROLE = id(7); // chưa có nhóm quyền, role member
+const VIEWER = id(8); // Nhân viên: Xem, không Phân quyền
+const STALE = id(9); // DB: Nhân viên: Quản trị, không Phân quyền (JWT cũ còn ghi tenant_admin)
 const OLD = "mat-khau-cu-1";
 
 const owner = postgres(OWNER, { max: 1, onnotice: () => {} });
@@ -45,67 +43,33 @@ beforeAll(async () => {
       await owner`insert into admin.company_roles (tenant_id, key, name, contracts_level, staff_level, perm_level, task_level)
         values (${A}, ${key}, jsonb_build_object('vi', ${key}::text), ${c}, ${s}, ${p}, ${t}) returning id`
     )[0]?.id as string;
-  const ops = await mk("ops", "write", "admin", "none", "assign");
+  const padm = await mk("padm", "none", "view", "admin", "own"); // trigger 0041 đặt role = tenant_admin
+  const hr = await mk("hr", "write", "admin", "none", "assign");
   const lower = await mk("lower", "read", "view", "none", "own");
-  const cm = await mk("cm", "admin", "view", "none", "assign");
-  const permAdm = await mk("permadm", "write", "view", "admin", "assign");
-  const viewer = await mk("viewer-staff", "write", "view", "none", "all");
-  const taskhi = await mk("taskhi", "write", "view", "none", "all");
+  const cm = await mk("cm", "admin", "admin", "none", "all");
   const mkUser = (u: string, name: string, role: string | null) =>
     owner`insert into admin.users (id, tenant_id, username, password_hash, display_name, role, company_role_id)
       values (${u}, ${A}, ${name}, ${oldHash}, ${name}, 'member', ${role})`;
-  await mkUser(OP, "op", ops);
-  await mkUser(PEER, "peer", ops);
-  await mkUser(LOWER, "lower1", lower);
+  await mkUser(OP, "op", padm);
+  await mkUser(HR, "hr1", hr);
+  await mkUser(LOGGED, "logged", lower);
+  await mkUser(NEVER, "never", lower);
   await mkUser(CM, "cm1", cm);
   await mkUser(GRP, "grp1", lower);
-  await mkUser(PERM, "perm1", permAdm);
+  await mkUser(PERM2, "perm2", padm);
   await mkUser(NOROLE, "norole1", null);
-  await mkUser(VIEWER_OP, "vop", viewer);
-  await mkUser(TASKUP, "taskup", taskhi);
+  await mkUser(VIEWER, "viewer1", lower);
+  await mkUser(STALE, "stale1", hr);
   await owner`update admin.users set company_role_id = null where id = ${NOROLE}`;
-  // Group NGOÀI nhóm quyền cấp contracts-admin cho GRP (đúng cách nhóm quyền cũ/CR-112 để lại).
+  // GRP: quyền Hợp đồng Quản trị cấp TRỰC TIẾP và qua group, nằm ngoài nhóm quyền; OP không có quyền này.
   const g = (
     await owner`insert into admin.groups (tenant_id, key, name) values (${A}, 'ngoai', '{"vi":"Ngoài"}') returning id`
   )[0]?.id as string;
   const f = (await owner`select id from admin.features where key = 'contracts-admin'`)[0]?.id;
   await owner`insert into admin.feature_entitlements (feature_id, tenant_id) values (${f}, ${A}) on conflict do nothing`;
-  await owner`update admin.feature_entitlements set revoked_at = null where feature_id = ${f} and tenant_id = ${A}`;
   await owner`insert into admin.feature_grants (tenant_id, feature_id, group_id) values (${A}, ${f}, ${g})`;
+  await owner`insert into admin.feature_grants (tenant_id, feature_id, user_id) values (${A}, ${f}, ${GRP})`;
   await owner`insert into admin.group_members (tenant_id, group_id, user_id) values (${A}, ${g}, ${GRP})`;
-  // Quyền THẬT của hub = group được cấp từng feature contracts-<việc> (pack-guard.middleware.ts). Dựng bằng SQL của owner,
-  // KHÔNG qua syncContractsMembership: đúng trạng thái còn lại khi nhóm quyền đổi/gỡ khỏi group sau backfill (nợ #312).
-  const nom = await mk("nom", "admin", "admin", "none", "assign");
-  for (const [u, n, r] of [
-    [OPD, "opd", ops],
-    [REALADM, "realadm", lower],
-    [NOM, "nom1", nom],
-    [DIRONLY, "dironly", lower],
-    [WONLY, "wonly", ops],
-    [RONLY, "ronly", lower],
-  ] as const)
-    await mkUser(u, n, r);
-  const feat = async (a: string) =>
-    (await owner`select id from admin.features where key = ${`contracts-${a}`}`)[0]?.id as string;
-  for (const a of ["read", "write", "admin"]) {
-    await owner`insert into admin.feature_entitlements (feature_id, tenant_id) values (${await feat(a)}, ${A}) on conflict do nothing`;
-    await owner`update admin.feature_entitlements set revoked_at = null where feature_id = ${await feat(a)} and tenant_id = ${A}`;
-  }
-  const group = async (key: string, acts: string[], members: string[]) => {
-    const gid = (
-      await owner`insert into admin.groups (tenant_id, key, name) values (${A}, ${key}, jsonb_build_object('vi', ${key}::text)) returning id`
-    )[0]?.id as string;
-    for (const a of acts)
-      await owner`insert into admin.feature_grants (tenant_id, feature_id, group_id) values (${A}, ${await feat(a)}, ${gid})`;
-    for (const m of members)
-      await owner`insert into admin.group_members (tenant_id, group_id, user_id) values (${A}, ${gid}, ${m})`;
-  };
-  await group("opg", ["read", "write"], [OP, PEER, OPD]);
-  await group("adm", ["read", "write", "admin"], [REALADM]);
-  await group("gw", ["write"], [WONLY]);
-  await group("gr", ["read"], [RONLY]);
-  for (const u of [OPD, DIRONLY])
-    await owner`insert into admin.feature_grants (tenant_id, feature_id, user_id) values (${A}, ${await feat("admin")}, ${u})`;
 });
 /** Mỗi test đếm audit từ mốc riêng. */
 beforeEach(async () => {
@@ -149,34 +113,23 @@ type Denied = [
 const DENIED: Denied[] = [
   ["chính mình", OP, OP, 403, "SELF_ACTION_FORBIDDEN"],
   ["quản trị công ty (tenant_admin)", OP, M1, 403, "ACCOUNT_ACTION_DENIED", "protected"],
-  ["Phân quyền: Quản trị", OP, PERM, 403, "ACCOUNT_ACTION_DENIED", "protected"],
+  ["quản trị công ty khác", OP, PERM2, 403, "ACCOUNT_ACTION_DENIED", "protected"],
   ["đã nghỉ", OP, GONE, 400, "VALIDATION_ERROR"],
   ["đối tác", OP, EXT, 404, "NOT_FOUND"],
   ["công ty khác", OP, FOREIGN, 404, "NOT_FOUND"],
-  ["Hợp đồng cao hơn qua nhóm quyền", OP, CM, 403, "ACCOUNT_ACTION_DENIED", "higher_level"],
-  [
-    "Hợp đồng cao hơn qua group ngoài nhóm quyền",
-    OP,
-    GRP,
-    403,
-    "ACCOUNT_ACTION_DENIED",
-    "higher_level",
-  ],
-  ["chưa có nhóm quyền (không rõ mức)", OP, NOROLE, 403, "ACCOUNT_ACTION_DENIED", "unknown_level"],
-  ["người gọi chỉ Nhân viên: Xem", VIEWER_OP, LOWER, 403, "FORBIDDEN"],
-  ["cao hơn chỉ ở khu vực Việc", OP, TASKUP, 403, "ACCOUNT_ACTION_DENIED", "higher_level"],
-  ["người gọi chỉ có nhóm thấp (không Nhân viên: Quản trị)", LOWER, PEER, 403, "FORBIDDEN"],
+  ["Nhân viên: Quản trị không có Phân quyền (HR)", HR, LOGGED, 403, "FORBIDDEN"],
+  ["người gọi chỉ Nhân viên: Xem, không Phân quyền", VIEWER, LOGGED, 403, "FORBIDDEN"],
 ];
 
-describe("CR-196 · cấp lại mật khẩu tạm cho người đã đăng nhập (Q5)", () => {
-  test("thành công: mật khẩu cũ hỏng, tạm dùng được + bắt đổi, mọi phiên bị thu hồi, đúng một audit không bí mật", async () => {
-    await arm(LOWER);
-    const before = await snap(LOWER);
+describe("CR-196 · cấp lại mật khẩu tạm (Q5, Q11)", () => {
+  test("thành công cho người đã đăng nhập: mật khẩu cũ hỏng, tạm dùng được + bắt đổi, mọi phiên bị thu hồi, đúng một audit không bí mật", async () => {
+    await arm(LOGGED);
+    const before = await snap(LOGGED);
     expect(before.tokens).toBe(1);
-    const r = await post(OP, LOWER, "reset-password");
+    const r = await post(OP, LOGGED, "reset-password");
     expect(r.status).toBe(200);
     const temp = r.json.temp_password as string;
-    const after = await snap(LOWER);
+    const after = await snap(LOGGED);
     expect(await verifyPassword(OLD, after.h)).toBe(false);
     expect(await verifyPassword(temp, after.h)).toBe(true);
     expect(after.m).toBe(true);
@@ -184,7 +137,7 @@ describe("CR-196 · cấp lại mật khẩu tạm cho người đã đăng nh�
     expect(after.audits).toBe(1);
     const rows =
       await owner`select actor_id, entity_id, action, summary, before, after from admin.audit_log
-      where entity_id = ${LOWER} and seq > ${nextSeq}`;
+      where entity_id = ${LOGGED} and seq > ${nextSeq}`;
     expect(rows[0]?.actor_id).toBe(OP);
     expect(rows[0]?.summary.password_reset).toBe(true);
     const dump = JSON.stringify(rows);
@@ -192,24 +145,33 @@ describe("CR-196 · cấp lại mật khẩu tạm cho người đã đăng nh�
     expect(dump).not.toContain(after.h);
     expect(dump).not.toContain(before.h);
   });
-  test("ngang mức (PEER) cũng được; Evolu hộ cần lý do và audit mang support_reason", async () => {
-    await arm(PEER);
-    expect((await post(OP, PEER, "reset-password")).status).toBe(200);
-    await arm(CM);
-    const noReason = await client.asEvolu({
-      method: "POST",
-      path: `/staff/${CM}/reset-password?tenant_id=${A}`,
+  for (const [name, target] of [
+    ["người chưa từng đăng nhập", NEVER],
+    ["người có quyền mà quản trị không có (grant contracts-admin trực tiếp và qua group)", GRP],
+    ["người có Hợp đồng Quản trị qua nhóm quyền", CM],
+    ["người chưa có nhóm quyền (role member)", NOROLE],
+    ["người có Nhân viên: Quản trị", HR],
+  ] as const)
+    test(`quản trị công ty không tạo ra dữ liệu (chỉ Nhân viên: Xem) cấp lại được cho ${name}`, async () => {
+      await arm(target);
+      if (target === NEVER)
+        await owner`update admin.users set must_change_password = true, last_login_at = null where id = ${NEVER}`;
+      const r = await post(OP, target);
+      expect(r.status).toBe(200);
+      const after = await snap(target);
+      expect(await verifyPassword(r.json.temp_password as string, after.h)).toBe(true);
+      expect([after.m, after.tokens, after.audits]).toEqual([true, 0, 1]);
     });
+  test("Evolu hộ cần lý do, audit mang support_reason; cấp được cả cho quản trị công ty", async () => {
+    await arm(PERM2);
+    const path = `/staff/${PERM2}/reset-password?tenant_id=${A}`;
+    const noReason = await client.asEvolu({ method: "POST", path });
     expect(noReason.status).toBeGreaterThanOrEqual(400);
-    expect((await snap(CM)).audits).toBe(0);
-    const ok = await client.asEvolu({
-      method: "POST",
-      path: `/staff/${CM}/reset-password?tenant_id=${A}`,
-      reason: "Khách mất mật khẩu",
-    });
+    expect((await snap(PERM2)).audits).toBe(0);
+    const ok = await client.asEvolu({ method: "POST", path, reason: "Khách mất mật khẩu" });
     expect(ok.status).toBe(200);
     const row = (
-      await owner`select summary from admin.audit_log where entity_id = ${CM} order by seq desc limit 1`
+      await owner`select summary from admin.audit_log where entity_id = ${PERM2} order by seq desc limit 1`
     )[0];
     expect(row?.summary.support_reason).toBe("Khách mất mật khẩu");
   });
@@ -217,20 +179,20 @@ describe("CR-196 · cấp lại mật khẩu tạm cho người đã đăng nh�
 
 describe("CR-196 · không có «Tắt 2FA» ở CÔNG TY (Q6 bỏ)", () => {
   test("POST /staff/:id/disable-2fa ⇒ 404, dữ liệu không đổi", async () => {
-    await arm(LOWER);
-    const before = await snap(LOWER);
+    await arm(LOGGED);
+    const before = await snap(LOGGED);
     // Không có route ⇒ Hono trả «404 Not Found» dạng chữ thường (không JSON); 404 nghiệp vụ là JSON ⇒ json null phân biệt được.
-    const r = await post(OP, LOWER, "disable-2fa");
+    const r = await post(OP, LOGGED, "disable-2fa");
     expect(r.status).toBe(404);
     expect(r.json).toBeNull();
-    expect(await snap(LOWER)).toEqual(before);
+    expect(await snap(LOGGED)).toEqual(before);
   });
 });
 
-describe("CR-196 · từ chối từng ca, dữ liệu không đổi (Q7, Q8)", () => {
+describe("CR-196 · từ chối từng ca, dữ liệu không đổi (Q7, Q11)", () => {
   for (const [name, who, target, status, code, reason] of DENIED) {
     test(`reset-password: ${name} ⇒ ${status} ${code}`, async () => {
-      for (const u of [LOWER, CM, GRP, PERM, TASKUP, NOROLE, M1]) await arm(u);
+      for (const u of [LOGGED, PERM2, M1, HR, OP]) await arm(u);
       const before = await snap(target);
       const r = await post(who, target);
       expect([r.status, r.json.error.code]).toEqual([status, code]);
@@ -238,91 +200,64 @@ describe("CR-196 · từ chối từng ca, dữ liệu không đổi (Q7, Q8)", 
       if (target !== FOREIGN && target !== EXT && target !== GONE) {
         expect(await snap(target)).toEqual(before);
       }
-      const ok =
+      const n =
         await owner`select count(*)::int as n from admin.audit_log where seq > ${nextSeq} and entity_id = ${target}`;
-      expect(ok[0]?.n).toBe(0);
+      expect(n[0]?.n).toBe(0);
     });
   }
-});
-
-const REAL: [name: string, who: string, target: string][] = [
-  ["grant admin TRỰC TIẾP không là quyền thật của người thao tác", OPD, REALADM],
-  ["mức danh nghĩa trên nhóm quyền mà không ở group thật", NOM, LOWER],
-  ["đối tượng chỉ có grant trực tiếp vẫn bị tính cao (thận trọng)", OP, DIRONLY],
-  ["quyền theo từng việc không lồng nhau: chỉ write ⊉ chỉ read", WONLY, RONLY],
-];
-
-describe("CR-196 · mức Hợp đồng = quyền THẬT của hub (group + entitlement), không danh nghĩa (BR-NV-8, Q8)", () => {
-  for (const [name, who, target] of REAL) {
-    test(`reset-password: ${name} ⇒ 403 higher_level, dữ liệu và cờ không đổi`, async () => {
-      await arm(target);
-      const before = await snap(target);
-      const r = await post(who, target);
-      expect([r.status, r.json.error.code]).toEqual([403, "ACCOUNT_ACTION_DENIED"]);
-      expect(r.json.error.details.reason).toBe("higher_level");
-      expect(await snap(target)).toEqual(before);
-      const list = await client.call(who, "GET", "/staff?limit=100");
-      const row = list.json.items.find((x: { user_id: string }) => x.user_id === target);
-      expect(row.can_reset_password).toBe(false);
-    });
-  }
-  test("người thao tác có quyền thật qua group ⇒ ngang mức thì được (OP→PEER), thấp hơn thì được (OP→LOWER)", async () => {
-    await arm(PEER);
-    await arm(LOWER);
-    expect((await post(OP, PEER)).status).toBe(200);
-    expect((await post(OP, LOWER)).status).toBe(200);
+  test("JWT còn ghi tenant_admin nhưng DB đã hạ quyền (Nhân viên: Quản trị, không Phân quyền) ⇒ FORBIDDEN, dữ liệu không đổi", async () => {
+    await arm(LOGGED);
+    const before = await snap(LOGGED);
+    const scope = { kind: "tenant", tenantId: A } as const;
+    const actor = {
+      userId: STALE,
+      tenantId: A,
+      tenantKey: "ta",
+      role: "tenant_admin",
+      sid: null,
+    } as const;
+    const e = await resetStaffPassword({ ctx: { db }, actor, scope }, undefined, LOGGED).catch(
+      (x) => x,
+    );
+    expect(isAppError(e) && e.code).toBe("FORBIDDEN");
+    expect(await snap(LOGGED)).toEqual(before);
   });
-  for (const mode of ["entitlement bị thu hồi", "feature off"] as const)
-    test(`contracts-read ${mode} ⇒ công ty không dùng được gói: khu vực Hợp đồng không chặn ai`, async () => {
-      const f = (await owner`select id from admin.features where key = 'contracts-read'`)[0]?.id;
-      const off = mode === "feature off";
-      if (off) await owner`update admin.features set status = 'off' where id = ${f}`;
-      else
-        await owner`update admin.feature_entitlements set revoked_at = now() where feature_id = ${f} and tenant_id = ${A}`;
-      try {
-        await arm(LOWER);
-        await arm(CM);
-        expect((await post(NOM, LOWER)).status).toBe(200);
-        expect((await post(OP, CM)).status).toBe(200);
-        const row = (await client.call(NOM, "GET", "/staff?limit=100")).json.items.find(
-          (x: { user_id: string }) => x.user_id === CM,
-        );
-        expect(row.can_reset_password).toBe(true);
-      } finally {
-        if (off) await owner`update admin.features set status = 'on' where id = ${f}`;
-        else
-          await owner`update admin.feature_entitlements set revoked_at = null where feature_id = ${f} and tenant_id = ${A}`;
-      }
-    });
 });
 
-describe("CR-196 · cờ trong danh sách khớp POST (BR-NV-8)", () => {
-  test("cùng ma trận: can_reset_password của OP khớp kết quả POST; Nhân viên: Xem luôn false", async () => {
-    const targets = [OP, PEER, LOWER, CM, GRP, PERM, NOROLE, M1, S1, GONE, EXT];
+describe("CR-196 · cờ trong danh sách khớp POST (BR-NV-8, Q11)", () => {
+  type Item = { user_id: string; can_reset_password: boolean };
+  const flagsOf = async (who: string) =>
+    ((await client.call(who, "GET", "/staff?limit=100")).json.items as Item[]) ?? [];
+
+  test("cùng ma trận: can_reset_password của OP khớp kết quả POST; Quản trị: Xem vẫn thấy cờ", async () => {
+    const targets = [OP, HR, LOGGED, NEVER, CM, GRP, PERM2, NOROLE, M1, S1, GONE, EXT];
     for (const u of targets) if (u !== GONE && u !== EXT) await arm(u);
-    const list = await client.call(OP, "GET", "/staff?limit=100");
-    expect(list.status).toBe(200);
-    const flag = (u: string) =>
-      list.json.items.find((x: { user_id: string }) => x.user_id === u) as
-        | { can_reset_password: boolean }
-        | undefined;
+    const items = await flagsOf(OP);
     for (const u of targets) {
-      const f = flag(u);
+      const f = items.find((x) => x.user_id === u);
       if (!f) continue; // đối tác không nằm trong danh sách nhân viên
       const reset = await post(OP, u);
       expect([u, f.can_reset_password]).toEqual([u, reset.status === 200]);
     }
-    expect(flag(LOWER)).toEqual(expect.objectContaining({ can_reset_password: true }));
-    expect(flag(S1)).toEqual(expect.objectContaining({ can_reset_password: true }));
-    expect(flag(OP)).toEqual(expect.objectContaining({ can_reset_password: false }));
-    const low = await client.call(VIEWER_OP, "GET", "/staff?limit=100");
-    expect(
-      low.json.items.every((x: { can_reset_password: boolean }) => !x.can_reset_password),
-    ).toBe(true);
+    const flag = (u: string) => items.find((x) => x.user_id === u)?.can_reset_password;
+    expect([flag(LOGGED), flag(NEVER), flag(GRP), flag(NOROLE), flag(HR)]).toEqual([
+      true,
+      true,
+      true,
+      true,
+      true,
+    ]);
+    expect([flag(OP), flag(PERM2), flag(M1), flag(GONE)]).toEqual([false, false, false, false]);
+  });
+  test("HR (Nhân viên: Quản trị, không Phân quyền) và Nhân viên: Xem: mọi cờ false, POST 403", async () => {
+    for (const who of [HR, VIEWER]) {
+      const items = await flagsOf(who);
+      expect(items.length).toBeGreaterThan(0);
+      expect(items.every((x) => !x.can_reset_password)).toBe(true);
+    }
+    expect((await post(HR, LOGGED)).status).toBe(403);
   });
   test("số câu SQL của cờ không phụ thuộc số hàng: đúng 1 câu accountFacts cho trang 5 và trang 100", async () => {
-    const { withScope } = await import("@ai/db");
-    const { accountFacts } = await import("./staff.repo");
     const ids = (await owner`select id from admin.users where tenant_id = ${A}`).map(
       (r) => r.id as string,
     );

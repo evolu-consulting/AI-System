@@ -36,7 +36,7 @@ import {
 import { PLATFORM_TENANT_KEY } from "../tenants/tenants.rules";
 import { companyRoleFor, joinContractsGroup, roleIsDerived } from "./users.company-role";
 import { mapUserConflict, toUser, userAudit } from "./users.dto";
-import { assertCreatePrivilege, assertTargetPrivilege } from "./users.privilege";
+import { assertCreatePrivilege, assertReset, assertTargetPrivilege } from "./users.privilege";
 import type { UserRow } from "./users.repo";
 import * as repo from "./users.repo";
 import {
@@ -351,6 +351,7 @@ export async function resetPassword(c: Call, id: string): Promise<{ temp_passwor
   const temp = await newTempPassword();
   return withScope(c.ctx.db, c.scope, async (tx) => {
     const u = await lockTarget(tx, c.actor, await mustFindUser(tx, c.actor, id));
+    await assertReset(tx, c.actor, u);
     const set = { passwordHash: temp.hash, mustChangePassword: true, failedLogins: 0 };
     const by = { by: c.actor.userId };
     await repo.updateUser(tx, u, { ...set, lockedUntil: null, passwordChanged: true }, by);

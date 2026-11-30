@@ -43,7 +43,7 @@ describe("staff.lib", () => {
     expect(chipStatus("all")).toBeUndefined();
     expect(chipStatus("left")).toBe("left");
   });
-  test("quyền: cột email và menu ⋯ chỉ cho quản trị", () => {
+  test("quyền: cột email chỉ cho Nhân viên: Quản trị; menu ⋯ theo cờ và quyền", () => {
     expect(showEmailCol(false)).toBe(false);
     expect(menuActions(row({}), false, "x")).toEqual([]);
     expect(menuActions(row({}), true, "x")).toEqual(["move", "offboard"]);
@@ -64,8 +64,12 @@ describe("staff.lib", () => {
     expect(menuActions(row({ ...R }), true, "x") as string[]).not.toContain("disable2fa");
     // đã nghỉ: chỉ mở lại, dù cờ nào
     expect(menuActions(row({ status: "left", ...R }), true, "x")).toEqual(["reopen"]);
-    // không phải quản trị: không menu
-    expect(menuActions(row({ ...R }), false, "x")).toEqual([]);
+    // Q11: chỉ có cờ cấp lại mật khẩu (không Nhân viên: Quản trị) ⇒ menu chỉ có «reset»; không cờ ⇒ không menu
+    expect(menuActions(row({ ...R }), false, "x")).toEqual(["reset"]);
+    expect(menuActions(row({ status: "locked", ...R }), false, "x")).toEqual(["reset"]);
+    expect(menuActions(row({}), false, "x")).toEqual([]);
+    expect(menuActions(row({ status: "left" }), false, "x")).toEqual([]);
+    expect(menuActions(row({ ...R }), false, "u1")).toEqual([]);
   });
   test("hộp Thêm: kiểm tra từng ô", () => {
     const ok = { name: "Trang Phạm", username: "trang.pham", email: "", roleId: "r" };
@@ -100,13 +104,14 @@ describe("staff.lib", () => {
     expect(staffErrorKey(new Error("x")).key).toBe("company.errors.UNKNOWN");
   });
   test("lỗi cấp lại mật khẩu → khoá chữ nghiệp vụ", () => {
-    for (const reason of ["protected", "higher_level", "unknown_level"])
-      expect(staffErrorKey(err(403, "ACCOUNT_ACTION_DENIED", { reason })).key).toBe(
-        `company.staff.err.denied.${reason}`,
-      );
-    expect(staffErrorKey(err(403, "ACCOUNT_ACTION_DENIED", { reason: "lạ" })).key).toBe(
-      "company.staff.err.denied.unknown_level",
+    expect(staffErrorKey(err(403, "ACCOUNT_ACTION_DENIED", { reason: "protected" })).key).toBe(
+      "company.staff.err.denied.protected",
     );
+    // reason lạ (kể cả mã cũ) ⇒ câu chung của mã lỗi
+    for (const reason of ["lạ", "higher_level", "unknown_level"])
+      expect(staffErrorKey(err(403, "ACCOUNT_ACTION_DENIED", { reason })).key).toBe(
+        "company.errors.ACCOUNT_ACTION_DENIED",
+      );
     expect(staffErrorKey(err(403, "SELF_ACTION_FORBIDDEN")).key).toBe("company.staff.err.self");
     expect(staffErrorKey(err(404, "NOT_FOUND")).key).toBe("company.staff.err.not_found");
     expect(staffErrorKey(err(403, "FORBIDDEN")).key).toBe("company.errors.FORBIDDEN");

@@ -1,0 +1,58 @@
+---
+id: cr196-reset-admin-only
+lát: cr196-reset-admin-only
+cr: CR-196
+làn: nhanh
+migration: không
+phụ thuộc: cr196-account-help
+---
+## Plan (ngắn)
+Q11 (`docs/specs/CR-196/decisions.md`, BR-NV-8): «Cấp lại mật khẩu tạm» chỉ cho quản trị công ty (Phân quyền: Quản trị), không so mức hay quyền nào. Thay luật so mức của lát `cr196-account-help` (Q8, Q10). Làm ở cả `/admin/company/staff/:id/reset-password` và API cũ `/admin/users/:id/reset-password`.
+
+## Làm
+- [x] `accountDenial` (`staff.rules.ts`): thứ tự đối tác → chính mình → đã nghỉ → Evolu được → người gọi không có Phân quyền: Quản trị (hoặc không đang làm) `no_perm_admin` → đối tượng quản trị công ty `protected` → được. Xoá `higher`, `unknown_level`, `no_staff_admin`, `contracts`, `contractsReal`, `NOMINAL`, SQL grant/pack trong `accountFacts` (`levelRank` còn dùng ở `company.rules`, `roles.rules`, giữ).
+- [x] `staff.account.ts`: người gọi đọc từ DB cùng câu `accountFacts` trong tx sau `lockAreaAdmins` + `lockStaff` (không tin JWT); cờ và POST dùng chung `accountDenial`; vẫn MỘT câu `accountFacts` mỗi trang.
+- [x] `staff.routes.ts`: riêng `POST /:id/reset-password` gác `requireArea("perm","admin")`; các route khác giữ nguyên (kể cả `/reopen`: Nhân viên: Quản trị).
+- [x] API cũ `users.service.resetPassword`: sau `lockTarget`, người nội bộ + người gọi không phải Evolu: thiếu Phân quyền: Quản trị (`isPermAdmin`, đọc DB) ⇒ FORBIDDEN; đối tượng quản trị công ty ⇒ `ACCOUNT_ACTION_DENIED` `protected`. Đối tác, Evolu, thao tác khác giữ nguyên.
+- [x] Contract `ACCOUNT_DENY_REASONS` chỉ còn `protected`; gỡ khoá i18n vi/en `higher_level`, `unknown_level`; sửa câu `ACCOUNT_ACTION_DENIED`; web: reason lạ ⇒ `company.errors.ACCOUNT_ACTION_DENIED`.
+- [x] Web `menuActions`: người không có Nhân viên: Quản trị mà cờ bật ⇒ menu chỉ có «Cấp lại mật khẩu tạm»; không mục nào ⇒ `StaffMenu` không hiện nút ⋯ (đã có sẵn `actions.length === 0 → null`, dùng chung bản điện thoại).
+- [x] Guide `admin-users-groups.md` sửa theo luật mới.
+
+## Không làm / Chạm
+Không migration, không đổi «Mở lại tài khoản»/«Cho nghỉ»/BR-NV-2/BR-NG-6, không 2FA, không e2e và test khoá (`e2e/cr196/account-help.spec.ts` đỏ cho tới khi qc sửa). Chạm: `company/staff.{rules,repo,account,routes}.ts`, `users/users.service.ts`, `contracts/company.ts`, i18n `company`, `workspace-web/features/company/staff/staff.lib.ts`, guide.
+
+## Test tối thiểu
+- unit: `staff.rules.test.ts`, `staff.lib.test.ts`.
+- int: `staff.account.int.test.ts` (viết lại theo Q11), `users/users.reset.int.test.ts` (API cũ), `staff.service.int.test.ts` (không đổi, vẫn xanh: M2, M1, HR là quản trị/HR thật).
+
+## Quyết định trong lúc làm
+- Dùng lại `isPermAdmin` (`users.privilege.ts`) cho API cũ: không tạo phụ thuộc mới (`users` đã import `company/public`, `companyError` có sẵn ở `lib/errors`), nên dùng `ACCOUNT_ACTION_DENIED` `protected`, không phải FORBIDDEN.
+- `AccountActor` có thêm `active`: người gọi đã nghỉ (JWT còn hạn) ⇒ `no_perm_admin`; thực tế `requireArea` đã trả 401 trước, đây là lớp phòng thủ cùng tx.
+- Đối tượng chưa có nhóm quyền nhưng role member ⇒ được cấp lại (Q11 không so mức). `AccountRow` = `AccountFacts` (bỏ `contractsReal`).
+- Người Evolu giữ luật cũ: chỉ bị chặn đối tác, chính mình, đã nghỉ; lý do hỗ trợ vẫn bắt buộc.
+- Cờ `can_reset_password` lấy cùng `accountDenial` với POST ⇒ khớp theo cấu trúc; test đối chiếu cả ma trận.
+- Không thêm đo perf `withAccountFlags` vào `staff.perf.int.test.ts` (xem Việc còn lại).
+
+## Việc còn lại
+- qc: sửa `e2e/cr196/account-help.spec.ts` theo Q11 (người chỉ Nhân viên: Quản trị không còn mục reset; quản trị công ty cấp lại được cho người mức cao; ca «mức cao hơn» bỏ), đổi tên ca khớp Delta của `cr196-account-help`, rồi `test:lock:write`.
+- Đo p95 `withAccountFlags` trang 100 dòng trong `staff.perf.int.test.ts` chưa làm (file chưa đo cờ; luật không còn SQL grant/pack nên câu `accountFacts` nhẹ hơn trước).
+
+## Delta (so với docs/current)
+Trạng thái gộp: chưa gộp
+
+### ADDED company/nhan-vien-tai-khoan.md
+#### Yêu cầu: Chỉ quản trị công ty cấp lại mật khẩu tạm (Q11)
+Chỉ người có Phân quyền: Quản trị cấp lại được, không cần Nhân viên: Quản trị và không bị so mức hay quyền với đối tượng; người chỉ có Nhân viên: Quản trị bị từ chối ở cả API công ty và API cũ. Quyền của người gọi đọc từ DB trong cùng giao dịch, không tin JWT.
+- Kịch bản: khi quản trị công ty (chỉ Nhân viên: Xem, không tạo ra dữ liệu) cấp lại cho người chưa từng đăng nhập, người có quyền mà mình không có, hay người chưa có nhóm quyền thì được [test: apps/admin-api/src/modules/company/staff.account.int.test.ts » quản trị công ty không tạo ra dữ liệu (chỉ Nhân viên: Xem) cấp lại được cho]
+- Kịch bản: khi người chỉ có Nhân viên: Quản trị hoặc chỉ Nhân viên: Xem gọi thì 403 và mật khẩu, phiên, nhật ký không đổi [test: apps/admin-api/src/modules/company/staff.account.int.test.ts » Nhân viên: Quản trị không có Phân quyền (HR)]
+- Kịch bản: khi JWT còn ghi tenant_admin nhưng DB đã hạ quyền thì từ chối [test: apps/admin-api/src/modules/company/staff.account.int.test.ts » JWT còn ghi tenant_admin nhưng DB đã hạ quyền]
+- Kịch bản: khi áp luật thuần thì đúng từng ca (quản trị công ty cấp được, người gọi thiếu Phân quyền: Quản trị, đối tượng quản trị) [test: apps/admin-api/src/modules/company/staff.rules.test.ts » accountDenial (BR-NV-8, Q7, Q11)]
+- Kịch bản: khi người gọi là Phân quyền: Quản trị + Nhân viên: Xem hoặc là HR thì cờ danh sách khớp kết quả POST [test: apps/admin-api/src/modules/company/staff.account.int.test.ts » cùng ma trận: can_reset_password của OP khớp kết quả POST]
+- Kịch bản: khi HR hoặc Nhân viên: Xem lấy danh sách thì mọi cờ false [test: apps/admin-api/src/modules/company/staff.account.int.test.ts » HR (Nhân viên: Quản trị, không Phân quyền) và Nhân viên: Xem: mọi cờ false, POST 403]
+- Kịch bản: khi gọi API cũ thì quản trị công ty cấp được cho nhân viên, HR hoặc JWT cũ bị FORBIDDEN, quản trị khác và chính mình bị từ chối, người công ty khác 404, đối tác giữ hành vi cũ [test: apps/admin-api/src/modules/users/users.reset.int.test.ts » API cũ reset-password chỉ cho quản trị công ty (Q11)]
+
+### ADDED company/nhan-vien-tai-khoan-ui.md
+#### Yêu cầu: Menu cho người chỉ có quyền cấp lại mật khẩu
+Người không có Nhân viên: Quản trị nhưng cờ máy chủ bật thấy menu ⋯ chỉ có «Cấp lại mật khẩu tạm»; không có mục nào thì không hiện nút ⋯; lý do lạ từ máy chủ ra câu chung.
+- Kịch bản: khi chỉ có cờ reset thì menu chỉ có «reset», dòng của mình và người đã nghỉ không có menu [test: apps/workspace-web/src/features/company/staff/staff.lib.test.ts » menu ⋯ theo cờ × trạng thái]
+- Kịch bản: khi lý do lạ hoặc mã cũ thì ra câu chung ACCOUNT_ACTION_DENIED [test: apps/workspace-web/src/features/company/staff/staff.lib.test.ts » lỗi cấp lại mật khẩu → khoá chữ nghiệp vụ]

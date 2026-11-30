@@ -1,9 +1,10 @@
 // CR-196 A9 fix (Q4): «Nhân viên: Quản trị» KHÔNG được nâng quyền — chỉ người có Phân quyền: Quản trị (hoặc Evolu) được tạo/đụng
 // tài khoản quản trị. Mức đọc từ DB mỗi lần (không tin JWT), như requireArea.
 import type { Tx } from "@ai/db";
-import { appError } from "../../lib/errors";
+import { appError, companyError } from "../../lib/errors";
 import { findGuardRow } from "../company/public";
-import type { Actor } from "./users.rules";
+import type { UserRow } from "./users.repo";
+import { type Actor, isAdminRole } from "./users.rules";
 
 export async function isPermAdmin(tx: Tx, a: Actor): Promise<boolean> {
   if (a.role === "platform_admin") return true;
@@ -29,4 +30,14 @@ export async function assertTargetPrivilege(
   target: { role: string },
 ): Promise<void> {
   if (target.role === "tenant_admin" && !(await isPermAdmin(tx, a))) throw appError("FORBIDDEN");
+}
+
+/**
+ * CR-196 Q11 (sau `lockTarget`, cùng tx): với người nội bộ, người gọi (không phải Evolu) phải có Phân quyền: Quản trị đọc từ DB
+ * (không tin JWT) ⇒ thiếu = 403; đối tượng là quản trị công ty ⇒ ACCOUNT_ACTION_DENIED `protected`. Đối tác giữ luật cũ.
+ */
+export async function assertReset(tx: Tx, a: Actor, u: UserRow): Promise<void> {
+  if (u.kind !== "internal" || a.role === "platform_admin") return;
+  if (!(await isPermAdmin(tx, a))) throw appError("FORBIDDEN");
+  if (isAdminRole(u.role)) throw companyError("ACCOUNT_ACTION_DENIED", { reason: "protected" });
 }
