@@ -10,6 +10,7 @@ import { LoadState } from "./LoadState";
 import { SectionPanes } from "./SectionPanes";
 import { isDraftSection } from "./SettingsNav";
 import { SignaturePane } from "./SignaturePane";
+import { VisibilityField } from "./VisibilityField";
 
 export type DraftForm = {
   draft: SettingsData;
@@ -66,6 +67,8 @@ export function SettingsBody({
           )}
         </fieldset>
       )}
+      {/* CR-196 · N6: tự lưu (khác bản nháp), ngoài fieldset để nút «Thử lại» vẫn bấm được. */}
+      {sec === "co" && form && <VisibilityField owner={owner} />}
     </>
   );
 }

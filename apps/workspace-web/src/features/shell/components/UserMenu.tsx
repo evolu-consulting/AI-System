@@ -5,7 +5,7 @@ import { UserAvatar } from "@ai/web-kit/ui/UserAvatar";
 import { useMyAvatar } from "@ai/web-kit/ui/UserChip";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { FileText, Users } from "lucide-react";
+import { FileText } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { IconLogout } from "~/components/icons";
 import { confirmDialog } from "~/components/shared/dialog-bus";
@@ -71,34 +71,20 @@ function MenuBody({ user, role, name, company, close, onLogout }: BodyProps) {
       ))}
       {/* CR-130 · MỘT mục Cài đặt cho cả app: gói Sổ Hợp Tác (người ghi) hoặc gói Cộng đồng (mục Bảng tin). */}
       {((packs.contracts && canSeeSettings(role, user.role)) || packs.community) && (
-        <>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              close();
-              openSettings();
-            }}
-            className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-label hover:bg-sunk"
-          >
-            <FileText width={18} height={18} aria-hidden />{" "}
-            {t(
-              packs.contracts
-                ? "contracts.shell.menuContractsSettings"
-                : "contracts.shell.settings",
-            )}
-          </button>
-          {packs.contracts && canSeeSettings(role, user.role) && (
-            <Link
-              to="/contracts/settings"
-              role="menuitem"
-              onClick={close}
-              className="flex items-center gap-2.5 px-4 py-2.5 text-label hover:bg-sunk"
-            >
-              <Users width={18} height={18} aria-hidden /> {t("contracts.settings.more")}
-            </Link>
+        <button
+          type="button"
+          role="menuitem"
+          onClick={() => {
+            close();
+            openSettings();
+          }}
+          className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-label hover:bg-sunk"
+        >
+          <FileText width={18} height={18} aria-hidden />{" "}
+          {t(
+            packs.contracts ? "contracts.shell.menuContractsSettings" : "contracts.shell.settings",
           )}
-        </>
+        </button>
       )}
       <hr className="mx-3 my-1 border-rule-soft" />
       <button

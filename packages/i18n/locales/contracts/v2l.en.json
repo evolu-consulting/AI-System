@@ -37,7 +37,6 @@
       "readOnly": "Only the contracts owner can change settings",
       "changed": "Differs from default",
       "resetCell": "Reset to default",
-      "more": "Members & partner scoring",
       "try": {
         "title": "Formula & trial calculation",
         "sub": "Enter sample numbers to see the result with the settings being edited",
