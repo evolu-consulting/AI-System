@@ -34,7 +34,7 @@ Không migration, không đổi «Mở lại tài khoản»/«Cho nghỉ»/BR-NV
 - Không thêm đo perf `withAccountFlags` vào `staff.perf.int.test.ts` (xem Việc còn lại).
 
 ## Việc còn lại
-- qc: sửa `e2e/cr196/account-help.spec.ts` theo Q11 (người chỉ Nhân viên: Quản trị không còn mục reset; quản trị công ty cấp lại được cho người mức cao; ca «mức cao hơn» bỏ), đổi tên ca khớp Delta của `cr196-account-help`, rồi `test:lock:write`.
+- [x] qc: sửa `e2e/cr196/account-help.spec.ts` theo Q11 (người chỉ Nhân viên: Quản trị không còn mục reset; quản trị công ty cấp lại được cho người mức cao; ca «mức cao hơn» bỏ), đổi tên ca khớp Delta của `cr196-account-help`, rồi `test:lock:write`.
 - Đo p95 `withAccountFlags` trang 100 dòng trong `staff.perf.int.test.ts` chưa làm (file chưa đo cờ; luật không còn SQL grant/pack nên câu `accountFacts` nhẹ hơn trước).
 
 ## Delta (so với docs/current)

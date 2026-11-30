@@ -1,10 +1,23 @@
 // biome-ignore-all lint/suspicious/noUndeclaredEnvVars: biến e2e/test, không ảnh hưởng cache build
-// CR-196 (lát cr196-account-help) · «Cấp lại mật khẩu tạm» ở CÔNG TY › Nhân viên (Q5–Q9, BR-NV-8).
-// Người thao tác `Hạnh Nhân Sự` (nhóm riêng: Nhân viên: Quản trị, Phân quyền: Không) KHÔNG phải người tạo dữ liệu (An tạo qua API) — N2.
+// CR-196 (lát cr196-account-help, đổi theo Q11 ở lát cr196-reset-admin-only) · «Cấp lại mật khẩu tạm» ở CÔNG TY › Nhân viên (Q5–Q11, BR-NV-8).
+// Người thao tác `Hạnh Quản Trị` (nhóm riêng: Phân quyền: Quản trị + Nhân viên: Quản trị) KHÔNG phải người tạo dữ liệu (An tạo qua API) — N2.
+// `Nhã Nhân Sự` chỉ có Nhân viên: Quản trị (Phân quyền: Không) ⇒ không có mục này.
 // Mọi đối tượng do spec tự tạo trong công ty `slice` (tên đăng nhập `ah.*`), không đụng người dùng của spec khác.
 // Không in mật khẩu/mật khẩu tạm: chỉ so sánh trả về boolean hoặc mã trạng thái.
 import { type Browser, type Page, test } from "@playwright/test";
-import { API, api, CO, envOf, expect, goCompany, loginAs, PW, toast, WHO } from "./_cr196-kit";
+import {
+  API,
+  api,
+  CO,
+  envOf,
+  expect,
+  goCompany,
+  loginAs,
+  PW,
+  toast,
+  userIdOf,
+  WHO,
+} from "./_cr196-kit";
 
 test.describe.configure({ mode: "serial" });
 
@@ -13,13 +26,19 @@ const NEW_PW = `${PW}-Moi1`;
 const JSON_HEADERS = { "content-type": "application/json", "X-App": "admin" };
 
 const P = {
-  op: { u: "ah.vien", name: "Hạnh Nhân Sự" },
+  op: { u: "ah.vien", name: "Hạnh Quản Trị" },
+  hr: { u: "ah.nhs", name: "Nhã Nhân Sự" },
   dang: { u: "ah.dang", name: "Lan Đăng Nhập" },
   huy: { u: "ah.huy", name: "Mai Huỷ Thử" },
   co: { u: "ah.co", name: "Cúc Cờ Cũ" },
   cao: { u: "ah.cao", name: "Đạt Cao Hơn" },
 } as const;
-const ROLE = { op: "Hỗ trợ nhân sự AH", low: "Thành viên AH", high: "Trưởng nhóm AH" } as const;
+const ROLE = {
+  op: "Quản trị AH",
+  hr: "Hỗ trợ nhân sự AH",
+  low: "Thành viên AH",
+  high: "Trưởng nhóm AH",
+} as const;
 
 type Json = Record<string, unknown>;
 async function authPost(path: string, body: unknown, token?: string) {
@@ -31,6 +50,7 @@ async function authPost(path: string, body: unknown, token?: string) {
   const text = await r.text();
   return { status: r.status, json: (text ? JSON.parse(text) : {}) as Json };
 }
+const mail = (p: { u: string }) => `${p.u}@e2e-cr196.test`;
 const loginApi = (user: string, password: string) =>
   authPost("/auth/login", { tenant_key: E.tenantKey, username: user, password });
 
@@ -57,11 +77,16 @@ async function ensureRole(name: string, levels: Json): Promise<string> {
   return String(r.json.id);
 }
 
-async function createStaff(p: { u: string; name: string }, role: string): Promise<string> {
+async function createStaff(
+  p: { u: string; name: string },
+  role: string,
+  email?: string,
+): Promise<string> {
   const r = await api(CO.slice, WHO.an, "POST", "/admin/company/staff", {
     display_name: p.name,
     username: p.u,
     role_id: role,
+    ...(email ? { email } : {}),
   });
   if (r.status !== 201 && r.status !== 200) throw new Error(`tạo ${p.u} → ${r.status}`);
   return String(r.json.temp_password);
@@ -112,10 +137,18 @@ const isReset = (r: { request: () => { method: () => string }; url: () => string
   r.request().method() === "POST" && RESET_RE.test(r.url());
 
 let op: Page;
+let hrPage: Page; // phiên của người chỉ có Nhân viên: Quản trị
+let hrToken: string;
 let t1: Page; // phiên thật của người đã đăng nhập (đối tượng cấp lại mật khẩu)
 
 test.beforeAll(async ({ browser }) => {
   const roleOp = await ensureRole(ROLE.op, {
+    contracts: "read",
+    staff: "admin",
+    perm: "admin",
+    task: "own",
+  });
+  const roleHr = await ensureRole(ROLE.hr, {
     contracts: "read",
     staff: "admin",
     perm: "none",
@@ -134,13 +167,17 @@ test.beforeAll(async ({ browser }) => {
     task: "all",
   });
   // Người thao tác: đổi mật khẩu lần đầu, đặt tiếng Việt (người tạo sau khi dựng công ty mặc định 'en').
-  const opToken = await firstLogin(P.op.u, await createStaff(P.op, roleOp));
-  const loc = await fetch(`${API}/auth/me`, {
-    method: "PATCH",
-    headers: { ...JSON_HEADERS, authorization: `Bearer ${opToken}` },
-    body: JSON.stringify({ locale: "vi" }),
-  });
-  if (loc.status >= 300) throw new Error(`đặt ngôn ngữ người thao tác → ${loc.status}`);
+  const setVi = async (token: string) => {
+    const loc = await fetch(`${API}/auth/me`, {
+      method: "PATCH",
+      headers: { ...JSON_HEADERS, authorization: `Bearer ${token}` },
+      body: JSON.stringify({ locale: "vi" }),
+    });
+    if (loc.status >= 300) throw new Error(`đặt ngôn ngữ → ${loc.status}`);
+  };
+  await setVi(await firstLogin(P.op.u, await createStaff(P.op, roleOp, mail(P.op))));
+  hrToken = await firstLogin(P.hr.u, await createStaff(P.hr, roleHr));
+  await setVi(hrToken);
   // Đối tượng đã đăng nhập (có phiên trình duyệt thật).
   await firstLogin(P.dang.u, await createStaff(P.dang, roleLow));
   t1 = await ctxPage(browser);
@@ -148,7 +185,7 @@ test.beforeAll(async ({ browser }) => {
   await expect(t1).not.toHaveURL(/\/login/, { timeout: 30_000 });
   // Đối tượng khác (đã đăng nhập, không cần phiên mở).
   await firstLogin(P.huy.u, await createStaff(P.huy, roleLow));
-  await firstLogin(P.co.u, await createStaff(P.co, roleLow));
+  await firstLogin(P.co.u, await createStaff(P.co, roleLow, mail(P.co)));
   await firstLogin(P.cao.u, await createStaff(P.cao, roleHigh));
   op = await ctxPage(browser);
   await openMembers(op);
@@ -157,6 +194,7 @@ test.beforeAll(async ({ browser }) => {
 test.afterAll(async () => {
   await op?.context().close();
   await t1?.context().close();
+  await hrPage?.context().close();
 });
 
 test("CR-196 Q5 · Huỷ ở hộp xác nhận ⇒ không có request POST cấp lại, hộp đóng, không hiện mật khẩu", async () => {
@@ -207,13 +245,8 @@ test("CR-196 Q5 · cấp lại mật khẩu tạm cho người ĐÃ đăng nhậ
   await again.context().close();
 });
 
-test("CR-196 Q7 · BR-NV-8 · giao diện không đưa mục «Cấp lại mật khẩu tạm» cho: chính mình, quản trị công ty, người mức cao hơn", async () => {
-  const cases: [string, string][] = [
-    [P.op.u, "chính mình"],
-    [WHO.an, "quản trị công ty"],
-    [P.cao.u, "người mức cao hơn"],
-  ];
-  for (const [u] of cases) {
+test("CR-196 Q11 · BR-NV-8 · quản trị công ty không thấy mục «Cấp lại mật khẩu tạm» ở dòng của mình và của quản trị công ty khác", async () => {
+  for (const u of [P.op.u, WHO.an]) {
     await menuOf(op, u).click();
     await expect(item(op, "Chuyển phòng ban")).toBeVisible(); // menu đã mở (không phải kiểm rỗng)
     await expect(item(op, resetItem)).toHaveCount(0);
@@ -221,7 +254,34 @@ test("CR-196 Q7 · BR-NV-8 · giao diện không đưa mục «Cấp lại mật
   }
 });
 
-test("CR-196 Q7 · người chỉ xem (không có Nhân viên: Quản trị): không có menu ⋯", async ({
+test("CR-196 Q11 · người có mức Việc cao hơn nay CÓ mục «Cấp lại mật khẩu tạm»", async () => {
+  await menuOf(op, P.cao.u).click();
+  await expect(item(op, resetItem)).toBeVisible();
+  await op.keyboard.press("Escape");
+});
+
+test("CR-196 Q11 · BR-NV-8 · người chỉ có Nhân viên: Quản trị: menu ⋯ có «Chuyển phòng ban», không có «Cấp lại mật khẩu tạm», gọi thẳng cả hai API đều 403", async ({
+  browser,
+}) => {
+  hrPage = await ctxPage(browser);
+  await uiLogin(hrPage, P.hr.u, NEW_PW);
+  await expect(hrPage.getByRole("heading", { name: "Tổng quan", level: 1 })).toBeVisible({
+    timeout: 30_000,
+  });
+  await goCompany(hrPage, "/company/staff?tab=members");
+  await expect(hrPage.getByTestId(`staff-row-${P.huy.u}`)).toBeVisible({ timeout: 30_000 });
+  await menuOf(hrPage, P.huy.u).click();
+  await expect(item(hrPage, "Chuyển phòng ban")).toBeVisible();
+  await expect(item(hrPage, resetItem)).toHaveCount(0);
+  await hrPage.keyboard.press("Escape");
+  const id = await userIdOf(CO.slice, P.huy.u);
+  expect((await authPost(`/admin/company/staff/${id}/reset-password`, {}, hrToken)).status).toBe(
+    403,
+  );
+  expect((await authPost(`/admin/users/${id}/reset-password`, {}, hrToken)).status).toBe(403);
+});
+
+test("CR-196 Q11 · người chỉ xem (không có Nhân viên: Quản trị): không có menu ⋯", async ({
   browser,
 }) => {
   const page = await ctxPage(browser);
@@ -233,7 +293,7 @@ test("CR-196 Q7 · người chỉ xem (không có Nhân viên: Quản trị): kh
   await page.context().close();
 });
 
-test("CR-196 Q8 · cờ cũ: người bị nâng quyền sau khi mở danh sách ⇒ câu lỗi nghiệp vụ, không hiện mật khẩu, danh sách nạp lại, mục biến mất", async () => {
+test("CR-196 Q11 · cờ cũ: đối tượng bị nâng lên quản trị công ty sau khi mở danh sách ⇒ câu lỗi nghiệp vụ, không hiện mật khẩu, danh sách nạp lại, mục biến mất", async () => {
   await menuOf(op, P.co.u).click();
   await expect(item(op, resetItem)).toBeVisible(); // cờ còn bật theo danh sách đang mở
   await op.keyboard.press("Escape");
@@ -241,7 +301,7 @@ test("CR-196 Q8 · cờ cũ: người bị nâng quyền sau khi mở danh sách
   const high = (await api(CO.slice, WHO.an, "GET", "/admin/company/roles")).json as unknown as {
     items: { id: string; name: { vi: string } }[];
   };
-  const highId = high.items.find((r) => r.name.vi === ROLE.high)?.id;
+  const highId = high.items.find((r) => r.name.vi === ROLE.op)?.id;
   const uid = (
     (await api(CO.slice, WHO.an, "GET", "/admin/company/staff?limit=100")).json as unknown as {
       items: { user_id: string; username: string }[];
@@ -261,7 +321,7 @@ test("CR-196 Q8 · cờ cũ: người bị nâng quyền sau khi mở danh sách
   await expect(
     op
       .getByRole("alert")
-      .filter({ hasText: "Người này có quyền cao hơn bạn. Nhờ đội Evolu." })
+      .filter({ hasText: "Đây là tài khoản quản trị công ty. Nhờ đội Evolu." })
       .first(),
   ).toBeVisible();
   await expect(op.getByTestId("temp-password")).toHaveCount(0);
