@@ -114,6 +114,7 @@
         "label": "Actions",
         "move": "Change department",
         "resetPassword": "Reissue temporary password",
+        "disable2fa": "Turn off 2FA",
         "offboard": "Offboard…",
         "reopen": "Reopen account"
       },
@@ -157,7 +158,15 @@
         "manager": "New manager"
       },
       "reset": {
-        "doneTitle": "New temporary password for {{name}}"
+        "doneTitle": "New temporary password for {{name}}",
+        "confirmTitle": "Reissue a temporary password for {{name}}?",
+        "confirmBody": "{{name}}'s current password stops working and {{name}} is signed out everywhere. {{name}} must change the password at the next sign-in. The temporary password is shown only once.",
+        "confirmAction": "Reissue password"
+      },
+      "disable2fa": {
+        "confirmTitle": "Turn off 2FA for {{name}}?",
+        "confirmBody": "From the next sign-in, {{name}} needs only a password. Remind {{name}} to turn 2FA on again.",
+        "confirmAction": "Turn off 2FA"
       },
       "toast": {
         "created": "Account {{name}} created.",
@@ -166,12 +175,20 @@
         "offboarded": "{{name}} has left. Handed over to {{receiver}}: {{moved}}.",
         "offboardedNone": "{{name}} has left. Nothing needed to be moved.",
         "reopened": "Account {{name}} reopened.",
-        "passwordReset": "Temporary password reissued for {{name}}."
+        "passwordReset": "Temporary password reissued for {{name}}.",
+        "disabled2fa": "2FA turned off for {{name}}. Remind {{name}} to turn it on again."
       },
       "err": {
-        "already_logged_in": "This person has already signed in; a temporary password cannot be reissued.",
         "member_is_head": "This person heads their department. Change the head first.",
         "staff_left": "This account has already left.",
+        "totp_not_enabled": "2FA is already off for this person.",
+        "self": "Not available for your own account. Ask another admin or the Evolu team.",
+        "not_found": "This person was not found. Reload the list.",
+        "denied": {
+          "protected": "This is a company admin account. Ask the Evolu team.",
+          "higher_level": "This person has higher permissions than you. Ask the Evolu team.",
+          "unknown_level": "This person's permissions could not be determined. Ask the Evolu team."
+        },
         "staff_not_left": "This account has not left.",
         "manager_cycle": "That manager would create a loop: they report to this person."
       },

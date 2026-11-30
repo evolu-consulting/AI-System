@@ -14,6 +14,7 @@ import { useCompanyLevels } from "../lib/use-company-levels";
 import { useRoles } from "../roles/use-roles";
 import { useSuggestRoles, useTitles } from "../titles";
 import { localName } from "../titles/titles-logic";
+import { AccountConfirm } from "./AccountConfirm";
 import { AddStaffDialog } from "./AddStaffDialog";
 import { MoveDialog } from "./MoveDialog";
 import { OffboardDialog } from "./OffboardDialog";
@@ -73,11 +74,11 @@ export function StaffTab() {
     reload,
   };
 
-  const { reset, reopen } = useStaffActions(setTemp, reload);
+  const { reopen, confirm, setConfirm, pending, confirmed } = useStaffActions(setTemp, reload);
   const onAction = (a: MenuAction, r: StaffRow) => {
     if (a === "move") setMoving(r);
     else if (a === "offboard") setLeaving(r);
-    else if (a === "reset") reset.mutate(r);
+    else if (a === "reset" || a === "disable2fa") setConfirm({ kind: a, row: r });
     else if (a === "reopen") reopen.mutate(r);
   };
   const Add = ICONS.add;
@@ -187,6 +188,12 @@ export function StaffTab() {
         onChanged={reload}
       />
       <MoveDialog row={moving} onClose={() => setMoving(null)} onChanged={reload} />
+      <AccountConfirm
+        target={confirm}
+        pending={pending}
+        onCancel={() => setConfirm(null)}
+        onConfirm={confirmed}
+      />
       <TempPasswordDialog value={temp} onClose={() => setTemp(null)} />
     </section>
   );

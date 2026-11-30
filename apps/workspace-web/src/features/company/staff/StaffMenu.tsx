@@ -14,6 +14,7 @@ import { type MenuAction, menuActions } from "./staff.lib";
 const LABEL: Record<MenuAction, string> = {
   move: "company.staff.menu.move",
   reset: "company.staff.menu.resetPassword",
+  disable2fa: "company.staff.menu.disable2fa",
   offboard: "company.staff.menu.offboard",
   reopen: "company.staff.menu.reopen",
 };

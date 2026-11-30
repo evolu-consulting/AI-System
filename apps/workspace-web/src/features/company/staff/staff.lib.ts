@@ -1,5 +1,6 @@
 // CR-196 A14 · thuần: trạng thái → badge/chữ, menu ⋯ theo quyền, ô email, kiểm tra hộp Thêm, đổi lỗi API → khoá chữ, gom việc đã chuyển.
 import {
+  ACCOUNT_DENY_REASONS,
   OFFBOARD_ITEM_KINDS,
   type OffboardBlockedDetails,
   type OffboardItemKind,
@@ -20,14 +21,18 @@ export const STATUS_META: Record<StaffStatus, { key: string; badge: BadgeKind }>
 /** Email chỉ có khi là Nhân viên: Quản trị (API bỏ cột này với người khác). */
 export const showEmailCol = (canStaffAdmin: boolean) => canStaffAdmin;
 
-export type MenuAction = "move" | "reset" | "offboard" | "reopen";
-/** Mục menu ⋯ của một dòng. Không phải quản trị ⇒ không có menu. Dòng của mình không tự nghỉ / đổi mật khẩu. */
+export type MenuAction = "move" | "reset" | "disable2fa" | "offboard" | "reopen";
+/** Mục menu ⋯ của một dòng. Không phải quản trị ⇒ không có menu. Dòng của mình không tự nghỉ. «Cấp lại mật khẩu» và «Tắt 2FA» theo cờ máy chủ (BR-NV-8), không tự suy ra. */
 export function menuActions(row: StaffRow, canStaffAdmin: boolean, selfId: string): MenuAction[] {
   if (!canStaffAdmin) return [];
   if (row.status === "left") return ["reopen"];
   if (row.user_id === selfId) return ["move"];
-  // `locked` = «Chưa đăng nhập» (còn mật khẩu tạm): chỉ khi đó mới cấp lại mật khẩu tạm.
-  return row.status === "locked" ? ["move", "reset", "offboard"] : ["move", "offboard"];
+  return [
+    "move",
+    ...(row.can_reset_password ? (["reset"] as const) : []),
+    ...(row.can_disable_2fa ? (["disable2fa"] as const) : []),
+    "offboard",
+  ];
 }
 
 /** Chip trạng thái → tham số `status` của API (Tất cả ⇒ không lọc). */
@@ -73,7 +78,7 @@ export function autoRoleId(
 }
 
 export type StaffErr = { key: string; field?: "username" | "email"; leftUserId?: string };
-const REJECTS = /^(member_is_head|staff_not_left|staff_left|already_logged_in|manager_cycle)$/;
+const REJECTS = /^(member_is_head|staff_not_left|staff_left|manager_cycle)$/;
 const DIRECT = [
   "SELF_OFFBOARD",
   "RECEIVER_INVALID",
@@ -81,6 +86,19 @@ const DIRECT = [
   "LAST_STAFF_ADMIN",
   "LAST_PERM_ADMIN",
 ];
+/** Lỗi cấp lại mật khẩu / tắt 2FA (BR-NV-8). Mã lạ ⇒ null. */
+function accountErrorKey(code: string, status: number, reason?: string): string | null {
+  if (code === "ACCOUNT_ACTION_DENIED") {
+    const r = (ACCOUNT_DENY_REASONS as readonly string[]).includes(reason ?? "")
+      ? reason
+      : "unknown_level";
+    return `company.staff.err.denied.${r}`;
+  }
+  if (code === "TOTP_NOT_ENABLED") return "company.staff.err.totp_not_enabled";
+  if (code === "SELF_ACTION_FORBIDDEN") return "company.staff.err.self";
+  if (code === "NOT_FOUND" || status === 404) return "company.staff.err.not_found";
+  return null;
+}
 /** Lỗi API nhân viên → khoá chữ. `STAFF_LEFT_EXISTS` kèm `user_id` để hỏi mở lại. */
 export function staffErrorKey(e: unknown): StaffErr {
   if (!(e instanceof ApiError)) return { key: "company.errors.UNKNOWN" };
@@ -94,6 +112,8 @@ export function staffErrorKey(e: unknown): StaffErr {
       key: "company.errors.STAFF_LEFT_EXISTS",
       ...(d.user_id ? { leftUserId: d.user_id } : {}),
     };
+  const acc = accountErrorKey(code, e.status, d.reason);
+  if (acc) return { key: acc };
   if (d.reason && REJECTS.test(d.reason)) return { key: `company.staff.err.${d.reason}` };
   if (DIRECT.includes(code)) return { key: `company.errors.${code}` };
   if (code === "VERSION_CONFLICT") return { key: "company.errors.VERSION_CONFLICT" };

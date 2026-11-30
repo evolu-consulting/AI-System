@@ -6,6 +6,7 @@ import type {
   OffboardResult,
   StaffCreate,
   StaffCreateResponse,
+  StaffDisable2faResponse,
   StaffListQuery,
   StaffListResponse,
   StaffResetResponse,
@@ -51,6 +52,8 @@ export const reopenStaff = (id: string) =>
   api<StaffCreateResponse>(`/admin/company/staff/${enc(id)}/reopen`, { method: "POST" });
 export const resetStaffPassword = (id: string) =>
   api<StaffResetResponse>(`/admin/company/staff/${enc(id)}/reset-password`, { method: "POST" });
+export const disableStaff2fa = (id: string) =>
+  api<StaffDisable2faResponse>(`/admin/company/staff/${enc(id)}/disable-2fa`, { method: "POST" });
 export const updateStaff = (id: string, body: StaffUpdate) =>
   api<{ user_id: string }>(`/admin/company/staff/${enc(id)}`, { method: "PATCH", body });
 

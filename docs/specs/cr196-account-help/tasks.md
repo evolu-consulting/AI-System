@@ -17,6 +17,8 @@ Phần MÁY CHỦ + contract của Q5–Q9 (`decisions.md`, BR-NV-8, plan §21).
 - [x] Danh sách nhân viên trả `can_reset_password`, `can_disable_2fa` mỗi dòng (cùng luật, 1 câu thêm cho cả trang).
 - [x] Mã lỗi mới `ACCOUNT_ACTION_DENIED` (403, `details.reason` ∈ `protected | higher_level | unknown_level`) + chữ vi/en.
 
+- [x] UI (apps/workspace-web/src/features/company/staff): menu ⋯ theo cờ máy chủ, hộp xác nhận, lỗi nghiệp vụ vi/en, bỏ `already_logged_in`, hướng dẫn guide.
+
 ## Không làm / Chạm
 Không giao diện, e2e, migration, không đổi `/admin/users` (`users.service.resetPassword/disableUserTotp` giữ nguyên). Chạm: `company/staff.{account,repo,rules,routes,service}.ts`, `contracts/company.ts`, `lib/errors.ts`, i18n `company`.
 
@@ -38,11 +40,18 @@ Không giao diện, e2e, migration, không đổi `/admin/users` (`users.service
 - Cờ chỉ để hiển thị; POST kiểm lại. Người gọi không có Nhân viên: Quản trị ⇒ cả hai cờ luôn false (không lộ ai bật 2FA).
 - Không dùng `configWrite`: hai việc này không đổi cấu hình (như `resetPassword`/`disableUserTotp` cũ, audit tường minh `recordAudit`, không bump `config_version`).
 
-## Việc còn lại (UI / qc)
-- UI: menu «⋯» đọc `can_reset_password` / `can_disable_2fa`; hỏi xác nhận; hiện lỗi `ACCOUNT_ACTION_DENIED` («nhờ đội Evolu»); fixture `StaffRow` ở workspace-web cần thêm hai cờ bắt buộc; gỡ `already_logged_in`.
+## Việc còn lại (qc)
+- UI đã xong (lượt này). Mật khẩu tạm của «Mở lại tài khoản» cũng không còn nằm trong `data` của mutation.
+- qc đổi e2e đang khoá: bước «Cấp lại mật khẩu»/«Tắt 2FA» nay có hộp xác nhận (nút `account-confirm`, chữ «Cấp lại mật khẩu» / «Tắt 2FA»); mục menu «Cấp lại mật khẩu tạm» giờ hiện cả với người đã đăng nhập; «Tắt 2FA» chỉ khi người đó đã bật. Tìm trong e2e `m4-2fa`, `staff.spec`, `journey-a` mọi chỗ bấm `resetPassword`/`Cấp lại mật khẩu`.
+- UAT (điều phối ghi docs/uat cuối đợt): (1) nhân viên đã đăng nhập ⋯ → Cấp lại mật khẩu tạm → xác nhận → thấy mật khẩu một lần, đóng rồi không xem lại; người đó đăng nhập bằng mật khẩu tạm và bị bắt đổi. (2) Huỷ ở hộp xác nhận: không đổi gì. (3) Người đã bật 2FA ⋯ → Tắt 2FA → xác nhận; lần sau chỉ cần mật khẩu; người chưa bật không có mục này. (4) Dòng quản trị công ty / người quyền cao hơn: không có hai mục; nếu danh sách cũ còn mục thì bấm ra câu «nhờ đội Evolu». (5) Điện thoại: mục menu và nút xác nhận ≥ 44px.
 - qc: e2e `m4-2fa` ca 11 và 14 (đang đỏ) chạy lại sau khi UI xong.
 - Chưa phủ: đua đồng thời «đối tượng được nâng quyền giữa lúc kiểm và ghi». Đổi NHÓM QUYỀN được chặn vì cùng khoá tenant (`lockAreaAdmins`). Các đường KHÔNG giữ khoá tenant, có thể đổi `group_members`/`feature_grants` chen vào giữa kiểm và ghi: `apps/admin-api/src/modules/grants/grants.repo.ts:116,133,174,189` (feature_grants), `groups/groups.members.ts:90,163` và `app-roles/app-roles.members.ts:39,66` (group_members), `app-roles/app-roles.compile.ts:26,32` (feature_grants), `org/org-dept.members.ts:114,121` (group_members phòng ban), `identity-import/adapters/import.repo.ts:112,240`. Không thêm khoá toàn cục; test tất định cần móc chờ chưa có, nên không viết test yếu.
 - Quyền ngoài 4 khu vực có thể bị lợi dụng khi đặt lại mật khẩu (luật KHÔNG mở rộng, điều phối quyết): (1) feature gói khác `<pack>-read|write|admin` (vd `community-*`, `knowledge-*`, `filebox`, add-on mặt API `sf.addon`) cấp qua group/grant, thực thi ở `pack-guard.middleware.ts:58-105` (`packGuard`) và `packs/community/community.mount.ts:246`; (2) feature lệnh/agent: `admin.feature_grants` → `feature_commands` (catalog, `apps/admin-api/src/modules/commands/commands.access.ts`, `access/access.repo.ts` `featuresFor`); (3) `contracts-admin` qua RLS `org_is_owner` (0009:35-46) thấy mọi hợp đồng dù feature off; (4) trưởng phòng/quản lý trực tiếp (`admin.departments.head_user_id`, `user_managers`) thấy hợp đồng của cấp dưới (0009:28-33); (5) vai app-role không phải Hợp đồng (`admin.app_roles` pack khác). Người có (1)–(5) mà không có ở 4 khu vực vẫn qua luật hiện tại.
+- UI: menu «⋯» theo cờ, không suy từ trạng thái. `menuActions` không còn kiểm «locked»; dòng của mình chỉ «Chuyển phòng ban».
+- UI: lỗi «nhờ đội Evolu» cho cả 3 lý do (Q8: không chắc có người cao hơn làm được ⇒ không hứa). Khoá `company.staff.err.denied.*`; `company.errors.ACCOUNT_ACTION_DENIED` giữ làm dự phòng.
+- UI: gỡ `already_logged_in` khỏi contract + i18n + `REJECTS` (toàn repo không còn nơi phát/đọc).
+- UI: thành công hay 403/404/409 đều nạp lại danh sách; chặn bấm lặp bằng `createAccountRunner` + nút khoá khi đang gửi.
+- Ngoài phạm vi (ghi): 4 test fail sẵn ở packages/contracts (MySignatureView, múi giờ tenant).
 
 ## Delta (so với docs/current)
 Trạng thái gộp: chưa gộp
@@ -70,3 +79,10 @@ Không áp cho chính mình, quản trị công ty (tenant_admin / Phân quyền
 Danh sách nhân viên trả `can_reset_password`, `can_disable_2fa` cho mỗi dòng do máy chủ tính cùng luật; người không có Nhân viên: Quản trị luôn nhận false.
 - Kịch bản: khi so cờ với kết quả POST trên cùng ma trận thì khớp [test: apps/admin-api/src/modules/company/staff.account.int.test.ts » cờ trong danh sách khớp POST]
 - Kịch bản: khi lấy cờ cho trang 5 hay 100 dòng thì số câu SQL cố định [test: apps/admin-api/src/modules/company/staff.account.int.test.ts » số câu SQL của cờ không phụ thuộc số hàng]
+
+### ADDED company/nhan-vien-tai-khoan-ui.md
+#### Yêu cầu: Menu và xác nhận trong tab Nhân viên
+Menu ⋯ hiện «Cấp lại mật khẩu tạm» / «Tắt 2FA» theo cờ máy chủ; cả hai hỏi xác nhận có tên người; huỷ không gọi API; lỗi bằng câu nghiệp vụ.
+- Kịch bản: khi cờ máy chủ bật thì mục hiện, bất kể trạng thái; người đã nghỉ chỉ có «Mở lại»; dòng của mình chỉ có «Chuyển phòng ban» [test: apps/workspace-web/src/features/company/staff/staff.lib.test.ts » menu ⋯ theo cờ × trạng thái]
+- Kịch bản: khi xác nhận thì gọi đúng một lần, bấm lặp bị bỏ, mật khẩu tạm chỉ đi vào hộp hiện một lần, không vào thông báo [test: apps/workspace-web/src/features/company/staff/account-action.test.ts » createAccountRunner]
+- Kịch bản: khi máy chủ từ chối thì ra đúng khoá chữ theo lý do [test: apps/workspace-web/src/features/company/staff/staff.lib.test.ts » lỗi cấp lại mật khẩu / tắt 2FA → khoá chữ nghiệp vụ]

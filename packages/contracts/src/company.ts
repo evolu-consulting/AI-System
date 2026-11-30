@@ -220,12 +220,7 @@ export const StaffCreateResponseSchema = z.strictObject({
 export type StaffCreateResponse = z.infer<typeof StaffCreateResponseSchema>;
 
 /** `VALIDATION_ERROR.details.reason` của API nhân viên (400). */
-export const STAFF_REJECT_REASONS = [
-  "member_is_head",
-  "staff_not_left",
-  "staff_left",
-  "already_logged_in",
-] as const;
+export const STAFF_REJECT_REASONS = ["member_is_head", "staff_not_left", "staff_left"] as const;
 export type StaffRejectReason = (typeof STAFF_REJECT_REASONS)[number];
 
 /** `ACCOUNT_ACTION_DENIED.details.reason` (403): cấp lại mật khẩu / tắt 2FA bị từ chối (BR-NV-8, Q7–Q8). */

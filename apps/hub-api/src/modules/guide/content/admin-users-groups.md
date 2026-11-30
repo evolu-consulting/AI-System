@@ -26,6 +26,10 @@ EN: Users > "+ Tạo user"; copy the one-time temporary password.
 
 EN: Row menu in Users: reset password, lock/unlock, sign out everywhere, disable 2FA.
 
+Nhân viên quên mật khẩu hoặc mất thiết bị 2FA: quản trị công ty vào **CÔNG TY** > **Nhân viên & sơ đồ** > tab **Nhân viên**, bấm **⋯** ở dòng người đó, chọn **Cấp lại mật khẩu tạm** hoặc **Tắt 2FA** rồi xác nhận. Người đó bị đăng xuất mọi nơi (khi cấp lại mật khẩu) và phải đổi mật khẩu ở lần đăng nhập kế. Không áp cho tài khoản quản trị công ty hoặc người có quyền cao hơn bạn: nhờ đội Evolu.
+
+EN: Company admins use COMPANY > Staff & org chart > Staff tab > ⋯ > Reissue temporary password / Turn off 2FA. Not available for company admins or people with higher permissions: ask the Evolu team.
+
 ## Tạo nhóm / phòng ban (Groups)
 Group là nhóm người dùng để cấp quyền cho cả phòng ban thay vì từng người.
 1. Vào **Groups**, bấm **+ Tạo group** (hoặc "+ Tạo group đầu tiên").
