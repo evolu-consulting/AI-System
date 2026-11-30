@@ -48,8 +48,12 @@ test("chuyển phòng ban: chọn phòng mới, Chuyển, hiện thông báo", a
 test("cấp lại mật khẩu tạm: hiện một lần kèm nút Chép", async ({ page }) => {
   await open(page, WHO.an);
   await page.getByRole("button", { name: /^Chưa đăng nhập/ }).click();
-  await page.locator("[data-testid^=staff-menu-]").first().click();
+  await page.getByTestId(`staff-menu-${WHO.moiVao}`).click();
   await page.getByRole("menuitem", { name: "Cấp lại mật khẩu tạm" }).click();
+  // CR-196 Q5: có hộp xác nhận (nêu tên người) trước khi cấp.
+  const confirm = page.getByRole("alertdialog", { name: "Cấp lại mật khẩu tạm cho Mới Vào?" });
+  await expect(confirm).toBeVisible();
+  await confirm.getByRole("button", { name: "Cấp lại mật khẩu", exact: true }).click();
   await expect(page.getByTestId("temp-password")).toBeVisible();
   await expect(page.getByRole("button", { name: "Chép" })).toBeVisible();
   await page.getByRole("button", { name: "Đóng" }).first().click();

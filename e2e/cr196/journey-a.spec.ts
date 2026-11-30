@@ -266,11 +266,8 @@ test("A12 · An mở lại tài khoản Quân: Quân đăng nhập lại, nhóm 
   await an.getByRole("menuitem", { name: "Mở lại tài khoản" }).click();
   await expect(toast(an, /Đã mở lại tài khoản/)).toBeVisible();
   // Mở lại cấp mật khẩu tạm (hiện một lần): Quân đăng nhập bằng mật khẩu tạm rồi đặt mật khẩu mới.
-  const temp = (
-    (await an.getByTestId("temp-password").innerText())
-      .split(/s+/)
-      .sort((x, y) => y.length - x.length)[0] ?? ""
-  ).trim();
+  // Mật khẩu tạm là toàn bộ chữ trong ô `temp-password`: không tách chữ (bản cũ tách theo `/s+/` = chữ «s», hỏng khi mật khẩu có «s»).
+  const temp = (await an.getByTestId("temp-password").innerText()).trim();
   expect(temp.length).toBeGreaterThanOrEqual(8);
   const again = await newPage(browser);
   await again.goto(`${E.cw}/login`);

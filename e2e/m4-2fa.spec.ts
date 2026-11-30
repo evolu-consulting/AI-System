@@ -6,15 +6,15 @@ import {
   collectTraffic,
   fillLogin,
   leaksOnPage,
-  loginAs,
+  loginAdmin,
   loginToShell,
   loginUI,
   logoutUI,
   PW,
   resetFixture,
   rowOf,
+  seedAdmin,
   toast,
-  USER_ID,
   withOwner,
 } from "./support/helpers";
 import { codeFor, enable2faApi, waitNextStep } from "./support/totp";
@@ -282,13 +282,15 @@ test("ADM-FR-08 · E-2FA-10 · totp_token hết hạn (401 INVALID_TOTP_TOKEN) �
   await expect(page.getByRole("textbox", { name: "Tên đăng nhập" })).toBeVisible();
 });
 
-test("ADM-FR-08 · E-2FA-11 · tắt hộ: binh tắt 2FA của chi (toast); hàng binh và hàng an không có 'Tắt 2FA'", async ({
+// CR-196 A12: tenant_admin không còn màn Thành viên ở Admin (tắt hộ cho nhân viên đã sang CÔNG TY — e2e/cr196/account-help.spec.ts).
+// Ở Admin, người tắt hộ là người Evolu (platform_admin) qua màn Users của công ty acme; các kiểm cũ giữ nguyên.
+test("ADM-FR-08 · E-2FA-11 · tắt hộ: platform_admin tắt 2FA của chi (toast); hàng binh và hàng an không có 'Tắt 2FA'", async ({
   page,
   request,
 }) => {
   await enable2faApi(request, "acme", "chi", PW);
-  await loginAs(page, "acme", "binh");
-  await page.goto("/users");
+  await loginAdmin(page);
+  await page.goto("/users?tenant=acme");
   await expect(page.getByRole("table", { name: "Users" })).toBeVisible();
   await rowOf(page, "Users", "chi").getByRole("button", { name: "Thao tác khác" }).click();
   await page.getByRole("menuitem", { name: "Tắt 2FA" }).click();
@@ -298,8 +300,8 @@ test("ADM-FR-08 · E-2FA-11 · tắt hộ: binh tắt 2FA của chi (toast); hà
   await dialog.getByRole("button", { name: "Tắt 2FA" }).click();
   expect((await done).status()).toBe(200);
   await expect(toast(page, "Đã tắt 2FA của chi")).toBeVisible();
-  // Hàng chính mình hiển thị "binh (bạn)" (M1 D12, khoá ở e2e/users.spec.ts).
-  for (const username of ["binh (bạn)", "an"]) {
+  // platform_admin không thuộc công ty acme ⇒ không có hàng "(bạn)"; binh và an đều chưa bật 2FA ⇒ không có mục «Tắt 2FA».
+  for (const username of ["binh", "an"]) {
     await rowOf(page, "Users", username).getByRole("button", { name: "Thao tác khác" }).click();
     await expect(page.getByRole("menuitem", { name: "Sửa", exact: true })).toBeVisible();
     await expect(page.getByRole("menuitem", { name: "Tắt 2FA" })).toHaveCount(0);
@@ -362,19 +364,29 @@ test("ADM-FR-08 · E-2FA-14 · TECH-DEBT #31 · phiên hết hạn với user đ
   page,
   request,
 }) => {
-  const { secret } = await enable2faApi(request, "acme", "binh", PW);
-  await loginTotp(page, secret);
-  await page.goto("/users");
+  // CR-196 A12: binh (tenant_admin) hết màn Users ⇒ ca chạy bằng platform_admin (người Evolu) trên cùng form «Tạo user» của công ty acme;
+  // mọi khẳng định giữ nguyên (form giữ, không tự gửi lại, hết phiên → mật khẩu → mã).
+  const admin = seedAdmin();
+  const { secret } = await enable2faApi(request, "platform", admin.username, admin.password);
+  await loginUI(page, "platform", admin.username, admin.password);
+  await expect(page.getByRole("heading", { name: "Xác thực hai bước" })).toBeVisible();
+  await codeBox(page).fill(await freshCode(secret));
+  await expect(SHELL(page)).toBeVisible();
+  await page.goto("/users?tenant=acme");
   await page.getByRole("button", { name: "+ Tạo user" }).click();
   const drawer = page.getByRole("dialog", { name: "Tạo user" });
   await drawer.getByRole("textbox", { name: "Tên đăng nhập" }).fill("zz2");
   await drawer.getByRole("textbox", { name: "Tên hiển thị" }).fill("Zed Hai");
-  await withOwner((sql) => sql`update admin.users set active = false where id = ${USER_ID.binh}`);
+  await withOwner(
+    (sql) => sql`update admin.users set active = false where username = ${admin.username}`,
+  );
   await drawer.getByRole("button", { name: "Tạo user", exact: true }).click();
   const expired = page.getByRole("dialog", { name: "Phiên đăng nhập đã hết hạn" });
   await expect(expired).toBeVisible();
-  await withOwner((sql) => sql`update admin.users set active = true where id = ${USER_ID.binh}`);
-  await expired.getByLabel("Mật khẩu", { exact: true }).fill(PW);
+  await withOwner(
+    (sql) => sql`update admin.users set active = true where username = ${admin.username}`,
+  );
+  await expired.getByLabel("Mật khẩu", { exact: true }).fill(admin.password);
   await expired.getByRole("button", { name: "Đăng nhập", exact: true }).click();
   await expect(codeBox(expired)).toBeVisible();
   await expect(expired).toBeVisible();
