@@ -1,13 +1,12 @@
 // CR-196 · N6 «Phạm vi xem hợp đồng» (Cài đặt Sổ Hợp Tác › Công ty) + N1 «Chỉ xem» không hiện khi quyền chưa nạp.
 // Công ty `slice` dùng chung với các spec khác ⇒ mức gốc đọc ở beforeAll, KHÔNG tin vào mặc định; trả lại ở afterAll (kể cả ca đỏ).
-// Config chạy workers: 1 + serial ⇒ không có ca nào khác đổi mức này cùng lúc.
+// Mỗi ca tự đặt mức đã biết (beforeEach) rồi chọn mức NGƯỢC với mức máy chủ đang có. Job chạy workers: 1, fullyParallel: false
+// (e2e/journey-approval/playwright.journey.config.ts:50-51) ⇒ không ca nào đổi mức này cùng lúc; ca đỏ không làm ca sau bị bỏ.
 // Hiệu lực thật theo N2 (HĐ ẩn/hiện với người không liên quan khi đổi org↔tenant): CHƯA phủ ở e2e — kit chưa có đường dựng HĐ qua API
 // (chỉ tải PDF bằng UI ở journey-a, công ty khác, phá dữ liệu). Phủ ở tầng int: tests/acceptance/CR-127/Q1/starter-scope.int.test.ts:21
 // (đặt `org`), reviewer-visible.int.test.ts:28 (người duyệt thấy HĐ ngoài cây), cf-esign/signer-visible.int.test.ts:31 (người ký thấy).
 import { expect, type Page, test } from "@playwright/test";
 import { api, CO, goCompany, loginAs, newPage, WHO } from "./_cr196-kit";
-
-test.describe.configure({ mode: "serial" });
 
 const URL_RE = /\/pack\/contracts\/visibility(\?|$)/;
 const LABEL: Record<string, string> = { tenant: "Mọi người thấy toàn bộ", org: "Theo cơ cấu" };
@@ -22,9 +21,23 @@ const modeOnServer = async (): Promise<string> =>
 test.beforeAll(async () => {
   original = await modeOnServer();
 });
-test.afterAll(async () => {
-  await api(CO.slice, WHO.an, "PUT", "/pack/contracts/visibility", { mode: original }, "hub");
+const setMode = (mode: string) =>
+  api(CO.slice, WHO.an, "PUT", "/pack/contracts/visibility", { mode }, "hub");
+test.beforeEach(async () => {
+  await setMode("tenant");
 });
+test.afterAll(async () => {
+  await setMode(original);
+});
+
+/** Chọn mức NGƯỢC mức máy chủ đang có; chờ tường minh đúng một PUT mang mức đó (đăng ký trước khi bấm). */
+async function pickOpposite(page: Page): Promise<void> {
+  const target = other(await modeOnServer());
+  const put = page.waitForRequest((r) => URL_RE.test(r.url()) && r.method() === "PUT");
+  await openField(page);
+  await page.getByRole("option", { name: new RegExp(`^${LABEL[target]}`) }).click();
+  expect((await put).postDataJSON()).toEqual({ mode: target });
+}
 
 const field = (page: Page) => page.getByRole("combobox", { name: "Phạm vi xem hợp đồng" });
 
@@ -53,8 +66,9 @@ test("N6 · chủ gói thấy đúng mức máy chủ trả, đổi mức, chờ
   await loginAs(page, CO.slice, WHO.an);
   await openSettings(page);
   await expect(field(page)).toBeEnabled({ timeout: 30_000 });
-  await expect(field(page)).toContainText(LABEL[original] ?? "");
-  const next = other(original);
+  const cur = await modeOnServer();
+  await expect(field(page)).toContainText(LABEL[cur] ?? "");
+  const next = other(cur);
   const saved = page.waitForResponse((r) => URL_RE.test(r.url()) && r.request().method() === "PUT");
   await openField(page);
   await page.getByRole("option", { name: new RegExp(`^${LABEL[next]}`) }).click();
@@ -109,8 +123,7 @@ test("N6 · lưu lỗi (PUT bị chặn): báo lỗi, có đọc lại GET, mứ
   await openSettings(page);
   await expect(field(page)).toBeEnabled({ timeout: 30_000 });
   const before = gets;
-  await openField(page);
-  await page.getByRole("option", { name: new RegExp(`^${LABEL[other(original)]}`) }).click();
+  await pickOpposite(page);
   await expect(page.getByRole("alert").filter({ hasText: "Không lưu được" })).toBeVisible();
   await expect.poll(() => gets).toBeGreaterThan(before);
   await expect(field(page)).toBeEnabled();
@@ -130,8 +143,7 @@ test("N6 · lưu lỗi rồi đọc lại cũng lỗi: ô khoá, không hiện m
   await openSettings(page);
   await expect(field(page)).toBeEnabled({ timeout: 30_000 });
   failGet = true;
-  await openField(page);
-  await page.getByRole("option", { name: new RegExp(`^${LABEL[other(original)]}`) }).click();
+  await pickOpposite(page);
   await expect(page.getByRole("alert").filter({ hasText: "Không đọc được phạm vi" })).toBeVisible();
   await expect(field(page)).toBeDisabled();
   await expect(field(page)).not.toContainText(/Mọi người thấy|Theo cơ cấu/);

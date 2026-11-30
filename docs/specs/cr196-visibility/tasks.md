@@ -55,5 +55,5 @@ Trạng thái gộp: chưa gộp
 
 ## Việc còn lại
 - Hiệu lực thật N2 (ở `org` người không liên quan không thấy HĐ, sang `tenant` thì thấy) CHƯA phủ ở e2e: kit chưa có đường dựng HĐ qua API. Phủ ở int: `tests/acceptance/CR-127/Q1/starter-scope.int.test.ts:21`, `reviewer-visible.int.test.ts:28`, `cf-esign/signer-visible.int.test.ts:31`.
-- `visibility.spec.ts` ca «không phải chủ gói»: bản sửa cuối (chờ hộp Cài đặt mở bằng ?sec=co thay vì nút «Tài khoản») CHƯA chạy lại trên evotest (hết 3 lượt cr196); lượt 2 đã thấy hộp mở đúng chỉ với mục «Quy trình duyệt», «Chữ ký».
+- `visibility.spec.ts`: mỗi ca tự đặt mức (beforeEach) và chọn mức ngược, ca lưu lỗi chờ đúng một PUT; xác nhận bằng một lượt `cr196` trên commit chốt (xem báo cáo qc).
 - Baseline `shell-account-menu`: xem kết quả chụp trong báo cáo qc (win32 không chụp được từ máy này).
