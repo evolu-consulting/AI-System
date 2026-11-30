@@ -1,4 +1,4 @@
--- CR-196 Q12: cờ «từng là quản trị công ty» trên tài khoản nội bộ. Trigger đặt, không tự tắt. Người có cờ chỉ đội Evolu mở lại được.
+-- CR-196 Q12, Q13: cờ «từng là quản trị công ty» trên tài khoản nội bộ. Trigger đặt, không tự tắt. Người có cờ chỉ đội Evolu mở lại hoặc cấp lại mật khẩu được.
 -- Chỉ thêm, chạy lại an toàn. Không cấp quyền đọc cho hub_ro (hub chỉ có quyền cột đã liệt kê).
 ALTER TABLE admin.users ADD COLUMN IF NOT EXISTS was_company_admin boolean NOT NULL DEFAULT false;
 --> statement-breakpoint
@@ -36,8 +36,10 @@ END $$;
 --  (4) người ĐANG ở một nhóm đã bị hạ từ perm = admin và được tạo trước giờ nhóm bị hạ (không có nhật ký đổi nhóm: giả định họ đã
 --      ở nhóm đó lúc bị hạ; chỉ tính theo đúng nhóm đó).
 -- Toán tử jsonb `->`/`->>`/`#>>` trả NULL khi JSON không phải object; id so dạng chữ ⇒ id không phải uuid không làm lỗi.
--- Giới hạn: nhật ký chỉ thêm (trigger chặn UPDATE/DELETE), không có job dọn theo hạn trong mã. Người được hạ quyền mà không để lại dấu
--- nào trong nhật ký (ghi SQL thô), hoặc vào nhóm sau khi nhóm đã bị hạ, thì không bị đánh dấu.
+-- Có thể đánh dấu thừa (chấp nhận): nguồn (3) không xét thời gian, nên tính cả người vào nhóm sau khi nhóm đã bị hạ; nguồn (4) tính cả
+-- người được tạo trước giờ hạ nhưng vào nhóm sau đó.
+-- Có thể bỏ sót: nhật ký chỉ thêm (trigger chặn UPDATE/DELETE), không có job dọn; người bị hạ quyền mà không có dấu nào trong nhật ký
+-- (ghi SQL thô); người ở nhóm bị hạ rồi được mở lại về «Nhân viên» mà không còn dấu quản trị nào khác (nhật ký mở lại không ghi nhóm cũ).
 WITH admin_roles AS (
   SELECT cr.tenant_id, lower(cr.id::text) AS rid, NULL::timestamptz AS demoted_at
     FROM admin.company_roles cr WHERE cr.perm_level = 'admin'
