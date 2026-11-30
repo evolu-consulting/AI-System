@@ -30,6 +30,7 @@ const row = (o: Partial<StaffRow>): StaffRow => ({
   title_extras: [],
   version: 1,
   can_reset_password: false,
+  can_reopen: false,
   ...o,
 });
 const err = (status: number, code: string, details?: unknown) =>
@@ -50,7 +51,7 @@ describe("staff.lib", () => {
     // cờ máy chủ quyết định, không suy từ trạng thái
     expect(menuActions(row({ status: "locked" }), true, "x")).toEqual(["move", "offboard"]);
     expect(STATUS_META.locked.key).toBe("company.staff.status.locked");
-    expect(menuActions(row({ status: "left" }), true, "x")).toEqual(["reopen"]);
+    expect(menuActions(row({ status: "left", can_reopen: true }), true, "x")).toEqual(["reopen"]);
     expect(menuActions(row({}), true, "u1")).toEqual(["move"]);
     expect(menuActions(row({ can_reset_password: true }), true, "u1")).toEqual(["move"]);
   });
@@ -63,12 +64,21 @@ describe("staff.lib", () => {
     // không còn mục «Tắt 2FA» ở CÔNG TY (Q6 bỏ)
     expect(menuActions(row({ ...R }), true, "x") as string[]).not.toContain("disable2fa");
     // đã nghỉ: chỉ mở lại, dù cờ nào
-    expect(menuActions(row({ status: "left", ...R }), true, "x")).toEqual(["reopen"]);
+    expect(menuActions(row({ status: "left", can_reopen: true, ...R }), true, "x")).toEqual([
+      "reopen",
+    ]);
     // Q11: chỉ có cờ cấp lại mật khẩu (không Nhân viên: Quản trị) ⇒ menu chỉ có «reset»; không cờ ⇒ không menu
     expect(menuActions(row({ ...R }), false, "x")).toEqual(["reset"]);
     expect(menuActions(row({ status: "locked", ...R }), false, "x")).toEqual(["reset"]);
     expect(menuActions(row({}), false, "x")).toEqual([]);
     expect(menuActions(row({ status: "left" }), false, "x")).toEqual([]);
+    // Q12: «Mở lại tài khoản» theo cờ máy chủ, không theo Nhân viên: Quản trị
+    expect(menuActions(row({ status: "left", can_reopen: true }), false, "x")).toEqual(["reopen"]);
+    expect(menuActions(row({ status: "left" }), true, "x")).toEqual([]);
+    expect(menuActions(row({ status: "locked", can_reopen: true }), true, "x")).toEqual([
+      "move",
+      "offboard",
+    ]);
     expect(menuActions(row({ ...R }), false, "u1")).toEqual([]);
   });
   test("hộp Thêm: kiểm tra từng ô", () => {
@@ -106,6 +116,9 @@ describe("staff.lib", () => {
   test("lỗi cấp lại mật khẩu → khoá chữ nghiệp vụ", () => {
     expect(staffErrorKey(err(403, "ACCOUNT_ACTION_DENIED", { reason: "protected" })).key).toBe(
       "company.staff.err.denied.protected",
+    );
+    expect(staffErrorKey(err(403, "ACCOUNT_ACTION_DENIED", { reason: "was_admin" })).key).toBe(
+      "company.staff.err.denied.was_admin",
     );
     // reason lạ (kể cả mã cũ) ⇒ câu chung của mã lỗi
     for (const reason of ["lạ", "higher_level", "unknown_level"])

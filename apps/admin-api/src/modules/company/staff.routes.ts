@@ -1,4 +1,4 @@
-// CR-196 A9 · `/admin/company/staff*`. Đọc: Nhân viên ≥ Xem; ghi: Nhân viên: Quản trị (+ lý do hỗ trợ cho người Evolu); riêng cấp lại mật khẩu: Phân quyền: Quản trị.
+// CR-196 A9 · `/admin/company/staff*`. Đọc: Nhân viên ≥ Xem; ghi: Nhân viên: Quản trị (+ lý do hỗ trợ cho người Evolu); riêng cấp lại mật khẩu và mở lại tài khoản: Phân quyền: Quản trị (Q11, Q12).
 
 import { UuidSchema } from "@ai/contracts/common";
 import {
@@ -25,7 +25,7 @@ const TenantQuery = StaffListQuerySchema.pick({ tenant_id: true }).extend({
 const guard = (d: Deps, min: "view" | "admin") =>
   requireArea(d, "staff", min) as unknown as MiddlewareHandler<AppVars>;
 
-/** Q11: chỉ quản trị công ty (Phân quyền: Quản trị) cấp lại mật khẩu; không cần Nhân viên: Quản trị. */
+/** Q11, Q12: chỉ quản trị công ty (Phân quyền: Quản trị) cấp lại mật khẩu / mở lại tài khoản; không cần Nhân viên: Quản trị. */
 const permGuard = (d: Deps) =>
   requireArea(d, "perm", "admin") as unknown as MiddlewareHandler<AppVars>;
 
@@ -56,7 +56,7 @@ export function staffRoutes(d: Deps): Hono<AppVars> {
     const body = await parseJson(c, StaffCreateSchema);
     return c.json(await svc.createStaff(call(d, c), q, body), 201);
   });
-  r.post("/:id/reopen", guard(d, "admin"), reasonGuard, async (c) =>
+  r.post("/:id/reopen", permGuard(d), reasonGuard, async (c) =>
     c.json(await svc.reopenStaff(call(d, c), tenantQ(c), parseIdParam(c))),
   );
   r.post("/:id/reset-password", permGuard(d), reasonGuard, async (c) =>

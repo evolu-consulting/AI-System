@@ -11,4 +11,4 @@ export {
   seedCompanyRoles,
 } from "./company-seed.repo";
 export { assignRole } from "./roles.service";
-export { assertAccountAllowed } from "./staff.denial";
+export { assertAccountAllowed, assertReopenAllowed } from "./staff.denial";

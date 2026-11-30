@@ -58,6 +58,8 @@ export type AccountFacts = {
   kind: string;
   role: string;
   levels: AreaLevels | null;
+  /** Q12: từng là quản trị công ty (cột `was_company_admin`, trigger đặt, không tự tắt). */
+  wasAdmin: boolean;
 };
 export type AccountDenial = "not_found" | "self" | "left" | "no_perm_admin" | "protected";
 
@@ -72,7 +74,25 @@ export function accountDenial(a: AccountActor, t: AccountFacts): AccountDenial |
   if (!t.active) return "left";
   if (a.platform) return null;
   if (!a.active || a.levels?.perm !== "admin") return "no_perm_admin";
-  if (t.role === "tenant_admin" || t.role === "platform_admin" || t.levels?.perm === "admin")
-    return "protected";
+  if (isAdmin(t)) return "protected";
   return null;
+}
+
+/** Đối tượng đang là quản trị công ty (vai trò suy ra hoặc nhóm quyền có Phân quyền: Quản trị). */
+const isAdmin = (t: AccountFacts): boolean =>
+  t.role === "tenant_admin" || t.role === "platform_admin" || t.levels?.perm === "admin";
+
+export type ReopenDenial = "not_found" | "not_left" | "no_perm_admin" | "was_admin";
+
+/**
+ * Q12 (BR-NV-2, BR-NG-6): mở lại tài khoản đã nghỉ có được áp cho `t` không? null = được. Thứ tự kiểm cố định:
+ * không phải nội bộ (404) → đang làm → người Evolu (được) → người gọi không phải quản trị công ty đang làm (Phân quyền: Quản trị)
+ * → đối tượng từng hoặc đang là quản trị (chỉ Evolu mở lại được). Kiểm trong cùng giao dịch, sau các khoá.
+ */
+export function reopenDenial(a: AccountActor, t: AccountFacts): ReopenDenial | null {
+  if (t.kind !== "internal") return "not_found";
+  if (t.active) return "not_left";
+  if (a.platform) return null;
+  if (!a.active || a.levels?.perm !== "admin") return "no_perm_admin";
+  return t.wasAdmin || isAdmin(t) ? "was_admin" : null;
 }

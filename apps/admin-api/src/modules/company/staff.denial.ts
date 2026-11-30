@@ -2,7 +2,13 @@
 import type { Tx } from "@ai/db";
 import { appError, companyError } from "../../lib/errors";
 import * as repo from "./staff.repo";
-import { type AccountActor, type AccountDenial, accountDenial } from "./staff.rules";
+import {
+  type AccountActor,
+  type AccountDenial,
+  accountDenial,
+  type ReopenDenial,
+  reopenDenial,
+} from "./staff.rules";
 
 /** Lý do từ chối → lỗi HTTP (mã chuẩn có sẵn; chỉ `protected` dùng mã mới ACCOUNT_ACTION_DENIED). */
 export function denyError(d: AccountDenial): Error {
@@ -17,6 +23,20 @@ export function denyError(d: AccountDenial): Error {
       return appError("FORBIDDEN");
     case "protected":
       return companyError("ACCOUNT_ACTION_DENIED", { reason: "protected" });
+  }
+}
+
+/** Lý do từ chối mở lại → lỗi HTTP: đang làm → VALIDATION_ERROR `staff_not_left`; người từng là quản trị → `was_admin`. */
+export function reopenDenyError(d: ReopenDenial): Error {
+  switch (d) {
+    case "not_found":
+      return appError("NOT_FOUND");
+    case "not_left":
+      return appError("VALIDATION_ERROR", { reason: "staff_not_left" });
+    case "no_perm_admin":
+      return appError("FORBIDDEN");
+    case "was_admin":
+      return companyError("ACCOUNT_ACTION_DENIED", { reason: "was_admin" });
   }
 }
 
@@ -46,4 +66,18 @@ export async function assertAccountAllowed(
   if (!target) throw appError("NOT_FOUND");
   const denial = accountDenial(actorFromRows(who, rows), target);
   if (denial) throw denyError(denial);
+}
+
+/** Q12: một câu `accountFacts` → `reopenDenial` → ném lỗi HTTP. Gọi SAU lockAreaAdmins + lockStaff, trong cùng tx. */
+export async function assertReopenAllowed(
+  tx: Tx,
+  t: string,
+  who: { id: string; platform: boolean },
+  targetId: string,
+): Promise<void> {
+  const rows = await repo.accountFacts(tx, t, who.platform ? [targetId] : [targetId, who.id]);
+  const target = rows.find((r) => r.id === targetId);
+  if (!target) throw appError("NOT_FOUND");
+  const denial = reopenDenial(actorFromRows(who, rows), target);
+  if (denial) throw reopenDenyError(denial);
 }

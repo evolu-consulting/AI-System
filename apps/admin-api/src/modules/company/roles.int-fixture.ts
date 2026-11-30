@@ -111,8 +111,11 @@ export type Client = {
 // biome-ignore lint/suspicious/noExplicitAny: thân JSON của test
 export type Res = { status: number; json: any };
 
+/** Gắn thêm route ngoài `/admin/company` (vd `/admin/users`) vào app test; gọi bằng đường dẫn đầy đủ bắt đầu `/admin/`. */
+export type Mount = (app: Hono<AppVars>, deps: { db: Db; keys: JwtKeys }) => void;
+
 /** App Hono với `companyRoutes` + khoá JWT tạm; trả client gọi theo người (công ty A) hoặc người Evolu. */
-export async function makeClient(db: Db, pt: string): Promise<Client> {
+export async function makeClient(db: Db, pt: string, mount?: Mount): Promise<Client> {
   const { privateKey, publicKey } = generateKeyPairSync("ed25519");
   const keys: JwtKeys = await loadJwtKeys({
     JWT_PRIVATE_KEY: privateKey.export({ type: "pkcs8", format: "pem" }).toString(),
@@ -126,16 +129,20 @@ export async function makeClient(db: Db, pt: string): Promise<Client> {
       : c.text(String(e), 500),
   );
   app.route("/admin/company", companyRoutes({ db, keys }));
+  mount?.(app, { db, keys });
   const send = async (tok: string, r: Req): Promise<Res> => {
-    const res = await app.request(`/admin/company${r.path}`, {
-      method: r.method,
-      headers: {
-        authorization: `Bearer ${tok}`,
-        "content-type": "application/json",
-        ...(r.reason ? { "x-support-reason": encodeURIComponent(r.reason) } : {}),
+    const res = await app.request(
+      r.path.startsWith("/admin/") ? r.path : `/admin/company${r.path}`,
+      {
+        method: r.method,
+        headers: {
+          authorization: `Bearer ${tok}`,
+          "content-type": "application/json",
+          ...(r.reason ? { "x-support-reason": encodeURIComponent(r.reason) } : {}),
+        },
+        body: r.body === undefined ? undefined : JSON.stringify(r.body),
       },
-      body: r.body === undefined ? undefined : JSON.stringify(r.body),
-    });
+    );
     const text = await res.text();
     // Chỉ parse khi là JSON: 404 của Hono (không có route) là chữ thường, phải phân biệt được với 404 nghiệp vụ (JSON).
     const isJson = (res.headers.get("content-type") ?? "").includes("json");

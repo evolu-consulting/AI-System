@@ -14,7 +14,7 @@ import { toUser, userAudit } from "../users/users.dto";
 import { lockAreaAdmins } from "./company.service";
 import { actorFromRows, assertAccountAllowed } from "./staff.denial";
 import * as repo from "./staff.repo";
-import { accountDenial } from "./staff.rules";
+import { accountDenial, reopenDenial } from "./staff.rules";
 import type { StaffCall } from "./staff.types";
 
 const isPlatform = (c: StaffCall) => c.actor.role === "platform_admin";
@@ -22,7 +22,7 @@ const who = (c: StaffCall) => ({ id: c.actor.userId, platform: isPlatform(c) });
 
 /**
  * Cờ `can_*` cho một trang: MỘT câu `accountFacts` cho cả trang + người gọi (số câu không phụ thuộc số hàng).
- * Cùng `accountDenial` với POST; người gọi không phải quản trị công ty ⇒ mọi cờ false.
+ * Cùng `accountDenial` / `reopenDenial` với POST; người gọi không phải quản trị công ty ⇒ mọi cờ false.
  */
 export async function withAccountFlags(
   tx: Tx,
@@ -36,7 +36,11 @@ export async function withAccountFlags(
   const byId = new Map(rows.map((r) => [r.id, r]));
   const items = list.items.map((i) => {
     const row = byId.get(i.user_id);
-    return { ...i, can_reset_password: row !== undefined && accountDenial(actor, row) === null };
+    return {
+      ...i,
+      can_reset_password: row !== undefined && accountDenial(actor, row) === null,
+      can_reopen: row !== undefined && reopenDenial(actor, row) === null,
+    };
   });
   return { items, total: list.total, counts: list.counts };
 }

@@ -128,9 +128,9 @@ export const users = admin.table(
       .notNull()
       .default("internal"),
     externalOrgId: uuid("external_org_id"),
-    /** CR-102a (0028): vô hiệu (không xoá cứng) ⇒ `active=false`, không mở khoá lại. */
-    deactivatedAt: tsz("deactivated_at"),
+    deactivatedAt: tsz("deactivated_at"), // CR-102a (0028): vô hiệu ⇒ `active=false`, không mở khoá lại
     companyRoleId: uuid("company_role_id"), // CR-196 0041 (index/FK/trigger ở SQL)
+    wasCompanyAdmin: boolean("was_company_admin").notNull().default(false), // CR-196 0047 (Q12), trigger đặt
   },
   (t) => [
     uniqueIndex("users_tenant_username_uq").on(t.tenantId, t.username),

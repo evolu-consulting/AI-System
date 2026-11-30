@@ -140,6 +140,7 @@
         "emailInvalid": "Email chưa đúng.",
         "roleRequired": "Chọn nhóm quyền.",
         "reopenAsk": "Tài khoản này đã nghỉ việc. Mở lại tài khoản cũ?",
+        "reopenAskOther": "Tài khoản này đã nghỉ việc. Nhờ quản trị công ty mở lại tài khoản.",
         "reopenYes": "Mở lại tài khoản",
         "doneTitle": "Đã tạo tài khoản",
         "tempPassword": "Mật khẩu tạm",
@@ -177,7 +178,8 @@
         "self": "Không dùng được cho chính bạn. Hãy dùng Đổi mật khẩu trong menu tài khoản.",
         "not_found": "Không tìm thấy người này. Tải lại danh sách.",
         "denied": {
-          "protected": "Đây là tài khoản quản trị công ty. Nhờ đội Evolu."
+          "protected": "Đây là tài khoản quản trị công ty. Nhờ đội Evolu.",
+          "was_admin": "Người này là hoặc từng là quản trị công ty. Nhờ đội Evolu."
         },
         "staff_not_left": "Tài khoản này chưa nghỉ việc.",
         "manager_cycle": "Cấp quản lý này tạo vòng: người đó đang là cấp dưới."

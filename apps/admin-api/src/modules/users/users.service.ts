@@ -53,6 +53,7 @@ import {
   type RuleError,
   resolveTenantScope,
 } from "./users.rules";
+import { guardUnlock } from "./users.unlock";
 
 export type UsersCtx = { db: Db; hooks?: TestHooks; limiter?: LoginLimiter; now?: () => Date };
 export type Call = { ctx: UsersCtx; actor: Actor; scope: DbScope; supportReason?: string };
@@ -317,11 +318,10 @@ export function lockUser(c: Call, id: string): Promise<User> {
 /** Mở khoá: `active=true` + xoá khoá tạm (DB + Redis L1); không gỡ `locked_by_tenant` (M1-R10). Lặp lại không tăng version. */
 export function unlockUser(c: Call, id: string): Promise<User> {
   return configWrite(c, "user.save", async (tx, ch) => {
-    const u = await lockTarget(tx, c.actor, await mustFindUser(tx, c.actor, id));
+    const u = await guardUnlock(tx, c.actor, id, { find: mustFindUser, lock: lockTarget }); // Q12
     if (u.deactivatedAt !== null) throw extOrgError("USER_DEACTIVATED");
     const clear = { failedLogins: 0, lockedUntil: null };
-    const now = c.ctx.now?.() ?? new Date();
-    const redisLocked = await clearAccountLock(c.ctx.limiter, u, now);
+    const redisLocked = await clearAccountLock(c.ctx.limiter, u, c.ctx.now?.() ?? new Date());
     // Chỉ bỏ khoá tạm (sổ sách đăng nhập) → không bump (M3-R15); mở lại active → bump.
     if (!u.active) {
       await repo.updateUser(tx, u, { ...clear, active: true }, { by: c.actor.userId });

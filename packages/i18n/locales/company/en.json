@@ -140,6 +140,7 @@
         "emailInvalid": "Email looks wrong.",
         "roleRequired": "Pick a permission group.",
         "reopenAsk": "This account has left the company. Reopen the old account?",
+        "reopenAskOther": "This account has left. Ask a company admin to reopen it.",
         "reopenYes": "Reopen account",
         "doneTitle": "Account created",
         "tempPassword": "Temporary password",
@@ -177,7 +178,8 @@
         "self": "Not available for your own account. Use Change password in the account menu.",
         "not_found": "This person was not found. Reload the list.",
         "denied": {
-          "protected": "This is a company admin account. Ask the Evolu team."
+          "protected": "This is a company admin account. Ask the Evolu team.",
+          "was_admin": "This person is or was a company admin. Ask the Evolu team."
         },
         "staff_not_left": "This account has not left.",
         "manager_cycle": "That manager would create a loop: they report to this person."

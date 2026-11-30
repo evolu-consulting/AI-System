@@ -330,6 +330,13 @@
       "when": 1807900000000,
       "tag": "0046_cr196_tenant_seed_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1808000000000,
+      "tag": "0047_cr196_was_company_admin",
+      "breakpoints": true
     }
   ]
 }

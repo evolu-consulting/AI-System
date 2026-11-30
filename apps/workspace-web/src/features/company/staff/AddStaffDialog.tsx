@@ -143,10 +143,18 @@ export function AddStaffDialog(p: Props) {
           )}
           {left && (
             <div role="alert" className="rounded-md border border-rule bg-panel p-3 text-sm">
-              <p className="m-0 mb-2">{t("company.staff.create.reopenAsk")}</p>
-              <Button size="sm" busy={reopen.isPending} onClick={() => reopen.mutate()}>
-                {t("company.staff.create.reopenYes")}
-              </Button>
+              <p className="m-0 mb-2">
+                {t(
+                  p.canPerm
+                    ? "company.staff.create.reopenAsk"
+                    : "company.staff.create.reopenAskOther",
+                )}
+              </p>
+              {p.canPerm && (
+                <Button size="sm" busy={reopen.isPending} onClick={() => reopen.mutate()}>
+                  {t("company.staff.create.reopenYes")}
+                </Button>
+              )}
             </div>
           )}
         </DialogBody>

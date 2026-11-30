@@ -7,7 +7,7 @@ import type { AccountFacts } from "./staff.rules";
 
 /** Hàng danh sách do SQL trả (cờ `can_*` do service gắn sau, từ `accountFacts`). */
 export type StaffListRaw = Omit<StaffListResponse, "items"> & {
-  items: Omit<StaffListResponse["items"][number], "can_reset_password">[];
+  items: Omit<StaffListResponse["items"][number], "can_reset_password" | "can_reopen">[];
 };
 
 const run = async <T>(tx: Tx, q: SQL): Promise<T[]> => (await tx.execute(q)) as unknown as T[];
@@ -172,6 +172,7 @@ type RawAccountRow = {
   perm: string | null;
   task: string | null;
   contracts: string | null;
+  was_admin: boolean;
 };
 
 /** BR-NV-8 · MỘT câu cho cả tập `ids`: trạng thái, vai trò và nhóm quyền (staff/perm/task thực thi thật qua `findGuardRow`). */
@@ -183,7 +184,7 @@ export async function accountFacts(
   if (ids.length === 0) return [];
   const rows = await run<RawAccountRow>(
     tx,
-    sql`select u.id, u.active, u.kind, u.role, cr.contracts_level as contracts, cr.staff_level as staff,
+    sql`select u.id, u.active, u.kind, u.role, u.was_company_admin as was_admin, cr.contracts_level as contracts, cr.staff_level as staff,
         cr.perm_level as perm, cr.task_level as task
       from admin.users u
       left join admin.company_roles cr on cr.tenant_id = u.tenant_id and cr.id = u.company_role_id
@@ -194,6 +195,7 @@ export async function accountFacts(
     active: r.active,
     kind: r.kind,
     role: r.role,
+    wasAdmin: r.was_admin,
     levels:
       r.contracts && r.staff && r.perm && r.task
         ? ({ contracts: r.contracts, staff: r.staff, perm: r.perm, task: r.task } as AreaLevels)

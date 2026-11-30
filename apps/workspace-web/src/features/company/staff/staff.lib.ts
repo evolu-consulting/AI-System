@@ -23,14 +23,14 @@ export const showEmailCol = (canStaffAdmin: boolean) => canStaffAdmin;
 
 export type MenuAction = "move" | "reset" | "offboard" | "reopen";
 /**
- * Mục menu ⋯ của một dòng. «Cấp lại mật khẩu» theo cờ máy chủ (BR-NV-8, Q11), không tự suy ra, và không cần Nhân viên: Quản trị:
- * người chỉ có cờ này thấy menu chỉ có «reset». Các mục khác cần Nhân viên: Quản trị. Dòng của mình không tự nghỉ.
+ * Mục menu ⋯ của một dòng. «Cấp lại mật khẩu» và «Mở lại tài khoản» theo cờ máy chủ (BR-NV-8 Q11, BR-NV-2 Q12), không tự suy ra,
+ * và không cần Nhân viên: Quản trị. Các mục khác cần Nhân viên: Quản trị. Dòng của mình không tự nghỉ.
  * Không có mục nào ⇒ mảng rỗng (không hiện nút ⋯).
  */
 export function menuActions(row: StaffRow, canStaffAdmin: boolean, selfId: string): MenuAction[] {
+  if (row.status === "left") return row.can_reopen ? ["reopen"] : [];
   const reset = row.can_reset_password ? (["reset"] as const) : [];
   if (!canStaffAdmin) return row.user_id === selfId ? [] : [...reset];
-  if (row.status === "left") return ["reopen"];
   if (row.user_id === selfId) return ["move"];
   return ["move", ...reset, "offboard"];
 }

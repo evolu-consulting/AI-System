@@ -81,7 +81,7 @@ Danh sách nhân viên trả `can_reset_password` cho mỗi dòng do máy chủ 
 ### ADDED company/nhan-vien-tai-khoan-ui.md
 #### Yêu cầu: Menu và xác nhận trong tab Nhân viên
 Menu ⋯ hiện «Cấp lại mật khẩu tạm» theo cờ máy chủ; hỏi xác nhận có tên người; huỷ không gọi API; lỗi bằng câu nghiệp vụ.
-- Kịch bản: khi cờ máy chủ bật thì mục hiện, bất kể trạng thái; người đã nghỉ chỉ có «Mở lại»; dòng của mình chỉ có «Chuyển phòng ban» [test: apps/workspace-web/src/features/company/staff/staff.lib.test.ts » menu ⋯ theo cờ × trạng thái]
+- Kịch bản: khi cờ máy chủ bật thì mục hiện, bất kể trạng thái; người đã nghỉ chỉ có «Mở lại» khi cờ `can_reopen` bật (Q12); dòng của mình chỉ có «Chuyển phòng ban» [test: apps/workspace-web/src/features/company/staff/staff.lib.test.ts » menu ⋯ theo cờ × trạng thái]
 - Kịch bản: khi menu ⋯ dựng thì không có mục «Tắt 2FA» với mọi cờ và trạng thái [test: apps/workspace-web/src/features/company/staff/staff.lib.test.ts » menu ⋯ theo cờ × trạng thái]
 - Kịch bản: khi xác nhận thì gọi đúng một lần, bấm lặp bị bỏ, mật khẩu tạm chỉ đi vào hộp hiện một lần, không vào thông báo [test: apps/workspace-web/src/features/company/staff/account-action.test.ts » createAccountRunner]
 - Kịch bản: khi máy chủ từ chối thì ra đúng khoá chữ theo lý do [test: apps/workspace-web/src/features/company/staff/staff.lib.test.ts » lỗi cấp lại mật khẩu → khoá chữ nghiệp vụ]

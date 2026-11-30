@@ -6,6 +6,7 @@ import {
   baseUsername,
   canSeeEmail,
   pickUsername,
+  reopenDenial,
   resolveCreateRole,
 } from "./staff.rules";
 
@@ -52,6 +53,7 @@ const who = (o: Partial<AccountFacts> = {}): AccountFacts => ({
   kind: "internal",
   role: "member",
   levels: LV({ staff: "view" }),
+  wasAdmin: false,
   ...o,
 });
 
@@ -81,5 +83,41 @@ describe("accountDenial (BR-NV-8, Q7, Q11)", () => {
     expect(accountDenial(evolu, who({ role: "tenant_admin", levels: null }))).toBeNull();
     expect(accountDenial(evolu, who({ kind: "external" }))).toBe("not_found");
     expect(accountDenial(evolu, who({ active: false }))).toBe("left");
+  });
+});
+
+describe("reopenDenial (BR-NV-2, BR-NG-6, Q12)", () => {
+  const left = (o: Partial<AccountFacts> = {}) => who({ active: false, ...o });
+  test("quản trị công ty mở lại người thường đã nghỉ, mọi mức quyền Nhân viên của người gọi", () => {
+    expect(reopenDenial(me(), left())).toBeNull();
+    expect(
+      reopenDenial(me(LV({ perm: "admin", staff: "view" })), left({ levels: null })),
+    ).toBeNull();
+  });
+  test("thứ tự: không phải nội bộ → đang làm → người gọi không phải quản trị công ty → từng/đang là quản trị", () => {
+    expect(reopenDenial(me(), left({ kind: "external" }))).toBe("not_found");
+    expect(reopenDenial(me(), who())).toBe("not_left");
+    expect(reopenDenial(me(LV({ staff: "admin" })), who())).toBe("not_left");
+    expect(reopenDenial(me(LV({ staff: "admin" })), left())).toBe("no_perm_admin");
+    expect(reopenDenial(me(null), left())).toBe("no_perm_admin");
+    expect(reopenDenial(me(LV({ perm: "admin" }), false), left())).toBe("no_perm_admin");
+    expect(reopenDenial(me(LV({ staff: "admin" })), left({ wasAdmin: true }))).toBe(
+      "no_perm_admin",
+    );
+  });
+  test("đối tượng từng hoặc đang là quản trị (cờ, tenant_admin, platform_admin, Phân quyền: Quản trị) ⇒ was_admin", () => {
+    expect(reopenDenial(me(), left({ wasAdmin: true }))).toBe("was_admin");
+    expect(reopenDenial(me(), left({ role: "tenant_admin" }))).toBe("was_admin");
+    expect(reopenDenial(me(), left({ role: "platform_admin" }))).toBe("was_admin");
+    expect(reopenDenial(me(), left({ levels: LV({ perm: "admin" }) }))).toBe("was_admin");
+  });
+  test("người Evolu mở lại được cả người từng là quản trị; vẫn chặn đối tác và người đang làm", () => {
+    const evolu = { id: "pu", platform: true, active: true, levels: null };
+    expect(reopenDenial(evolu, left({ wasAdmin: true, role: "tenant_admin" }))).toBeNull();
+    expect(reopenDenial(evolu, left({ kind: "external" }))).toBe("not_found");
+    expect(reopenDenial(evolu, who())).toBe("not_left");
+  });
+  test("accountDenial (Q11) không đổi: cờ wasAdmin một mình không chặn cấp lại mật khẩu", () => {
+    expect(accountDenial(me(), who({ wasAdmin: true }))).toBeNull();
   });
 });

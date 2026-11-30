@@ -26,6 +26,7 @@ import { assertAreaAdmins, lockAreaAdmins } from "./company.service";
 import { companyRoleIdByKey, findCompanyRole } from "./company-seed.repo";
 import { syncContractsMembership } from "./roles.repo";
 import { withAccountFlags } from "./staff.account";
+import { assertReopenAllowed } from "./staff.denial";
 import * as repo from "./staff.repo";
 import { baseUsername, canSeeEmail, pickUsername, resolveCreateRole } from "./staff.rules";
 import type { StaffCall } from "./staff.types";
@@ -187,8 +188,13 @@ export async function reopenStaff(
     await lockAreaAdmins(tx, t);
     const seen = await users.findUserRow(tx, t, id);
     const locked = seen ? await repo.lockStaff(tx, t, id) : null;
-    if (!seen || !locked || locked.kind !== "internal") throw appError("NOT_FOUND");
-    if (locked.active) throw reject("staff_not_left");
+    if (!seen || !locked) throw appError("NOT_FOUND");
+    await assertReopenAllowed(
+      tx,
+      t,
+      { id: c.actor.userId, platform: c.actor.role === "platform_admin" },
+      id,
+    );
     const roleId = await companyRoleIdByKey(tx, t, "staff");
     if (!roleId) throw appError("NOT_FOUND");
     await users.updateUser(

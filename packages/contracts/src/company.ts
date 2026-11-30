@@ -176,6 +176,8 @@ export const StaffRowSchema = z.strictObject({
   version: z.number().int().min(1),
   /** BR-NV-8: máy chủ tính (cùng luật với POST). Người gọi không có Nhân viên: Quản trị ⇒ luôn false. Chỉ để hiển thị. */
   can_reset_password: z.boolean(),
+  /** Q12: máy chủ tính bằng đúng `reopenDenial` của POST `/reopen`. Chỉ để hiển thị. */
+  can_reopen: z.boolean(),
 });
 export type StaffRow = z.infer<typeof StaffRowSchema>;
 
@@ -221,8 +223,8 @@ export type StaffCreateResponse = z.infer<typeof StaffCreateResponseSchema>;
 export const STAFF_REJECT_REASONS = ["member_is_head", "staff_not_left", "staff_left"] as const;
 export type StaffRejectReason = (typeof STAFF_REJECT_REASONS)[number];
 
-/** `ACCOUNT_ACTION_DENIED.details.reason` (403): cấp lại mật khẩu bị từ chối (BR-NV-8, Q7, Q11). */
-export const ACCOUNT_DENY_REASONS = ["protected"] as const;
+/** `ACCOUNT_ACTION_DENIED.details.reason` (403): `protected` = cấp lại mật khẩu bị từ chối (BR-NV-8, Q7, Q11); `was_admin` = mở lại tài khoản người đang/từng là quản trị (Q12). */
+export const ACCOUNT_DENY_REASONS = ["protected", "was_admin"] as const;
 export type AccountDenyReason = (typeof ACCOUNT_DENY_REASONS)[number];
 
 /** `PATCH /admin/company/staff/:id` (A9) — đổi phòng ban (null = ra khỏi phòng) và/hoặc cấp quản lý (null = bỏ). */
