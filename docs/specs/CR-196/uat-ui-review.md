@@ -37,3 +37,45 @@ Kết quả máy quét (mọi màn CÔNG TY, cả hai vai, cả hai cỡ): khôn
 - Màn «Tôi đã giao», «Việc của tôi» (đợt B) không thuộc phạm vi này.
 - Dữ liệu đã thêm trên demo: chức danh «Phó giám đốc», «Kế toán trưởng»; nhân viên «UAT Tạm» (đã cho nghỉ, người nhận Bùi Văn Khoa, chức danh Phó giám đốc).
 - Nhân viên dùng `cuong.le` vì `demo-editor` bị chặn ở bước tạo chữ ký lần đầu.
+
+## Lượt 2 (2026-11-30, bản test c2e104549, Playwright thật)
+Vai: `demo-owner` (Quản lý) và `cuong.le` (chỉ xem); 1440×900 và 390×844. Ảnh: `docs/specs/CR-196/uat-ui/r2-*.png`. Mật khẩu tạm đã che trước khi chụp.
+
+| # | Kết quả | Bằng chứng | Ảnh |
+|---|---|---|---|
+| 1 | Chưa (một phần) | Menu tài khoản điện thoại đã có «Nhân viên & sơ đồ», «Nhóm quyền» cho cả hai vai. Nhưng mục cũ «Thành viên & điểm đối tác» vẫn còn và mở đúng cùng trang CÔNG TY (hai tên cho một chỗ, phạm G2) | r2-01-menu-tai-khoan-quanly-mobile, r2-01-menu-tai-khoan-nhanvien-mobile, r2-01-thanh-vien-diem-doi-tac-mobile |
+| 2 | Đạt | Tạo «UAT R2 An»: hộp mật khẩu, đóng hộp thì chip tự sang «Chưa đăng nhập (1)» và dòng mới hiện | r2-02-sau-dong-hop-desktop, r2-02-sau-tao-desktop |
+| 3 | Đạt | Ô «Chọn chức danh» một dòng, viền đủ, không còn vỡ chữ | r2-02-nhan-vien-desktop, r2-08-them-nv-desktop |
+| 4 | Đạt | `cuong.le` mở nhóm: tiêu đề «Nhóm quyền Nhân viên», câu «Chỉ xem…» nằm trong hộp, nút «Đóng» rõ, các nút chọn khoá nhưng đọc được | r2-04-xem-nhom-nhan-vien-desktop |
+| 5 | Đạt | Nút «Đóng» hộp thoại 44×44 trên 390px (Kiêm nhiệm, Thêm nhân viên); trên 1440px vẫn 24×24 | r2-05-kiem-nhiem-mobile |
+| 6 | Đạt (ca không có việc) | Hộp «Cho nghỉ việc» với «Không có việc nào cần chuyển.»: không còn ô Người nhận, nút bấm được. Ca có việc/hợp đồng/bước duyệt: Chưa kiểm (người demo không có việc dở) | r2-06-cho-nghi-viec-desktop |
+| 7 | Đạt | Admin › Công ty Demo có nút «Mở CÔNG TY»; bấm mở tab mới `app-test/company/staff`, đã đăng nhập sẵn | r2-18-admin-cong-ty-mobile |
+| 8 | Đạt (còn sót) | Tổng quan admin: «đã tạo nhân viên an.uat», «Nhân viên mới chưa đăng nhập» chỉ còn an.uat (khớp chip workspace), «Đặt lại mật khẩu». Còn sót tên kỹ thuật «nhóm contracts-editor» trong nhật ký | r2-08-admin-tong-quan-desktop |
+| 9 | Đạt | Hộp Kiêm nhiệm tách hai dòng: «Chức danh chính: …» / «Chọn tối đa 5…» | r2-09-kiem-nhiem-desktop |
+| 11 | Đạt (đo style, chưa soi riêng ảnh Chuyển phòng) | «Cấp quản lý», «Cấp quản lý mới» nay có viền như «Phòng ban»; còn khác ở mũi tên «▾» ký tự nhỏ thay cho biểu tượng | r2-08-them-nv-desktop, r2-11-chuyen-phong-desktop |
+| 12 | Đạt | «Huỷ» viền xám ở Thêm nhân viên, Cho nghỉ việc, Chuyển phòng ban, Kiêm nhiệm, Sửa nhóm quyền (đo `border-color` + ảnh) | r2-06, r2-09, r2-13-sua-nhom-nhan-vien-desktop |
+| 13 | Đạt | Có khoảng cách giữa «Mức cho từng khu vực» và «Tên nhóm quyền»; danh sách người là hộp cuộn riêng, không bị chân hộp che | r2-13-sua-nhom-nhan-vien-desktop |
+| 16 | Chưa kiểm | Công ty đang có 2 chức danh nên không thấy trạng thái trống; không xoá để dựng (không được đổi dữ liệu có sẵn) | r2-16-chuc-danh-desktop |
+| 18 | Chưa | Điện thoại: đường dẫn đầu trang vẫn «Công t…» cạnh «Demo Sổ Hợp Tác» (cắt + lặp). Phần chữ đã sửa: «16 nhân viên đang làm» | r2-18-admin-cong-ty-mobile |
+
+#10, #14, #15, #17 (còn, không nặng hơn): #10 dòng quyền tóm tắt 3 dòng vẫn lặp; #14 chữ «Cấp quản lý» xuống dòng ở 1440px; #17 vai trò chân thanh bên `cuong.le` vẫn «Nhân …»; #15 không đo lại.
+
+### #19 chữ ký lần đầu
+Kết luận: **không có lỗi nút lưu**. Dùng tài khoản `an.uat` («UAT R2 An», do tôi tạo; mật khẩu tạm cấp lại rồi đổi sang mật khẩu ngẫu nhiên, không ghi). Màn «Tạo chữ ký của bạn» hiện đúng ở lần đăng nhập đầu; tab «Gõ họ tên» bấm «Lưu và vào Evolu» ⇒ `POST /me/signature` 201, vào Sổ Hợp Tác (không lỗi console ngoài 401 refresh của lượt tải đầu). Nhãn: ô gợi ý nay «Họ tên · Chức danh · Phòng ban», không còn «Chức vụ». Ghi chú về lượt 1: `demo-editor` hiện đã có «Bản 1 tạo 26/11/2026» ⇒ lần bấm lượt 1 đã lưu được, chỉ là không thấy phản hồi trong headless. Ảnh: r2-19a-chu-ky-lan-dau, r2-19b-go-ho-ten, r2-19c-sau-luu.
+
+### Lỗi mới
+| # | Mức | Màn | Vấn đề | Ảnh |
+|---|---|---|---|---|
+| N1 | Trung | Nhóm quyền · Quản lý (demo-owner) | Khi mới mở (≈6 giây đầu) hiện câu «Chỉ xem. Nhóm của bạn không có Phân quyền: Quản trị.» cho chính Quản lý, rồi mới đổi thành danh sách có nút Sửa. Quyền chưa nạp mà đã kết luận «chỉ xem» | (chỉ có trong log; ảnh sau khi nạp: r2-13-nhom-quyen-quanly-desktop) |
+| N2 | Thấp | Thêm nhân viên | Gõ họ tên rồi bấm «Tạo tài khoản» ngay: lỗi «Tên đăng nhập gồm chữ thường…» hiện dù gợi ý `an.uat` hợp lệ đã điền sau đó, lỗi không tự mất (bấm lần hai thì tạo được) | r2-02-sau-tao-desktop (ảnh ghi đè bằng hộp mật khẩu che; lỗi thấy ở lần chạy trước) |
+| N3 | Thấp | Menu tài khoản · nhân viên chỉ xem | `cuong.le` thấy «Cài đặt Sổ Hợp Tác» và «Thành viên & điểm đối tác» (chưa kiểm họ vào được gì) | r2-01-menu-tai-khoan-nhanvien-mobile |
+| N4 | Thấp | Cấp lại mật khẩu tạm | Bấm là cấp ngay, không hỏi xác nhận (mật khẩu cũ mất hiệu lực) | (không chụp) |
+| N5 | Trung (tải) | Mọi màn app khi tải trực tiếp URL / sau đăng nhập | Trang trống 6–30 giây (đo thô: sau đăng nhập `demo-editor` trống > 16 giây; tải thẳng `/company/staff` trống > 7 giây) | r2-19a-editor-lan-dau |
+
+Đếm lỗi mới: Cao 0 · Trung 2 (N1, N5) · Thấp 3.
+Đếm ý lượt 2: Đạt 10 (#2–#9, #11–#13; #6 và #8 kèm điều kiện) · Chưa 2 (#1, #18) · Chưa kiểm 1 (#16) · #19 đã xác định.
+
+### Giới hạn và dữ liệu
+- Không có Cao; không soi từng ảnh #11 riêng; #6 ca có việc, #16 trạng thái trống chưa kiểm. Chỉ giao diện sáng. N5 là số đo thô, mạng và máy chủ test có thể chậm.
+- Phiên đăng nhập: mỗi vai một lần (owner 1 + admin 1 + cuong 1 + demo-editor 1 + an.uat 1, thêm vài lần thử đầu bị lỗi script). Phiên không dùng lại được qua file (refresh xoay vòng) nên chạy trong một tiến trình duy nhất.
+- Dữ liệu tạo trên demo: nhân viên «UAT R2 An» (`an.uat`, chức danh chính Kế toán trưởng, đã có chữ ký «gõ họ tên»). Đã cho nghỉ việc qua UI (trạng thái «Đã nghỉ»). Không đổi dữ liệu có sẵn.
