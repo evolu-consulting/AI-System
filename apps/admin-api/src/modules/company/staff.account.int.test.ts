@@ -192,19 +192,39 @@ describe("CR-196 · không có «Tắt 2FA» ở CÔNG TY (Q6 bỏ)", () => {
 describe("CR-196 · từ chối từng ca, dữ liệu không đổi (Q7, Q11)", () => {
   for (const [name, who, target, status, code, reason] of DENIED) {
     test(`reset-password: ${name} ⇒ ${status} ${code}`, async () => {
-      for (const u of [LOGGED, PERM2, M1, HR, OP]) await arm(u);
+      for (const u of [LOGGED, PERM2, M1, HR, OP, GONE, EXT, FOREIGN]) await arm(u);
       const before = await snap(target);
       const r = await post(who, target);
       expect([r.status, r.json.error.code]).toEqual([status, code]);
       if (reason) expect(r.json.error.details.reason).toBe(reason);
-      if (target !== FOREIGN && target !== EXT && target !== GONE) {
-        expect(await snap(target)).toEqual(before);
-      }
+      expect(await snap(target)).toEqual(before);
       const n =
         await owner`select count(*)::int as n from admin.audit_log where seq > ${nextSeq} and entity_id = ${target}`;
       expect(n[0]?.n).toBe(0);
     });
   }
+  test("người gọi bị khoá/cho nghỉ (active=false) nhưng DB còn Phân quyền: Quản trị, gọi thẳng service ⇒ FORBIDDEN, dữ liệu không đổi", async () => {
+    await arm(LOGGED);
+    const before = await snap(LOGGED);
+    await owner`update admin.users set active = false where id = ${OP}`;
+    try {
+      const scope = { kind: "tenant", tenantId: A } as const;
+      const actor = {
+        userId: OP,
+        tenantId: A,
+        tenantKey: "ta",
+        role: "tenant_admin",
+        sid: null,
+      } as const;
+      const e = await resetStaffPassword({ ctx: { db }, actor, scope }, undefined, LOGGED).catch(
+        (x) => x,
+      );
+      expect(isAppError(e) && e.code).toBe("FORBIDDEN");
+    } finally {
+      await owner`update admin.users set active = true where id = ${OP}`;
+    }
+    expect(await snap(LOGGED)).toEqual(before);
+  });
   test("JWT còn ghi tenant_admin nhưng DB đã hạ quyền (Nhân viên: Quản trị, không Phân quyền) ⇒ FORBIDDEN, dữ liệu không đổi", async () => {
     await arm(LOGGED);
     const before = await snap(LOGGED);

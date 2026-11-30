@@ -324,7 +324,7 @@ export const COMPANY_AREA_ERRORS = {
   REASON_REQUIRED: 422,
   /** Tên đăng nhập/email trùng người đã nghỉ ⇒ hỏi mở lại (BR-NV-4); `details.user_id`. */
   STAFF_LEFT_EXISTS: 409,
-  /** Cấp lại mật khẩu: quản trị công ty hoặc người mức cao hơn mình (BR-NV-8); `details.reason` = AccountDenyReason. */
+  /** Cấp lại mật khẩu: đối tượng là quản trị công ty (BR-NV-8, Q11); `details.reason` = AccountDenyReason. */
   ACCOUNT_ACTION_DENIED: 403,
 } as const;
 export type CompanyAreaErrorCode = keyof typeof COMPANY_AREA_ERRORS;

@@ -65,7 +65,7 @@ Trạng thái gộp: chưa gộp
 Quản trị công ty (Phân quyền: Quản trị, Q11) cấp lại mật khẩu tạm cho cả người đã từng đăng nhập; người đó bị đăng xuất mọi nơi và phải đổi mật khẩu; nhật ký ghi người làm, người bị, không ghi bí mật.
 - Kịch bản: khi người đã đăng nhập được cấp lại thì mật khẩu cũ hỏng, mật khẩu tạm dùng được và bắt đổi, mọi phiên bị thu hồi, đúng một dòng nhật ký không có bí mật [test: apps/admin-api/src/modules/company/staff.account.int.test.ts » thành công cho người đã đăng nhập: mật khẩu cũ hỏng]
 - Kịch bản: khi người Evolu cấp lại hộ thì cần lý do và nhật ký mang lý do [test: apps/admin-api/src/modules/company/staff.account.int.test.ts » Evolu hộ cần lý do]
-- Kịch bản: khi cấp lại cho người đã đăng nhập qua API cũ thì không còn bị chặn «already_logged_in» [test: apps/admin-api/src/modules/company/staff.service.int.test.ts » M7 (đổi theo Q5)]
+- Kịch bản: khi cấp lại cho người đã đăng nhập qua API công ty (người gọi là quản trị công ty) thì được, không còn bị chặn «already_logged_in» [test: apps/admin-api/src/modules/company/staff.service.int.test.ts » M7 (đổi theo Q5)]
 #### Yêu cầu: Không có «Tắt 2FA» ở CÔNG TY
 Người dùng chỉ đăng nhập bằng mật khẩu; quên thì cấp mật khẩu tạm. CÔNG TY không có việc tắt 2FA.
 - Kịch bản: khi gọi POST /admin/company/staff/:id/disable-2fa thì 404 và dữ liệu không đổi [test: apps/admin-api/src/modules/company/staff.account.int.test.ts » POST /staff/:id/disable-2fa ⇒ 404]

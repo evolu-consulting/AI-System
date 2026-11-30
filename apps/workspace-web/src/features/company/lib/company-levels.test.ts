@@ -53,4 +53,9 @@ describe("showViewOnly (soát UI lượt 2 · N1)", () => {
       expect(src).toMatch(/showViewOnly\([^)]*loading\)/);
     }
   });
+
+  test("tab Nhân viên: người có Phân quyền: Quản trị (dùng được «Cấp lại mật khẩu») không bị ghi «Chỉ xem»", async () => {
+    const src = await Bun.file(`${import.meta.dir}/../staff/StaffTab.tsx`).text();
+    expect(src).toMatch(/showViewOnly\(lv\.canStaffAdmin \|\| lv\.canPermAdmin, lv\.loading\)/);
+  });
 });

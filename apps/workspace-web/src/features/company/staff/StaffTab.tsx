@@ -1,5 +1,5 @@
 // CR-196 A14a · tab «Nhân viên»: chip Đang làm/Đã khoá/Đã nghỉ/Tất cả, lọc phòng + nhóm quyền, tìm, bảng/thẻ, menu ⋯, phân trang máy chủ.
-// Chỉ đọc khi không có Nhân viên: Quản trị (ẩn cột email, nút Thêm, menu ⋯). Máy chủ luôn kiểm lại quyền.
+// Không có Nhân viên: Quản trị ⇒ ẩn cột email, nút Thêm; menu ⋯ chỉ còn «Cấp lại mật khẩu» nếu máy chủ bật cờ (Q11). Máy chủ luôn kiểm lại quyền.
 import type { StaffRow } from "@ai/contracts/company";
 import { Button } from "@ai/web-kit/ui/kit/button";
 import { ICONS } from "@ai/web-kit/ui/kit/icons";
@@ -87,7 +87,9 @@ export function StaffTab() {
     <section className="flex flex-col gap-4" data-testid="company-staff-tab">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="m-0 text-sm text-dim">
-          {showViewOnly(lv.canStaffAdmin, lv.loading) ? t("company.common.viewOnly") : ""}
+          {showViewOnly(lv.canStaffAdmin || lv.canPermAdmin, lv.loading)
+            ? t("company.common.viewOnly")
+            : ""}
         </p>
         {lv.canStaffAdmin && (
           <Button data-testid="staff-add" onClick={() => setAdding(true)}>

@@ -51,20 +51,29 @@ beforeAll(async () => {
 });
 beforeEach(async () => {
   nextSeq = Number((await owner`select coalesce(max(seq), 0) as m from admin.audit_log`)[0]?.m);
-  await owner`update admin.users set password_hash = ${oldHash}, must_change_password = false where id in (${M1}, ${M2}, ${S1}, ${EXT}, ${FOREIGN}, ${HR})`;
+  await owner`update admin.users set password_hash = ${oldHash}, must_change_password = false, active = true where id in (${M1}, ${M2}, ${S1}, ${EXT}, ${FOREIGN}, ${HR})`;
+  for (const u of [M1, M2, S1, EXT, FOREIGN, HR]) await arm(u);
 });
 afterAll(async () => {
   await db.close();
   await owner.end();
 });
 
+/** Cho mỗi người một phiên còn hiệu lực để kiểm phiên không bị thu hồi khi bị từ chối. */
+async function arm(u: string) {
+  await owner`delete from admin.refresh_tokens where user_id = ${u}`;
+  await owner`insert into admin.refresh_tokens (user_id, tenant_id, family_id, token_hash, client, expires_at)
+    select id, tenant_id, gen_random_uuid(), decode(md5(id::text) || md5('x'), 'hex'), 'web', now() + interval '1 day'
+    from admin.users where id = ${u}`;
+}
 async function snap(u: string) {
   const r = (
     await owner`select u.password_hash as h, u.must_change_password as m,
+      (select count(*)::int from admin.refresh_tokens r where r.user_id = u.id and r.revoked_at is null) as tokens,
       (select count(*)::int from admin.audit_log a where a.entity_id = u.id and a.seq > ${nextSeq}) as audits
       from admin.users u where u.id = ${u}`
   )[0];
-  return { ...r } as { h: string; m: boolean; audits: number };
+  return { ...r } as { h: string; m: boolean; tokens: number; audits: number };
 }
 
 describe("CR-196 · API cũ reset-password chỉ cho quản trị công ty (Q11)", () => {
@@ -73,7 +82,7 @@ describe("CR-196 · API cũ reset-password chỉ cho quản trị công ty (Q11)
     const after = await snap(S1);
     expect(await verifyPassword(OLD, after.h)).toBe(false);
     expect(await verifyPassword(r.temp_password, after.h)).toBe(true);
-    expect([after.m, after.audits]).toEqual([true, 1]);
+    expect([after.m, after.tokens, after.audits]).toEqual([true, 0, 1]);
   });
   test("HR (Nhân viên: Quản trị, không Phân quyền) ⇒ FORBIDDEN, mật khẩu và nhật ký không đổi", async () => {
     const before = await snap(S1);
@@ -103,5 +112,18 @@ describe("CR-196 · API cũ reset-password chỉ cho quản trị công ty (Q11)
   test("đối tác (kind external) giữ hành vi cũ: người gọi quản trị vẫn cấp lại được", async () => {
     const r = await resetPassword(as(M1), EXT);
     expect(await verifyPassword(r.temp_password, (await snap(EXT)).h)).toBe(true);
+  });
+  test("đối tượng đã nghỉ/bị khoá (active=false) ⇒ VALIDATION_ERROR staff_left như API công ty, mật khẩu, phiên, nhật ký không đổi", async () => {
+    await owner`update admin.users set active = false where id = ${S1}`;
+    const before = await snap(S1);
+    expect(await code(resetPassword(as(M1), S1))).toBe("VALIDATION_ERROR");
+    expect(await reasonOf(resetPassword(as(M1), S1))).toBe("staff_left");
+    expect(await snap(S1)).toEqual(before);
+  });
+  test("người gọi active=false nhưng DB còn Phân quyền: Quản trị, gọi thẳng service ⇒ FORBIDDEN, dữ liệu không đổi", async () => {
+    await owner`update admin.users set active = false where id = ${M1}`;
+    const before = await snap(S1);
+    expect(await code(resetPassword(as(M1), S1))).toBe("FORBIDDEN");
+    expect(await snap(S1)).toEqual(before);
   });
 });
