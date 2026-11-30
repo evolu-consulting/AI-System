@@ -55,5 +55,7 @@ Trạng thái gộp: chưa gộp
 
 ## Việc còn lại
 - Hiệu lực thật N2 (ở `org` người không liên quan không thấy HĐ, sang `tenant` thì thấy) CHƯA phủ ở e2e: kit chưa có đường dựng HĐ qua API. Phủ ở int: `tests/acceptance/CR-127/Q1/starter-scope.int.test.ts:21`, `reviewer-visible.int.test.ts:28`, `cf-esign/signer-visible.int.test.ts:31`.
-- `visibility.spec.ts`: mỗi ca tự đặt mức (beforeEach) và chọn mức ngược, ca lưu lỗi chờ đúng một PUT; xác nhận bằng một lượt `cr196` trên commit chốt (xem báo cáo qc).
-- Baseline `shell-account-menu`: xem kết quả chụp trong báo cáo qc (win32 không chụp được từ máy này).
+- Đã xong: `visibility.spec.ts` 6 ca + ca menu `ui-fixes.spec.ts` xanh trên evotest (45/45, commit c4a51e740); baseline linux `shell-account-menu` đã chụp lại (menu.y 593→633, h 295→255, ảnh chỉ mất mục «Thành viên & điểm đối tác»); `e2e/N1/shell.n1.ts` hai ca cũ đã sửa, N1 33/33 (commit 993f3df94).
+- Bản win32 của `shell-account-menu` đã cũ từ trước lát này (còn chữ «Thành viên & điểm đối tác», khung cũ), cần chụp lại trên Windows.
+- Hộp Cài đặt ở 390px bị tràn ngang: nút «Lưu cài đặt» ở thanh tiêu đề bị cắt (khung chung của hộp, ngoài phạm vi lát này).
+- Cách chụp baseline linux đúng: luôn kèm `-Filter "contracts-web"` (và `-Wave` nếu chạy ở worktree lát), vì thiếu `-Filter` thì runner chia ngăn chạy cả wave (`run-tests.ps1:23`, `:102`).
