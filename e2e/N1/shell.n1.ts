@@ -10,44 +10,48 @@ test.describe("PK-FR-10 · shell desktop (1440×900)", () => {
     await installBackend(page, { session: true, role: "editor" });
   });
 
-  test("PK-FR-10 · nav-v2 · menu chính 7 mục (CR-132 thêm Tin nhắn, CR-142 Sơ đồ tổ chức, CR-167 gỡ Yêu cầu) đúng nhãn, thứ tự và đường dẫn: Tổng quan /contracts · Hợp đồng /contracts/list · Đối tác /contracts/partners · Sản phẩm & Giá /contracts/products", async ({
+  test("PK-FR-10 · nav-v2 · menu chính 8 mục (CR-132 thêm Tin nhắn, CR-167 gỡ Yêu cầu, CR-196 nhóm CÔNG TY đứng đầu và Sổ Hợp Tác bỏ Sơ đồ tổ chức) đúng nhãn, thứ tự và đường dẫn: Nhân viên & sơ đồ /company/staff · Nhóm quyền /company/roles · Tổng quan /contracts · Hợp đồng /contracts/list · Đối tác /contracts/partners · Sản phẩm & Giá /contracts/products", async ({
     page,
   }) => {
     await page.goto("/contracts/list");
     const nav = page.getByRole("navigation", { name: "Điều hướng chính" });
     const links = nav.getByRole("link").filter({ hasNotText: "Sổ Hợp Tác" });
+    // CR-196 (nghiep-vu.md:128; cr196-a13-company-shell/tasks.md:37,40): CÔNG TY đứng đầu, Sổ Hợp Tác không còn «Sơ đồ tổ chức».
     await expect(links).toHaveText([
+      "Nhân viên & sơ đồ",
+      "Nhóm quyền",
       "Tổng quan",
       "Hợp đồng & giao dịch",
       "Tin nhắn",
       "Việc của tôi",
       "Đối tác",
       "Sản phẩm & Giá",
-      "Sơ đồ tổ chức",
     ]);
     const hrefs: Record<string, string | null> = {};
     for (const name of [
+      "Nhân viên & sơ đồ",
+      "Nhóm quyền",
       "Tổng quan",
       "Hợp đồng & giao dịch",
       "Tin nhắn",
       "Việc của tôi",
       "Đối tác",
       "Sản phẩm & Giá",
-      "Sơ đồ tổ chức",
     ]) {
       hrefs[name] = await nav.getByRole("link", { name, exact: true }).getAttribute("href");
     }
     expect(hrefs).toEqual({
+      "Nhân viên & sơ đồ": "/company/staff",
+      "Nhóm quyền": "/company/roles",
       "Tổng quan": "/contracts",
       "Hợp đồng & giao dịch": "/contracts/list",
       "Tin nhắn": "/contracts/messages",
       "Việc của tôi": "/contracts/approvals",
       "Đối tác": "/contracts/partners",
       "Sản phẩm & Giá": "/contracts/products",
-      "Sơ đồ tổ chức": "/contracts/org",
     });
-    // Không còn mục riêng cho So sánh giá / Sản phẩm CKS / Mua hàng.
-    for (const gone of ["So sánh giá", "Mua hàng"]) {
+    // Không còn mục riêng cho So sánh giá / Sản phẩm CKS / Mua hàng / Sơ đồ tổ chức (đã vào CÔNG TY).
+    for (const gone of ["So sánh giá", "Mua hàng", "Sơ đồ tổ chức"]) {
       await expect(nav.getByRole("link", { name: gone })).toHaveCount(0);
     }
   });
@@ -96,7 +100,7 @@ test.describe("PK-FR-10 · shell desktop (1440×900)", () => {
     }
   });
 
-  test("PK-FR-10 · V2-O · tuyến cũ chuyển hướng (CR-119 p2: bảng legacy-routes): /overview /my-work ⇒ /contracts; /prices /cks /cks/x /sourcing ⇒ /contracts/products; /settings ⇒ /contracts/org (CR-189 sơ đồ trước); /settings/scoring ⇒ /contracts/partners; /partners /contracts/<id> giữ query", async ({
+  test("PK-FR-10 · V2-O · tuyến cũ chuyển hướng (CR-119 p2: bảng legacy-routes): /overview /my-work ⇒ /contracts; /prices /cks /cks/x /sourcing ⇒ /contracts/products; /settings ⇒ /company/staff?tab=chart (CR-196: CÔNG TY, sơ đồ trước); /settings/scoring ⇒ /contracts/partners; /partners /contracts/<id> giữ query", async ({
     page,
   }) => {
     test.setTimeout(90_000); // 13 lần tải trang đầy đủ liên tiếp: 30 s mặc định quá sát khi máy chủ evotest bận
@@ -108,7 +112,7 @@ test.describe("PK-FR-10 · shell desktop (1440×900)", () => {
       ["/cks", /\/contracts\/products$/],
       ["/cks/abc", /\/contracts\/products$/],
       ["/sourcing", /\/contracts\/products$/],
-      ["/settings", /\/contracts\/org$/], // CR-189 BR-189-1: vào Nội bộ mở Sơ đồ tổ chức trước
+      ["/settings", /\/company\/staff\?tab=chart$/], // CR-196 (cr196-a13-company-shell/tasks.md:15,43): /settings → /contracts/settings → CÔNG TY, tab Sơ đồ tổ chức trước
       ["/settings/scoring", /\/contracts\/partners$/],
       ["/partners", /\/contracts\/partners$/],
       ["/products?sp=p1", /\/contracts\/products\?sp=p1$/],
