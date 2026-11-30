@@ -182,7 +182,7 @@ Mã NV = nhân viên, CD = chức danh, NQ = nhóm quyền, GV = giao việc, QV
 - **BR-NV-5** Tên đăng nhập gợi ý từ họ tên không dấu (trang.pham), trùng thì thêm số. Đăng nhập nhận cả tên đăng nhập và email; email không được trùng trong công ty.
 - **BR-NV-6** Chuyển phòng không đổi người làm của việc dở và người phụ trách hợp đồng.
 - **BR-NV-7** Cấp quản lý phải đang làm, không tạo vòng. Luật này đã có, giữ nguyên.
-- **BR-NV-8** Chỉ quản trị công ty (Phân quyền: Quản trị) dùng được «Cấp lại mật khẩu tạm», cho nhân viên nội bộ đang làm, kể cả người chưa từng đăng nhập. Người chỉ có Nhân viên: Quản trị không dùng được. Không áp dụng cho chính mình, quản trị công ty khác (nhờ đội Evolu), người đã nghỉ, đối tác. Người được cấp lại bị đăng xuất mọi nơi và phải đổi mật khẩu ở lần đăng nhập kế. Mỗi lần ghi nhật ký, không ghi mật khẩu (Q5, Q7, Q9, Q11 `decisions.md`).
+- **BR-NV-8** Chỉ quản trị công ty (Phân quyền: Quản trị) dùng được «Cấp lại mật khẩu tạm», cho nhân viên nội bộ đang làm, kể cả người chưa từng đăng nhập. Người chỉ có Nhân viên: Quản trị không dùng được. Không áp dụng cho chính mình, người đang là hoặc từng là quản trị công ty (nhờ đội Evolu), người đã nghỉ, đối tác. Người được cấp lại bị đăng xuất mọi nơi và phải đổi mật khẩu ở lần đăng nhập kế. Mỗi lần ghi nhật ký, không ghi mật khẩu (Q5, Q7, Q9, Q11, Q13 `decisions.md`).
 
 ### Chức danh
 
