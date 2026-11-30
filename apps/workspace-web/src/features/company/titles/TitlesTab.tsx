@@ -5,6 +5,7 @@ import { ICONS } from "@ai/web-kit/ui/kit/icons";
 import { Skeleton } from "@ai/web-kit/ui/kit/skeleton";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { showViewOnly } from "../lib/company-levels";
 import { useCompanyLevels } from "../lib/use-company-levels";
 import { DeleteTitleDialog } from "./DeleteTitleDialog";
 import { TitleDialog } from "./TitleDialog";
@@ -13,7 +14,7 @@ import { useReloadTitles, useSuggestRoles, useTitles } from "./use-titles";
 
 export function TitlesTab() {
   const { t } = useTranslation();
-  const { canStaffAdmin } = useCompanyLevels();
+  const { canStaffAdmin, loading } = useCompanyLevels();
   const q = useTitles();
   const roles = useSuggestRoles();
   const reload = useReloadTitles();
@@ -31,9 +32,9 @@ export function TitlesTab() {
             {t("company.titles.add")}
           </Button>
         </div>
-      ) : (
+      ) : showViewOnly(canStaffAdmin, loading) ? (
         <p className="text-sm text-muted-foreground">{t("company.common.viewOnly")}</p>
-      )}
+      ) : null}
       {q.isPending ? (
         <Skeleton className="h-40 w-full" />
       ) : q.isError ? (

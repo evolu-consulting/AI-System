@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import { useSession } from "~/features/auth/hooks/use-session";
 import { Pager } from "~/features/table";
 import { useIsMobile } from "~/shared/ui/use-is-mobile";
+import { showViewOnly } from "../lib/company-levels";
 import { useCompanyLevels } from "../lib/use-company-levels";
 import { useRoles } from "../roles/use-roles";
 import { useSuggestRoles, useTitles } from "../titles";
@@ -85,7 +86,7 @@ export function StaffTab() {
     <section className="flex flex-col gap-4" data-testid="company-staff-tab">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="m-0 text-sm text-dim">
-          {lv.canStaffAdmin || lv.loading ? "" : t("company.common.viewOnly")}
+          {showViewOnly(lv.canStaffAdmin, lv.loading) ? t("company.common.viewOnly") : ""}
         </p>
         {lv.canStaffAdmin && (
           <Button data-testid="staff-add" onClick={() => setAdding(true)}>

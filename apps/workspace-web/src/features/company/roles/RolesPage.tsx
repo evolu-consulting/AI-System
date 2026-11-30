@@ -5,6 +5,7 @@ import { ICONS } from "@ai/web-kit/ui/kit/icons";
 import { Skeleton } from "@ai/web-kit/ui/kit/skeleton";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { showViewOnly } from "../lib/company-levels";
 import { useCompanyLevels } from "../lib/use-company-levels";
 import { DeleteRoleDialog } from "./DeleteRoleDialog";
 import { RoleDialog } from "./RoleDialog";
@@ -13,7 +14,7 @@ import { useReloadRoles, useRoleMembers, useRoles } from "./use-roles";
 
 export function RolesPage() {
   const { t } = useTranslation();
-  const { canPermAdmin } = useCompanyLevels();
+  const { canPermAdmin, loading } = useCompanyLevels();
   const q = useRoles();
   const staff = useRoleMembers();
   const reload = useReloadRoles();
@@ -56,7 +57,7 @@ export function RolesPage() {
       <p className="rounded-md border bg-card p-3 text-sm text-muted-foreground">
         {t("company.roles.note")}
       </p>
-      {!canPermAdmin && (
+      {showViewOnly(canPermAdmin, loading) && (
         <p className="rounded-md border bg-card p-3 text-sm" data-testid="roles-view-only">
           {t("company.roles.viewOnly")}
         </p>

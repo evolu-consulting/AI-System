@@ -1,7 +1,7 @@
 // CR-196 A13 · helper mức quyền: canStaffAdmin / canPermAdmin / taskLevel, vắng khối `company` ⇒ fail-closed.
 import { describe, expect, test } from "bun:test";
 import type { CompanyMe } from "@ai/contracts/company";
-import { companyLevelsOf } from "./company-levels";
+import { companyLevelsOf, showViewOnly } from "./company-levels";
 
 const me = (levels: CompanyMe["levels"]): CompanyMe => ({
   role_id: "00000000-0000-4000-8000-000000000001",
@@ -36,6 +36,21 @@ describe("companyLevelsOf", () => {
       expect(r.canPermAdmin).toBe(false);
       expect(r.taskLevel).toBe("own");
       expect(r.roleName).toBeNull();
+    }
+  });
+});
+
+describe("showViewOnly (soát UI lượt 2 · N1)", () => {
+  test("đang đọc quyền ⇒ chưa kết luận «Chỉ xem»; đọc xong mới hiện cho người không có quyền", () => {
+    expect(showViewOnly(false, true)).toBe(false);
+    expect(showViewOnly(false, false)).toBe(true);
+    expect(showViewOnly(true, false)).toBe(false);
+  });
+
+  test("Nhân viên, Chức danh, Nhóm quyền đều hiện «Chỉ xem» qua showViewOnly", async () => {
+    for (const f of ["staff/StaffTab", "titles/TitlesTab", "roles/RolesPage"]) {
+      const src = await Bun.file(`${import.meta.dir}/../${f}.tsx`).text();
+      expect(src).toMatch(/showViewOnly\([^)]*loading\)/);
     }
   });
 });

@@ -17,6 +17,9 @@ export type CompanyLevels = {
   taskLevel: TaskLevel;
 };
 
+/** Chỉ kết luận «Chỉ xem» khi đã đọc xong quyền (đang đọc thì mức thấp nhất chỉ là tạm). */
+export const showViewOnly = (canAdmin: boolean, loading: boolean): boolean => !canAdmin && !loading;
+
 export function companyLevelsOf(me: CompanyMe | null | undefined): CompanyLevels {
   const levels = me?.levels ?? NO_LEVELS;
   return {

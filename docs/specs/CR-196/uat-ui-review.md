@@ -72,8 +72,11 @@ Kết luận: **không có lỗi nút lưu**. Dùng tài khoản `an.uat` («UAT
 | N4 | Thấp | Cấp lại mật khẩu tạm | Bấm là cấp ngay, không hỏi xác nhận (mật khẩu cũ mất hiệu lực) | (không chụp) |
 | N5 | Trung (tải) | Mọi màn app khi tải trực tiếp URL / sau đăng nhập | Trang trống 6–30 giây (đo thô: sau đăng nhập `demo-editor` trống > 16 giây; tải thẳng `/company/staff` trống > 7 giây) | r2-19a-editor-lan-dau |
 
-Đếm lỗi mới: Cao 0 · Trung 2 (N1, N5) · Thấp 3.
-Đếm ý lượt 2: Đạt 10 (#2–#9, #11–#13; #6 và #8 kèm điều kiện) · Chưa 2 (#1, #18) · Chưa kiểm 1 (#16) · #19 đã xác định.
+| N6 | Cao | Sổ Hợp Tác · Cài đặt | (điều phối tìm khi đọc code, không phải từ ảnh) Mất ô «Phạm vi xem hợp đồng»: commit `5fc6c2e43` xoá `OrgPage` mà không chuyển ô này; `putVisibility` không còn nơi gọi. `nghiep-vu.md` (bảng 3 lớp, mức Hợp đồng: Quản trị) yêu cầu giữ. Chặn lên prod | (không có) |
+
+Đếm lỗi mới: Cao 1 (N6) · Trung 2 (N1, N5) · Thấp 3.
+Điều phối bổ sung 2026-11-30: N1 đã sửa trong code (cả tab Chức danh), chưa lên bản test. N5: HTML tĩnh đo trên máy chủ 8–13 ms; từ máy người soát 0,8–10,7 s, lần 7 s tăng ở bước kết nối TCP/TLS ⇒ ít nhất một phần do đường mạng; chưa đo JS/API sau đăng nhập. #1: `/contracts/settings` chuyển hướng sang CÔNG TY nên mục cũ là trùng; tên ca e2e có «không còn…» nhưng không có bước kiểm.
+Đếm ý lượt 2: Đạt 11 (#2–#9, #11–#13; #6 và #8 kèm điều kiện) · Chưa 2 (#1, #18) · Chưa kiểm 1 (#16) · #19 đã xác định.
 
 ### Giới hạn và dữ liệu
 - Không có Cao; không soi từng ảnh #11 riêng; #6 ca có việc, #16 trạng thái trống chưa kiểm. Chỉ giao diện sáng. N5 là số đo thô, mạng và máy chủ test có thể chậm.
