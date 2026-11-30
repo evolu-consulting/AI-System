@@ -3,9 +3,9 @@
     "org": {
       "title": "Members & departments",
       "entryHint": "Reporting lines, departments and who can see which contracts.",
-      "lead": "By structure: people with Contracts access at View or Edit level only see contracts they own, their reports', their department's (as head) and unassigned ones they uploaded. Admin level sees everything.",
+      "lead": "By structure: people with Contracts access at View or Edit level only see contracts they own, their reports', their department's (as head) and unassigned ones they created. People involved in approving a contract, or waiting to sign it, can still see that contract. Admin level sees everything.",
       "visLoadFail": "Could not load the contract visibility setting.",
-      "visSaveFail": "Could not save the contract visibility setting. The current level is unchanged.",
+      "visSaveFail": "Could not save the contract visibility setting.",
       "ownerOnly": "A company admin is required to manage members and departments.",
       "mode": "Contract visibility",
       "modeTenant": "Everyone sees all contracts",

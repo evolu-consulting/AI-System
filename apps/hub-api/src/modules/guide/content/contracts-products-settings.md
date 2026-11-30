@@ -49,7 +49,7 @@ EN: Cài đặt Sổ Hợp Tác > Điểm uy tín sets criteria, weights, time w
 
 ## Phạm vi xem hợp đồng, cấp quản lý và phòng ban
 **Phạm vi xem hợp đồng**: trong menu tài khoản chọn **Cài đặt Sổ Hợp Tác**, mục **Công ty**, ô **Phạm vi xem hợp đồng** (cần quyền Hợp đồng ở mức Quản trị; tự lưu khi đổi).
-1. Chọn **Mọi người thấy toàn bộ hợp đồng** hoặc **Theo cơ cấu (người phụ trách, cấp dưới, phòng ban)**. Chế độ theo cơ cấu: người có quyền Hợp đồng ở mức Xem hoặc Sửa chỉ thấy hợp đồng họ phụ trách, của cấp dưới, của phòng mình làm trưởng và hợp đồng chưa giao do mình tải lên; mức Quản trị thấy tất cả.
+1. Chọn **Mọi người thấy toàn bộ hợp đồng** hoặc **Theo cơ cấu (người phụ trách, cấp dưới, phòng ban)**. Chế độ theo cơ cấu: người có quyền Hợp đồng ở mức Xem hoặc Sửa chỉ thấy hợp đồng họ phụ trách, của cấp dưới, của phòng mình làm trưởng và hợp đồng chưa giao do mình tạo; người tham gia duyệt hoặc đang chờ ký vẫn xem được hợp đồng đó; mức Quản trị thấy tất cả.
 2. **Cấp quản lý** của từng người: ở **CÔNG TY** > **Nhân viên & sơ đồ**, tab **Nhân viên** (cần quyền Nhân viên ở mức Quản trị).
 3. **Phòng ban** (tạo phòng, trưởng phòng, thành viên): ở **CÔNG TY** > **Nhân viên & sơ đồ**, tab **Sơ đồ tổ chức**.
 Thấy hợp đồng nào còn phụ thuộc nhóm quyền được cấp ở **CÔNG TY** > **Nhóm quyền**.

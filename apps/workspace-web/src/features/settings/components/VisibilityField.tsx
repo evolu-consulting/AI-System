@@ -17,14 +17,26 @@ export function VisibilityField({ owner }: { owner: boolean }) {
     retry: false,
   });
   const [saveErr, setSaveErr] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+  const reload = async () => {
+    setVerifying(true);
+    try {
+      await q.refetch({ throwOnError: true });
+    } finally {
+      setVerifying(false);
+    }
+  };
   const save = useMutation({
-    mutationFn: (mode: VisibilityMode) => changeMode(mode, putVisibility),
-    onSuccess: (r) => {
+    mutationFn: (mode: VisibilityMode) => changeMode(mode, putVisibility, reload),
+    onSuccess: async (r) => {
       setSaveErr(!r.ok);
-      if (r.ok) qc.setQueryData(orgKeys.visibility, { mode: r.mode });
+      if (!r.ok) return;
+      // GET cũ đang chạy không được ghi đè mức mới.
+      await qc.cancelQueries({ queryKey: orgKeys.visibility });
+      qc.setQueryData(orgKeys.visibility, { mode: r.mode });
     },
   });
-  const v = visibilityView(q, owner);
+  const v = visibilityView(q, owner, verifying);
   return (
     <SettingsGroup>
       <SettingsRow label={t("contracts.org.mode")} hint={t("contracts.org.lead")}>

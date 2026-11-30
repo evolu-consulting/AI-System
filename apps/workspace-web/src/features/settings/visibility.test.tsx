@@ -36,6 +36,14 @@ describe("visibilityView", () => {
     const v = visibilityView({ data: undefined, isError: true }, true);
     expect(v).toEqual({ state: "error", mode: null, canEdit: false });
   });
+  test("refetch lỗi khi còn data cũ: khoá, không hiện mức", () => {
+    const v = visibilityView({ data: { mode: "org" }, isError: true }, true);
+    expect(v).toEqual({ state: "error", mode: null, canEdit: false });
+  });
+  test("đang đọc lại sau lưu lỗi: không hiện mức cũ, khoá", () => {
+    const v = visibilityView({ data: { mode: "org" }, isError: false }, true, true);
+    expect(v).toEqual({ state: "loading", mode: null, canEdit: false });
+  });
   test("đọc được: hiện đúng mức server; chỉ admin gói sửa", () => {
     expect(visibilityView({ data: { mode: "org" }, isError: false }, true)).toEqual({
       state: "ready",
@@ -47,19 +55,47 @@ describe("visibilityView", () => {
 });
 
 describe("changeMode", () => {
-  test("gọi PUT đúng giá trị và trả mức server", async () => {
+  test("gọi PUT đúng giá trị và trả mức server, không đọc lại", async () => {
     const calls: string[] = [];
-    const r = await changeMode("org", async (m) => {
-      calls.push(m);
-      return { mode: m };
-    });
+    let reloads = 0;
+    const r = await changeMode(
+      "org",
+      async (m) => {
+        calls.push(m);
+        return { mode: m };
+      },
+      async () => {
+        reloads++;
+      },
+    );
     expect(calls).toEqual(["org"]);
+    expect(reloads).toBe(0);
     expect(r).toEqual({ ok: true, mode: "org" });
   });
-  test("lưu lỗi: báo lỗi, không coi là đã lưu", async () => {
-    const r = await changeMode("tenant", async () => {
-      throw new Error("x");
-    });
+  test("lưu lỗi: báo lỗi, không coi là đã lưu, có đọc lại", async () => {
+    let reloads = 0;
+    const r = await changeMode(
+      "tenant",
+      async () => {
+        throw new Error("x");
+      },
+      async () => {
+        reloads++;
+      },
+    );
+    expect(r).toEqual({ ok: false });
+    expect(reloads).toBe(1);
+  });
+  test("lưu lỗi rồi đọc lại cũng lỗi: vẫn trả lỗi lưu", async () => {
+    const r = await changeMode(
+      "tenant",
+      async () => {
+        throw new Error("x");
+      },
+      async () => {
+        throw new Error("y");
+      },
+    );
     expect(r).toEqual({ ok: false });
   });
 });

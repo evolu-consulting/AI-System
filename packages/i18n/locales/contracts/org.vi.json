@@ -3,9 +3,9 @@
     "org": {
       "title": "Thành viên & phòng ban",
       "entryHint": "Cấp quản lý, phòng ban và phạm vi xem hợp đồng của từng người.",
-      "lead": "Theo cơ cấu: người có quyền Hợp đồng ở mức Xem hoặc Sửa chỉ thấy hợp đồng mình phụ trách, của cấp dưới, của phòng mình làm trưởng và hợp đồng chưa giao do mình tải lên. Mức Quản trị thấy toàn bộ.",
+      "lead": "Theo cơ cấu: người có quyền Hợp đồng ở mức Xem hoặc Sửa chỉ thấy hợp đồng mình phụ trách, của cấp dưới, của phòng mình làm trưởng và hợp đồng chưa giao do mình tạo. Người tham gia duyệt hoặc đang chờ ký vẫn xem được hợp đồng đó. Mức Quản trị thấy toàn bộ.",
       "visLoadFail": "Không đọc được phạm vi xem hợp đồng.",
-      "visSaveFail": "Không lưu được phạm vi xem hợp đồng. Mức hiện tại không đổi.",
+      "visSaveFail": "Không lưu được phạm vi xem hợp đồng.",
       "ownerOnly": "Cần quyền quản trị công ty để quản lý thành viên và phòng ban.",
       "mode": "Phạm vi xem hợp đồng",
       "modeTenant": "Mọi người thấy toàn bộ hợp đồng",
