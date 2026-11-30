@@ -19,6 +19,7 @@ const P = {
   nghi: { u: "ro.nghi", name: "Nghỉ Thường" },
   trung: { u: "ro.trung", name: "Trùng Đã Nghỉ" },
   cu: { u: "ro.cu", name: "Cựu Quản Trị" },
+  ha: { u: "ro.ha", name: "Hạ Quyền Đang Làm" },
 } as const;
 const ROLE = { op: "Quản trị RO", hr: "Hỗ trợ nhân sự RO", low: "Thành viên RO" } as const;
 
@@ -165,6 +166,9 @@ test.beforeAll(async () => {
   await createStaff(P.cu, roleOp); // từng là quản trị…
   await setRoleId(P.cu.u, roleLow); // …bị hạ xuống nhóm thường rồi mới cho nghỉ
   for (const p of [P.nghi, P.trung, P.cu]) await leave(p.u);
+  // Q13: người đang làm, từng là quản trị (có email), đã đăng nhập, rồi được An hạ xuống nhóm thường.
+  await firstLogin(P.ha.u, await createStaff(P.ha, roleOp, `${P.ha.u}@e2e-cr196.test`));
+  await setRoleId(P.ha.u, roleLow);
 });
 
 /** Đưa người spec này tạo về nhóm thường: không để quản trị/HR thừa trong công ty dùng chung; ném lỗi nếu việc dọn thất bại. */
@@ -278,4 +282,29 @@ test("CR-196 Q12 · BR-NV-2 · quản trị công ty (không phải người t�
   await expect(page.getByTestId("temp-password")).toHaveCount(0);
   expect((await page.content()).includes(temp)).toBe(false);
   expect((await rowOf(P.nghi.u))?.status).not.toBe("left");
+});
+
+test("CR-196 Q13 · BR-NV-8 · người đang làm từng là quản trị, nay ở nhóm thường: quản trị công ty khác có «Chuyển phòng ban» nhưng không có «Cấp lại mật khẩu tạm», gọi thẳng cả hai API đều 403 was_admin, người đó vẫn đăng nhập được", async ({
+  browser,
+}) => {
+  const page = await ctxPage(browser);
+  pages.push(page);
+  await openMembers(page, P.op.u);
+  await expect(page.getByTestId(`staff-row-${P.ha.u}`)).toBeVisible();
+  await menuOf(page, P.ha.u).click();
+  await expect(page.getByRole("menuitem", { name: "Chuyển phòng ban" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Cấp lại mật khẩu tạm" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  const id = await userIdOf(CO.off, P.ha.u);
+  expect((await rowOf(P.ha.u))?.role?.name).toBe(ROLE.low);
+  for (const path of [
+    `/admin/company/staff/${id}/reset-password`,
+    `/admin/users/${id}/reset-password`,
+  ]) {
+    const r = await authPost(path, {}, opTok);
+    expect(r.status).toBe(403);
+    expect(JSON.stringify(r.json).includes("was_admin")).toBe(true);
+  }
+  // Mật khẩu cũ vẫn dùng được (không bị cấp lại): chỉ so boolean.
+  expect(typeof (await loginApi(P.ha.u, PW2)).json.access_token).toBe("string");
 });

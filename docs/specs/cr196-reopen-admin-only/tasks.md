@@ -65,6 +65,7 @@ Người ĐANG hoặc TỪNG là quản trị công ty (cờ «từng là quản
 - Kịch bản: khi người chưa từng là quản trị thì cả hai API cấp lại được [test: apps/admin-api/src/modules/company/staff.reset-was-admin.int.test.ts » người chưa từng là quản trị được cấp lại]
 - Kịch bản: khi người Evolu cấp lại cho người từng là quản trị thì được, API công ty cần lý do [test: apps/admin-api/src/modules/company/staff.reset-was-admin.int.test.ts » Evolu vẫn cấp lại được]
 - Kịch bản: khi so cờ can_reset_password với POST thì khớp [test: apps/admin-api/src/modules/company/staff.reset-was-admin.int.test.ts » cờ can_reset_password khớp POST]
+- Kịch bản: khi người đang làm từng là quản trị rồi bị hạ xuống nhóm thường thì quản trị công ty khác không thấy mục cấp lại, gọi thẳng cả hai API đều 403 was_admin và người đó vẫn đăng nhập được [test: e2e/cr196/reopen.spec.ts » người đang làm từng là quản trị, nay ở nhóm thường]
 - Kịch bản: khi xét luật thuần thì người chỉ từng là quản trị trả was_admin, đang là trả protected [test: apps/admin-api/src/modules/company/staff.rules.test.ts » chỉ còn cờ wasAdmin]
 
 ### ADDED admin/co-quan-tri-cong-ty.md

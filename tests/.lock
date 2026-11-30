@@ -571,7 +571,7 @@ ce077b3d7759c6eaeba1c459de9bafd2225795ba42082315241ea6c4eaacb0c5  e2e/cr196/add-
 98e5bf74e059bf1cdeff44c23f13a7ca07c8c87b3027c87fc72204eefcccaf4d  e2e/cr196/journey-a.spec.ts
 5b9f0db1c1c4105dd3309912bd26492f6f4cb784acba503a9d90ff1da6f25a73  e2e/cr196/offboard.spec.ts
 f4ad742cf7da28c32904720743ab35cc13b9e0d0fd48656d96e525a00f12c51a  e2e/cr196/playwright.cr196.config.ts
-60fbeada8604250954efa8988c9b3fc9bb2ff0e60feb40fce3851120eba37eef  e2e/cr196/reopen.spec.ts
+dabeea8720c4a74528caa64d18cd2b22b234c6621289e324a9327983843d87a0  e2e/cr196/reopen.spec.ts
 d8242f29dd4be12c781d70929052cb800482c2e4be4dd045399b96996a468cee  e2e/cr196/roles.spec.ts
 e666e6b8662faa3f8de3920edfaa1d5f8d549aefa56ed9216796e335e90c9785  e2e/cr196/staff.spec.ts
 9f971addde82856af7d08aaaba298fa3198400f60b3a66d5e01b252be8bb43f9  e2e/cr196/titles.spec.ts
@@ -710,7 +710,7 @@ f1c74f00b2c4700a15b95cf946bc7bd0d58e1a1a4f9fc4ec9a049e657ec19fc9  tests/acceptan
 adea9edad1da42c433a021e262e5a996b3546d52fe792bbd2d4b3d285c4fcee8  tests/acceptance/ADM-NFR-06/ci-workflow.test.ts
 72e5eeaed1386d37f3dbefe9b0d89cb2b94216a2a82d444cbb96e29a70bf81b2  tests/acceptance/ADM-NFR-06/health.test.ts
 b91631853eb52d1f994195017a9fa636dc2e1bb06ab2c061e21efc29414f8827  tests/acceptance/ADM-NFR-06/i18n-check.test.ts
-e2626bc81544422e788bb441f652a4cf0e6bf7562de96ee6ad699ff644e050fc  tests/acceptance/ADM-NFR-06/migrate.int.test.ts
+e9dc83a1750e104fb3656624a16c7b2908b9a453bd0ce6b7aec368cf1121506b  tests/acceptance/ADM-NFR-06/migrate.int.test.ts
 13cb496231635f577008e06bb73176a29516831b9848164f289982bd0e200b45  tests/acceptance/ADM-NFR-06/mocks.test.ts
 9df0613678417c7360562d30555d564150ef941c613bb14bd4bef362182d2468  tests/acceptance/ADM-NFR-06/server.int.test.ts
 8d1fbb3687a6ee5b38e45e2f1b19778a6f84bda6310a795bf50d568456fa8e97  tests/acceptance/ADM-NFR-06/test-lock.test.ts
@@ -1102,7 +1102,7 @@ d844b5231e126ab2319a6afddca05bc7263083998fd8a2475eb39ca42e011f29  tests/acceptan
 ebb1a2a85bd084c5c4f55ade47ac63fb0ab2568ec4bfda058f8b31d7051ee3f5  tests/acceptance/M2/commands.int.test.ts
 82c3f5df22ac5bb1bed18c97110eef8b6d4d628a287994442777b04ff1ac08d5  tests/acceptance/M2/concurrency.int.test.ts
 4d25ec378723b5ca5a3390d1e69bc712693fe2e4368a097a1dbbca288d48d54a  tests/acceptance/M2/db-rls.int.test.ts
-aedaa561d76d1dca2bdd74b71db771cf9a38fca8e603295b06b016880ad8cab9  tests/acceptance/M2/db-schema.int.test.ts
+bc251f57a6a7aa297271df3bd71d43fc2f1d7323d240f0103972f2621dc5cd76  tests/acceptance/M2/db-schema.int.test.ts
 008f15287cd9621b552b1d13d6fbe47732b4303ababd228229de697da13f0cd4  tests/acceptance/M2/error-codes.int.test.ts
 bb3bb76b2d51cfb82c1fb9c497fe8f04fbafb4d384efd8d5de5290eca9ebee7c  tests/acceptance/M2/features.int.test.ts
 9bcc59e0ec6b72cbd027d083ff1e3eb7231c1629103d6e940b83e303d3a8e207  tests/acceptance/M2/forbidden.int.test.ts
