@@ -37,7 +37,7 @@ beforeAll(async () => {
   const mk = async (key: string, c: string, s: string, p: string, t: string) =>
     (
       await owner`insert into admin.company_roles (tenant_id, key, name, contracts_level, staff_level, perm_level, task_level)
-        values (${A}, ${key}, ${JSON.stringify({ vi: key })}::jsonb, ${c}, ${s}, ${p}, ${t}) returning id`
+        values (${A}, ${key}, jsonb_build_object('vi', ${key}::text), ${c}, ${s}, ${p}, ${t}) returning id`
     )[0]?.id as string;
   const ops = await mk("ops", "write", "admin", "none", "assign");
   const lower = await mk("lower", "read", "view", "none", "own");
