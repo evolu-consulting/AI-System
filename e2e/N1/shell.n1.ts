@@ -87,15 +87,17 @@ test.describe("PK-FR-10 · shell desktop (1440×900)", () => {
   test("PK-FR-10 · các route khung đều có (không 404 trắng): /contracts /contracts/c/new /contracts/partners /contracts/products /contracts/settings/members", async ({
     page,
   }) => {
-    for (const path of [
-      "/contracts",
-      "/contracts/c/new",
-      "/contracts/partners",
-      "/contracts/products",
-      "/contracts/settings/members",
-    ]) {
+    // [đường vào, đích cuối]: /contracts/settings/members chuyển hướng sang CÔNG TY (CR-196 A13), khớp đến hết chuỗi có query.
+    const routes: [string, RegExp][] = [
+      ["/contracts", /\/contracts$/],
+      ["/contracts/c/new", /\/contracts\/c\/new$/],
+      ["/contracts/partners", /\/contracts\/partners$/],
+      ["/contracts/products", /\/contracts\/products$/],
+      ["/contracts/settings/members", /\/company\/staff\?tab=members$/],
+    ];
+    for (const [path, finalUrl] of routes) {
       await page.goto(path);
-      await expect(page).toHaveURL(new RegExp(`${path.replaceAll("/", "\\/")}$`));
+      await expect(page).toHaveURL(finalUrl);
       await expect(page.getByRole("navigation", { name: "Điều hướng chính" })).toBeVisible();
     }
   });
