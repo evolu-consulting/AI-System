@@ -21,6 +21,12 @@ const PERM = id(5); // nhóm có Phân quyền: Quản trị (trigger 0041 đặ
 const NOROLE = id(6); // chưa có nhóm quyền
 const VIEWER_OP = id(7); // Nhân viên: Xem
 const TASKUP = id(8); // chỉ cao hơn OP ở khu vực Việc (mọi việc)
+const OPD = id(10); // như OP + grant contracts-admin TRỰC TIẾP (hub bỏ qua grant user lẻ)
+const REALADM = id(11); // admin Hợp đồng thật qua group
+const NOM = id(12); // Hợp đồng Quản trị danh nghĩa trên nhóm quyền, KHÔNG ở group nào
+const DIRONLY = id(13); // chỉ grant contracts-admin trực tiếp (đối tượng: tính cao, thận trọng)
+const WONLY = id(14); // quyền thật chỉ contracts-write
+const RONLY = id(15); // quyền thật chỉ contracts-read (không lồng trong tập của WONLY)
 const OLD = "mat-khau-cu-1";
 
 const owner = postgres(OWNER, { max: 1, onnotice: () => {} });
@@ -67,6 +73,39 @@ beforeAll(async () => {
   await owner`update admin.feature_entitlements set revoked_at = null where feature_id = ${f} and tenant_id = ${A}`;
   await owner`insert into admin.feature_grants (tenant_id, feature_id, group_id) values (${A}, ${f}, ${g})`;
   await owner`insert into admin.group_members (tenant_id, group_id, user_id) values (${A}, ${g}, ${GRP})`;
+  // Quyền THẬT của hub = group được cấp từng feature contracts-<việc> (pack-guard.middleware.ts). Dựng bằng SQL của owner,
+  // KHÔNG qua syncContractsMembership: đúng trạng thái còn lại khi nhóm quyền đổi/gỡ khỏi group sau backfill (nợ #312).
+  const nom = await mk("nom", "admin", "admin", "none", "assign");
+  for (const [u, n, r] of [
+    [OPD, "opd", ops],
+    [REALADM, "realadm", lower],
+    [NOM, "nom1", nom],
+    [DIRONLY, "dironly", lower],
+    [WONLY, "wonly", ops],
+    [RONLY, "ronly", lower],
+  ] as const)
+    await mkUser(u, n, r);
+  const feat = async (a: string) =>
+    (await owner`select id from admin.features where key = ${`contracts-${a}`}`)[0]?.id as string;
+  for (const a of ["read", "write", "admin"]) {
+    await owner`insert into admin.feature_entitlements (feature_id, tenant_id) values (${await feat(a)}, ${A}) on conflict do nothing`;
+    await owner`update admin.feature_entitlements set revoked_at = null where feature_id = ${await feat(a)} and tenant_id = ${A}`;
+  }
+  const group = async (key: string, acts: string[], members: string[]) => {
+    const gid = (
+      await owner`insert into admin.groups (tenant_id, key, name) values (${A}, ${key}, jsonb_build_object('vi', ${key}::text)) returning id`
+    )[0]?.id as string;
+    for (const a of acts)
+      await owner`insert into admin.feature_grants (tenant_id, feature_id, group_id) values (${A}, ${await feat(a)}, ${gid})`;
+    for (const m of members)
+      await owner`insert into admin.group_members (tenant_id, group_id, user_id) values (${A}, ${gid}, ${m})`;
+  };
+  await group("opg", ["read", "write"], [OP, PEER, OPD]);
+  await group("adm", ["read", "write", "admin"], [REALADM]);
+  await group("gw", ["write"], [WONLY]);
+  await group("gr", ["read"], [RONLY]);
+  for (const u of [OPD, DIRONLY])
+    await owner`insert into admin.feature_grants (tenant_id, feature_id, user_id) values (${A}, ${await feat("admin")}, ${u})`;
 });
 /** Mỗi test đếm audit từ mốc riêng. */
 beforeEach(async () => {
@@ -222,6 +261,58 @@ describe("CR-196 · từ chối từng ca, dữ liệu không đổi (Q7, Q8)", 
         expect(ok[0]?.n).toBe(0);
       });
     }
+});
+
+const REAL: [name: string, who: string, target: string][] = [
+  ["grant admin TRỰC TIẾP không là quyền thật của người thao tác", OPD, REALADM],
+  ["mức danh nghĩa trên nhóm quyền mà không ở group thật", NOM, LOWER],
+  ["đối tượng chỉ có grant trực tiếp vẫn bị tính cao (thận trọng)", OP, DIRONLY],
+  ["quyền theo từng việc không lồng nhau: chỉ write ⊉ chỉ read", WONLY, RONLY],
+];
+
+describe("CR-196 · mức Hợp đồng = quyền THẬT của hub (group + entitlement), không danh nghĩa (BR-NV-8, Q8)", () => {
+  for (const action of ["reset-password", "disable-2fa"] as const)
+    for (const [name, who, target] of REAL) {
+      test(`${action}: ${name} ⇒ 403 higher_level, dữ liệu và cờ không đổi`, async () => {
+        await arm(target);
+        const before = await snap(target);
+        const r = await post(who, target, action);
+        expect([r.status, r.json.error.code]).toEqual([403, "ACCOUNT_ACTION_DENIED"]);
+        expect(r.json.error.details.reason).toBe("higher_level");
+        expect(await snap(target)).toEqual(before);
+        const list = await client.call(who, "GET", "/staff?limit=100");
+        const row = list.json.items.find((x: { user_id: string }) => x.user_id === target);
+        expect([row.can_reset_password, row.can_disable_2fa]).toEqual([false, false]);
+      });
+    }
+  test("người thao tác có quyền thật qua group ⇒ ngang mức thì được (OP→PEER), thấp hơn thì được (OP→LOWER)", async () => {
+    await arm(PEER);
+    await arm(LOWER);
+    expect((await post(OP, PEER, "reset-password")).status).toBe(200);
+    expect((await post(OP, LOWER, "disable-2fa")).status).toBe(200);
+  });
+  for (const mode of ["entitlement bị thu hồi", "feature off"] as const)
+    test(`contracts-read ${mode} ⇒ công ty không dùng được gói: khu vực Hợp đồng không chặn ai`, async () => {
+      const f = (await owner`select id from admin.features where key = 'contracts-read'`)[0]?.id;
+      const off = mode === "feature off";
+      if (off) await owner`update admin.features set status = 'off' where id = ${f}`;
+      else
+        await owner`update admin.feature_entitlements set revoked_at = now() where feature_id = ${f} and tenant_id = ${A}`;
+      try {
+        await arm(LOWER);
+        await arm(CM);
+        expect((await post(NOM, LOWER, "reset-password")).status).toBe(200);
+        expect((await post(OP, CM, "disable-2fa")).status).toBe(200);
+        const row = (await client.call(NOM, "GET", "/staff?limit=100")).json.items.find(
+          (x: { user_id: string }) => x.user_id === CM,
+        );
+        expect(row.can_reset_password).toBe(true);
+      } finally {
+        if (off) await owner`update admin.features set status = 'on' where id = ${f}`;
+        else
+          await owner`update admin.feature_entitlements set revoked_at = null where feature_id = ${f} and tenant_id = ${A}`;
+      }
+    });
 });
 
 describe("CR-196 · cờ trong danh sách khớp POST (BR-NV-8)", () => {
