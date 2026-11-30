@@ -176,9 +176,9 @@ Mã NV = nhân viên, CD = chức danh, NQ = nhóm quyền, GV = giao việc, QV
 ### Nhân viên
 
 - **BR-NV-1** Mỗi nhân viên thuộc đúng một phòng ban, có một chức danh chính, có thể kiêm nhiệm thêm, tối đa một cấp quản lý. Phòng ban lấy từ sơ đồ, không tạo danh sách thứ hai.
-- **BR-NV-2** Thêm người, chuyển phòng, đổi chức danh, đổi cấp quản lý, cho nghỉ việc, mở lại tài khoản: cần Nhân viên: Quản trị.
+- **BR-NV-2** Thêm người, chuyển phòng, đổi chức danh, đổi cấp quản lý, cho nghỉ việc: cần Nhân viên: Quản trị. Mở lại tài khoản: chỉ quản trị công ty (Phân quyền: Quản trị); người từng là quản trị công ty thì chỉ đội Evolu mở lại được (Q12 `decisions.md`).
 - **BR-NV-3** Thêm nhân viên = tạo tài khoản với mật khẩu tạm, hiện một lần. Lần đầu đăng nhập bắt buộc đổi. «Cấp lại mật khẩu tạm» huỷ mật khẩu cũ. Không gửi email đợt này.
-- **BR-NV-4** Tên đăng nhập hoặc email trùng nhân viên đang làm ⇒ «Người này đã có trong công ty». Trùng người đã nghỉ ⇒ hỏi «Mở lại tài khoản người này?».
+- **BR-NV-4** Tên đăng nhập hoặc email trùng nhân viên đang làm ⇒ «Người này đã có trong công ty». Trùng người đã nghỉ ⇒ quản trị công ty được hỏi «Mở lại tài khoản người này?»; người khác thấy lời nhắc nhờ quản trị công ty.
 - **BR-NV-5** Tên đăng nhập gợi ý từ họ tên không dấu (trang.pham), trùng thì thêm số. Đăng nhập nhận cả tên đăng nhập và email; email không được trùng trong công ty.
 - **BR-NV-6** Chuyển phòng không đổi người làm của việc dở và người phụ trách hợp đồng.
 - **BR-NV-7** Cấp quản lý phải đang làm, không tạo vòng. Luật này đã có, giữ nguyên.
@@ -231,7 +231,7 @@ Mã NV = nhân viên, CD = chức danh, NQ = nhóm quyền, GV = giao việc, QV
 - **BR-NG-3** Người nhận lại mặc định là cấp quản lý trực tiếp; phải đang làm.
 - **BR-NG-4** Dữ liệu cũ giữ tên người nghỉ. Không xoá tài khoản.
 - **BR-NG-5** Người đã nghỉ không có trong ô chọn người, vẫn tìm thấy ở chip «Đã nghỉ».
-- **BR-NG-6** «Mở lại tài khoản»: dùng lại tài khoản cũ, nhóm Nhân viên, mật khẩu tạm mới; việc đã chuyển không tự quay về.
+- **BR-NG-6** «Mở lại tài khoản» (ai được làm: BR-NV-2): dùng lại tài khoản cũ, nhóm Nhân viên, mật khẩu tạm mới; việc đã chuyển không tự quay về.
 - **BR-NG-7** Không cho nghỉ chính mình; không cho nghỉ người cuối cùng có Phân quyền: Quản trị hoặc Nhân viên: Quản trị.
 
 ## Bảng quyền
@@ -241,7 +241,9 @@ Nguồn để viết test quyền. Mỗi dòng có test ở máy chủ, gồm ca
 | Thao tác | Cần mức | Thêm theo dữ liệu (lớp 3) |
 |---|---|---|
 | Xem danh sách nhân viên, sơ đồ, chức danh | Nhân viên: Xem |  |
-| Thêm, chuyển phòng, đổi chức danh, cấp quản lý, cho nghỉ, mở lại | Nhân viên: Quản trị | Không cho nghỉ chính mình |
+| Thêm, chuyển phòng, đổi chức danh, cấp quản lý, cho nghỉ | Nhân viên: Quản trị | Không cho nghỉ chính mình |
+| Mở lại tài khoản | Phân quyền: Quản trị | Người từng là quản trị công ty: chỉ đội Evolu |
+| Cấp lại mật khẩu tạm | Phân quyền: Quản trị | BR-NV-8 |
 | Tạo, sửa, xoá chức danh | Nhân viên: Quản trị |  |
 | Xem bảng Nhóm quyền | Nhân viên: Xem |  |
 | Tạo, sửa, xoá nhóm; đổi nhóm của người khác | Phân quyền: Quản trị | Không đổi nhóm của mình |
