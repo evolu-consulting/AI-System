@@ -191,10 +191,42 @@ test.beforeAll(async ({ browser }) => {
   await openMembers(op);
 });
 
+/** Đưa người spec này tạo về nhóm thường để `slice` dùng chung không còn quản trị/HR thừa (roles.spec hạ Phân quyền cần công ty hết quản trị). */
+async function demoteLeftovers(): Promise<void> {
+  const roles = (await api(CO.slice, WHO.an, "GET", "/admin/company/roles")).json as unknown as {
+    items: { id: string; name: { vi: string } }[];
+  };
+  const lowId = roles.items.find((r) => r.name.vi === ROLE.low)?.id;
+  const list = async () =>
+    (await api(CO.slice, WHO.an, "GET", "/admin/company/staff?limit=100")).json as unknown as {
+      items: { user_id: string; username: string; role: { name: string } | null }[];
+    };
+  const rows = (await list()).items.filter((x) => [P.op.u, P.co.u, P.hr.u].includes(x.username));
+  if (rows.length === 0) return; // chưa ai được tạo
+  if (!lowId) throw new Error(`dọn: không thấy nhóm «${ROLE.low}»`);
+  for (const x of rows) {
+    const r = await api(CO.slice, WHO.an, "PUT", `/admin/company/members/${x.user_id}/role`, {
+      role_id: lowId,
+    });
+    if (r.status !== 200) throw new Error(`dọn: đưa ${x.username} về nhóm thường → ${r.status}`);
+  }
+  const left = (await list()).items.filter(
+    (x) => [P.op.u, P.co.u, P.hr.u].includes(x.username) && x.role?.name !== ROLE.low,
+  );
+  if (left.length > 0)
+    throw new Error(`dọn: còn ${left.map((x) => x.username).join(", ")} chưa về nhóm thường`);
+}
+
 test.afterAll(async () => {
-  await op?.context().close();
-  await t1?.context().close();
-  await hrPage?.context().close();
+  try {
+    await demoteLeftovers();
+  } finally {
+    for (const pg of [op, t1, hrPage])
+      await pg
+        ?.context()
+        .close()
+        .catch(() => undefined);
+  }
 });
 
 test("CR-196 Q5 · Huỷ ở hộp xác nhận ⇒ không có request POST cấp lại, hộp đóng, không hiện mật khẩu", async () => {
