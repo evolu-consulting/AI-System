@@ -1,0 +1,247 @@
+// CR-197 · lát cr197-post-edit · Q2/R3/R4 · sửa «Ai thấy bài» của bài công ty mình: khoá hành vi máy chủ HIỆN CÓ (không đổi luật).
+// Route + RLS thật. N2: người sửa (hA, quản trị) KHÁC người đăng (hM, nhân viên). Công ty bị bỏ ra không đọc được cả bài lẫn bình luận;
+// người được nhắc cùng tenant bị bỏ ra vẫn còn hàng post_mentions nhưng KHÔNG đọc được bài (tên trong danh sách nhắc không cho quyền xem);
+// chỉ đổi audience ⇒ không mở lại lượt duyệt, kể cả khi mở rộng.
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
+import { createDb, type Db } from "@ai/db";
+import { users } from "@ai/test-kit/builders";
+import { cloneDb, openOwner, type Sql } from "@ai/test-kit/db";
+import { urls } from "@ai/test-kit/env";
+import { Hono } from "hono";
+import { type Cast, seedCast } from "../../../../../../../tests/acceptance/com-c3/_support/cast";
+import { mapError } from "../../../../lib/errors";
+import { pgExternalOrgResolver } from "../../kit/adapters/ext-org.pg";
+import type { PackAccessView, PackGuardVars } from "../../kit/adapters/pack-guard.middleware";
+import { communityModule } from "../community.mount";
+
+let own: Sql;
+let db: Db;
+let c: Cast;
+let app: Hono<PackGuardVars>;
+let uB2: string;
+let moderationOn = false; // bật chỉ ở ca «đã duyệt»: bài mới sẽ chờ duyệt, đối tác chưa thấy
+const F = { read: "pae-r", write: "pae-w", admin: "pae-a", addon: "pae-ad" };
+type Who = "hA" | "hM" | "hB" | "s1a" | "b1";
+
+const tenantOf = (w: Who): string => (w === "hB" ? c.B : c.A);
+const ORG: Partial<Record<Who, keyof Cast>> = { s1a: "S1", b1: "B1" };
+
+const view = (): PackAccessView => ({
+  catalog: async () => ({
+    features: [
+      { id: F.read, key: "contracts-read", status: "on" },
+      { id: F.write, key: "contracts-write", status: "on" },
+      { id: F.admin, key: "contracts-admin", status: "on" },
+      { id: F.addon, key: "contracts-community", status: "on" },
+    ],
+    entitled: new Set([c.A, c.B].flatMap((t) => Object.values(F).map((f) => `${t}:${f}`))),
+    grantGroups: new Map([
+      [`${c.A}:${F.read}`, [c.roles.owner, c.roles.editor]],
+      [`${c.A}:${F.write}`, [c.roles.owner, c.roles.editor]],
+      [`${c.A}:${F.admin}`, [c.roles.owner]],
+      [`${c.B}:${F.read}`, [c.rolesB.owner, c.rolesB.editor]],
+      [`${c.B}:${F.write}`, [c.rolesB.owner, c.rolesB.editor]],
+    ]),
+  }),
+  user: async (id) => {
+    const g: Record<string, string> = {
+      [c.hA]: c.roles.owner,
+      [c.hM]: c.roles.editor,
+      [c.hB]: c.rolesB.owner,
+      [uB2]: c.rolesB.editor,
+    };
+    return {
+      tenantId: id === c.hB || id === uB2 ? c.B : c.A,
+      groupIds: new Set(g[id] ? [g[id] as string] : []),
+    };
+  },
+});
+
+const call = async (who: Who, method: string, path: string, body?: unknown) => {
+  const res = await app.request(path, {
+    method,
+    headers: { "x-who": who, "content-type": "application/json" },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+  const text = await res.text();
+  return { status: res.status, json: text ? JSON.parse(text) : null };
+};
+const aud = (mode: string, o: { companies?: string[]; tenants?: string[] } = {}) => ({
+  mode,
+  cats: [],
+  companies: o.companies ?? [],
+  tenants: o.tenants ?? [],
+});
+const mk = async (title: string, audience: unknown, extra: object = {}, who: Who = "hM") => {
+  const r = await call(who, "POST", "/posts", {
+    type: "note",
+    title,
+    body: "Nội dung",
+    audience,
+    ...extra,
+  });
+  expect(r.status).toBe(201);
+  return r.json.id as string;
+};
+/** Thấy bài trong bảng tin. */
+const inFeed = async (who: Who, id: string): Promise<boolean> => {
+  const r = await call(who, "GET", "/feed");
+  expect(r.status).toBe(200);
+  return (r.json.items as { id: string }[]).some((x) => x.id === id);
+};
+/** Đọc được bình luận của bài (bài không thấy ⇒ 404). */
+const readsComments = async (who: Who, id: string): Promise<boolean> => {
+  const r = await call(who, "GET", `/posts/${id}/comments`);
+  expect([200, 404]).toContain(r.status);
+  return r.status === 200;
+};
+const patchAud = (who: Who, id: string, audience: unknown) =>
+  call(who, "PATCH", `/posts/${id}`, { audience });
+const dbRow = async (id: string) =>
+  (
+    (await own`select moderation, mod_task_id::text as task, edited from community.posts where id = ${id}::uuid`) as unknown as {
+      moderation: string;
+      task: string | null;
+      edited: boolean;
+    }[]
+  )[0];
+
+beforeAll(async () => {
+  await cloneDb("full");
+  own = openOwner(2);
+  c = await seedCast(own, 59);
+  [uB2] = (await users(own, c.B, 1, { from: 5992 })) as [string];
+  await own`insert into hub.partner_links (from_tenant, to_tenant, accepted_at)
+    values (${c.A}, ${c.B}, now()), (${c.B}, ${c.A}, now())`;
+  await own`insert into admin.feature_entitlements (feature_id, tenant_id)
+    select f.id, t from admin.features f, unnest(${own.array([c.A, c.B])}::uuid[]) t where f.key = 'contracts-community'
+    on conflict (feature_id, tenant_id) do update set revoked_at = null`;
+  db = createDb(urls().hubApi, { max: 2 });
+  const h = new Hono<PackGuardVars>();
+  h.use("*", async (ctx, next) => {
+    const who = ctx.req.header("x-who") as Who;
+    const org = ORG[who];
+    ctx.set("user", {
+      userId: c[who],
+      tenantId: tenantOf(who),
+      role: who === "hA" || who === "hB" ? "tenant_admin" : "member",
+      ...(org ? { userKind: "external", extOrgId: c[org] } : { userKind: "internal" }),
+    } as never);
+    await next();
+  });
+  h.route(
+    "/",
+    communityModule(db, view(), pgExternalOrgResolver(db), {
+      flows: {
+        agents: {
+          call: async () => {
+            throw new Error("không gọi tác tử trong test này");
+          },
+        },
+        moderationOn: async () => moderationOn,
+        background: () => undefined,
+      },
+    } as never),
+  );
+  h.onError((e, ctx) => {
+    const m = mapError(e);
+    return ctx.json(m.body, m.status);
+  });
+  app = h;
+}, 120_000);
+afterAll(async () => {
+  await db?.close();
+  await own?.end({ timeout: 2 });
+});
+
+describe("CR-197 · sửa «Ai thấy bài»: công ty bị bỏ ra", () => {
+  it("thu hẹp «Tất cả» sang «Nhà cung cấp»: khách hàng và công ty kết nối mất bài + bình luận, nhà cung cấp và nhân viên còn", async () => {
+    const id = await mk("Thu hẹp sang NCC", aud("all"));
+    for (const who of ["s1a", "b1", "hB"] as const) {
+      expect(await inFeed(who, id)).toBe(true);
+      const w = await call(who, "POST", `/posts/${id}/comments`, {
+        text: `Từ ${who}`,
+        mentions: [],
+      });
+      expect(w.status).toBe(201);
+    }
+    const up = await patchAud("hA", id, aud("suppliers")); // người sửa (quản trị) khác người đăng (hM)
+    expect(up.status).toBe(200);
+    expect(await inFeed("s1a", id)).toBe(true);
+    expect(await readsComments("s1a", id)).toBe(true);
+    for (const who of ["b1", "hB"] as const) {
+      expect(await inFeed(who, id)).toBe(false);
+      expect(await readsComments(who, id)).toBe(false);
+    }
+    for (const who of ["hA", "hM"] as const) {
+      expect(await inFeed(who, id)).toBe(true);
+      expect(await readsComments(who, id)).toBe(true);
+    }
+  });
+
+  it("«Chọn công ty» bỏ một đối tác trong cộng đồng, rồi bỏ công ty kết nối: người bị bỏ không đọc được bài và bình luận, người còn lại vẫn đọc", async () => {
+    const id = await mk(
+      "Chọn công ty",
+      aud("companies", { companies: [c.S1, c.B1], tenants: [c.B] }),
+    );
+    for (const who of ["s1a", "b1", "hB"] as const) expect(await inFeed(who, id)).toBe(true);
+    expect(
+      (await call("b1", "POST", `/posts/${id}/comments`, { text: "B1 hỏi", mentions: [] })).status,
+    ).toBe(201);
+    expect(
+      (await patchAud("hM", id, aud("companies", { companies: [c.S1], tenants: [c.B] }))).status,
+    ).toBe(200);
+    expect(await inFeed("b1", id)).toBe(false);
+    expect(await readsComments("b1", id)).toBe(false);
+    expect(await inFeed("s1a", id)).toBe(true);
+    expect(await inFeed("hB", id)).toBe(true);
+    expect(await readsComments("hB", id)).toBe(true);
+    expect((await patchAud("hM", id, aud("companies", { companies: [c.S1] }))).status).toBe(200);
+    expect(await inFeed("hB", id)).toBe(false);
+    expect(await readsComments("hB", id)).toBe(false);
+    expect(await inFeed("s1a", id)).toBe(true);
+    expect(await inFeed("hM", id)).toBe(true);
+  });
+});
+
+describe("CR-197 · người được nhắc khi thu hẹp", () => {
+  it("đối tác cùng tenant bị bỏ ra: còn hàng post_mentions nhưng KHÔNG đọc được bài, hàng của người công ty kết nối bị xoá", async () => {
+    const id = await mk("Nhắc rồi thu hẹp", aud("all"), { mentionUserIds: [c.b1, c.hB] });
+    const rows = async () =>
+      (
+        (await own`select user_id::text as u from community.post_mentions where post_id = ${id}::uuid`) as unknown as {
+          u: string;
+        }[]
+      ).map((r) => r.u);
+    expect((await rows()).sort()).toEqual([c.b1, c.hB].sort());
+    expect((await patchAud("hA", id, aud("companies", { companies: [c.S1] }))).status).toBe(200);
+    expect(await rows()).toEqual([c.b1]); // hB (công ty kết nối) bị xoá; b1 (cùng tenant) còn tên
+    expect(await inFeed("b1", id)).toBe(false); // tên còn trong danh sách nhắc KHÔNG cho quyền xem
+    expect(await readsComments("b1", id)).toBe(false);
+    expect(await inFeed("hB", id)).toBe(false);
+  });
+});
+
+describe("CR-197 · chỉ đổi audience không duyệt lại", () => {
+  it("bài đã duyệt: thu hẹp rồi mở rộng «Ai thấy bài» ⇒ vẫn đã duyệt, không có lượt duyệt mới", async () => {
+    const id = await mk("Đã duyệt", aud("internal"));
+    await own`update community.posts set moderation = 'approved', mod_task_id = null where id = ${id}::uuid`;
+    moderationOn = true; // duyệt bài đang bật
+    expect((await patchAud("hA", id, aud("all"))).status).toBe(200); // mở rộng
+    expect(await dbRow(id)).toMatchObject({ moderation: "approved", task: null });
+    expect((await patchAud("hA", id, aud("suppliers"))).status).toBe(200); // thu hẹp
+    expect(await dbRow(id)).toMatchObject({ moderation: "approved", task: null, edited: true });
+    moderationOn = false;
+  });
+});
+
+describe("CR-197 · quyền sửa theo luật hiện có", () => {
+  it("nhân viên và quản trị nội bộ sửa được bài của nhau, đối tác không sửa được bài chủ quản", async () => {
+    const byM = await mk("Bài của hM", aud("all"), {}, "hM");
+    expect((await patchAud("hA", byM, aud("internal"))).status).toBe(200); // quản trị sửa bài nhân viên
+    const byA = await mk("Bài của hA", aud("all"), {}, "hA");
+    expect((await patchAud("hM", byA, aud("internal"))).status).toBe(200); // nhân viên sửa bài quản trị
+    expect([403, 404, 422]).toContain((await patchAud("s1a", byM, aud("all"))).status);
+    expect([403, 404, 422]).toContain((await patchAud("hB", byM, aud("all"))).status);
+  });
+});

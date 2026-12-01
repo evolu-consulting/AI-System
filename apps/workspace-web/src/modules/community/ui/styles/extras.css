@@ -187,3 +187,97 @@
   background: var(--cm-surface-2);
   color: var(--ink);
 }
+
+/* CR-197 · sửa bài: ảnh/tệp đang giữ + nút 📎 không viền trong hàng Huỷ / Lưu. */
+[data-mod="community"] .editmedia {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+[data-mod="community"] .editmedia-img {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--sunk);
+}
+[data-mod="community"] .editmedia-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+[data-mod="community"] .editmedia-ph {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  padding: 4px;
+  color: var(--dim);
+  text-align: center;
+}
+[data-mod="community"] .editmedia-ph small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-mod="community"] .editmedia-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 4px 0 10px;
+  border: 1px solid var(--field);
+  border-radius: 8px;
+  background: var(--card);
+}
+[data-mod="community"] .editmedia-file .nm {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-mod="community"] .editmedia-x {
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--dim);
+}
+[data-mod="community"] .editmedia-img .editmedia-x {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  border-radius: 0 0 0 10px;
+}
+[data-mod="community"] .editmedia-pick {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--dim);
+}
+[data-mod="community"] .editmedia-pick:hover:not(:disabled),
+[data-mod="community"] .editmedia-pick:focus-visible {
+  background: var(--sunk);
+  color: var(--ink);
+}
+[data-mod="community"] .editmedia-pick:disabled {
+  opacity: 0.5;
+}

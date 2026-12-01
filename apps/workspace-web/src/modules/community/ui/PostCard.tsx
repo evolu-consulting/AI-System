@@ -1,93 +1,27 @@
 // Thẻ bài (mockup `.post`): ⋯ menu (Sửa / Lưu trữ / Đã xong / Xoá + xác nhận đỏ), nhãn đã sửa / lưu trữ / ẩn, bình luận theo luồng.
 
-import type { MediaItem, ModerationItem, PostView } from "@ai/contracts/community";
+import type { ModerationItem, PostView } from "@ai/contracts/community";
 import { Button } from "@ai/web-kit/ui/kit/button";
 import { PersonAvatar } from "@ai/web-kit/ui/kit/person-avatar";
 import { useEffect, useState } from "react";
 import { confirmDialog } from "~/components/shared/dialog-bus";
 import { useApp } from "../application/ctx";
 import { useNarrow } from "../application/useStuck";
-import { draftFromFields } from "../domain/compose";
 import { canReportPost } from "../domain/feed-source";
 import { dealStrip, expiryNote } from "../domain/format";
 import { saveButtonLabel } from "../domain/quote";
 import { opensCommentThread, opensThreadByDefault } from "../domain/search-hint";
 import { t } from "../i18n";
-import { AttachEditor } from "./AttachEditor";
-import { DraftFields } from "./DraftFields";
 import { ModerationNote, ReportDialog } from "./flows/PostFlows";
 import { Highlighted } from "./Highlighted";
 import { IconChat, IconSave } from "./icons";
 import { MentionedLine } from "./MentionedLine";
 import { has, PostActions } from "./PostActions";
 import { HostHintNote, PostMeta, SavedQuotes } from "./PostCardParts";
+import { PostEditForm } from "./PostEditForm";
 import { PostMedia } from "./PostMedia";
 import { QuoteForm } from "./QuoteForm";
 import { Thread } from "./Thread";
-
-/** Mục media giữ lại khi sửa: tệp tải lên ⇒ chỉ cần `fileId` (server điền lại, bỏ `url`); mục ngoài (url) giữ nguyên. */
-const keepRef = (m: MediaItem): MediaItem =>
-  m.fileId ? { id: m.id, kind: m.kind, label: m.label, fileId: m.fileId } : m;
-
-function EditForm({ p, onClose }: { p: PostView; onClose: () => void }) {
-  const { api, bump, toast } = useApp();
-  const [d, setD] = useState(() => draftFromFields(p.type, p.body, p.fields, p.cats));
-  // CR-147: tệp đính kèm — chỉ gửi `media` khi người dùng đổi (giữ nguyên ⇒ không mở lại lượt duyệt); server thay TOÀN BỘ danh sách.
-  const [media, setMedia] = useState<MediaItem[]>(() => p.media.map(keepRef));
-  const [mediaDirty, setMediaDirty] = useState(false);
-  // HT-52: đối tác chỉ nhận bản đã che; người đăng sửa trên bản gốc (raw) — không có (không phải người đăng) ⇒ giữ bản đang xem.
-  useEffect(() => {
-    let live = true;
-    api.getPostSource(p.id).then(
-      (s) => live && setD(draftFromFields(p.type, s.body, s.fields, p.cats)),
-      () => undefined,
-    );
-    return () => {
-      live = false;
-    };
-  }, [api, p.id, p.type, p.cats]);
-  const save = async () => {
-    const fields: Record<string, string | null> =
-      p.type === "note" ? {} : { product: d.product, qty: d.qty, area: d.area };
-    if (p.type === "sell") fields.price = d.price.trim() === "" ? null : d.price;
-    if (p.type === "buy") Object.assign(fields, { neededBy: d.neededBy, budget: d.budget });
-    await api.updatePost(p.id, {
-      body: d.body,
-      fields,
-      ...(p.type !== "note" ? { title: d.product } : {}),
-      ...(mediaDirty ? { media } : {}),
-    });
-    toast(t("community.post.saved"));
-    bump();
-    onClose();
-  };
-  return (
-    <div className="pbody composer">
-      <textarea
-        aria-label={t("community.post.editBodyLabel")}
-        value={d.body}
-        onChange={(e) => setD({ ...d, body: e.target.value })}
-      />
-      {p.type !== "note" && <DraftFields draft={d} set={setD} errors={{}} />}
-      <AttachEditor
-        media={media}
-        onChange={(m) => {
-          setMedia(m);
-          setMediaDirty(true);
-        }}
-      />
-      <div className="cbar">
-        <div className="sp" />
-        <Button variant="quiet" onClick={onClose}>
-          {t("community.common.cancel")}
-        </Button>
-        <Button variant="primary" size="sm" onClick={save}>
-          {t("community.post.saveChanges")}
-        </Button>
-      </div>
-    </div>
-  );
-}
 
 // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: thẻ bài theo mockup: nhiều nhánh hiển thị có điều kiện, tách thêm sẽ chỉ chuyển prop
 export function PostCard({
@@ -203,7 +137,7 @@ export function PostCard({
       {reporting && <ReportDialog postId={p.id} onClose={() => setReporting(false)} />}
       {mod && <ModerationNote item={mod} />}
       {editing ? (
-        <EditForm p={p} onClose={() => setEditing(false)} />
+        <PostEditForm p={p} onClose={() => setEditing(false)} />
       ) : (
         <div className="pbody">
           {p.title && (
@@ -237,7 +171,7 @@ export function PostCard({
           )}
         </div>
       )}
-      {p.media.length > 0 && <PostMedia media={p.media} onDownload={download} />}
+      {p.media.length > 0 && !editing && <PostMedia media={p.media} onDownload={download} />}
       {isHostViewer && <HostHintNote p={p} />}
       {isHostViewer && <SavedQuotes p={p} />}
       {isHostViewer && quote && (

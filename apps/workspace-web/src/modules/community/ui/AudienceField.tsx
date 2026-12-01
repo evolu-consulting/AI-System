@@ -8,7 +8,7 @@ import type {
   PostType,
 } from "@ai/contracts/community";
 import { Button } from "@ai/web-kit/ui/kit/button";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { OptionSelect } from "~/shared/ui/OptionSelect";
 import { useApp } from "../application/ctx";
 import { audienceCounts, audienceError } from "../domain/audience";
@@ -24,13 +24,17 @@ export function AudienceField({
   type,
   cats,
   onChange,
+  catsLabel,
 }: {
   value: PostAudience;
   type: PostType;
   cats: string[];
   onChange: (a: PostAudience) => void;
+  /** CR-197 · bài cũ mức «theo nhóm hàng»: nhãn mức hiện tại (chỉ hiện khi đang ở mức này; đổi đi rồi không chọn lại được). */
+  catsLabel?: string;
 }) {
   const { api } = useApp();
+  const selId = useId();
   const [partners, setPartners] = useState<PartnerOrg[]>([]);
   const [connected, setConnected] = useState<ConnectedAudienceCompany[]>([]);
   const tenantKey = value.tenants.join(",");
@@ -58,11 +62,11 @@ export function AudienceField({
   const err = audienceError(value);
   return (
     <div className="audbox" data-testid="audience-field">
-      <label className="flabel" htmlFor="aud-select">
+      <label className="flabel" htmlFor={selId}>
         {t("community.audience.field")}
       </label>
       <OptionSelect
-        id="aud-select"
+        id={selId}
         aria-label={t("community.audience.field")}
         data-testid="audience-select"
         value={value.mode}
@@ -71,6 +75,7 @@ export function AudienceField({
           if (m === "companies") setPick(true);
         }}
       >
+        {value.mode === "cats" && catsLabel && <option value="cats">{catsLabel}</option>}
         {CHOICES.map((m) => (
           <option key={m} value={m}>
             {t(`community.audience.${m}`)}

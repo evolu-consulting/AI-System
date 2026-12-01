@@ -35,14 +35,14 @@ test("sửa bài: bớt một tệp, thêm một tệp, lưu ⇒ thẻ tệp đ�
   await expect(card.getByTestId("file-card")).toHaveCount(2);
   await card.getByRole("button", { name: "Sửa bài" }).click();
   const edit = card.getByTestId("edit-attach");
-  await expect(edit.getByTestId("draft-file")).toHaveCount(2);
+  await expect(edit.getByTestId("edit-attach-file")).toHaveCount(2);
   await edit
-    .getByTestId("draft-file")
+    .getByTestId("edit-attach-file")
     .filter({ hasText: "cu.pdf" })
-    .getByTestId("draft-remove")
+    .getByTestId("edit-attach-remove")
     .click();
   await card.getByTestId("edit-attach-input").setInputFiles(pdf("moi.pdf"));
-  await expect(edit.getByTestId("draft-file")).toHaveCount(2);
+  await expect(edit.getByTestId("edit-attach-file")).toHaveCount(2);
   await card.getByRole("button", { name: "Lưu thay đổi" }).click();
   const files = card.getByTestId("file-card");
   await expect(files).toHaveCount(2);
