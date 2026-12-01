@@ -269,12 +269,28 @@ test("Tin nhắn CR-197: đổi nhanh A rồi B rồi A không lẫn nội dung 
   const gotB = b.waitForResponse((r) => isB(r.url())).catch(() => undefined);
   const failedB = b.waitForEvent("requestfailed", (r) => isB(r.url())).catch(() => undefined);
   const lateB = Promise.race([gotB, failedB]);
-  const t0 = Date.now();
-  await rowA().click();
-  await rowB().click();
-  await rowA().click();
-  // cả ba lần bấm phải xảy ra trước mốc 400 ms của vòng tải, nếu chậm hơn thì báo rõ thay vì kiểm tình huống khác
-  expect(Date.now() - t0, "ba lần bấm A→B→A phải xong trong < 400 ms").toBeLessThan(400);
+  // Bấm ngay trong trình duyệt (Playwright chờ ổn định trước mỗi cú bấm, mất > 2 s): A, 100 ms, B, 100 ms, A.
+  const took = await b.evaluate(
+    async ([a, bb]) => {
+      const row = (text: string) => {
+        const el = [...document.querySelectorAll<HTMLElement>('[data-testid="conv-row"]')].find(
+          (r) => r.textContent?.includes(text),
+        );
+        if (!el) throw new Error(`không thấy dòng ${text}`);
+        return el;
+      };
+      const wait = () => new Promise((r) => setTimeout(r, 100));
+      const t0 = performance.now();
+      row(a).click();
+      await wait();
+      row(bb).click();
+      await wait();
+      row(a).click();
+      return performance.now() - t0;
+    },
+    [PEER, PEER_B] as const,
+  );
+  expect(took, "ba lần bấm A→B→A phải xong trong < 400 ms").toBeLessThan(400);
   await expect(b.getByTestId("msg-row").filter({ hasText: MSG_A })).toBeVisible();
   await lateB;
   await b.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
