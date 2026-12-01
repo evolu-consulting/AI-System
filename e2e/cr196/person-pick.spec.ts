@@ -1,7 +1,7 @@
 // CR-197 mục 6 · ô chọn người chung (PersonSelect) trong hộp «Thêm nhân viên» (ô «Cấp quản lý»): chuột, bàn phím, Esc trong Dialog, 390px.
 // Bốn ca đầu không tạo dữ liệu (không bấm Tạo); ca cuối đặt tạm cấp quản lý của một người bằng API và tự trả lại. Mỗi test tự mở hộp.
 import { expect, type Page, test } from "@playwright/test";
-import { api, CO, goCompany, loginAs, newPage, userIdOf, WHO } from "./_cr196-kit";
+import { api, CO, envOf, goCompany, loginAs, newPage, userIdOf, WHO } from "./_cr196-kit";
 
 const MANAGER = "E2E Trưởng phòng Kinh doanh";
 
@@ -137,4 +137,93 @@ test.describe("không đổi nhầm người khi Enter", () => {
     await page.keyboard.press("Escape");
     await expect(box).toContainText(MANAGER);
   });
+});
+
+// L11 (CR-197): vuốt cảm ứng trong danh sách người (hộp Thêm nhân viên, 390px) phải cuộn danh sách, không cuộn thân hộp hay trang nền.
+// Giả `GET /admin/org` với 15 trưởng phòng ⇒ danh sách chắc chắn tràn khung 240px. Đối chứng cùng ca: cùng kiểu vuốt cuộn được thân hộp.
+test("390px cảm ứng: vuốt trong danh sách người cuộn danh sách, thân hộp và trang nền đứng yên", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    baseURL: envOf(CO.slice).cw,
+    locale: "vi-VN",
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const page = await ctx.newPage();
+  const ids = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+  const members = Array.from({ length: 15 }, (_, i) => ({
+    user_id: ids(i + 1),
+    username: `truong.${i + 1}`,
+    display_name: `Trưởng phòng thử ${String(i + 1).padStart(2, "0")}`,
+    manager_id: null,
+    job_title: "Trưởng phòng",
+  }));
+  const departments = members.map((m, i) => ({
+    group_id: ids(100 + i),
+    key: `thu-${i + 1}`,
+    name: `Phòng thử ${i + 1}`,
+    head_user_id: m.user_id,
+    parent_group_id: null,
+    member_ids: [m.user_id],
+  }));
+  await page.route(/\/admin\/org(\?.*)?$/, (route) =>
+    route.fulfill({ json: { members, departments } }),
+  );
+  const dlg = await openAdd(page);
+  const body = dlg.locator('[data-slot="dialog-body"]');
+  const cdp = await ctx.newCDPSession(page);
+  const swipe = async (x: number, y: number) => {
+    await cdp.send("Input.synthesizeScrollGesture", {
+      x,
+      y,
+      yDistance: -250,
+      gestureSourceType: "touch",
+      speed: 800,
+    });
+  };
+  const top = (sel: string) =>
+    page.evaluate((s) => (document.querySelector(s) as HTMLElement).scrollTop, sel);
+  const centre = async (loc: ReturnType<Page["locator"]>) => {
+    const b = await loc.boundingBox();
+    if (!b) throw new Error("không có khung");
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  };
+  // Đối chứng: cùng kiểu vuốt làm thân hộp cuộn được (không có thì cách vuốt sai, chưa kết luận gì).
+  const overflow = await body.evaluate((e) => e.scrollHeight - e.clientHeight);
+  expect(overflow, "thân hộp phải tràn để làm đối chứng").toBeGreaterThan(0);
+  const bc = await centre(body);
+  await swipe(bc.x, bc.y);
+  await expect
+    .poll(() => top('[data-slot="dialog-body"]'), { message: "đối chứng" })
+    .toBeGreaterThan(0);
+  await body.evaluate((e) => {
+    e.scrollTop = 0;
+  });
+  // Danh sách người.
+  await dlg.getByRole("combobox", { name: "Cấp quản lý" }).click();
+  const list = page.getByTestId("person-pick-list");
+  await expect(list.getByRole("option")).toHaveCount(16); // «Chưa có» + 15
+  const room = await list.evaluate((e) => e.scrollHeight - e.clientHeight);
+  expect(room, "danh sách phải tràn khung").toBeGreaterThan(0);
+  const lc = await centre(list);
+  await swipe(lc.x, lc.y);
+  try {
+    await expect
+      .poll(() => top('[data-testid="person-pick-list"]'), { timeout: 3000 })
+      .toBeGreaterThan(0);
+  } catch {
+    // không cuộn: vẫn đọc số liệu bên dưới để báo
+  }
+  const after = {
+    list: await top('[data-testid="person-pick-list"]'),
+    body: await top('[data-slot="dialog-body"]'),
+    page: await page.evaluate(() => window.scrollY),
+  };
+  test.info().annotations.push({ type: "scrollTop sau vuốt", description: JSON.stringify(after) });
+  expect(after.list, `scrollTop danh sách ${JSON.stringify(after)}`).toBeGreaterThan(0);
+  expect(after.body).toBe(0);
+  expect(after.page).toBe(0);
+  await ctx.close();
 });
