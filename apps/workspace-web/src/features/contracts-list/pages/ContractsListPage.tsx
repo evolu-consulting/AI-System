@@ -244,7 +244,7 @@ export function ContractsListPage() {
                         {t(`contracts.list.col.${k}`)}
                       </th>
                     ))}
-                    <th className="sticky top-0 z-10 bg-sunk px-3 py-2.5 pr-5 text-right font-semibold">
+                    <th className="sticky top-0 z-10 whitespace-nowrap bg-sunk px-3 py-2.5 pr-5 text-right font-semibold">
                       {t("contracts.list.col.actions")}
                     </th>
                   </tr>

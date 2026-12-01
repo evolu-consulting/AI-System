@@ -20,7 +20,11 @@ async function postWithImage(page: Page, title: string) {
   await page.getByRole("button", { name: "Đăng bài" }).click();
   const posted = page.getByTestId("post").filter({ hasText: title }).first();
   const card = page.locator(`[data-post-id="${await posted.getAttribute("data-post-id")}"]`);
-  await card.getByRole("button", { name: "Sửa bài" }).click();
+  const more = card.getByTestId("post-more"); // điện thoại: «Sửa bài» nằm trong menu «Thao tác khác»
+  if ((page.viewportSize()?.width ?? 1280) < 600) {
+    await more.click();
+    await page.getByRole("menuitem", { name: "Sửa bài" }).click();
+  } else await card.getByRole("button", { name: "Sửa bài" }).click();
   return card;
 }
 

@@ -23,6 +23,9 @@ const impact = {
   stock_blocked: null,
 };
 
+/** Nút ⋯ đầu tiên ĐANG THẤY (ở 390px bảng máy tính vẫn có trong DOM nhưng bị ẩn). */
+const moreOf = (page: Page) => page.getByTestId("row-more").filter({ visible: true }).first();
+
 async function setup(page: Page, o: { role?: "owner" | "editor"; versions?: number } = {}) {
   const role = o.role ?? "owner";
   await installV2f(page, { role });
@@ -67,7 +70,7 @@ for (const [name, viewport, rowSel] of [
 
     test("thứ tự mục: Xem rồi Xoá (cuối), mở và đóng menu không điều hướng", async ({ page }) => {
       await setup(page);
-      await page.getByTestId("row-more").first().click();
+      await moreOf(page).click();
       const items = page.getByRole("menuitem");
       await expect(items.first()).toHaveAttribute("data-testid", "row-view");
       await expect(items.last()).toHaveAttribute("data-testid", "row-delete");
@@ -78,7 +81,7 @@ for (const [name, viewport, rowSel] of [
 
     test("Xem mở đúng hợp đồng, link có href đúng", async ({ page }) => {
       await setup(page);
-      await page.getByTestId("row-more").first().click();
+      await moreOf(page).click();
       await expect(page.getByTestId("row-view")).toHaveAttribute("href", `/contracts/c/${ID}`);
       await page.getByTestId("row-view").click();
       await expect(page).toHaveURL(new RegExp(`/contracts/c/${ID}$`));
@@ -88,7 +91,7 @@ for (const [name, viewport, rowSel] of [
       page,
     }) => {
       const deletes = await setup(page, { versions: 2 });
-      const more = page.getByTestId("row-more").first();
+      const more = moreOf(page);
       await more.focus();
       await page.keyboard.press("Enter");
       await page.keyboard.press("End");
@@ -105,7 +108,7 @@ for (const [name, viewport, rowSel] of [
 
     test("Xoá mở đúng một hộp xác nhận, Huỷ thì không gọi DELETE", async ({ page }) => {
       const deletes = await setup(page);
-      await page.getByTestId("row-more").first().click();
+      await moreOf(page).click();
       await page.getByTestId("row-delete").click();
       await expect(page.getByRole("dialog")).toHaveCount(1);
       await expect(page.getByRole("menu")).toHaveCount(0);
@@ -121,7 +124,7 @@ for (const [name, viewport, rowSel] of [
 
     test("Esc đóng menu và trả focus về nút ⋯", async ({ page }) => {
       await setup(page);
-      const more = page.getByTestId("row-more").first();
+      const more = moreOf(page);
       await more.click();
       await expect(page.getByRole("menu")).toBeVisible();
       await page.keyboard.press("Escape");
@@ -130,9 +133,20 @@ for (const [name, viewport, rowSel] of [
 
     test("người không có quyền xoá: menu chỉ có Xem", async ({ page }) => {
       await setup(page, { role: "editor" });
-      await page.getByTestId("row-more").first().click();
+      await moreOf(page).click();
       await expect(page.getByTestId("row-view")).toBeVisible();
       await expect(page.getByTestId("row-delete")).toHaveCount(0);
     });
   });
 }
+
+test("1440px: tiêu đề «Thao tác» nằm trên một dòng (cột hẹp không làm hàng tiêu đề cao lên)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await setup(page);
+  const actions = page.getByRole("columnheader", { name: "Thao tác" });
+  await expect(actions).toHaveCount(1);
+  const h = (await actions.boundingBox())?.height ?? 999;
+  expect(h).toBeLessThanOrEqual(44);
+});

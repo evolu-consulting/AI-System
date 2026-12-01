@@ -13,6 +13,16 @@ const PDF = Buffer.from(
 );
 const PEER = "E2E Nhân viên Kinh doanh";
 
+/** Mở nhóm «Nội bộ» nếu đang thu gọn (điện thoại thu gọn sẵn), trả dòng của PEER. */
+async function peerRow(p: Page) {
+  const head = p.locator('[data-group="internal"]').getByTestId("dir-group-head");
+  await expect(head).toBeVisible();
+  if ((await head.getAttribute("aria-expanded")) === "false") await head.click();
+  const row = p.getByTestId("conv-row").filter({ hasText: PEER });
+  await expect(row).toBeVisible();
+  return row;
+}
+
 async function seed(a: Page) {
   await a.goto("/contracts/messages");
   await a.getByRole("button", { name: "Nhắn tin mới" }).first().click();
@@ -38,7 +48,7 @@ test("Tin nhắn CR-197: thẻ người, vòng tải và «Ảnh & tệp»", asy
 
   // Mục 13 — thẻ người: 200 ms chưa có, sau đó có; rời chuột ⇒ ẩn; không đổi bố cục dòng
   await b.goto("/contracts/messages");
-  const row = b.getByTestId("conv-row").filter({ hasText: PEER });
+  const row = await peerRow(b);
   const before = await row.boundingBox();
   await row.getByTestId("conv-avatar").hover();
   await b.waitForTimeout(200);
@@ -92,7 +102,7 @@ test("Tin nhắn CR-197: thẻ người, vòng tải và «Ảnh & tệp»", asy
   const t = await ctxT.newPage();
   await loginCw(t, E, U.director);
   await t.goto("/contracts/messages");
-  await t.getByTestId("conv-row").filter({ hasText: PEER }).tap();
+  await (await peerRow(t)).tap();
   await t.waitForTimeout(1000);
   await expect(t.getByTestId("person-tip")).toHaveCount(0);
   await ctxT.close();
@@ -121,7 +131,7 @@ for (const vp of [
     const b = await ctx.newPage();
     await loginCw(b, E, U.director);
     await b.goto("/contracts/messages");
-    const row = b.getByTestId("conv-row").filter({ hasText: PEER });
+    const row = await peerRow(b);
     await row.getByTestId("conv-avatar").hover();
     const tip = b.getByTestId("person-tip");
     await expect(tip).toBeVisible({ timeout: 5000 });
@@ -140,7 +150,7 @@ test("Tin nhắn CR-197: bàn phím hiện thẻ người, Esc ẩn, focus ở n
   const b = await ctx.newPage();
   await loginCw(b, E, U.director);
   await b.goto("/contracts/messages");
-  const row = b.getByTestId("conv-row").filter({ hasText: PEER });
+  const row = await peerRow(b);
   await row.focus();
   await b.keyboard.press("Shift+Tab");
   await b.keyboard.press("Tab"); // vào dòng bằng Tab ⇒ focus-visible
@@ -165,7 +175,7 @@ test("Tin nhắn CR-197: rê chuột lên danh sách khi đang gõ không đổi
   const b = await ctx.newPage();
   await loginCw(b, E, U.director);
   await b.goto("/contracts/messages");
-  const row = b.getByTestId("conv-row").filter({ hasText: PEER });
+  const row = await peerRow(b);
   await row.click();
   const box = b.getByTestId("msg-list");
   await expect(box).toBeVisible({ timeout: 15_000 });

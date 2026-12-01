@@ -123,6 +123,9 @@ test("CR-197 mục 2 · đổi nhóm trong bảng sang nhóm quản trị: Huỷ
 }) => {
   await loginAs(page, CO.slice, WHO.an);
   await goCompany(page, "/company/staff?tab=members");
+  // Người mới ở «Chưa đăng nhập», mặc định đang lọc «Đang làm» ⇒ chọn «Tất cả» và tìm đúng người.
+  await page.getByRole("button", { name: /^Tất cả/ }).click();
+  await page.getByRole("searchbox", { name: "Tìm theo tên hoặc tên đăng nhập" }).fill(W.u);
   const row = page.getByTestId(`staff-row-${W.u}`);
   await expect(row).toBeVisible();
   const puts: string[] = [];

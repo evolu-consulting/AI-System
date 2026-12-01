@@ -81,8 +81,9 @@ test("bấm hàng hoặc «Xem» mở hợp đồng", async ({ page }) => {
   await page.goBack();
   await page
     .locator("main tbody tr", { hasText: "Hợp đồng vận chuyển quý 4" })
-    .getByRole("link", { name: /^Xem/ })
-    .click();
+    .getByTestId("row-more")
+    .click(); // CR-197: «Xem» nằm trong menu ⋯ (portal ⇒ tìm ở cấp page)
+  await page.getByTestId("row-view").click();
   await expect(page).toHaveURL(/\/contracts\/c\/c1000000-0000-4000-8000-000000000013$/);
 });
 
