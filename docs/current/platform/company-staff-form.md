@@ -1,6 +1,6 @@
 # Công ty · Form thêm nhân viên: email bắt buộc, báo lỗi, cấp quản lý (CR-197)
 
-Cập nhật: 2026-12-01 · Nguồn: cr197-staff-form (đợt gop-2026-12-01-d9); cr199-staff-head (đợt gop-cr199).
+Cập nhật: 2026-12-01 · Nguồn: cr197-staff-form (đợt gop-2026-12-01-d9); cr199-staff-head, cr199-qc-fix (đợt gop-cr199).
 
 #### Yêu cầu: Email bắt buộc khi thêm nhân viên ở CÔNG TY (nguồn: cr197-staff-form)
 Thêm nhân viên ở CÔNG TY phải có email, cả ở form và máy chủ. Nhân viên cũ chưa có email và «Mở lại tài khoản» giữ nguyên.
@@ -54,6 +54,9 @@ Hộp Thêm nhân viên cảnh báo khi nhóm đang chọn là nhóm quản tr�
 - Kịch bản: khi chọn phòng trong hộp Thêm thì có «Gợi ý», bấm thì ô hiện tên, Huỷ không tạo tài khoản [test: e2e/cr196/cr199-staff-head.spec.ts » hộp Thêm nhân viên: chọn phòng thì có «Gợi ý», bấm thì ô hiện tên, Huỷ không tạo tài khoản]
 - Kịch bản: khi chữ «Gợi ý» ở nền sáng thì tương phản ≥ 4,5:1 [test: e2e/cr196/cr199-staff-head.spec.ts » chữ «Gợi ý» đủ tương phản (≥ 4,5:1) ở nền sáng]
 - Kịch bản: khi chữ «Gợi ý» ở nền tối thì tương phản ≥ 4,5:1 [test: e2e/cr196/cr199-staff-head.spec.ts » chữ «Gợi ý» đủ tương phản (≥ 4,5:1) ở nền tối]
+- Kịch bản: khi công ty màu cam và nền sáng thì chữ «Gợi ý» đạt 4,5:1 [test: e2e/cr196/cr199-staff-head.spec.ts » công ty màu cam: chữ «Gợi ý» đủ tương phản (≥ 4,5:1) ở nền sáng]
+- Kịch bản: khi công ty màu cam và nền tối thì chữ «Gợi ý» đạt 4,5:1 [test: e2e/cr196/cr199-staff-head.spec.ts » công ty màu cam: chữ «Gợi ý» đủ tương phản (≥ 4,5:1) ở nền tối]
+- Kịch bản: khi đổi màu công ty thì nút «Gợi ý» dùng chữ trung tính, có gạch chân và vòng focus [test: apps/workspace-web/src/features/company/staff/staff-style.test.ts » nút dùng chữ trung tính, không dùng text-act, giữ gạch chân và vòng focus]
 
 #### Yêu cầu: Lỗi cũ được xoá, lỗi chung luôn nhìn thấy (nguồn: cr197-staff-form)
 Bấm Tạo lại xoá lỗi và khối alert cũ; gợi ý tên đăng nhập đổi theo họ tên xoá lỗi ô tên đăng nhập; lời hỏi mở lại chỉ hết khi tên đăng nhập hoặc email đổi, hoặc form sai. Khối alert chung tự cuộn vào vùng nhìn thấy mỗi lần báo lỗi, kể cả cùng một câu; lỗi ở ô thì focus ô đó trước.

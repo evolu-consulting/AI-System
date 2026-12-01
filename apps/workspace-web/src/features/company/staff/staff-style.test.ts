@@ -1,4 +1,4 @@
-// CR-199 QC · hai lỗi giao diện chỉ lộ ở màu công ty khác và dữ liệu dồn: kiểm ở tầng rẻ (nguồn + phép tính tương phản).
+// CR-199 QC · chữ «Gợi ý» không được phụ thuộc màu công ty (`text-act` = `--primary`). Bố cục bảng do e2e staff-table đo.
 import { describe, expect, test } from "bun:test";
 import { contrastRatio } from "@ai/contracts/pack-contracts";
 import { ACCENTS } from "~/features/settings/lib/brand";
@@ -14,18 +14,5 @@ describe("nút «Gợi ý» không phụ thuộc màu công ty", () => {
     expect(src).not.toMatch(/text-act\b/);
     expect(src).toMatch(/text-foreground[^"]*underline/);
     expect(src).toMatch(/focus-visible:ring-2/);
-  });
-});
-
-describe("cột Cấp quản lý và Email co lại được", () => {
-  test("tên quản lý bị cắt «…» có tooltip (TruncText) ở dòng có cảnh báo", async () => {
-    expect(await read("./StaffCells.tsx")).toContain(
-      '<TruncText text={name} className="block max-w-28" />',
-    );
-  });
-  test("cột Email trên màn ≥ 1400px có trần 96px (dưới 1400px cột đã ẩn)", async () => {
-    expect(await read("./StaffList.tsx")).toContain(
-      '<TruncText text={r.email ?? dash} className="block max-w-24" />',
-    );
   });
 });

@@ -1,6 +1,6 @@
 # Công ty · Bảng nhân viên cuộn riêng, chip, nút chức danh (CR-197)
 
-Cập nhật: 2026-12-01 · Nguồn: cr197-staff-table (đợt gop-2026-12-01-d9); cr199-staff-head (đợt gop-cr199).
+Cập nhật: 2026-12-01 · Nguồn: cr197-staff-table (đợt gop-2026-12-01-d9); cr199-staff-head, cr199-qc-fix (đợt gop-cr199).
 
 #### Yêu cầu: Bảng nhân viên cuộn riêng (nguồn: cr197-staff-table)
 Máy tính: bảng nhân viên cao tối đa theo màn hình, cuộn riêng một vùng (dọc và ngang), tiêu đề cột dính, phân trang ngoài vùng cuộn, vùng cuộn vào được bằng bàn phím. Đổi trang, bộ lọc, từ khoá ⇒ về đầu bảng. Điện thoại: thẻ, cuộn cả trang.
@@ -39,3 +39,7 @@ Cột Cấp quản lý (bảng) và dòng Cấp quản lý (thẻ 390px) có th�
 - Kịch bản: khi dòng có cảnh báo ở 1399 thì cao ≤ 72px và không cuộn ngang [test: e2e/cr196/cr199-staff-head.spec.ts » dòng có cảnh báo cao ≤ 72px và bảng không cuộn ngang ở 1399px]
 - Kịch bản: khi dòng có cảnh báo ở 1440 thì cao ≤ 72px và không cuộn ngang [test: e2e/cr196/cr199-staff-head.spec.ts » dòng có cảnh báo cao ≤ 72px và bảng không cuộn ngang ở 1440px]
 - Kịch bản: khi sơ đồ đang tải hoặc lỗi thì không cảnh báo [test: apps/workspace-web/src/features/company/staff/heads.cr199.test.ts » org đang tải hoặc lỗi thì không cảnh báo sai]
+- Kịch bản: khi dữ liệu dồn (tên và email dài, Chưa đăng nhập, cảnh báo quản lý dài) ở 1280px thì không cuộn ngang, ⋯ không che trạng thái, dòng ≤ 72px [test: e2e/cr196/staff-table.spec.ts » gộp: tên, email, «Chưa đăng nhập» và cảnh báo quản lý dài ở 1280px: không cuộn ngang, ⋯ không che trạng thái, dòng ≤ 72px]
+- Kịch bản: khi dữ liệu dồn (tên và email dài, Chưa đăng nhập, cảnh báo quản lý dài) ở 1399px thì không cuộn ngang, ⋯ không che trạng thái, dòng ≤ 72px [test: e2e/cr196/staff-table.spec.ts » gộp: tên, email, «Chưa đăng nhập» và cảnh báo quản lý dài ở 1399px: không cuộn ngang, ⋯ không che trạng thái, dòng ≤ 72px]
+- Kịch bản: khi dữ liệu dồn (tên và email dài, Chưa đăng nhập, cảnh báo quản lý dài) ở 1400px thì không cuộn ngang, ⋯ không che trạng thái, dòng ≤ 72px [test: e2e/cr196/staff-table.spec.ts » gộp: tên, email, «Chưa đăng nhập» và cảnh báo quản lý dài ở 1400px: không cuộn ngang, ⋯ không che trạng thái, dòng ≤ 72px]
+- Kịch bản: khi dữ liệu dồn (tên và email dài, Chưa đăng nhập, cảnh báo quản lý dài) ở 1440px thì không cuộn ngang, ⋯ không che trạng thái, dòng ≤ 72px [test: e2e/cr196/staff-table.spec.ts » gộp: tên, email, «Chưa đăng nhập» và cảnh báo quản lý dài ở 1440px: không cuộn ngang, ⋯ không che trạng thái, dòng ≤ 72px]

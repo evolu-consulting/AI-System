@@ -11,20 +11,20 @@ Hai lỗi QC thấy ở bản test (`docs/specs/CR-199/uat-ui-review.md`): chữ
 
 ## Làm
 - [x] `HeadHints.tsx`: chữ nút «Gợi ý» dùng `text-foreground` (token chữ trung tính của kit), giữ gạch chân + vòng focus; không còn phụ thuộc `--primary` do màu công ty ghi đè.
-- [x] `StaffList.tsx`: cột Email (chỉ hiện từ 1400px) trần `max-w-24` (96px), cắt «…» kèm tooltip của `TruncText`.
-- [x] Test: `staff-style.test.ts` (đỏ trên `f53092976`), e2e màu cam sáng/tối trong `cr199-staff-head.spec.ts`, 4 ca gộp trong `staff-table.spec.ts`. e2e chỉ viết, điều phối chạy.
+- [x] `StaffCells.tsx` (`ManagerCol` một dòng): tên quản lý có cảnh báo trần `max-w-24` (96px, trước là 112px), cắt «…» kèm tooltip của `TruncText`. Cột Email giữ 128px.
+- [x] Test: `staff-style.test.ts` (chữ «Gợi ý»; hai ca so chuỗi độ rộng cột đã bỏ vì không chứng minh bố cục), e2e màu cam sáng/tối trong `cr199-staff-head.spec.ts`, 4 ca gộp trong `staff-table.spec.ts`.
 
 ## Không làm / Chạm
 Không: API, quyền, migration, menu khác (#323), các `text-act` khác, token/kit dùng chung.
 Chạm: `features/company/staff`, `e2e/cr196/{cr199-staff-head,staff-table}.spec.ts`.
 
 ## Test tối thiểu
-- unit `bun test src/features/company`. Đỏ trước: 3 ca của `staff-style.test.ts` đỏ trên `f53092976` (nút còn `text-act`, email `max-w-32`).
-- e2e chưa chạy (cr196 chỉ chạy cả cấu hình qua evotest, không chọn file).
+- unit `bun test src/features/company`.
+- e2e cả bộ cr196 (điều phối, hai commit thử ngoài nhánh, cùng e2e mới): A `4a381b9fc` = code cũ ⇒ 104 đạt, 3 đỏ (cam nền sáng 3,56:1; tràn 8px ở 1400 và 1440). B `2326e157e` = bản sửa ⇒ 107/107.
 
 ## Quyết định trong lúc làm
 - Nguyên nhân lỗi 1: màu công ty áp bởi `applyBrandDom` (`features/settings/lib/brand.ts:164`) ghi `brandCss` (`brand.ts:120`) đè `--primary` (`brand.ts:115`); `text-act` = `--primary`. Màu cho phép: 12 màu đặt sẵn (indigo mặc định, violet, magenta, rose, orange, amber, lime, green, teal, sky, blue, slate) và mã tự chọn `#rrggbb`; mọi màu đều có thể làm chữ `text-act` tụt dưới 4,5:1 trên nền thẻ ⇒ dùng chữ trung tính.
-- Lỗi 2 (SUY LUẬN, chưa đo): QC đo 1097/1088 chỉ ở ≥ 1400px, đúng lúc cột Email xuất hiện (ẩn dưới 1400px, `StaffList.tsx` emailCol); các sửa trước (16d7b3884, c434bf821) đã nằm trong bản QC thử (`7aef9acbb`) nên cột Email còn dư 9px. Thu cột này thêm 32px (128 → 96 chữ + 16 đệm) để có dư ~23px. Tên quản lý đã một dòng `max-w-28` (= `min-w-28`), cảnh báo xuống dòng nên không làm rộng cột Cấp quản lý.
+- Lỗi 2 (ĐÃ CHỨNG MINH bằng A/B): ô Cấp quản lý `min-w-28` = 112px đã gồm đệm 16px; dòng có cảnh báo ép tên `max-w-28` một dòng nên ô rộng 112 + 16 = 128px. Ở bảng, B chỉ khác A ở trần tên quản lý. Không thu cột Email (96px làm email khó đọc, không phải nguyên nhân).
 
 ## Delta (so với docs/current)
 Trạng thái gộp: chưa gộp
@@ -72,5 +72,3 @@ Cột Cấp quản lý (bảng) và dòng Cấp quản lý (thẻ 390px) có th�
 - Kịch bản: khi dữ liệu dồn (tên và email dài, Chưa đăng nhập, cảnh báo quản lý dài) ở 1399px thì không cuộn ngang, ⋯ không che trạng thái, dòng ≤ 72px [test: e2e/cr196/staff-table.spec.ts » gộp: tên, email, «Chưa đăng nhập» và cảnh báo quản lý dài ở 1399px: không cuộn ngang, ⋯ không che trạng thái, dòng ≤ 72px]
 - Kịch bản: khi dữ liệu dồn (tên và email dài, Chưa đăng nhập, cảnh báo quản lý dài) ở 1400px thì không cuộn ngang, ⋯ không che trạng thái, dòng ≤ 72px [test: e2e/cr196/staff-table.spec.ts » gộp: tên, email, «Chưa đăng nhập» và cảnh báo quản lý dài ở 1400px: không cuộn ngang, ⋯ không che trạng thái, dòng ≤ 72px]
 - Kịch bản: khi dữ liệu dồn (tên và email dài, Chưa đăng nhập, cảnh báo quản lý dài) ở 1440px thì không cuộn ngang, ⋯ không che trạng thái, dòng ≤ 72px [test: e2e/cr196/staff-table.spec.ts » gộp: tên, email, «Chưa đăng nhập» và cảnh báo quản lý dài ở 1440px: không cuộn ngang, ⋯ không che trạng thái, dòng ≤ 72px]
-- Kịch bản: khi cột Email hiện (≥ 1400px) thì có trần 96px, cắt «…» kèm tooltip [test: apps/workspace-web/src/features/company/staff/staff-style.test.ts » cột Email trên màn ≥ 1400px có trần 96px (dưới 1400px cột đã ẩn)]
-- Kịch bản: khi dòng có cảnh báo thì tên quản lý một dòng, cắt «…» kèm tooltip [test: apps/workspace-web/src/features/company/staff/staff-style.test.ts » tên quản lý bị cắt «…» có tooltip (TruncText) ở dòng có cảnh báo]
