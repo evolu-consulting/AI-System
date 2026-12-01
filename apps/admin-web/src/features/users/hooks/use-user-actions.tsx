@@ -18,7 +18,12 @@ import {
 import { TempPasswordLeaveGuard } from "../components/dialogs/TempPasswordLeaveGuard";
 import { type PendingAction, UserActionDialog } from "../components/dialogs/UserActionDialog";
 import type { UserActionKind } from "../lib/status";
-import { describeSupportError, isEvoluTarget, type SupportAction } from "../lib/support-action";
+import {
+  describeMenuError,
+  describeSupportError,
+  isEvoluTarget,
+  type SupportAction,
+} from "../lib/support-action";
 
 const API_ACTION = {
   lock: "lock",
@@ -41,7 +46,7 @@ type TempShown = ResetResult & { title?: string };
 /** Lỗi của hành động menu → câu hiển thị (401: `null`, modal phiên hết hạn lo). Hàng cũ (vd «Mở khoá» ⇒ USE_REOPEN) nói việc kế tiếp và tải lại danh sách. */
 function failureSpec(err: unknown, reload: () => void) {
   if (err instanceof ApiError && err.code === "UNAUTHORIZED") return null;
-  const view = err instanceof ApiError ? describeSupportError(err) : null;
+  const view = err instanceof ApiError ? describeMenuError(err) : null;
   if (view?.reload) reload();
   return view ? { key: view.key, params: undefined } : describeError(err);
 }

@@ -101,3 +101,10 @@ export function describeSupportError(err: ErrLike): SupportErrorView | null {
   if (err.status === 409) return { key: `${E}.conflict`, ...STALE };
   return null;
 }
+
+/**
+ * Lỗi của hành động menu thường (khoá, mở khoá, đăng xuất…): CHỈ `USE_REOPEN` có câu riêng. Mã khác ⇒ `null` để giữ câu cụ thể của
+ * `describeError` (vd quản trị cuối cùng), không bị câu 404/409 chung của hộp hỗ trợ che mất.
+ */
+export const describeMenuError = (err: ErrLike): SupportErrorView | null =>
+  err.code === "USE_REOPEN" ? describeSupportError(err) : null;

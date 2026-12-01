@@ -3,6 +3,7 @@ import { MutationObserver, QueryClient } from "@tanstack/react-query";
 import {
   buildActionRequest,
   checkReason,
+  describeMenuError,
   describeSupportError,
   isEvoluTarget,
   takeTemp,
@@ -129,5 +130,24 @@ describe("CR-199 B · mật khẩu tạm không nằm trong cache mutation (#322
   test("đối chứng: cách cũ (trả nguyên response) thì cache có mật khẩu", async () => {
     const r = await run((res) => res);
     expect(r.dump).toContain(FAKE);
+  });
+});
+
+describe("describeMenuError · menu thường chỉ đổi câu cho USE_REOPEN", () => {
+  test("USE_REOPEN ⇒ câu dùng «Mở lại tài khoản» và tải lại danh sách", () => {
+    expect(describeMenuError({ code: "USE_REOPEN", status: 409 })).toEqual(
+      describeSupportError({ code: "USE_REOPEN", status: 409 }),
+    );
+    expect(describeMenuError({ code: "USE_REOPEN", status: 409 })?.reload).toBe(true);
+  });
+  test("mã khác (quản trị cuối cùng, 404, mạng đứt…) ⇒ null để giữ câu cụ thể", () => {
+    for (const e of [
+      { code: "LAST_ADMIN", status: 409 },
+      { code: "USER_DEACTIVATED", status: 409 },
+      { code: "VERSION_CONFLICT", status: 409 },
+      { code: "NOT_FOUND", status: 404 },
+      { code: "NETWORK_ERROR", status: 0 },
+    ])
+      expect(describeMenuError(e)).toBeNull();
   });
 });
