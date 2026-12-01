@@ -22,7 +22,7 @@ Lỗi bản test: CLI `tenant-onboard` bật gói nhưng 3 nhóm vai (`<gói>-ow
 - `flow-end K3 failedBatch`: `42501 permission denied for function rep_cell_of` (CR-152c/0113 cột sinh); đã sửa bằng migration 0115 `c86a6efed` (20:52, sau log).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d3)
 
 ### MODIFIED sht/onboarding-cong-ty.md
 

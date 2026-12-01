@@ -34,7 +34,7 @@ Không đổi contract/API. Chạm: modules/community, admin-web DeptCard, i18n 
 Dùng `gone` ở ctx (không refetch) vì bài ở trang tải dần không nằm trong cửa sổ nạp lại trang đầu.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d3)
 
 ### MODIFIED community/hien-thi.md
 #### Yêu cầu: Xoá bài đăng

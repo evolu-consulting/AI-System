@@ -26,7 +26,7 @@ unit `error-text.test.ts`, `review.test.ts`, `approval.test.ts`, `manage.test.ts
 Không tự gửi lại khi gặp STALE thật (người dùng có thể đã đổi nội dung); chỉ tải lại + báo, bấm lại là xong.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d3)
 
 ### MODIFIED sht/chung-tu.md
 #### Yêu cầu: Gửi lại sau Rút về / Trả lại không báo lỗi phiên bản

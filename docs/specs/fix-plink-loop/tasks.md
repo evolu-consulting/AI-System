@@ -28,7 +28,7 @@ Không đổi code app (`ProductLinkDialog`, `use-approval-ui`, `use-confirm-sav
 Không bịa lỗi app khi bằng chứng chỉ ra lỗi ở công cụ kiểm; sửa công cụ kiểm để lần sau cho ra bằng chứng thật.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d3)
 
 ### MODIFIED sht/chung-tu.md
 #### Yêu cầu: Hộp «Gắn sản phẩm» lúc gửi duyệt phải được xác nhận và đóng lại

@@ -8,7 +8,7 @@
 - MST tạm 10 số (`8888888888`, `9999999999`) vì `TENANT_PROFILE_TAX_CODE_RE` buộc 10 chữ số; chờ người dùng xác nhận.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d3)
 
 ### MODIFIED sht/onboarding-cong-ty.md
 

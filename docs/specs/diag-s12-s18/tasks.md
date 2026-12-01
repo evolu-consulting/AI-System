@@ -27,7 +27,7 @@ Tái hiện bằng `smoke-journey.ps1 -Env test -Keep` (giữ smoke-a/smoke-b) r
 - Bản test đang chạy 075fed936 (chưa có sửa S12) ⇒ S12 vẫn đỏ trên bản test tới khi deploy bản có commit sửa.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d3)
 
 ### ADDED sht/gui-doi-tac-xac-nhan.md
 #### Yêu cầu: Công ty đã kết nối chọn được ở bước «Chọn đối tác & người nhận»

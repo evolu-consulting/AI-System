@@ -1,7 +1,7 @@
 # cr170-approve-evidence-ux — «Bấm Duyệt ở đầu trang ⇒ thấy ngay ô bằng chứng»
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d3)
 
 ### MODIFIED sht/duyet-ky-so.md
 #### Yêu cầu: Bấm Duyệt khi bước đòi bằng chứng thì đưa người dùng tới ô bằng chứng

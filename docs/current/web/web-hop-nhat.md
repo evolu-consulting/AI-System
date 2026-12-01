@@ -91,7 +91,7 @@ Một component nút (`Btn`) cho mọi thanh hành động: các nút đứng c�
 #### Yêu cầu: Đầu trang HĐ nháp gọn (CR-135 Q2) (nguồn: cr135a-head)
 Thanh nháp có một nút chính nổi («Gửi duyệt») và «Thao tác ▾» chứa «Lưu nháp», «Huỷ», «Xoá hợp đồng» (đỏ, cuối).
 - Kịch bản: nháp lần đầu ⇒ chính = Gửi duyệt, menu = Lưu nháp, Huỷ, Xoá [test: apps/workspace-web/src/features/contract-review/lib/head-rule.test.ts » CR-135 Q2: nháp lần đầu — chính = Xác nhận/Gửi duyệt, Lưu nháp + Huỷ + Xoá trong menu]
-- Kịch bản: không gửi duyệt được ⇒ Lưu nháp là nút chính [test: apps/workspace-web/src/features/contract-review/lib/head-rule.test.ts » CR-135 Q2: nháp chưa gửi duyệt được ⇒ Lưu nháp là nút chính, menu còn Huỷ]
+- Kịch bản: không gửi duyệt được ⇒ Lưu nháp là nút chính [test: apps/workspace-web/src/features/contract-review/lib/head-rule.test.ts » CR-135 Q2: nháp chưa gửi duyệt được ⇒ Lưu nháp là nút chính, menu còn Huỷ] ⚠ Chưa rõ: fix-draft-submit (web/hop-dong-review.md) nói không gửi duyệt được (chưa có quy trình, không phải người tạo/phụ trách, còn bước duyệt mở) thì «Gửi duyệt» vẫn là nút chính nhưng khoá; test head-rule.test.ts » «nháp chưa gửi duyệt được ⇒ Lưu nháp là nút chính» (sticky) vẫn còn — hai mục có thể chồng nhau, cần chốt
 
 #### Yêu cầu: Đổi tên HĐ nháp tại chỗ (CR-135 Q12) (nguồn: cr135a-head)
 Bấm tên HĐ nháp để sửa tại chỗ; chỉ nháp và chỉ người sửa được nháp; rỗng ⇒ báo lỗi, giữ tên cũ. Icon loại HĐ có màu cạnh tên, có nhãn đọc màn hình.
@@ -109,3 +109,15 @@ Người không phải chủ sở hữu chỉ thấy mục «Quy trình duyệt�
 - Kịch bản: ảnh bìa chỉ nhận PNG/JPG/WebP ≤ 3 MB [test: packages/contracts/src/pack-contracts/company-accent.test.ts » ảnh bìa: PNG/JPG/WebP nhận, SVG và > 3 MB từ chối, vắng/null nhận]
 - Kịch bản: hồ sơ chỉ nhận data URL ảnh hợp lệ [test: apps/workspace-web/src/modules/community/domain/brand.test.ts » safeCover: chỉ nhận data URL PNG/JPG/WebP, SVG/URL lạ/rỗng ⇒ null]
 - Kịch bản: ảnh bìa lưu bởi chủ sở hữu, đối tác đọc được, không phải chủ ⇒ 403, chéo tenant không thấy [test: apps/hub-api/src/modules/packs/contracts/company-cover.int.test.ts » chéo tenant: B không thấy ảnh bìa của A, user A mang tenant B ⇒ 403]
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d3) — lát: cr172-ui-align, cr175-dialog-scroll
+
+#### Yêu cầu: Thanh trên hiện avatar + tên người đăng nhập (CR-172) (nguồn: cr172-ui-align)
+Workspace-web và Chat AI hiện ở thanh trên một chip chung (`UserChip`, web-kit): ảnh đại diện (CR-147/156) nếu có, không thì chữ cái đầu, kèm tên hiển thị.
+- Kịch bản: thanh trên có avatar + tên người đăng nhập [test: e2e/cr169/tin-nhan-cong-ty.spec.ts » CR172-J2 · thanh trên hiện avatar + tên người đăng nhập ở Sổ Hợp Tác]
+
+#### Yêu cầu: Hộp thoại có thanh cuộn riêng (CR-175) (nguồn: cr175-dialog-scroll)
+Mọi hộp thoại modal dùng MỘT dialog chung (shadcn/Radix). Hộp cao tối đa khoảng 90% khung nhìn (màn nhỏ gần như đầy màn); tiêu đề và hàng nút luôn nằm trong khung nhìn, chỉ phần thân có thanh cuộn riêng; trang nền bị khoá cuộn khi hộp mở. Popover (chuông) và sheet bên không thuộc quy tắc này.
+- Kịch bản: khi hộp thoại dài hơn khung nhìn thì thân có thanh cuộn riêng, tiêu đề và nút Lưu vẫn trong khung nhìn, nền khoá cuộn [test: e2e/contracts-web/cr175-dialog-scroll.cw.ts » CR175 · hộp dài: thân cuộn riêng, tiêu đề + nút Lưu vẫn trong khung nhìn, nền khoá cuộn]
+- Kịch bản: khi dùng DialogHeader, DialogBody, DialogFooter thì header và footer không co lại, chỉ body cuộn [test: apps/workspace-web/src/components/ui/dialog.test.tsx » Header + Footer không co lại, Body là phần duy nhất overflow-y-auto]
+- Kịch bản: khi bốn app có bản chép dialog thì cùng khung cao tối đa và có DialogBody [test: apps/workspace-web/src/components/ui/dialog.test.tsx » bốn bản chép dialog cùng khung: cao tối đa 90vh, cột flex, có DialogBody] ⚠ Test: tiêu đề không còn trong file

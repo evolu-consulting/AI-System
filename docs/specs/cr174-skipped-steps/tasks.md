@@ -19,7 +19,7 @@ Danh sách «Các bước duyệt»: khi chọn «Nhờ đối tác ký?» = Kh�
 - e2e FL3-1 chưa có trên nhánh này (nằm ở nhánh e2e-tenant-flows) nên chưa chạy evotest; mục 4 làm khi gộp.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d3)
 
 ### MODIFIED sht/duyet-ky-so.md
 #### Yêu cầu: Bước thuộc nhánh không đi vào hiện «Bỏ qua»

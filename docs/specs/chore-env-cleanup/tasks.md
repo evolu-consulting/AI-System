@@ -1,7 +1,7 @@
 # chore-env-cleanup · dọn biến môi trường kit prod/stg-test [CR-159]
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d3)
 
 ### REMOVED deploy/cr118-rollout.md
 #### Yêu cầu: UW-DEP-02 UAT web gộp trên host prod cô lập khỏi prod

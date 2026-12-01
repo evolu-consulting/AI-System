@@ -16,7 +16,7 @@ cr: CR-159
 - Test cũ `onboard.rules.test.ts` (nitigroup addons) đỏ sẵn từ trước vì yaml có `contracts-partner-confirm`; không thuộc lát này.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d3)
 
 ### MODIFIED sht/onboarding-cong-ty.md
 

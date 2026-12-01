@@ -14,7 +14,7 @@ Nguyên nhân: `saveResult` điền `deal` = loại AI đoán nhưng `direction`
 - `catch` quanh verify/save ghi `contract-extract-save-failed` (chỉ `error_name`/`error`, không nội dung HĐ).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d3)
 
 ### MODIFIED sht/chung-tu.md
 #### Yêu cầu: Lý do không đọc được hợp đồng

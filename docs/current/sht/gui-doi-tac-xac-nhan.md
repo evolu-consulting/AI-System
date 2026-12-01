@@ -70,3 +70,10 @@ Khi công ty nhận đã trên nền tảng, lần gửi vẫn vào «Hộp thư
 - Kịch bản: khi dòng không email, kênh email hoặc đang giữ thì không có thư báo nền tảng [test: apps/hub-api/src/modules/partners/notice.int.test.ts » không email / kênh email / lần gửi GIỮ ⇒ không thư báo nền tảng]
 - Kịch bản: khi chọn kênh nền tảng thì luật thuần giữ email đã chọn, kênh email không đổi [test: apps/hub-api/src/modules/packs/contracts/domain/partner-send.rules.test.ts » nền tảng ⇒ giữ email người nhận đã chọn (để báo vào app), không email ⇒ toEmail null, khoá gồm cả email]
 - Kịch bản: khi dựng thư báo thì chủ đề nghiệp vụ và chỉ một nút vào app [test: apps/hub-api/src/modules/packs/contracts/domain/partner-notice-mail.rules.test.ts » chủ đề «<Công ty A> gửi hợp đồng <tên> cần anh/chị xác nhận», nút dẫn vào hộp thư đối tác, không kèm hợp đồng]
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d3) — lát: diag-s12-s18
+
+#### Yêu cầu: Công ty đã kết nối chọn được ở bước «Chọn đối tác & người nhận» (nguồn: diag-s12-s18)
+Danh sách đối tác của bước «Chọn đối tác & người nhận» gồm đối tác có MST trong sổ đối tác của công ty và mọi công ty đã kết nối có MST (kể cả chưa có hợp đồng). Gửi tới công ty đã kết nối không bị chặn «không phải đối tác của công ty». Công ty mới được mời, chưa đồng ý, không có trong danh sách.
+- Kịch bản: khi hai công ty đã kết nối mà chưa có hợp đồng thì công ty kia có trong danh sách chọn, công ty mới mời thì không [test: apps/hub-api/src/modules/packs/contracts/partner-pick-connected.int.test.ts » lựa chọn `company_partners` có công ty đã kết nối]
+- Kịch bản: khi gửi tới MST công ty đã kết nối thì được coi là đối tác của công ty, MST công ty mới mời thì không [test: apps/hub-api/src/modules/packs/contracts/partner-pick-connected.int.test.ts » gửi: MST công ty đã kết nối là đối tác của công ty]

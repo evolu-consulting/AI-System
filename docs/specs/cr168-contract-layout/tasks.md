@@ -4,7 +4,7 @@ Nguồn: CR-168 (ảnh UAT trang HĐ nháp nhập tay). Phạm vi: `features/con
 
 ## Delta (so với docs/current)
 
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d3)
 
 ### MODIFIED sht/chung-tu.md
 #### Yêu cầu: Trang chi tiết HĐ bố cục gọn, đều

@@ -179,3 +179,11 @@ Mục `users:` (email, tên, chức vụ, vai `admin` hoặc `member`) tạo ng�
 - Kịch bản: khi add-on chưa đăng ký thì báo lỗi rõ [test: apps/admin-api/src/modules/tenant-onboard/tenant-onboard.int.test.ts » add-on chưa đăng ký ⇒ lỗi rõ, không im lặng]
 - Kịch bản: khi đọc yaml thì email trùng, tên đăng nhập trùng, thiếu chức vụ hay vai lạ đều bị từ chối [test: apps/admin-api/src/modules/tenant-onboard/domain/onboard.rules.test.ts » CR-159 · users: parse + validate]
 - Kịch bản: ba file evolu, nitigroup, preschool hợp lệ và mọi trưởng phòng, thành viên đều có trong người dùng [test: apps/admin-api/src/modules/tenant-onboard/domain/onboard.rules.test.ts » ba file CR-159 evolu nitigroup preschool hợp lệ và mọi người trong phòng ban đều có trong users]
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d3) — lát: cr167-drop-requests
+
+#### Yêu cầu: Menu Sổ Hợp Tác không có mục «Yêu cầu» (CR-167) (nguồn: cr167-drop-requests)
+Mục «Yêu cầu» không hiện ở menu trái và thanh «Thêm» trên mobile; trang `/contracts/requests` vẫn mở được bằng địa chỉ. Bộ quy trình của công ty chỉ gồm «Duyệt hợp đồng gửi đi» và «Nhận hợp đồng từ đối tác».
+- Kịch bản: thành viên có gói Sổ Hợp Tác thấy 7 mục, không có «Yêu cầu» [test: apps/workspace-web/src/shell/nav.test.ts » thành viên/chủ sở hữu có cả hai gói: Sổ Hợp Tác trước, Community sau, đủ 7 + 2 mục (CR-142 Sơ đồ tổ chức, CR-167 gỡ Yêu cầu)] ⚠ Test: tiêu đề không còn trong file ⚠ Chờ gộp: cr196-a13-company-shell (menu nay có nhóm CÔNG TY đứng đầu, số mục đổi; code/test hiện «8 mục» ở e2e/N1/shell.n1.ts)
+- Kịch bản: menu desktop đúng thứ tự nhãn và đường dẫn, không «Yêu cầu» [test: e2e/N1/shell.n1.ts » PK-FR-10 · nav-v2 · menu chính 7 mục (CR-132 thêm Tin nhắn, CR-142 Sơ đồ tổ chức, CR-167 gỡ Yêu cầu) đúng nhãn, thứ tự và đường dẫn: Tổng quan /contracts · Hợp đồng /contracts/list · Đối tác /contracts/partners · Sản phẩm & Giá /contracts/products] ⚠ Test: tiêu đề không còn trong file ⚠ Chờ gộp: cr196-a13-company-shell
+- Kịch bản: script không tạo quy trình phiếu cho công ty nào [test: tools/scripts/src/tenant-flows.int.test.ts » lần 1: đủ số quy trình, đang Bật + đã áp dụng, không có phiếu «Đề nghị mua hàng / thanh toán» (CR-167)]

@@ -11,3 +11,12 @@ Khi `tenant-purge` xoá một công ty, hộp thư/liên kết/nhật ký email 
 - Kịch bản: khi chèn tenant mang id tombstone thì bị CHECK chặn [test: tools/scripts/src/tenant-purge.partner.int.test.ts » id tombstone không dùng được làm tenant thật (CHECK admin 0040)]
 - Kịch bản: khi bên gửi/nhận đã bị xoá thì thẻ hiện khoá i18n thay vì chuỗi lưu [test: apps/workspace-web/src/features/partner-inbox/lib/partner-view.test.ts » bên gửi đã bị xoá ⇒ tên hiện bằng khoá i18n «Công ty đã xoá», không phải chuỗi lưu]
 
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d3) — lát: fix-int-batch
+
+#### Yêu cầu: Xoá công ty giữ trò chuyện của công ty còn lại, ẩn danh bên bị xoá (nguồn: fix-int-batch)
+Công cụ xoá công ty không xoá luồng trò chuyện hai công ty (CR-161) của công ty còn lại: tin của bên bị xoá ở lại với tên «Công ty đã xoá», không còn id người/công ty, không còn tệp đính kèm; đã-đọc và tệp (cả ở FileBox) của bên bị xoá bị xoá; chuông của bên kia nhắc tên bên bị xoá đổi thành «Công ty đã xoá». Bên kia đã có luồng (tombstone, bên kia) từ lần xoá trước thì luồng được gộp vào đó, không mất tin. Bên kia cũng đã xoá thì luồng bị xoá hẳn.
+- Kịch bản: khi xoá công ty A đang có luồng với B thì luồng còn cho B, tin của A ẩn danh, tin của B và đã-đọc của B y nguyên [test: tools/scripts/src/tenant-purge.partner.int.test.ts » CR-161 · trò chuyện] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi xoá nốt B (A đã xoá) thì không còn luồng, tin, đã-đọc [test: tools/scripts/src/tenant-purge.partner.int.test.ts » xoá nốt B]
+- Kịch bản: khi bên kia đã có luồng với công ty đã xoá khác thì luồng mới gộp vào đó, tin/tệp/đã-đọc của bên kia còn đủ, seq nối tiếp [test: tools/scripts/src/tenant-purge.partner.int.test.ts » GỘP luồng] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi xoá công ty thì id FileBox của tệp trò chuyện của nó bị xoá ở kho, tệp của công ty khác không [test: tools/scripts/src/tenant-purge.partner.int.test.ts » tệp trò chuyện của A] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi xoá công ty thì chuông cc.* của bên kia nhắc tên nó thành «Công ty đã xoá» [test: tools/scripts/src/tenant-purge.partner.int.test.ts » chuông cc.*]

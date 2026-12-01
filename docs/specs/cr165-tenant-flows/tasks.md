@@ -24,7 +24,7 @@ Mỗi công ty (evolu, nitigroup, preschool) đúng 2 quy trình, không phiếu
 - Chạy `tenant:flows` lên bản test (điều phối); xác nhận phiếu cũ của NitiGroup bị tắt.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d3)
 
 ### MODIFIED sht/onboarding-cong-ty.md
 

@@ -70,7 +70,7 @@ Tệp gắn vào hội thoại phải do chính người gửi tải lên và ch
 «Tin nhắn» (sau «Yêu cầu») có số đỏ tổng chưa đọc; hội thoại chưa đọc in đậm kèm số (hiện đúng đến 99, «99+» khi nhiều hơn; server đếm tối đa 100), lên đầu khi có tin mới; tìm theo tên không phân biệt hoa/dấu; nói rõ đang tải/lỗi («Thử lại»)/rỗng. Xem trước một dòng ≤ 120 ký tự Unicode (không cắt đôi emoji), giống server và khi nhận tin mới. Thu hồi tin chưa đọc thì số cập nhật.
 - Kịch bản: tin mới của người khác ⇒ lên đầu, tăng chưa đọc (kẹp 99), tin mình/đang xem không tăng [test: apps/workspace-web/src/features/messages/lib/messages-lib.test.ts » msg.new của người khác]
 - Kịch bản: lọc theo tên [test: apps/workspace-web/src/features/messages/lib/messages-lib.test.ts » lọc theo tên]
-- Kịch bản: menu «Tin nhắn» sau «Yêu cầu» [test: apps/workspace-web/src/shell/nav.test.ts » đủ 8 + 2 mục]
+- Kịch bản: menu «Tin nhắn» sau «Yêu cầu» [test: apps/workspace-web/src/shell/nav.test.ts » đủ 8 + 2 mục] ⚠ Lệch spec: CR-167 (cr167-drop-requests) gỡ mục «Yêu cầu» khỏi menu nên «sau «Yêu cầu»» đã lỗi thời; Delta cr167 không sửa mục này — chờ người dùng chốt câu chữ
 - Kịch bản: A nhắn B ⇒ B thấy số, mở thì hết, A thấy «Đã xem» [test: e2e/cr127/j18-tin-nhan.spec.ts » A nhắn B]
 - Kịch bản: nhãn 99+, thu hồi tin chưa đọc [test: apps/workspace-web/src/features/messages/lib/messages-fix.test.ts » thu hồi tin chưa đọc]
 - Kịch bản: xem trước không cắt đôi emoji [test: apps/workspace-web/src/features/messages/lib/messages-fix.test.ts » xem trước dùng chung]
@@ -139,3 +139,41 @@ Con trỏ trang danh bạ chứa tên phòng + tên người nên trần 1024 k�
 Cache thẻ người (avatar, phòng, chức vụ) gắn với tenant + người dùng; đổi phiên ⇒ xoá sạch, kết quả đang bay của phiên cũ bị bỏ; thẻ làm mới thì giao diện cập nhật.
 - Kịch bản: khi đổi người dùng hoặc công ty thì thẻ của phiên trước không còn [test: apps/workspace-web/src/features/messages/lib/person-card-store.test.ts » đổi phiên (user/tenant)] ⚠ Test: file không tồn tại
 - Kịch bản: khi thẻ hết hạn rồi tải lại thì phiên bản tăng để giao diện cập nhật [test: apps/workspace-web/src/features/messages/lib/person-card-store.test.ts » thẻ hết hạn rồi tải lại] ⚠ Test: file không tồn tại
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d3) — lát: cr166-ui-fix, CR-169
+
+#### Yêu cầu: Dải «Mình giữ hẹn với đối tác này» (nguồn: cr166-ui-fix)
+Dải nói rõ là mức công ty mình giữ hẹn (thanh toán, giao hàng…) trong 90 ngày qua.
+- Kịch bản: khi mở trang Đối tác thì thấy vùng «Mình giữ hẹn với đối tác này» nhắc đến mốc [test: e2e/deployed/02-contracts-pages.deployed.ts » Đối tác: dải 'Mình giữ hẹn với đối tác này' (C10) trên danh sách] ⚠ Test: tiêu đề không còn trong file
+
+#### Yêu cầu: Nhắn 1-1 với người của công ty đã kết nối (nguồn: CR-169)
+Ngoài 1-1/nhóm trong công ty, nhân viên nội bộ có quyền Sổ Hợp Tác nhắn 1-1 với nhân viên của công ty đang kết nối (CR-161); cùng màn, cùng khung chat, đính kèm, thu hồi, «Đã xem», realtime như tin nội bộ. Không chuông, không email. Nhóm nhiều công ty không có.
+- Kịch bản: khi Vy (NitiGroup) nhắn Hà (Preschool) kèm PDF thì Hà thấy số chưa đọc, mở thấy tin, tải được tệp và Vy thấy «Đã xem» [test: e2e/cr169/tin-nhan-cong-ty.spec.ts » CR169-J1; e2e/cr169/tin-nhan-cong-ty.spec.ts » CR169-J2]
+- Kịch bản: khi mở lại 1-1 với cùng người thì ra đúng cuộc cũ, gửi lặp cùng mã chỉ một tin [test: apps/hub-api/src/modules/packs/contracts/messages/pmsg-db.int.test.ts » P2 mở 1–1; apps/hub-api/src/modules/packs/contracts/messages/pmsg-db.int.test.ts » P4 gửi]
+- Kịch bản: khi người gửi thu hồi tin thì nội dung và tệp biến mất ở cả hai công ty [test: apps/hub-api/src/modules/packs/contracts/messages/pmsg-db.int.test.ts » P5 thu hồi]
+
+#### Yêu cầu: Cách ly tin giữa công ty kết nối (nguồn: CR-169)
+Chỉ hai người trong cuộc đọc được; đồng nghiệp khác, công ty thứ ba, user đối tác (external), người không có quyền Sổ Hợp Tác không thấy, không gửi, không tải tệp; người ngoài nhận «không tìm thấy».
+- Kịch bản: khi người ngoài cuộc hoặc người không còn quyền Sổ Hợp Tác mở cuộc thì 404/403 và danh sách của họ không có cuộc đó [test: e2e/cr169/tin-nhan-cong-ty.spec.ts » CR169-J6]
+- Kịch bản: khi công ty thứ ba hoặc đồng nghiệp ngoài cuộc gọi đọc/gửi/tải tệp thì 404 và không thấy dòng nào [test: apps/hub-api/src/modules/packs/contracts/messages/pmsg-db.int.test.ts » P3 chỉ hai đầu thấy]
+- Kịch bản: khi gọi thẳng hàm cơ sở dữ liệu mà không có công ty/người dùng hoặc bằng vai không được cấp thì bị từ chối [test: apps/hub-api/src/modules/packs/contracts/messages/pmsg-db.int.test.ts » P1 chỉ người hợp lệ]
+
+#### Yêu cầu: Ngắt kết nối thì cuộc trò chuyện chỉ đọc (nguồn: CR-169)
+Hai công ty không còn kết nối (hoặc người kia không còn dùng Sổ Hợp Tác) ⇒ vẫn xem tin cũ và tệp, không gửi, không tải lên; màn nói lý do. Kết nối lại dùng đúng cuộc cũ.
+- Kịch bản: khi Tiên ngắt kết nối thì Vy mở cuộc với Hà thấy tin cũ, câu chỉ đọc, gửi bị 409 `MSG_NOT_CONNECTED` [test: apps/hub-api/src/modules/packs/contracts/messages/pmsg-db.int.test.ts » P7 chỉ đọc sau ngắt; e2e/cr169/tin-nhan-cong-ty.spec.ts » CR169-J8]
+
+#### Yêu cầu: Danh sách lọc theo công ty, tìm người, tải dần (nguồn: CR-169)
+Danh sách cuộc gần đây trước; chip Tất cả / công ty mình / từng công ty đã kết nối; tìm người theo tên hoặc chức vụ (không phân biệt hoa/dấu), tải dần; người công ty kia hiện tên, chức vụ, tên công ty — không email, điện thoại, phòng ban.
+- Kịch bản: khi chọn chip «Preschool» thì chỉ thấy cuộc với người Preschool và tìm «kế toán» ra người Preschool có chức vụ đó [test: e2e/cr169/tin-nhan-cong-ty.spec.ts » CR169-J1; e2e/cr169/tin-nhan-cong-ty.spec.ts » CR169-J3]
+- Kịch bản: khi lọc theo công ty chưa kết nối thì danh sách rỗng, không lỗi [test: thủ công — chưa viết]
+- Kịch bản: khi có 200 cuộc mỗi loại và 100.000 tin thì danh sách 30 cuộc p95 ≤ 50 ms một câu SQL, tổng chưa đọc ≤ 20 ms [test: thủ công — chưa viết]
+
+#### Yêu cầu: Xem Bảng tin công ty kết nối trong Tin nhắn (nguồn: CR-169)
+Khi lọc theo một công ty đã kết nối, nút «Bảng tin <Công ty>» mở bài công khai của công ty đó (bản đã che, chỉ đọc) cho mọi nhân viên nội bộ; ngắt kết nối ⇒ mất ngay.
+⚠ Đã đổi: tin-nhan-giao-dien.md (CR-178/179, hiện hành) ghi «không còn nút «Bảng tin <Công ty>»» — file đó thắng mục này.
+- Kịch bản: khi Vy bấm «Bảng tin Preschool» thì thấy bài công khai còn hạn, đã che liên hệ [test: e2e/cr169/tin-nhan-cong-ty.spec.ts » CR169-J5] ⚠ Test: tiêu đề không còn trong file
+
+#### Yêu cầu: Tin nhắn trong ứng dụng Chat AI, trợ lý AI không truy cập (nguồn: CR-169)
+Ứng dụng Chat AI có mục «Tin nhắn» (khi người dùng có quyền Sổ Hợp Tác) cùng dữ liệu và cùng màn với Sổ Hợp Tác. Trợ lý AI không đọc, không gửi, không tóm tắt tin nhắn ở bất kỳ app nào.
+- Kịch bản: khi Hà gửi tin trong Chat AI thì Vy thấy ngay trong Sổ Hợp Tác [test: e2e/cr169/tin-nhan-cong-ty.spec.ts » CR169-J7]
+- Kịch bản: khi hỏi trợ lý về tin nhắn thì trợ lý không có dữ liệu tin nhắn [test: e2e/cr169/tin-nhan-cong-ty.spec.ts » CR169-J7]

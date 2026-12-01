@@ -16,7 +16,7 @@
 - Guard `--i-know-prod` dùng lại `isLocalDbHost` (cùng khuôn seed-community-demo).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d3)
 
 ### MODIFIED sht/onboarding-cong-ty.md
 #### Yêu cầu: Evolu được kết nối sẵn với NitiGroup và Preschool sau khi dựng (nguồn: tenant-connect)

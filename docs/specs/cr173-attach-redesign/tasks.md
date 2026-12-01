@@ -1,7 +1,7 @@
 # cr173-attach-redesign — CR-173 (thiết kế lại MỌI chỗ đính tệp: một thành phần dùng chung)
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d3)
 
 ### MODIFIED community/hien-thi.md
 

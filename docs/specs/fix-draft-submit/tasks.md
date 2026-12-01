@@ -7,7 +7,7 @@
 
 ## Delta (so với docs/current)
 
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d3)
 
 ### MODIFIED web/hop-dong-review.md
 #### Yêu cầu: Nháp lần đầu luôn có «Gửi duyệt» hoặc lý do vì sao không

@@ -13,7 +13,7 @@ Nguyên nhân: `extractJobs` khi `ready=false` là no-op ⇒ HĐ kẹt `extracti
 - Web: `lib/fail-reason.ts` ánh xạ mã ⇒ khoá; `AGENT_UNAVAILABLE` ⇒ `failReason.aiDown` (trước đây nhầm là «định dạng chưa hỗ trợ»); vi + en.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d3)
 
 ### MODIFIED sht/chung-tu.md
 #### Yêu cầu: Lý do không đọc được hợp đồng

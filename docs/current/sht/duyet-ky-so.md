@@ -364,3 +364,7 @@ Người có quyền ghi nhưng không phải người tạo hợp đồng hay n
 - Kịch bản: khi người có quyền ghi nhưng không phải người tạo hay phụ trách gửi duyệt thì bị từ chối và hợp đồng giữ Nháp [test: apps/hub-api/src/modules/packs/contracts/adapters/review-role.int.test.ts » người KHÔNG phải người tạo/phụ trách ⇒ forbidden, HĐ giữ Nháp, version không đổi]
 - Kịch bản: khi người tạo hoặc người phụ trách gửi duyệt thì hợp đồng sang Đang duyệt [test: apps/hub-api/src/modules/packs/contracts/adapters/review-role.int.test.ts » người phụ trách (không phải người tạo) ⇒ gửi được]
 - Kịch bản: khi người có quyền ghi nhưng không phải người tạo/phụ trách mở hợp đồng nháp thì chỉ thấy «Lưu nháp» [test: apps/workspace-web/src/features/contract-review/lib/head-rule.test.ts » vai write nhưng không phải người tạo/phụ trách ⇒ có Lưu nháp, KHÔNG có Xác nhận và lưu]
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d3)
+
+Các mục CR-170/173/174 và fix-return-reason (bằng chứng khi Duyệt, vùng kéo-thả chung, bước «Bỏ qua», băng đầu trang nói ai trả lại): xem [duyet-ky-so-the-duyet.md](duyet-ky-so-the-duyet.md).

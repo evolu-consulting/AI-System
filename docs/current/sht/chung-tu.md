@@ -90,8 +90,9 @@ Tải lên được nhiều ảnh JPG/PNG cho MỘT hợp đồng; máy chủ gh
 - Kịch bản: khi tải xlsx/pptx/odt thì lấy chữ trong các XML [test: apps/hub-api/src/modules/packs/contracts/adapters/ingest-fallback.test.ts » nhận ra theo tên phần và lấy chữ]
 - Kịch bản: khi tải HEIC/TIFF/BMP thì báo chưa đọc được kèm tên định dạng [test: apps/hub-api/src/modules/packs/contracts/adapters/ingest-fallback.test.ts » HEIC/TIFF/BMP/doc cũ ⇒ có tên định dạng để báo 'chưa đọc được — hãy lưu sang PDF hoặc JPG']
 
-#### Yêu cầu: Lý do không đọc được hợp đồng (nguồn: cr157-manual-fallback)
-Khối "Không đọc được hợp đồng này" nêu lý do nghiệp vụ (tệp hỏng / quá lớn / định dạng chưa hỗ trợ / hết lượt AI) kèm gợi ý "Nhập tay".
+#### Yêu cầu: Lý do không đọc được hợp đồng (nguồn: cr157-manual-fallback, fix-ai-unready-msg, fix-extract-save)
+Khối "Không đọc được hợp đồng này" nêu lý do nghiệp vụ (tệp hỏng / quá lớn / định dạng chưa hỗ trợ / hết lượt AI / AI đang tạm ngưng) kèm gợi ý "Nhập tay". Khi AI chưa cấu hình trên máy chủ, lượt đọc kết thúc ngay với mã AGENT_UNAVAILABLE (không chờ vòng quét STALE); câu «AI đang tạm ngưng…» khuyên "Thử lại" sau ít phút hoặc "Nhập tay", và báo quản trị nếu vẫn lỗi. Timeout thật giữ câu cũ.
+Lượt đọc lỗi do loại hợp đồng AI đoán không khớp hướng/loại chứng từ KHÔNG còn xảy ra: lượt vẫn sang "chờ kiểm", ô Loại hợp đồng để trống cho người dùng chọn; hướng tiền thiếu thì suy từ loại (Nhượng quyền theo vai nhận/nhượng). Lỗi ghi kết quả thật vẫn báo `SAVE_FAILED` và được ghi log một lần.
 - Kịch bản: khi lượt đọc lỗi PDF_TOO_LARGE thì trang rà soát nói tệp quá lớn và gợi ý Nhập tay [test: thủ công — chỉ đổi câu chữ hiển thị theo mã lỗi (ReviewParts.tsx FAIL_REASON)]
 - Kịch bản: khi AI đọc lỗi hoặc hết giờ thì bấm Nhập tay chuyển chính hợp đồng đó sang nhập tay với ô trống, tệp gốc giữ để đối chiếu [test: apps/hub-api/src/modules/packs/contracts/adapters/manual-entry.int.test.ts » DRAFT + failed, người được giao (không phải người tạo) ⇒ manual + ready]
 - Kịch bản: khi AI đang đọc thì không chuyển nhập tay được [test: apps/hub-api/src/modules/packs/contracts/adapters/manual-entry.int.test.ts » AI đang đọc ⇒ busy, không đổi gì]
@@ -114,6 +115,12 @@ Khối "Không đọc được hợp đồng này" nêu lý do nghiệp vụ (t�
 - Kịch bản: khi nhập tay chưa tích đối chiếu thì nút Xác nhận và lưu tắt, tích xong thì bật [test: e2e/contracts-web/cr157-manual-fallback.cw.ts » Nhập tay chưa đối chiếu: nút Xác nhận và lưu tắt]
 - Kịch bản: khi nhập tay trên màn rộng thì tệp gốc hiện cạnh form [test: e2e/contracts-web/cr157-manual-fallback.cw.ts » Nhập tay trên màn rộng: tệp gốc hiện cạnh form]
 - Kịch bản: khi đọc lỗi thì bấm Tải tệp khác gửi tệp để thay [test: e2e/contracts-web/cr157-manual-fallback.cw.ts » Đọc lỗi: Tải tệp khác gửi tệp tới replace-file]
+- Kịch bản: khi AI chưa cấu hình và người dùng tải hợp đồng lên thì hợp đồng sang đọc-lỗi AGENT_UNAVAILABLE ngay, không chờ quét STALE [test: apps/hub-api/src/modules/packs/contracts/application/extraction-ai-unready.test.ts » enqueue khi ready=false]
+- Kịch bản: khi mã lỗi là AGENT_UNAVAILABLE thì trang rà soát hiện câu «AI đang tạm ngưng…», còn TIMEOUT giữ câu «AI đọc quá lâu» [test: apps/workspace-web/src/features/contract-review/lib/fail-reason.test.ts » AGENT_UNAVAILABLE]
+- Kịch bản: khi AI đoán Nhượng quyền mà hợp đồng chưa có hướng thì lưu được, loại Nhượng quyền và hướng suy theo vai [test: apps/hub-api/src/modules/packs/contracts/domain/deal-direction.rules.test.ts » Nhượng quyền (HĐ 28 trang trên staging)]
+- Kịch bản: khi AI đoán Hợp tác mà hướng đã là mua thì lượt đọc vẫn sang chờ kiểm và loại hợp đồng để trống [test: apps/hub-api/src/modules/packs/contracts/application/extraction-deal-check.test.ts » Hợp tác mà hướng đã là purchase]
+- Kịch bản: khi lưu kết quả đọc hỏng thật thì lượt đọc lỗi SAVE_FAILED và ghi log một lần [test: apps/hub-api/src/modules/packs/contracts/application/extraction-deal-check.test.ts » ghi hỏng thật]
+- Kịch bản: khi lưu vào Postgres thật thì Nhượng quyền được lưu hợp lệ, tổ hợp sai bị bỏ loại [test: apps/hub-api/src/modules/packs/contracts/adapters/contract-writes.int.test.ts » fix-extract-save]
 
 #### Yêu cầu: Mở lại quy trình duyệt khi công ty dùng flow theo sự kiện
 Lượt chờ flow chưa có run hoặc có run đã kết thúc bất thường ⇒ "Mở lại" phát lại sự kiện gửi duyệt và nói đúng lý do; run đang chạy ⇒ báo bước duyệt đã đổi, không đụng. Thẻ báo đúng lý do (kể cả lỗi mở quy trình / thiếu phòng ban) bằng câu nghiệp vụ.
@@ -249,3 +256,44 @@ Mục có vạch mà đứng đầu menu thì không vẽ vạch (sửa chung �
 #### Yêu cầu: «Xem hợp đồng gốc» là nút icon (CR-162) (nguồn: cr162-manual-ui)
 Chỉ icon, chú thích khi rê chuột hoặc focus, có nhãn đọc màn hình; chữ không còn emoji.
 - Kịch bản: khi rê chuột lên icon thì hiện chú thích Xem hợp đồng gốc [test: apps/workspace-web/src/features/contract-review/components/FileLink.test.tsx » FileLink; e2e/contracts-web/cr157-manual-fallback.cw.ts » CR-162 · Xem hợp đồng gốc là nút icon có chú thích khi rê chuột]
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d3) — lát: cr168-contract-layout, fix-plink-loop, fix-ai-unready-msg, fix-extract-save, cr171-kinds-fix, fix-stale-resubmit
+
+#### Yêu cầu: Trang chi tiết HĐ bố cục gọn, đều (nguồn: cr168-contract-layout)
+Đầu trang: tên + chip trạng thái một hàng, nút chính + «Thao tác» thẳng hàng bên phải cùng hàng tên khi đủ chỗ; dòng thông tin có nhãn rõ (Số HĐ · Loại · Đối tác · File ký · Hồ sơ · Phụ trách). Các khối cách nhau đều. Màn nhập tay: hai cột (thông tin | tệp gốc) bằng nhau, lấp đủ vùng nội dung, màn hẹp xếp dọc. «Tài liệu kèm» giữ nguyên.
+- Kịch bản: khi mở HĐ nhập tay trên màn rộng thì nút «Thao tác» cùng hàng với tên và dòng thông tin có nhãn [test: e2e/contracts-web/cr157-manual-fallback.cw.ts » CR-168 · đầu trang: nút cùng hàng với tên, dòng thông tin có nhãn]
+
+#### Yêu cầu: Trang HĐ nháp không còn khối «Khi gửi, hợp đồng sẽ đi qua» (nguồn: cr168-contract-layout)
+Khối xem trước luồng duyệt bị bỏ khỏi trang chi tiết HĐ (API xem trước vẫn giữ).
+- Kịch bản: khi mở HĐ nháp thì không có khối xem trước luồng duyệt [test: e2e/contracts-web/cr157-manual-fallback.cw.ts » CR-168 · không còn khối xem trước luồng duyệt trên trang HĐ nháp]
+
+#### Yêu cầu: Nhập tay chọn được Loại hợp đồng (nguồn: cr168-contract-layout)
+HĐ nhập tay còn nháp: người dùng chọn Loại (Mua / Bán / Giới thiệu / Nhượng quyền / Thỏa thuận hợp tác); lưu cùng «Lưu nháp». Máy chủ đặt hướng tiền theo loại (Mua ⇒ mua vào; còn lại ⇒ bán ra) đúng ràng buộc `contracts_deal_ck`; trường riêng của Nhượng quyền / Hợp tác bị xoá khi đổi sang loại khác. HĐ không phải nhập tay đổi loại ⇒ 409 `CONTRACT_LOCKED`.
+- Kịch bản: khi nhập tay chọn Giới thiệu rồi Lưu nháp thì PATCH gửi deal = referral [test: e2e/contracts-web/cr157-manual-fallback.cw.ts » CR-168 · nhập tay: chọn Loại hợp đồng rồi Lưu nháp gửi deal trong PATCH]
+- Kịch bản: khi HĐ nhập tay còn nháp đổi loại thì server ghi loại mới, khi không phải nhập tay thì bị khoá [test: apps/hub-api/src/modules/packs/contracts/application/patch-fields.usecase.test.ts » patchFields · CR-168 đổi Loại HĐ nhập tay]
+
+#### Yêu cầu: Hộp «Gắn sản phẩm» lúc gửi duyệt phải được xác nhận và đóng lại (nguồn: fix-plink-loop)
+Khi nhân viên gửi duyệt HĐ có dòng hàng, hộp «Gắn sản phẩm cho các dòng hợp đồng» hiện; Xác nhận gửi lựa chọn đi cùng lệnh duyệt và hộp đóng.
+- Kịch bản: khi nhân viên gửi duyệt HĐ có dòng hàng, chọn tạo sản phẩm mới và Xác nhận thì hộp đóng và HĐ sang bước «Trưởng phòng duyệt» [test: e2e/smoke-journey/smoke-journey.smoke.ts » Gửi duyệt]
+
+#### Yêu cầu: Nhượng quyền và Hợp tác báo đúng ô còn thiếu và không đòi ô đã điền (nguồn: cr171-kinds-fix)
+Trước khi lưu/gửi, màn hình kiểm trường riêng của loại bằng cùng luật với máy chủ; thiếu ô nào thì nêu tên và viền đỏ đúng ô đó (tự mở tab chứa ô). Ô «Đã đăng ký Bộ Công Thương» không tick nghĩa là chưa đăng ký. Trường AI đọc được điền sẵn vào form.
+- Kịch bản: khi Nhượng quyền phí % hoặc phí cố định đủ ô thì không bị báo thiếu [test: apps/workspace-web/src/features/contract-form/lib/kind-missing.test.ts » phí % đủ]
+- Kịch bản: khi chọn cách tính phí mà chưa nhập mức thì chỉ ô mức đó bị báo [test: apps/workspace-web/src/features/contract-form/lib/kind-missing.test.ts » chọn cách tính phí mà chưa nhập mức]
+- Kịch bản: khi bên nhượng ở nước ngoài và không tick đã đăng ký BCT thì vẫn gửi được [test: apps/workspace-web/src/features/contract-form/lib/kind-missing.test.ts » bên nhượng ở nước ngoài]
+- Kịch bản: khi Nhượng quyền thiếu ô thì câu báo nêu đúng tên ô [test: apps/workspace-web/src/features/contract-form/lib/kind-missing.test.ts » câu báo nêu đúng tên ô thiếu]
+- Kịch bản: khi máy chủ báo thiếu trường riêng thì trả kèm danh sách khoá thiếu [test: apps/hub-api/src/modules/packs/contracts/domain/review.rules.test.ts » khoá riêng còn thiếu]
+- Kịch bản: khi AI đọc đủ trường Nhượng quyền thì ô điền sẵn và Gửi không báo thiếu [test: e2e/contracts-web/cr171-kinds.cw.ts » AI đọc đủ]
+- Kịch bản: khi Nhượng quyền thiếu ô ở tab Phí thì nêu tên ô và viền đỏ [test: e2e/contracts-web/cr171-kinds.cw.ts » thiếu ô ở tab Phí]
+
+#### Yêu cầu: Dòng hàng chưa gắn sản phẩm không chặn bước xác nhận (nguồn: cr171-kinds-fix)
+Lưu nháp ở bước xác nhận không đòi gắn sản phẩm; hộp «Gắn sản phẩm» hiện khi xác nhận để tạo mới hoặc dùng sản phẩm có sẵn.
+- Kịch bản: khi lưu nháp ở bước xác nhận thì dòng chưa gắn SP không chặn [test: apps/workspace-web/src/features/contract-form/lib/kind-missing.test.ts » dòng chưa gắn SP KHÔNG chặn lưu nháp]
+- Kịch bản: khi dòng chưa có gợi ý SP thì hộp Gắn sản phẩm vẫn hiện và gửi được [test: e2e/contracts-web/cr171-kinds.cw.ts » chưa gắn SP]
+
+#### Yêu cầu: Gửi lại sau Rút về / Trả lại không báo lỗi phiên bản (nguồn: fix-stale-resubmit)
+- Kịch bản: khi người gửi bấm Gửi lại, hub đòi lý do «không đổi gì» và người dùng nhập lý do thì Gửi thành công (ghi nháp lần hai dùng version mới) [test: e2e/contracts-web/fix-stale-resubmit.cw.ts » Gửi lại sau Rút về]
+
+#### Yêu cầu: Lỗi hợp đồng luôn hiện câu dễ hiểu (nguồn: fix-stale-resubmit)
+- Kịch bản: khi hub trả CONTRACT_STALE thì màn hiện «Hợp đồng vừa được cập nhật» (không chữ thô), tự tải lại bản mới và bấm lại dùng đúng version [test: e2e/contracts-web/fix-stale-resubmit.cw.ts » CONTRACT_STALE thật]
+- Kịch bản: khi mã lỗi chưa có câu riêng thì hiện câu chung «Có lỗi xảy ra» kèm mã, không hiện thông điệp thô của máy chủ [test: apps/workspace-web/src/features/contract-shared/lib/error-text.test.ts » mã lạ]

@@ -211,11 +211,16 @@ Ngăn «Bảng tin ▸ Thông báo» là một nhóm của Cài đặt Sổ Hợ
 - Kịch bản: `?sec=feed` mở ngăn Bảng tin [test: apps/workspace-web/src/features/settings/lib/section-key.test.ts » navFromKey]
 - Kịch bản: cờ community tắt ⇒ không có nhóm Bảng tin [test: apps/workspace-web/src/features/settings/components/SettingsNav.test.ts » cờ community tắt]
 
-#### Yêu cầu: Ảnh trong bài dạng lưới thu nhỏ, bấm xem phóng to
-Tối đa 3 ô (1 ảnh rộng, 2 đôi, ≥ 4 thì ô cuối phủ «+N»); bấm mở hộp phóng to, qua lại vòng tròn, Esc đóng, có «Tải về». Tệp không phải ảnh giữ thẻ Tải về. Ảnh chỉ tải khi cuộn tới.
-- Kịch bản: 4 ảnh ⇒ 3 ô, ô cuối «+1» [test: apps/workspace-web/src/modules/community/domain/media.test.ts » CR-129 lưới ảnh]
+#### Yêu cầu: Ảnh trong bài dạng lưới thu nhỏ, bấm xem phóng to (nguồn: cr164-attach-layout)
+Lưới theo số ảnh (1 lớn giữ tỉ lệ · 2 ngang · 3 = 1 lớn + 2 nhỏ · ≥ 4 lưới 2×2, ô cuối «+N» khi ≥ 5); bấm mở hộp phóng to, qua lại, Esc đóng, «Tải về». Tệp là thẻ xếp dọc (icon theo loại, tên dài cắt giữa, dung lượng, nút tải; PDF thêm «Xem»). Lúc soạn: ảnh thu nhỏ / thẻ tệp, nút ✕ bỏ, thanh tải lên. Cùng bộ hiển thị với Chat (`@ai/web-kit`).
+Giữ nguyên (CR-129): ảnh chỉ tải khi cuộn tới; «qua lại» đi vòng tròn.
 - Kịch bản: Ảnh sau đi vòng tròn [test: apps/workspace-web/src/modules/community/domain/media.test.ts » stepImage đi vòng tròn]
-- Kịch bản: đăng 4 ảnh, bấm mở hộp phóng to, Esc đóng [test: e2e/community-web/cr129-media.cm.ts » bài 4 ảnh]
+- Kịch bản: khi bài có 1, 2, 3, 4 hoặc 7 ảnh thì bố cục lần lượt một, hai, ba, bốn và 7 ảnh chỉ hiện 4 ô, ô cuối «+3» [test: apps/chat-web/src/features/attachments/components/AttachGallery.test.tsx » 7 ảnh]
+- Kịch bản: khi bài có ảnh lẫn tệp thì ảnh vào lưới, tệp thành thẻ, PDF có Xem [test: apps/chat-web/src/features/attachments/components/AttachGallery.test.tsx » ảnh + tệp lẫn]
+- Kịch bản: khi tên tệp dài thì cắt giữa và giữ đuôi [test: packages/web-kit/src/attach-layout.test.ts » tên dài cắt giữa]
+- Kịch bản: khi đang soạn thì mỗi tệp có nút bỏ và thanh tải lên [test: apps/chat-web/src/features/attachments/components/AttachGallery.test.tsx » mỗi mục có nút bỏ]
+- Kịch bản: khi đăng 5 ảnh thì thấy 4 ô và «+1», bấm mở hộp phóng to, qua lại, Esc đóng [test: e2e/community-web/cr129-media.cm.ts » bài 5 ảnh]
+- Kịch bản: khi mở tin chat có 3 ảnh thì lưới 1 lớn + 2 nhỏ, ảnh tải bằng fetch có Authorization [test: e2e/chat/x1-attachments.chat.ts » CR-164 · lịch sử]
 
 #### Yêu cầu: Số lượng/tồn kho theo locale, bỏ số 0 thừa
 "320.0000" ⇒ «320»; "1250.5000 kg" ⇒ «1.250,5 kg» (vi); chuỗi người dùng gõ giữ nguyên.
@@ -245,3 +250,22 @@ Tối đa 3 ô (1 ảnh rộng, 2 đôi, ≥ 4 thì ô cuối phủ «+N»); b�
 #### Yêu cầu: Nút thu gọn ô đăng luôn ở hàng đầu (nguồn: fix-e2e-community)
 Nút thu gọn đứng ở góc phải hàng đầu của ô đăng, cùng cao với nút loại bài, với mọi vai.
 - Kịch bản: khi chủ quản mở ô đăng thì nút thu gọn cùng hàng với nút loại bài [test: e2e/community-web/cr147-feed.cm.ts » ô đăng mở: nút thu gọn cùng hàng] ⚠ Test: tiêu đề không còn trong file
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d3) — lát: cr164-attach-layout, cr166-ui-fix, cr172-ui-align, cr173-attach-redesign, fix-community-delete
+
+#### Yêu cầu: Ảnh và tệp trong bài căn giữa, lề đồng đều với chữ (nguồn: cr166-ui-fix)
+Khối ảnh/tệp của bài nằm giữa thẻ, lề hai bên cùng chữ của bài; một ảnh giữ tỉ lệ, cao tối đa 360px.
+- Kịch bản: khi lưới ảnh của bài căn giữa thì có lề tự động hai bên [test: packages/web-kit/src/attach-layout.test.ts » tên dài cắt giữa]
+
+#### Yêu cầu: Bảng tin — ô đăng bài thẳng mép với cột (CR-172) (nguồn: cr172-ui-align)
+Ô đăng bài không có đệm ngang riêng của khối dính: mép trái/phải trùng thanh tab và thẻ bài cùng cột (thẳng hàng với khối «Bộ lọc» bên phải).
+- Kịch bản: ô đăng bài và thanh tab có cùng mép trái/phải [test: e2e/community-web/composer.cm.ts » CR172 · ô đăng bài thẳng mép trái/phải với thanh tab của bảng tin] ⚠ Test: tiêu đề không còn trong file
+
+#### Yêu cầu: Đính tệp lúc soạn bài/tin dùng nút kẹp giấy chung và thẻ tệp nhỏ (CR-173) (nguồn: cr173-attach-redesign)
+Ô soạn bài (Bảng tin, sửa bài), Tin nhắn (Sổ Hợp Tác + Chat AI) và Chat AI dùng MỘT nút icon kẹp giấy (`AttachPickButton`, web-kit, có tên + chú thích) và thẻ tệp bản gọn (`AttachDraftList compact`): biểu tượng theo loại, tên cắt giữa, ✕ bỏ, thanh tiến trình. Luật loại/cỡ giữ ở hàng đợi của từng ô soạn.
+- Kịch bản: nút kẹp giấy có tên + chú thích, ô tệp ẩn giữ testid cũ [test: apps/chat-web/src/features/attachments/components/AttachDropzone.test.tsx » AttachDropzone]
+- Kịch bản: thẻ tệp có biểu tượng theo loại, tên cắt giữa, đuôi + dung lượng, ✕ có tên [test: apps/chat-web/src/features/attachments/components/AttachDropzone.test.tsx » thẻ tệp đã chọn (CR-173)]
+
+#### Yêu cầu: Xoá bài đăng (nguồn: fix-community-delete)
+- Kịch bản: khi xoá bài ở trang đã tải dần thì bài mất ngay, không cần tải lại [test: apps/workspace-web/src/modules/community/domain/feed-merge.test.ts » withoutGone]
+- Kịch bản: khi bấm Xoá bài thì hiện hộp thoại xác nhận, Huỷ giữ bài, Xoá làm bài mất ngay [test: e2e/community-web/feed.cm.ts » chủ quản: đăng Cần bán, sửa (đã sửa), lưu trữ, xoá có xác nhận]

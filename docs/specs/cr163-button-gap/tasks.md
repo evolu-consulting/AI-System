@@ -24,7 +24,7 @@ Không đổi bố cục ngoài khoảng cách; không nối vào pre-commit; kh
 Chỉ xét thẻ HTML thường (div/span/...); component dùng chung tự lo gap ở định nghĩa. Nút xếp dọc (`flex-col`, `space-y-`, `w-full`) bỏ qua.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d3)
 
 ### ADDED ui/khoang-cach-nut.md
 #### Yêu cầu: Nút cùng hàng có khoảng cách

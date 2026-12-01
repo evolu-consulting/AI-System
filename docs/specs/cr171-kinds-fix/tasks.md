@@ -24,7 +24,7 @@ Sửa: MỘT luật thiếu-trường dùng chung `kindTermsMissing` (@ai/contra
 - Đã bật lại ca nhập tay (Lưu nháp = PATCH /fields; «Lưu nháp» trong «Thao tác ▾»), «dùng sản phẩm có sẵn» (dòng trùng tên SP), Nhượng quyền có dòng hàng, câu «Thiếu: <tên ô>»; ca 5.5a ở v2g-review đổi theo hành vi mới.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d3)
 
 ### MODIFIED sht/chung-tu.md
 #### Yêu cầu: Nhượng quyền và Hợp tác báo đúng ô còn thiếu và không đòi ô đã điền

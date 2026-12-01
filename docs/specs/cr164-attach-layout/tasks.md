@@ -28,7 +28,7 @@ Không đổi API/backend, giới hạn số/cỡ tệp, trò chuyện công ty 
 - Nút tải trên thẻ tệp là icon + aria-label «Tải về {tên}» (giữ nhãn cũ chat «Tải {filename}»).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d3)
 
 ### MODIFIED community/hien-thi.md
 #### Yêu cầu: Ảnh trong bài dạng lưới thu nhỏ, bấm xem phóng to

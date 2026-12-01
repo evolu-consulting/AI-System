@@ -1,7 +1,7 @@
 # fix-return-reason — «Băng đầu trang hiện lý do Trả lại / Từ chối»
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d3)
 
 ### MODIFIED sht/duyet-ky-so.md
 #### Yêu cầu: Băng đầu trang HĐ nói rõ ai trả lại / từ chối và vì sao

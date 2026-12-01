@@ -314,3 +314,12 @@ Client cắt vuông ≤ 256 px WebP trước khi gửi; server (zod và CHECK 01
 #### Yêu cầu: Danh sách đối tác cộng đồng chỉ đọc hồ sơ của công ty trong trang (nguồn: fix-269-community-partners)
 - Kịch bản: khi xem trang 2 đối tác thì giống đoạn tương ứng của danh sách đầy đủ, tìm không khớp thì rỗng, tenant khác bị chặn [test: apps/hub-api/src/modules/packs/community/adapters/community.routes.int.test.ts » #269 · trang chỉ mang hồ sơ của công ty trong trang, q không khớp thì rỗng, tenant khác bị chặn]
 - Kịch bản: khi lọc và cắt trang thì đối tác chỉ thấy công ty mình, tìm không phân biệt hoa thường [test: apps/hub-api/src/modules/packs/community/adapters/views.page.test.ts » đối tác chỉ thấy công ty mình]
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d3) — lát: CR-161, CR-169
+
+#### Yêu cầu: Công ty đã kết nối xem bài công khai của nhau (nguồn: CR-161, CR-169)
+Ngoại lệ có chủ ý với «không kết nối trực tiếp giữa công ty»: người Toàn quyền của công ty đã kết nối (CR-161) xem được mọi bài chủ quản đang hiệu lực có người xem «tất cả» của công ty kia, bản đã che liên hệ, chỉ đọc; ngắt kết nối thì mất ngay.
+Như CR-161 nhưng mọi nhân viên nội bộ có quyền Sổ Hợp Tác (không chỉ Toàn quyền) xem được, và xem trong «Tin nhắn» thay vì trang đối tác.
+- Kịch bản: khi chưa hoặc đã ngắt kết nối thì xem bài bị 404 [test: apps/hub-api/src/modules/packs/community/adapters/connected-posts.int.test.ts; apps/hub-api/src/modules/packs/contracts/connect/connect.routes.int.test.ts » R10 bài công khai; apps/hub-api/src/modules/packs/contracts/connect/connect.routes.int.test.ts » R6 ngắt kết nối + audit] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi bài có số điện thoại thì công ty kết nối chỉ thấy bản đã che [test: apps/hub-api/src/modules/packs/community/adapters/connected-posts.int.test.ts; apps/hub-api/src/modules/packs/contracts/connect/connect.routes.int.test.ts » R10 bài công khai] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi nhân viên thường gọi xem bài công ty đã kết nối thì 200 bản đã che; user external thì 403 [test: e2e/cr169/tin-nhan-cong-ty.spec.ts » CR169-J5] ⚠ Test: tiêu đề không còn trong file
