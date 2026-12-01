@@ -19,6 +19,8 @@ const th =
 const td = "border-b border-rule px-2 py-2 align-middle";
 // Cột thao tác ghim mép phải: bảng rộng hơn khung thì nút ⋯ vẫn thấy.
 const pin = "sticky right-0 bg-panel";
+// Màn hẹp (< 1400px) không đủ chỗ cho cột Email ⇒ ẩn cột, email hiện dưới tên (nếu không, cột ghim che «Trạng thái»).
+const emailCol = "max-[1399px]:hidden";
 const dash = "—";
 
 export function StaffList(p: Props) {
@@ -69,7 +71,7 @@ export function StaffList(p: Props) {
       <thead>
         <tr>
           <th className={th}>{t("company.staff.col.person")}</th>
-          {p.showEmail && <th className={th}>{t("company.staff.col.email")}</th>}
+          {p.showEmail && <th className={`${th} ${emailCol}`}>{t("company.staff.col.email")}</th>}
           <th className={th}>{t("company.staff.col.department")}</th>
           <th className={th}>{t("company.staff.col.title")}</th>
           <th className={th}>{t("company.staff.col.manager")}</th>
@@ -85,9 +87,15 @@ export function StaffList(p: Props) {
           <tr key={r.user_id} className="align-middle" data-testid={`staff-row-${r.username}`}>
             <td className={td}>
               <PersonCell r={r} you={r.user_id === p.ctx.selfId} />
+              {p.showEmail && r.email && (
+                <TruncText
+                  text={r.email}
+                  className="block max-w-44 pl-10 text-xs text-dim min-[1400px]:hidden"
+                />
+              )}
             </td>
             {p.showEmail && (
-              <td className={`${td} text-sm`}>
+              <td className={`${td} ${emailCol} text-sm`}>
                 <TruncText text={r.email ?? dash} className="block max-w-36" />
               </td>
             )}

@@ -179,12 +179,14 @@ test.describe("máy tính 1280×720", () => {
   });
 });
 
-test.describe("máy tính 1440×900", () => {
-  test.use({ viewport: { width: 1440, height: 900 } });
-
-  test("tên phòng và email dài: bảng vừa khung, không cuộn ngang, nhãn trạng thái không bị che", async ({
+for (const [width, height] of [
+  [1440, 900],
+  [1280, 720],
+] as const)
+  test(`tên phòng và email dài ở ${width}px: bảng vừa khung, không cuộn ngang, nhãn trạng thái không bị che`, async ({
     page,
   }) => {
+    await page.setViewportSize({ width, height });
     const role = await realRole();
     await fakeList(page, role, 3, {
       email: "ten-dang-nhap-rat-dai@cong-ty-mau.example.com",
@@ -203,9 +205,9 @@ test.describe("máy tính 1440×900", () => {
     const n = await cells.count();
     const [status, pinned] = [await box(n - 2), await box(n - 1)];
     expect(status.x + status.width).toBeLessThanOrEqual(pinned.x + 1);
-    expect((await row.boundingBox())?.height ?? 999).toBeLessThanOrEqual(64); // phòng ban ≤ 2 dòng
+    expect((await row.boundingBox())?.height ?? 999).toBeLessThanOrEqual(72); // phòng ban ≤ 2 dòng
+    await expect(row.getByText("ten-dang-nhap-rat-dai@").filter({ visible: true })).toHaveCount(1);
   });
-});
 
 test.describe("điện thoại 390", () => {
   test.use({ viewport: { width: 390, height: 800 } });
