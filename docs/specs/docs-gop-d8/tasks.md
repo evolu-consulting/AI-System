@@ -59,6 +59,8 @@ Chú thích `⚠ Đã đổi tiếp` đặt ở `company/nhan-vien-api.md:11` (Q
 - **Mục mở d1–d7 còn lại (chưa đổi):** 3 Chờ gộp cũ (`engine/quy-trinh-3-cong-ty.md:7`, `engine/quy-trinh-cr127.md:50`, `pack-contracts/tin-nhan.md:107`) còn nguyên; hai mục Chờ gộp cr196-a13 (`sht/cai-dat-va-quyen.md:193-194`) đã gỡ vì lát đã áp.
 - **Tranh chấp test trong Delta cr196-a9-staff-api (đã QC xử lý 26/11):** không đưa vào docs/current.
 
+- Điều phối soát: khôi phục Yêu cầu «Không có «Tắt 2FA» ở CÔNG TY» (Q6) ở `company/nhan-vien-tai-khoan.md` và Kịch bản menu ở `company/nhan-vien-tai-khoan-ui.md`. Đây là luật cấm đang có test, không phải đề xuất 2FA; câu «KHÔNG đưa vào» ở trên không còn đúng. Luật API cũ đã có: `reset-password` ở Q13 và Q11, `unlock` ở Q12.
+
 ## Delta (so với docs/current)
 Trạng thái gộp: chưa gộp
 

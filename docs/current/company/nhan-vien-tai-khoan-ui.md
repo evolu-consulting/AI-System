@@ -15,6 +15,7 @@ Menu ⋯ hiện «Cấp lại mật khẩu tạm» theo cờ máy chủ; hỏi x
 - Kịch bản: khi người có mức Việc cao hơn thì có mục «Cấp lại mật khẩu tạm» [test: e2e/cr196/account-help.spec.ts » CR-196 Q11 · người có mức Việc cao hơn nay CÓ mục «Cấp lại mật khẩu tạm»]
 - Kịch bản: khi người chỉ có Nhân viên: Quản trị thì menu không có mục cấp lại và cả hai API 403 [test: e2e/cr196/account-help.spec.ts » CR-196 Q11 · BR-NV-8 · người chỉ có Nhân viên: Quản trị: menu ⋯ có «Chuyển phòng ban», không có «Cấp lại mật khẩu tạm», gọi thẳng cả hai API đều 403]
 - Kịch bản: khi điện thoại 390px thì nút ⋯, mục menu, nút xác nhận cao ≥ 44px và không tràn ngang [test: e2e/cr196/account-help.spec.ts » CR-196 Q5 · điện thoại 390px: nút ⋯, mục menu, nút xác nhận cao ≥ 44px, trang không tràn ngang]
+- Kịch bản: khi menu ⋯ dựng thì không có mục «Tắt 2FA» với mọi cờ và trạng thái [test: apps/workspace-web/src/features/company/staff/staff.lib.test.ts » menu ⋯ theo cờ × trạng thái]
 
 #### Yêu cầu: Menu cho người chỉ có quyền cấp lại mật khẩu (nguồn: cr196-reset-admin-only)
 Người không có Nhân viên: Quản trị nhưng cờ máy chủ bật thấy menu ⋯ chỉ có «Cấp lại mật khẩu tạm»; không có mục nào thì không hiện nút ⋯; lý do lạ từ máy chủ ra câu chung.

@@ -10,6 +10,18 @@ Quản trị công ty (Phân quyền: Quản trị, Q11) cấp lại mật khẩ
 - Kịch bản: khi người Evolu cấp lại hộ thì cần lý do và nhật ký mang lý do [test: apps/admin-api/src/modules/company/staff.account.int.test.ts » Evolu hộ cần lý do]
 - Kịch bản: khi cấp lại cho người đã đăng nhập qua API công ty (người gọi là quản trị công ty) thì được, không còn bị chặn «already_logged_in» [test: apps/admin-api/src/modules/company/staff.service.int.test.ts » M7 (đổi theo Q5)]
 
+#### Yêu cầu: Không có «Tắt 2FA» ở CÔNG TY (nguồn: cr196-account-help, Q6)
+Người dùng chỉ đăng nhập bằng mật khẩu; quên thì cấp mật khẩu tạm. CÔNG TY không có việc tắt 2FA.
+- Kịch bản: khi gọi POST /admin/company/staff/:id/disable-2fa thì 404 và dữ liệu không đổi [test: apps/admin-api/src/modules/company/staff.account.int.test.ts » POST /staff/:id/disable-2fa ⇒ 404]
+#### Yêu cầu: Ai được áp dụng (BR-NV-8)
+Chỉ áp cho nhân viên nội bộ đang làm (kể cả chưa từng đăng nhập); không áp cho chính mình, quản trị công ty khác (tenant_admin / Phân quyền: Quản trị) hoặc người TỪNG là quản trị (Q13, lý do `was_admin`, chỉ Evolu), người đã nghỉ, đối tác, công ty khác. Không so mức hay quyền nào khác (Q11).
+- Kịch bản: khi áp ma trận luật thuần thì đúng từng ca [test: apps/admin-api/src/modules/company/staff.rules.test.ts » accountDenial (BR-NV-8, Q7, Q11)]
+- Kịch bản: khi gọi POST với từng ca bị từ chối thì đúng mã lỗi, dữ liệu và nhật ký không đổi [test: apps/admin-api/src/modules/company/staff.account.int.test.ts » từ chối từng ca, dữ liệu không đổi]
+#### Yêu cầu: Cờ trong danh sách
+Danh sách nhân viên trả `can_reset_password` cho mỗi dòng do máy chủ tính cùng luật; người không phải quản trị công ty luôn nhận false (Q11).
+- Kịch bản: khi so cờ với kết quả POST trên cùng ma trận thì khớp [test: apps/admin-api/src/modules/company/staff.account.int.test.ts » cờ trong danh sách khớp POST]
+- Kịch bản: khi lấy cờ cho trang 5 hay 100 dòng thì số câu SQL cố định [test: apps/admin-api/src/modules/company/staff.account.int.test.ts » số câu SQL của cờ không phụ thuộc số hàng]
+
 #### Yêu cầu: Ai được áp dụng (BR-NV-8) (nguồn: cr196-account-help)
 Chỉ áp cho nhân viên nội bộ đang làm (kể cả chưa từng đăng nhập); không áp cho chính mình, quản trị công ty khác (tenant_admin / Phân quyền: Quản trị) hoặc người TỪNG là quản trị (Q13, lý do `was_admin`, chỉ Evolu), người đã nghỉ, đối tác, công ty khác. Không so mức hay quyền nào khác (Q11).
 - Kịch bản: khi áp ma trận luật thuần thì đúng từng ca [test: apps/admin-api/src/modules/company/staff.rules.test.ts » accountDenial (BR-NV-8, Q7, Q11)]
