@@ -58,7 +58,8 @@ export function StaffList(p: Props) {
             <TitleCol r={r} c={p.ctx} />
             <RoleCol r={r} c={p.ctx} />
             <div className="flex min-w-0 gap-1 text-sm text-dim">
-              {t("company.staff.col.manager")}: <ManagerCol r={r} c={p.ctx} />
+              <span className="shrink-0">{t("company.staff.col.manager")}:</span>{" "}
+              <ManagerCol r={r} c={p.ctx} />
             </div>
           </li>
         ))}

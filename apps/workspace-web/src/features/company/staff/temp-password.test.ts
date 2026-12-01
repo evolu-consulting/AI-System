@@ -31,3 +31,18 @@ describe("passThroughTemp", () => {
     expect(shown).toBeNull();
   });
 });
+
+describe("đối chứng cách cũ và nối dây", () => {
+  test("đối chứng: trả nguyên temp_password từ mutationFn thì cache CHỨA mật khẩu", async () => {
+    const qc = new QueryClient();
+    const obs = new MutationObserver(qc, { mutationFn: async () => resp });
+    await obs.mutate();
+    expect(JSON.stringify(qc.getMutationCache().getAll()[0]?.state)).toContain(PW);
+  });
+  test("AddStaffDialog đưa mật khẩu qua passThroughTemp cho cả create lẫn reopen", async () => {
+    const src = await Bun.file(new URL("./AddStaffDialog.tsx", import.meta.url)).text();
+    expect(src).toMatch(/passThroughTemp\(r, toBox, p\.onTemp\)/); // create
+    expect(src).toMatch(/passThroughTemp\(await reopenStaff\(/); // reopen
+    expect(src).not.toMatch(/p\.onDone\([^)]*temp_password/);
+  });
+});
