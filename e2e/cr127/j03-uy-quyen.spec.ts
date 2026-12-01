@@ -24,7 +24,7 @@ test("A đặt uỷ quyền cho B từ Cài đặt › Quy trình duyệt", asyn
   await pane.locator("#dg-to").click(); // CR-182/184: «Giao việc cho» là ô chọn người (PersonPick: mở ra, tìm, chọn)
   await page
     .getByTestId("person-pick-list")
-    .getByRole("button", { name: B_NAME })
+    .getByRole("option", { name: B_NAME })
     .dispatchEvent("click");
   await pane.getByLabel("Từ ngày").fill(day(-1));
   await pane.getByLabel("Tới hết ngày").fill(day(3));

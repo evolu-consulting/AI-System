@@ -16,7 +16,8 @@
       "more": "Show more",
       "loading": "Loading…",
       "none": "No results",
-      "error": "Could not load the list"
+      "error": "Could not load the list",
+      "retry": "Try again"
     },
     "plink": {
       "title": "Link products to contract lines",

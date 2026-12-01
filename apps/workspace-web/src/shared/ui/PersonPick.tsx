@@ -1,10 +1,7 @@
 // CR-184 · ô chọn người gọn (avatar + họ tên) cùng kiểu «Phụ trách»: nút mở danh sách có ô tìm (ở máy chủ, gõ có trễ) + tải dần («Xem thêm»).
-// `fetchPage(q, offset)` như `PersonSearchSelect`. Vùng bấm ≥ 44px ở điện thoại.
+// `fetchPage(q, offset)` như `PersonSearchSelect`. CR-197: phần trình bày là `PersonSelect` (web-kit); file này chỉ lo tìm, tải dần, thẻ người theo lô.
 import type { PersonCard } from "@ai/contracts/people";
-import { Button } from "@ai/web-kit/ui/kit/button";
-import { Input } from "@ai/web-kit/ui/kit/input";
-import { PersonAvatar } from "@ai/web-kit/ui/kit/person-avatar";
-import { Popover, PopoverContent, PopoverTrigger } from "@ai/web-kit/ui/kit/popover";
+import { PersonSelect, type PersonSelectOption } from "@ai/web-kit/ui/kit/person-select";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -12,8 +9,11 @@ import { usePeopleCards } from "~/features/contract-shared/people";
 import type { PersonPage } from "./PersonSearchSelect";
 
 type Props = {
+  /** `Field` truyền `id`, `aria-describedby`, `aria-invalid` vào đây ⇒ nằm trên đúng nút mở (focus được). */
   id?: string;
   testId?: string;
+  "aria-describedby"?: string | undefined;
+  "aria-invalid"?: boolean | "true" | "false" | undefined;
   /** Khoá cache riêng của nguồn. */
   source: string;
   fetchPage: (q: string, offset: number, signal?: AbortSignal) => Promise<PersonPage>;
@@ -25,23 +25,16 @@ type Props = {
   clearable?: boolean;
   excludeId?: string | undefined;
   ariaLabel: string;
-  /** Dáng như ô chọn (Select): đầy hàng, viền + mũi tên chuẩn (CR-196). */
+  /** Dáng như ô chọn (Select): đầy hàng, popover rộng bằng ô (CR-196). */
   fill?: boolean;
 };
 
-function Face({ id, name, card }: { id?: string; name: string; card?: PersonCard | undefined }) {
-  return (
-    <span className="flex min-w-0 items-center gap-2">
-      <PersonAvatar name={name} id={id} src={card?.avatar} size={24} interactive={false} />
-      <span className="min-w-0">
-        <span className="block truncate">{name}</span>
-        {card?.job_title && (
-          <span className="block truncate text-dim text-xs">{card.job_title}</span>
-        )}
-      </span>
-    </span>
-  );
-}
+const toOption = (id: string, name: string, card?: PersonCard): PersonSelectOption => ({
+  id,
+  name,
+  subtitle: card?.job_title ?? undefined,
+  avatar: card?.avatar,
+});
 
 export function PersonPick(p: Props) {
   const { t } = useTranslation();
@@ -60,79 +53,51 @@ export function PersonPick(p: Props) {
     staleTime: 30_000,
     enabled: open,
   });
-  const items = (list.data?.pages ?? [])
+  const people = (list.data?.pages ?? [])
     .flatMap((x) => x.items)
     .filter((m) => m.id !== p.excludeId);
-  const cards = usePeopleCards([p.value, ...items.map((m) => m.id)]);
-  const pick = (id: string, name: string) => {
-    p.onChange(id, name);
-    setOpen(false);
+  const cards = usePeopleCards([p.value, ...people.map((m) => m.id)]);
+  const onOpenChange = (o: boolean) => {
+    setOpen(o);
+    if (!o) setRaw("");
   };
-  const row = "h-auto min-h-11 w-full justify-start px-3 py-1.5 text-left text-body font-normal";
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        id={p.id}
-        data-testid={p.testId}
-        aria-label={p.ariaLabel}
-        className={`inline-flex min-h-11 items-center gap-2 rounded-md border bg-card px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-10 ${p.fill ? "w-full justify-between border-input text-md" : "border-rule-soft text-body"}`}
-      >
-        {p.value ? (
-          <PersonAvatar
-            name={p.valueName ?? ""}
-            id={p.value}
-            src={cards.get(p.value)?.avatar}
-            size={24}
-            interactive={false}
-          />
-        ) : null}
-        <span
-          className={`${p.value ? "" : "text-dim"} ${p.fill ? "min-w-0 flex-1 truncate text-left" : ""}`}
-        >
-          {p.value ? p.valueName : p.placeholder}
-        </span>
-        <span aria-hidden="true" className="text-dim text-xs">
-          ▾
-        </span>
-      </PopoverTrigger>
-      <PopoverContent align="start" className="w-72 p-2">
-        <Input
-          type="search"
-          value={raw}
-          onChange={(e) => setRaw(e.target.value)}
-          placeholder={t("contracts.paging.search")}
-          aria-label={t("contracts.paging.search")}
-          className="mb-2 h-10 w-full"
-        />
-        <div className="max-h-60 overflow-y-auto" data-testid="person-pick-list">
-          {p.clearable && (
-            <Button variant="quiet" className={row} onClick={() => pick("", "")}>
-              {p.placeholder}
-            </Button>
-          )}
-          {items.map((m) => (
-            <Button
-              variant="quiet"
-              key={m.id}
-              aria-pressed={p.value === m.id}
-              className={`${row} ${p.value === m.id ? "bg-sunk font-semibold" : ""}`}
-              onClick={() => pick(m.id, m.name)}
-            >
-              <Face id={m.id} name={m.name} card={cards.get(m.id)} />
-            </Button>
-          ))}
-          {list.hasNextPage && (
-            <Button
-              variant="quiet"
-              className={`${row} text-dim`}
-              disabled={list.isFetchingNextPage}
-              onClick={() => void list.fetchNextPage()}
-            >
-              {list.isFetchingNextPage ? t("contracts.paging.loading") : t("contracts.paging.more")}
-            </Button>
-          )}
-        </div>
-      </PopoverContent>
-    </Popover>
+    <PersonSelect
+      id={p.id}
+      testId={p.testId}
+      ariaLabel={p.ariaLabel}
+      ariaDescribedBy={p["aria-describedby"]}
+      ariaInvalid={p["aria-invalid"] === true || p["aria-invalid"] === "true"}
+      fill={p.fill}
+      open={open}
+      onOpenChange={onOpenChange}
+      value={p.value}
+      selected={p.value ? toOption(p.value, p.valueName ?? "", cards.get(p.value)) : undefined}
+      placeholder={p.placeholder}
+      clearLabel={p.clearable ? p.placeholder : undefined}
+      options={people.map((m) => toOption(m.id, m.name, cards.get(m.id)))}
+      loading={list.isPending}
+      error={list.isError}
+      stale={raw.trim() !== q}
+      hasMore={Boolean(list.hasNextPage)}
+      loadingMore={list.isFetchingNextPage}
+      query={raw}
+      onQueryChange={setRaw}
+      onSelect={(id, name) => {
+        p.onChange(id, name);
+        onOpenChange(false);
+      }}
+      onLoadMore={() => void list.fetchNextPage()}
+      onRetry={() => void list.refetch()}
+      labels={{
+        search: t("contracts.paging.search"),
+        empty: t("contracts.paging.none"),
+        loading: t("contracts.paging.loading"),
+        loadingMore: t("contracts.paging.loading"),
+        more: t("contracts.paging.more"),
+        error: t("contracts.paging.error"),
+        retry: t("contracts.paging.retry"),
+      }}
+    />
   );
 }

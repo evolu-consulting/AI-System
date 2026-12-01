@@ -32,7 +32,7 @@ test("xem trước số việc: người chưa có việc nào cần chuyển �
 }) => {
   const dlg = await openOffboard(page, WHO.quan);
   await expect(dlg.getByTestId("offboard-preview")).toBeVisible();
-  await expect(dlg.getByRole("button", { name: "Người nhận lại" })).toHaveCount(0);
+  await expect(dlg.getByRole("combobox", { name: "Người nhận lại" })).toHaveCount(0);
   await expect(dlg.getByRole("button", { name: "Khoá đăng nhập & chuyển việc" })).toBeVisible();
 });
 
@@ -57,7 +57,7 @@ test("bị chặn: hiện danh sách chặn kèm cách xử lý, không đóng h
   await setRole(CO.off, WHO.binh, "Không dùng Hợp đồng");
   const dlg = await openOffboard(page, WHO.quan);
   // Có việc cần chuyển ⇒ ô Người nhận lại hiện.
-  await expect(dlg.getByRole("button", { name: "Người nhận lại" })).toBeVisible();
+  await expect(dlg.getByRole("combobox", { name: "Người nhận lại" })).toBeVisible();
   await pickReceiver(page, "E2E Trưởng phòng Kinh doanh");
   await dlg.getByRole("button", { name: "Khoá đăng nhập & chuyển việc" }).click();
   // Người nhận mặc định không nhận được hợp đồng (fixture) ⇒ OFFBOARD_BLOCKED.

@@ -16,7 +16,8 @@
       "more": "Xem thêm",
       "loading": "Đang tải…",
       "none": "Không có kết quả",
-      "error": "Không tải được danh sách"
+      "error": "Không tải được danh sách",
+      "retry": "Thử lại"
     },
     "plink": {
       "title": "Gắn sản phẩm cho các dòng hợp đồng",

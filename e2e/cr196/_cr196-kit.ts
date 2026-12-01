@@ -126,10 +126,10 @@ export async function goCompany(page: Page, url: string): Promise<void> {
 /** Hộp «Cho nghỉ việc»: chọn «Người nhận lại» (công ty seed chưa có cấp quản lý ⇒ không có mặc định). */
 export async function pickReceiver(page: Page, name: string): Promise<void> {
   const dlg = page.getByRole("dialog", { name: "Cho nghỉ việc" });
-  await dlg.getByRole("button", { name: "Người nhận lại" }).click();
+  await dlg.getByRole("combobox", { name: "Người nhận lại" }).click();
   await page
     .getByRole("dialog")
     .last()
-    .getByRole("button", { name: new RegExp(`^${name}`) })
+    .getByRole("option", { name: new RegExp(`^${name}`) })
     .click();
 }

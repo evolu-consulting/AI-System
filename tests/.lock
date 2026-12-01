@@ -517,7 +517,7 @@ d3e546a0438df688fc74b62232b3e8e851a5e030d90a2a4dc9f351c37d5b11eb  e2e/cr121-tena
 e29d6156314efea086f134d06d52a70a0e73fef5ece338a2628ee0f5b469bdca  e2e/cr127/_cr127-kit.ts
 d8166ec4b6930cec55a8cdb24c4e8c40720d6a665a2a46d9a0e09b2c2e0df6ec  e2e/cr127/_cr127-stack.ts
 a0d025e4d7d8b3538652952b994d959875b037262293a4a78aa36645106a71d7  e2e/cr127/j01-soan-ap-dung-duyet.spec.ts
-748e552aa7a470472a3b7c6c31b2719594ca44377c41c6e083f330dc382a46aa  e2e/cr127/j03-uy-quyen.spec.ts
+4f104549e3cf62ff453b0bdc01ef47bdd03a27cf56b26a609bcd3ce82d3caf99  e2e/cr127/j03-uy-quyen.spec.ts
 a37befb266ee80f79ce503ffb6f9035c7bdba4d7e25c30bfa156392df5f6dc85  e2e/cr127/j04-thuc-hien-giao-thieu-phat.spec.ts
 563f1b281a04fee302afccc551e2c2d4f0a404966b7784e0b2e3e33749946530  e2e/cr127/j05-tam-khoa.spec.ts
 20e6bffa8bab117397797e192ec6684d4e585c795bbdd4bfd28b0c6d8925e250  e2e/cr127/j06-giao-dich-cho-duyet.spec.ts
@@ -550,7 +550,7 @@ f1daaf3696f87cd2e6b6b21358d2c505aa3582c52e3bdb8db076d6cd951977ce  e2e/cr169/play
 b1b36b37aad418573876429bf792672c8a617f6b6d58c8d90741c9e0a0c562b5  e2e/cr181/_cr181-stack.ts
 299896410438a2ce3a42238cf84cd7064f893c4e00b26139ad2cabe8240b5dc3  e2e/cr181/contract-page-sign.spec.ts
 931526fcb4cb48b9c1b65fc3e30d626ac9f120ca7db11d9d304a5bf12c4c7dbe  e2e/cr181/cr188-sig-docs.spec.ts
-5529042f4316cbafc6d2031cfea41dfae8bfafe2fc3ad9e2f49b2b2ac158fadb  e2e/cr181/delegation-sign.spec.ts
+fa7fbfe9aac3dbca299e3b731668123bdfe11eebbc8f8164d9186874553c8f36  e2e/cr181/delegation-sign.spec.ts
 3aaaf4b4e6e9cff0aaa47eb019de8d050cfa2874d0428794ed80fea9ff8de958  e2e/cr181/fan-seam-sign.spec.ts
 f13c83de2aa2fd3e89205a64272afacaf7acb33b20f6780f06f8488aecc07e6f  e2e/cr181/first-login-signature.spec.ts
 ab8e21665953ee4d5bf39e5eb8e8589e7b74095edc722f5d30f4bddf18261bb6  e2e/cr181/journey-3-vai.spec.ts
@@ -564,12 +564,13 @@ db0b07a7b4a0cf2ea45bc5fac4e4c2aeaee8629e2d34dc067e390cbfe9d61fc8  e2e/cr187/mess
 e37250d303326fa3a73be2c206a38e7f3de6709fa49a0eaae887e2afde292b3f  e2e/cr190/danh-sach-trai.spec.ts
 39a9d5ee30fe931c1b46121dc921746663e218b374ef0de8a42aaeb3b37f1d90  e2e/cr190/khung-chat.spec.ts
 969598b0731470acfdc9603b2ffd3941203e2eab125acf9e37d8b1c88f659ef6  e2e/cr196-admin-cleanup.spec.ts
-eddf2649c7f7d06cf323e5a4fcf06f64b99c6108487d5ba735233cbe77bc34d9  e2e/cr196/_cr196-kit.ts
+1638ad120b95b860a6c3c5251301b4515bf060baba8637a9d88941fc6898dac6  e2e/cr196/_cr196-kit.ts
 f9f8c3598f685195e60650a4688aae627474b35330c5efccf101b8a5c0eba68d  e2e/cr196/_cr196-stack.ts
 0efc9a2421a2e16b1b7f8c882ac095456e439074392e7c134fd90093860bcaa1  e2e/cr196/account-help.spec.ts
 ce077b3d7759c6eaeba1c459de9bafd2225795ba42082315241ea6c4eaacb0c5  e2e/cr196/add-staff.spec.ts
 98e5bf74e059bf1cdeff44c23f13a7ca07c8c87b3027c87fc72204eefcccaf4d  e2e/cr196/journey-a.spec.ts
-5b9f0db1c1c4105dd3309912bd26492f6f4cb784acba503a9d90ff1da6f25a73  e2e/cr196/offboard.spec.ts
+1b539767da73486170dfdaac086a0b02d64b0118a278be96b5e6eba9096c0538  e2e/cr196/offboard.spec.ts
+ec9d7582267fa34a0ec70b0ee7f5d183d8a45382f0c4c626a31a8dd1b81bd8c4  e2e/cr196/person-pick.spec.ts
 f4ad742cf7da28c32904720743ab35cc13b9e0d0fd48656d96e525a00f12c51a  e2e/cr196/playwright.cr196.config.ts
 a5d1a83ef56508343ad0378f6eb0ba7f4a5c589aebd85a7681f9412aa1db2cad  e2e/cr196/reopen.spec.ts
 d8242f29dd4be12c781d70929052cb800482c2e4be4dd045399b96996a468cee  e2e/cr196/roles.spec.ts
