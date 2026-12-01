@@ -32,7 +32,7 @@ unit `packs.rules.test.ts`; int `packages/db/src/cr196-backfill.int.test.ts`.
 - V4 chỉ xét người đang làm (khớp P1); người nghỉ báo ở V4_inactive.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d8)
 
 ### ADDED admin/nhom-quyen-backfill.md
 #### Yêu cầu: Chuyển người dùng hiện có sang nhóm quyền công ty mà không đổi quyền

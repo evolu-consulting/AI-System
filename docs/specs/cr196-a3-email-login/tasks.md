@@ -25,7 +25,7 @@ auth.rules.test.ts; auth.service.int.test.ts; packages/contracts/src/auth.test.t
 - Giữ tên trường `username` trong contract; khoá i18n `contracts.login.email` đổi nội dung, giữ tên khoá.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d8)
 
 ### ADDED admin/dang-nhap.md
 #### Yêu cầu: Đăng nhập bằng tên đăng nhập hoặc email

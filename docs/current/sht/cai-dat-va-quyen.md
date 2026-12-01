@@ -19,7 +19,7 @@ Cập nhật: 2026-10-27 · Gộp từ: V2-L (Cài đặt), DOC-legal, delivery-
 | Điểm uy tín (`ScoringPane`/`ScoringV2EPane`) | theo cờ engine: HD8 hai tab theo vai; V2-E 5 ô × 3 tab + Mức & đánh giá + thử tính; ô khoá khi không phải chủ sở hữu | `doi-tac-uy-tin.md` |
 | Điểm kinh doanh (`BizPane`) | chấm điểm SP | nền |
 | Scout (`ScoutPane`) | tìm giá/nguồn | nền |
-| Thành viên (`/settings/members`) | thành viên + vai | `manage.members.ts` |
+| Thành viên (`/settings/members`) | thành viên + vai | `manage.members.ts` ⚠ Đã đổi tiếp (cr196-visibility): `/contracts/settings*` chuyển sang CÔNG TY › Nhân viên & sơ đồ |
 Các mục tuỳ chọn theo vai: owner/editor thấy "Quy trình duyệt"; nút "Chỉnh quy trình duyệt" trên thẻ duyệt engine trỏ link editor ai-admin (CR-105).
 
 ## 3. Cờ và công tắc
@@ -129,7 +129,7 @@ Admin không còn công tắc "Duyệt theo quy trình" và không liệt kê/c�
 ## CR-120 · Delta gộp 2026-11-09 (đợt cr125-wave)
 
 #### Yêu cầu: Menu tài khoản và đăng nhập quay về (nguồn: cr120-handson-fixes)
-Menu tài khoản đặt tên theo nơi mở (Cài đặt Sổ Hợp Tác / Cài đặt Community / Thành viên & điểm đối tác), mỗi mục một icon; đăng nhập từ trang quay về SSO về `/contracts`; route gốc của app nằm dưới `/contracts` không bị coi là id HĐ cũ; mã hợp đồng sai (400/422) hiện câu dịch "Không tìm thấy hợp đồng".
+Menu tài khoản đặt tên theo nơi mở (Cài đặt Sổ Hợp Tác / Cài đặt Community / Thành viên & điểm đối tác ⚠ Đã đổi tiếp (cr196-visibility): mục «Thành viên & điểm đối tác» đã bỏ khỏi menu tài khoản), mỗi mục một icon; đăng nhập từ trang quay về SSO về `/contracts`; route gốc của app nằm dưới `/contracts` không bị coi là id HĐ cũ; mã hợp đồng sai (400/422) hiện câu dịch "Không tìm thấy hợp đồng".
 
 ## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d1) — lát: settings-split, cr143-ux-fixes
 
@@ -190,8 +190,8 @@ Mục `users:` (email, tên, chức vụ, vai `admin` hoặc `member`) tạo ng�
 
 #### Yêu cầu: Menu Sổ Hợp Tác không có mục «Yêu cầu» (CR-167) (nguồn: cr167-drop-requests)
 Mục «Yêu cầu» không hiện ở menu trái và thanh «Thêm» trên mobile; trang `/contracts/requests` vẫn mở được bằng địa chỉ. Bộ quy trình của công ty chỉ gồm «Duyệt hợp đồng gửi đi» và «Nhận hợp đồng từ đối tác».
-- Kịch bản: thành viên có gói Sổ Hợp Tác thấy 7 mục, không có «Yêu cầu» [test: apps/workspace-web/src/shell/nav.test.ts » thành viên/chủ sở hữu có cả hai gói: Sổ Hợp Tác trước, Community sau, đủ 7 + 2 mục (CR-142 Sơ đồ tổ chức, CR-167 gỡ Yêu cầu)] ⚠ Test: tiêu đề không còn trong file ⚠ Chờ gộp: cr196-a13-company-shell (menu nay có nhóm CÔNG TY đứng đầu, số mục đổi; code/test hiện «8 mục» ở e2e/N1/shell.n1.ts)
-- Kịch bản: menu desktop đúng thứ tự nhãn và đường dẫn, không «Yêu cầu» [test: e2e/N1/shell.n1.ts » PK-FR-10 · nav-v2 · menu chính 7 mục (CR-132 thêm Tin nhắn, CR-142 Sơ đồ tổ chức, CR-167 gỡ Yêu cầu) đúng nhãn, thứ tự và đường dẫn: Tổng quan /contracts · Hợp đồng /contracts/list · Đối tác /contracts/partners · Sản phẩm & Giá /contracts/products] ⚠ Test: tiêu đề không còn trong file ⚠ Chờ gộp: cr196-a13-company-shell
+- Kịch bản: thành viên có gói Sổ Hợp Tác thấy 7 mục, không có «Yêu cầu» [test: apps/workspace-web/src/shell/nav.test.ts » thành viên/chủ sở hữu có cả hai gói: Sổ Hợp Tác trước, Community sau, đủ 7 + 2 mục (CR-142 Sơ đồ tổ chức, CR-167 gỡ Yêu cầu)] ⚠ Test: tiêu đề không còn trong file ⚠ Đã đổi tiếp (cr196-a13-company-shell): menu có nhóm CÔNG TY đứng trước Sổ Hợp Tác, Sổ Hợp Tác không còn mục Sơ đồ tổ chức (`web/cong-ty-khung.md`)
+- Kịch bản: menu desktop đúng thứ tự nhãn và đường dẫn, không «Yêu cầu» [test: e2e/N1/shell.n1.ts » PK-FR-10 · nav-v2 · menu chính 7 mục (CR-132 thêm Tin nhắn, CR-142 Sơ đồ tổ chức, CR-167 gỡ Yêu cầu) đúng nhãn, thứ tự và đường dẫn: Tổng quan /contracts · Hợp đồng /contracts/list · Đối tác /contracts/partners · Sản phẩm & Giá /contracts/products] ⚠ Test: tiêu đề không còn trong file ⚠ Đã đổi tiếp (cr196-a13-company-shell): nhóm CÔNG TY đứng đầu thanh bên (`web/cong-ty-khung.md`)
 - Kịch bản: script không tạo quy trình phiếu cho công ty nào [test: tools/scripts/src/tenant-flows.int.test.ts » lần 1: đủ số quy trình, đang Bật + đã áp dụng, không có phiếu «Đề nghị mua hàng / thanh toán» (CR-167)]
 
 ## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d4) — lát: s5-sig-settings, cr184-connect, cr184-flow
@@ -286,3 +286,24 @@ Cài đặt chỉ còn các mục Công ty, Điểm uy tín, Điểm kinh doanh,
 - Kịch bản: khi tính năng bật mà chưa có quy trình Nhận HĐ thì cảnh báo đầu mục [test: apps/workspace-web/src/features/settings/lib/partner-warn.test.ts » tính năng bật mà chưa có quy trình Nhận HĐ ⇒ cảnh báo đầu mục]
 - Kịch bản: khi người xem không phải quản trị thì không cảnh báo [test: apps/workspace-web/src/features/settings/lib/partner-warn.test.ts » không có dữ liệu (thành viên không phải quản trị) ⇒ không cảnh báo]
 - Kịch bản: khi quản trị mở Quy trình duyệt thì thấy cảnh báo trong ô chọn [test: thủ công — qc thêm e2e vì cần dữ liệu đối tác thật trên evotest, unit đã phủ luật chọn cảnh báo]
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d8) — lát: cr196-visibility
+
+#### Yêu cầu: Phạm vi xem hợp đồng nằm trong Cài đặt › Công ty (nguồn: cr196-visibility)
+Ô «Phạm vi xem hợp đồng» (Mọi người thấy toàn bộ | Theo cơ cấu) nằm ở Cài đặt Sổ Hợp Tác › Công ty, tự lưu; chỉ người có Hợp đồng: Quản trị sửa được. Menu tài khoản không còn mục «Thành viên & điểm đối tác»; link cũ `/contracts/settings*` vẫn chuyển sang CÔNG TY › Nhân viên & sơ đồ.
+- Kịch bản: khi server trả mức `org` thì ô hiện «Theo cơ cấu» [test: apps/workspace-web/src/features/settings/visibility.test.tsx » hiện mức hiện tại từ server]
+- Kịch bản: khi người dùng không phải admin gói thì ô bị khoá (phòng thủ: người này vốn không thấy mục Công ty) [test: apps/workspace-web/src/features/settings/visibility.test.tsx » không phải admin gói: khoá]
+- Kịch bản: khi chưa đọc xong hoặc lỗi đọc thì không hiện mức nào và không lưu được [test: apps/workspace-web/src/features/settings/visibility.test.tsx » lỗi đọc: không có giá trị, không sửa được]
+- Kịch bản: khi đổi mức thì gọi PUT đúng giá trị [test: apps/workspace-web/src/features/settings/visibility.test.tsx » gọi PUT đúng giá trị và trả mức server]
+- Kịch bản: khi lưu lỗi thì báo và không coi là đã lưu [test: apps/workspace-web/src/features/settings/visibility.test.tsx » lưu lỗi: báo lỗi, không coi là đã lưu]
+- Kịch bản: khi đọc lại (refetch) lỗi dù còn dữ liệu cũ thì ô khoá và không hiện mức [test: apps/workspace-web/src/features/settings/visibility.test.tsx » refetch lỗi khi còn data cũ: khoá, không hiện mức]
+- Kịch bản: khi đang đọc lại sau lưu lỗi thì không hiện mức cũ [test: apps/workspace-web/src/features/settings/visibility.test.tsx » đang đọc lại sau lưu lỗi: không hiện mức cũ, khoá]
+- Kịch bản: khi lưu lỗi thì đọc lại mức từ máy chủ [test: apps/workspace-web/src/features/settings/visibility.test.tsx » lưu lỗi: báo lỗi, không coi là đã lưu, có đọc lại]
+- Kịch bản: khi mở menu tài khoản thì không có «Thành viên & điểm đối tác» [test: apps/workspace-web/src/features/shell/components/user-menu-items.test.ts » UserMenu không còn liên kết /contracts/settings]
+- Kịch bản: khi chủ gói đổi mức rồi tải lại thì còn mức mới [test: e2e/cr196/visibility.spec.ts » N6 · chủ gói thấy đúng mức máy chủ trả, đổi mức, chờ lưu, tải lại vẫn còn mức mới]
+- Kịch bản: khi không phải chủ gói thì không có mục «Công ty» và không thấy ô, kể cả ?sec=co [test: e2e/cr196/visibility.spec.ts » N6 · người không phải chủ gói không có mục «Công ty» và không thấy ô (kể cả ?sec=co)]
+- Kịch bản: khi lưu lỗi thì báo, đọc lại mức thật [test: e2e/cr196/visibility.spec.ts » N6 · lưu lỗi (PUT bị chặn): báo lỗi, có đọc lại GET, mức hiện là mức thật của máy chủ]
+- Kịch bản: khi lưu lỗi rồi đọc lại cũng lỗi thì ô khoá, không hiện mức [test: e2e/cr196/visibility.spec.ts » N6 · lưu lỗi rồi đọc lại cũng lỗi: ô khoá, không hiện mức nào]
+- Kịch bản: khi 390px thì ô cao ≥ 44px, không tràn ngang [test: e2e/cr196/visibility.spec.ts » N6 · 390px: vùng bấm của ô ≥ 44px, không tràn ngang]
+- Kịch bản: khi quyền chưa nạp (/auth/me chưa về) thì Nhóm quyền không báo «Chỉ xem» [test: e2e/cr196/visibility.spec.ts » N1 · Nhóm quyền: trong lúc /auth/me chưa về không báo «Chỉ xem», về xong có nút Tạo nhóm quyền]
+- Kịch bản: khi mở menu tài khoản trên điện thoại thì không có «Thành viên & điểm đối tác» [test: e2e/cr196/ui-fixes.spec.ts » điện thoại: menu tài khoản có «Nhân viên & sơ đồ» và «Nhóm quyền», không còn «Thành viên & điểm đối tác» trùng nhãn]

@@ -34,3 +34,24 @@ Sau khi lưu, form dựng lại theo ĐÚNG phản hồi của lần lưu (khôn
 - Kịch bản: khi thêm command đã có thì danh sách không có hàng trùng [test: apps/admin-web/src/features/features/lib/save-merge.test.ts » không bao giờ có id lặp (nhân đôi hàng /tom-tat)]
 - Kịch bản: khi tải lại cũ về sau bản mới hơn thì giữ bản mới hơn [test: apps/admin-web/src/features/features/lib/save-merge.test.ts » refetch cũ (v2) về sau khi đã có v3 trong cache ⇒ giữ v3]
 - Kịch bản: khi lưu, bỏ command chỉ thuộc feature này rồi thêm lại thì lưu được liên tiếp [test: thủ công — e2e/features.spec.ts ca CR-055 M2-AC04 chạy ở verify:wave (tiêu đề ca chứa dấu chấm phẩy nên không trích được)]
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d8) — lát: cr196-a11b-support-audit, cr196-a12-admin-cleanup
+
+#### Yêu cầu: Thao tác hỗ trợ của Evolu có dấu vết (nguồn: cr196-a11b-support-audit)
+Khi người Evolu sửa công ty khác, hàng nhật ký có `summary.support=true` và `support_reason` (≤ 500 ký tự, từ header `X-Support-Reason`, mã hoá URL); công ty xem được. Endpoint công ty thiếu lý do từ người Evolu ⇒ 422 REASON_REQUIRED.
+- Kịch bản: khi người Evolu sửa công ty khác thì nhật ký gắn nhãn hỗ trợ và lý do [test: apps/admin-api/src/lib/config/config-write.int.test.ts » người Evolu sửa công ty khác]
+- Kịch bản: khi admin công ty sửa công ty mình thì không có nhãn [test: apps/admin-api/src/lib/config/config-write.int.test.ts » admin công ty sửa công ty mình]
+- Kịch bản: khi người Evolu sửa tenant nền tảng thì không có nhãn [test: apps/admin-api/src/lib/config/config-write.int.test.ts » người Evolu sửa tenant nền tảng]
+- Kịch bản: khi ghi audit không bump thì vẫn gắn nhãn [test: apps/admin-api/src/lib/config/config-write.int.test.ts » recordAudit (không bump) của người Evolu]
+- Kịch bản: khi người Evolu thiếu lý do thì 422 REASON_REQUIRED [test: apps/admin-api/src/lib/support-reason.test.ts » thiếu lý do / rỗng / quá 500 ký tự]
+- Kịch bản: khi người Evolu ghi chức danh thiếu lý do thì 422, có lý do thì nhãn + lý do, admin công ty không nhãn [test: apps/admin-api/src/modules/company/titles.service.int.test.ts » A11b · người Evolu ghi chức danh]
+- Kịch bản: khi quyết định nhãn thì chỉ người Evolu + tenant khác [test: apps/admin-api/src/lib/audit/audit.write.test.ts » isSupportWrite]
+
+#### Yêu cầu: Dọn admin-web cho admin công ty và nhãn hỗ trợ (nguồn: cr196-a12-admin-cleanup)
+Admin công ty không còn thấy Thành viên/Hợp đồng ở admin-web; nhật ký hiện nhãn «Thao tác hỗ trợ của Evolu» + lý do; việc vận hành nền tảng (tenant, quota, entitlement, feature) không gắn nhãn; lý do mã hoá hỏng ⇒ 422.
+- Kịch bản: khi tenant_admin không thấy tab Thành viên; URL cũ mở Hồ sơ [test: apps/admin-web/src/features/tenants/lib/workspace-tabs.test.ts » tenant_admin không thấy Thành viên]
+- Kịch bản: khi platform_admin thấy đủ mục con Thành viên [test: apps/admin-web/src/features/tenants/lib/workspace-tabs.test.ts » mục con Thành viên]
+- Kịch bản: khi Việc vận hành nền tảng không gắn nhãn hỗ trợ [test: apps/admin-api/src/lib/audit/audit.write.test.ts » việc vận hành nền tảng]
+- Kịch bản: khi Lý do hỏng % ⇒ 422 [test: apps/admin-api/src/lib/support-reason.test.ts » lý do có % hỏng]
+- Kịch bản: khi Sửa user ở công ty khác có nhãn, quota/tenant không [test: apps/admin-api/src/lib/config/config-write.int.test.ts » việc vận hành nền tảng]
+- Kịch bản: khi Giao diện: tenant_admin thấy banner, không thấy Thành viên [test: e2e/cr196-admin-cleanup.spec.ts » tenant_admin]

@@ -27,7 +27,7 @@ admin-web, #10 #14 #15 #17 #19. Không đổi contract/quyền/server.
 2. Server `POST offboard` luôn đòi `receiver_id` (contract `OffboardRequestSchema`); không đổi contract ⇒ khi không có việc để chuyển, client gửi người thao tác làm người nhận dự phòng (không chuyển gì, không chuông). Người Evolu (platform) vẫn phải chọn.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d8)
 
 ### ADDED sht/cong-ty-sua-ui-dot-a.md
 #### Yêu cầu: Lối vào CÔNG TY trên điện thoại

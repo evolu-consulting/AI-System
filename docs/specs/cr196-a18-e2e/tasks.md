@@ -29,7 +29,7 @@ Chưa phủ bằng e2e (đợt B chưa có UI hoặc cần quy trình duyệt): 
 - Ca «bị chặn» của Cho nghỉ việc dựng bằng API: đưa Bình sang nhóm «Không dùng Hợp đồng» rồi trả lại.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d8)
 
 ### ADDED web/cong-ty-nghiem-thu-dot-a.md
 #### Yêu cầu: Hành trình nghiệm thu đợt A (mỗi bước do đúng vai làm)

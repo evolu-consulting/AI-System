@@ -12,3 +12,9 @@ platform_admin mở `/` thấy ô lớn lượt chạy 24 giờ, 5 ô số liệ
 ## Yêu cầu: tenant_admin không thấy ô vận hành toàn nền tảng (nguồn: cr121-c3b-dashboard-bento)
 tenant_admin ở `/` chỉ thấy bản công ty; các ô vận hành toàn nền tảng không hiện.
 - Kịch bản: khi tenant_admin mở `/` thì không có ô "Lượt chạy 24 giờ", "Cần xử lý ngay", "Sức khoẻ hệ thống" [test: e2e/cr121-overview-bento.spec.ts » CR-121 · tenant_admin ở '/' chỉ thấy bản công ty, không có ô vận hành toàn nền tảng]
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d8) — lát: cr196-ui-admin
+
+#### Yêu cầu: Tổng quan đếm nhân viên cùng định nghĩa workspace (nguồn: cr196-ui-admin)
+Số «Nhân viên đang hoạt động» chỉ tính nhân viên nội bộ đang làm; «Nhân viên mới chưa đăng nhập» = còn làm, phải đổi mật khẩu, chưa từng đăng nhập.
+- Kịch bản: khi có nhân viên ngoài, người nghỉ, người đã đổi mật khẩu thì không bị đếm vào chưa đăng nhập [test: apps/admin-api/src/modules/overview/overview.staff-def.int.test.ts » đếm chỉ nhân viên nội bộ đang làm]

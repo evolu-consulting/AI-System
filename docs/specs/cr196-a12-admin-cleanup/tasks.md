@@ -28,7 +28,7 @@ unit workspace-tabs.test.ts, audit.write.test.ts, support-reason.test.ts; int co
 - Tab ẩn hoàn toàn thay vì ẩn từng mục con (tab Thành viên chỉ chứa các mục đó).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d8)
 
 ### MODIFIED admin/catalog-quota-audit.md
 #### Yêu cầu: Dọn admin-web cho admin công ty và nhãn hỗ trợ

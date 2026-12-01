@@ -29,7 +29,7 @@ int `staff.service.int.test.ts`, perf `staff.perf.int.test.ts`, unit `staff.rule
 - Cấp lại mật khẩu dùng `users.service.resetPassword`: nhật ký chưa mang lý do hỗ trợ của người Evolu.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d8)
 
 ### ADDED company/nhan-vien-api.md
 #### Yêu cầu: Danh sách nhân viên

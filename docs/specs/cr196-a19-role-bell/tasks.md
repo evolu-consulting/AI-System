@@ -23,7 +23,7 @@ packages/db/src/migrate-hub.int.test.ts, apps/admin-api/src/modules/company/role
 - Chỉ đổi tên nhóm (không đổi mức) không báo; người đã nghỉ không nhận.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d8)
 
 ### MODIFIED admin/cong-ty-5-tab.md
 #### Yêu cầu: Chuông khi nhóm quyền của mình đổi

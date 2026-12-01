@@ -26,7 +26,7 @@ Không làm bảng nhân viên (A14a), backend. Chạm: ww/features/company/role
 - Tên nhóm công ty tạo gửi `{vi}`; nhóm mặc định chỉ gửi `levels` (BR-NQ-2).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d8)
 
 ### ADDED web/cong-ty-nhom-quyen.md
 #### Yêu cầu: Màn Nhóm quyền

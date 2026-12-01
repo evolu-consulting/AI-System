@@ -26,7 +26,7 @@ Không làm bảng nhân viên (A14a), màn Nhóm quyền, backend. Chạm: i18n
 - Điện thoại: danh sách thẻ `sm:hidden`; máy tính: bảng. Nút Sửa/Xoá mang nhãn «Sửa <tên>» / «Xoá <tên>».
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d8)
 
 ### ADDED web/cong-ty-chuc-danh.md
 #### Yêu cầu: Quản lý chức danh trong tab «Chức danh»

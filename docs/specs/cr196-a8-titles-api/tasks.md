@@ -31,7 +31,7 @@ int `apps/admin-api/src/modules/company/titles.service.int.test.ts`, `packages/d
 - Ô nhập chức danh tự do cũ ở admin-web (MemberTitles → `org.routes.ts:83`) vẫn tạo chức danh ngầm; gỡ ở A12 (dọn Admin).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d8)
 
 ### ADDED platform/chuc-danh-api.md
 #### Yêu cầu: Quản trị chức danh công ty qua API

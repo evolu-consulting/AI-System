@@ -23,7 +23,7 @@ int: cr196-tenant-seed-roles, cr196-company-roles, cr196-backfill, cr196-derive-
 - SECURITY DEFINER vì đường tạo tenant có thể không ở scope platform của RLS company_roles.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d8)
 
 ### ADDED admin/cong-ty-nhom-quyen-mac-dinh.md
 #### Yêu cầu: Công ty mới luôn có 3 nhóm mặc định

@@ -30,7 +30,7 @@ Không server, contract, quyền, RLS, migration; không khôi phục `OrgPage`;
 5. Test menu đọc mã nguồn `UserMenu.tsx` vì chưa có khuôn render menu (cần router + store); e2e baseline sẽ phủ phần nhìn thấy.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d8)
 
 ### MODIFIED sht/cai-dat-va-quyen.md
 #### Yêu cầu: Phạm vi xem hợp đồng nằm trong Cài đặt › Công ty

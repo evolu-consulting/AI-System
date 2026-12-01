@@ -27,7 +27,7 @@ unit `packages/contracts/src/company.test.ts`; int `cr196-company-roles.int.test
 - (fix) Trigger 1 đọc perm_level bằng FOR SHARE (thứ tự khoá company_roles → users), nghe cả UPDATE OF role; company_role_id = NULL ⇒ role giữ nguyên (chỉ hàng cũ trước backfill, A4 bảo đảm V2=0); seed dùng ON CONFLICT (tenant_id, key) để trùng tên báo 23505.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d8)
 
 ### ADDED admin/nhom-quyen-cong-ty.md
 #### Yêu cầu: Nhóm quyền công ty và role suy ra

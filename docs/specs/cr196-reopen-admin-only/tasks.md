@@ -35,7 +35,7 @@ Không đổi Q11 (cấp lại mật khẩu), `lockUser`, «Cho nghỉ», thêm 
 - Chưa có test đua cho unlock/reopen: `unlockUser` và `reopenStaff` không có hook chờ; `lock-order.int.test.ts` không kiểm hai hàm này. Thứ tự khoá (tenant trước, rồi tới người) mới được xác nhận bằng đọc code (soát Opus). Nợ: TECH-DEBT #320.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d8)
 
 ### ADDED company/nhan-vien-mo-lai.md
 #### Yêu cầu: «Mở lại tài khoản» chỉ cho quản trị công ty

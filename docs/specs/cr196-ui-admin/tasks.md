@@ -25,7 +25,7 @@ overview.staff-def.int.test.ts (chưa chạy được trên evotest từ Git Bas
 - Không đổi bộ lọc `login=never` của trang Người dùng (test khoá M1).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d8)
 
 ### MODIFIED admin/tong-quan-bento.md
 #### Yêu cầu: Tổng quan đếm nhân viên cùng định nghĩa workspace

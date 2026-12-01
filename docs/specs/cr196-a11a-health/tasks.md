@@ -23,7 +23,7 @@ unit `app-roles.check.test.ts`, int `ops.app-roles.int.test.ts`.
 - Mẫu của luật 6, 7 là id công ty (không tên/email).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d8)
 
 ### MODIFIED admin/kiem-tra-vai-app.md
 #### Yêu cầu: Ops phát hiện lệch giữa vai hub và vai theo ứng dụng

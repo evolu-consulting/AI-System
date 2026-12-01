@@ -27,7 +27,7 @@ unit audit.write.test.ts, support-reason.test.ts; int config-write.int.test.ts.
 - Hàng `tenant_id` NULL (toàn hệ thống) không gắn nhãn.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d8)
 
 ### MODIFIED admin/catalog-quota-audit.md
 #### Yêu cầu: Thao tác hỗ trợ của Evolu có dấu vết

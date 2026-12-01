@@ -26,7 +26,7 @@ Onboarding (yaml/seed) ghi tên pháp lý, địa chỉ, MST, email vào CỘT c
 - Kịch bản: khi đọc hồ sơ thì chỉ 2 câu dữ liệu (+1 câu đặt scope RLS) [test: apps/admin-api/src/modules/tenants/tenants.profile.int.test.ts » perf: GET hồ sơ ≤ 2 câu SQL dữ liệu (+1 câu đặt scope RLS)]
 
 ## Yêu cầu: Tab của trang chi tiết công ty (nguồn: cr121-c2-tenant-profile)
-Tab theo thứ tự: Hồ sơ (mặc định) · Ứng dụng · Quy trình (chỉ platform_admin) · Thành viên · Cài đặt, rồi Nhóm · Đối tác · Phân quyền · Agents · Quota. Không còn tab "Tổng quan"; số người dùng, ứng dụng đang bật, số vai nằm trên MỘT dòng ở đầu trang; `?tab=overview` cũ mở Hồ sơ.
+Tab theo thứ tự: Hồ sơ (mặc định) · Ứng dụng · Quy trình (chỉ platform_admin) · Thành viên (⚠ Đã đổi tiếp cr196-a12-admin-cleanup: chỉ platform_admin thấy) · Cài đặt, rồi Nhóm · Đối tác · Phân quyền · Agents · Quota. Không còn tab "Tổng quan"; số người dùng, ứng dụng đang bật, số vai nằm trên MỘT dòng ở đầu trang; `?tab=overview` cũ mở Hồ sơ.
 - Kịch bản: khi mở công ty không kèm tab thì thấy tab Hồ sơ và không có tab Tổng quan [test: apps/admin-web/src/features/tenants/lib/workspace-tabs.test.ts]
 - Kịch bản: khi platform_admin sửa tên công ty tại chỗ và chọn CEO thì dữ liệu còn sau khi tải lại [test: e2e/cr121-tenant-profile.spec.ts » CR-121 · sửa tên công ty tại chỗ (Lưu), rồi chọn CEO từ thành viên]
 - Kịch bản: khi nhập số nhân viên sai thì hiện câu hướng dẫn, chưa lưu [test: apps/admin-web/src/features/tenants/lib/profile-fields.test.ts » CR-121 · validateField]
@@ -35,3 +35,22 @@ Tab theo thứ tự: Hồ sơ (mặc định) · Ứng dụng · Quy trình (ch�
 Cột `profile` (jsonb) của công ty không còn đọc được bằng role `hub_ro`. Đọc hồ sơ: platform_admin mọi công ty, tenant_admin chỉ công ty mình; sửa hồ sơ chỉ platform_admin — kiểm trong service, không chỉ ở route.
 - Kịch bản: khi hub_ro đọc cột `profile` thì bị từ chối (42501), các cột khác vẫn đọc được [test: apps/hub-api/src/modules/ops/ops.f4-privacy.int.test.ts » đọc cột profile (kể cả select *) bị từ chối, cột còn lại vẫn đọc được]
 - Kịch bản: khi member gọi đọc hoặc tenant_admin công ty khác gọi đọc thì 403 / 404, và tenant_admin gọi sửa thì 403 không ghi gì [test: apps/admin-api/src/modules/tenants/tenants.profile.authz.test.ts » GET: member ⇒ FORBIDDEN, tenant_admin công ty khác ⇒ NOT_FOUND]
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d8) — lát: cr196-ui-admin, cr196-add-staff-ui
+
+#### Yêu cầu: Banner công ty có nút mở CÔNG TY (nguồn: cr196-ui-admin)
+Banner trang công ty của quản trị công ty có nút «Mở CÔNG TY» sang `/company/staff`.
+- Kịch bản: khi tenant_admin mở trang công ty thì banner có nút «Mở CÔNG TY» sang `/company/staff` [test: thủ công — mở workspace cần SSO, e2e QC bổ sung]
+- Kịch bản: khi xem trên điện thoại thì đường dẫn đầu trang chỉ còn mục cuối [test: thủ công — ảnh UAT 22-…-mobile]
+
+#### Yêu cầu: Thông báo lỗi 409 không trùng (nguồn: cr196-add-staff-ui)
+Màn hình tự báo lỗi nghiệp vụ 409 thì không hiện thêm toast «dữ liệu vừa được cập nhật»; lỗi 403 vẫn nạp lại quyền.
+- Kịch bản: khi 409 không có cờ thì có toast chung [test: apps/workspace-web/src/features/pack-state/lib/query-errors.test.ts » 409 không có cờ thì có toast]
+- Kịch bản: khi 409 có cờ ownConflict thì không toast chung [test: apps/workspace-web/src/features/pack-state/lib/query-errors.test.ts » 409 có cờ ownConflict thì không toast]
+- Kịch bản: khi 403 có cờ thì vẫn nạp lại me và reportForbidden [test: apps/workspace-web/src/features/pack-state/lib/query-errors.test.ts » 403 có cờ vẫn nạp lại me và reportForbidden]
+
+#### Yêu cầu: Lời hỏi mở lại tài khoản thấy trọn trên điện thoại (nguồn: cr196-add-staff-ui)
+Lời hỏi tự cuộn vào vùng nhìn thấy, nút cao ít nhất 44px; người không có Phân quyền: Quản trị chỉ thấy câu nhắc (luật mở lại: `company/nhan-vien-mo-lai.md`).
+- Kịch bản: khi có quyền thì thấy lời hỏi và nút Mở lại tài khoản [test: apps/workspace-web/src/features/company/staff/ReopenAsk.test.tsx » canPerm true thì có lời hỏi và nút Mở lại tài khoản]
+- Kịch bản: khi không có quyền thì chỉ thấy câu nhắc [test: apps/workspace-web/src/features/company/staff/ReopenAsk.test.tsx » canPerm false thì chỉ có câu nhắc, không có nút]
+- Kịch bản: cuộn ở 390px và không có toast sai [test: e2e/cr196/reopen.spec.ts » CR-196 N12 · 390×844: lời hỏi và nút «Mở lại tài khoản» nằm trọn vùng cuộn, không bị chân hộp che, nút cao ≥ 44px, không tràn ngang]

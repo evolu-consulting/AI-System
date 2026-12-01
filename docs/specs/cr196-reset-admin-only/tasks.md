@@ -38,7 +38,7 @@ Không migration, không đổi «Mở lại tài khoản»/«Cho nghỉ»/BR-NV
 - [x] qc: sửa `e2e/cr196/account-help.spec.ts` theo Q11 (người chỉ Nhân viên: Quản trị không còn mục reset; quản trị công ty cấp lại được cho người mức cao; ca «mức cao hơn» bỏ), đổi tên ca khớp Delta của `cr196-account-help`, rồi `test:lock:write`.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d8)
 
 ### ADDED company/nhan-vien-tai-khoan.md
 #### Yêu cầu: Chỉ quản trị công ty cấp lại mật khẩu tạm (Q11)

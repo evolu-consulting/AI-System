@@ -25,7 +25,7 @@ Mỗi tài khoản thuộc một công ty; quyền gắn với công ty (nhân v
 - Chỉ chủ quản kết bạn; không có nút kết bạn phía đối tác. Không có kết nối trực tiếp đối tác–đối tác (GĐ3 ghi ý tưởng).
 - Admin tạo công ty đối tác ở trang quản trị ai-admin (ADM-FR-75): tên công ty, người dùng, tên đăng nhập, mật khẩu tạm. **ai-admin chỉ tạo công ty + user** (Câu 2); nhãn NCC/mua/cả hai, nhóm hàng quan tâm, liên kết đối tác SHT đặt ở **Community › Đối tác** (chỉ Admin chủ quản).
 - Tạo xong là bạn bè ngay (R11), không mời/chấp nhận. Admin tự gửi thông tin đăng nhập ngoài app; lần đầu đăng nhập đổi mật khẩu (`must_change_password`, R12).
-- Quên mật khẩu: Admin đặt lại mật khẩu tạm. Khoá tạm: dùng khoá user có sẵn.
+- Quên mật khẩu: Admin đặt lại mật khẩu tạm (⚠ Đã đổi tiếp cr196-reset-admin-only, cr196-reopen-admin-only: quản trị công ty hoặc Evolu; người từng là quản trị chỉ Evolu). Khoá tạm: dùng khoá user có sẵn.
 - **Xoá/rời (Câu 9, R13):** không xoá cứng; vô hiệu user + huỷ kết bạn; đối tác mất quyền xem bài; bài/bình luận của họ giữ, hiện "đối tác đã rời"; giá đã lưu giữ nguyên.
 - Mời qua SĐT/email/link = GĐ2 (R14).
 

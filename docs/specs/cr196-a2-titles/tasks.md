@@ -26,7 +26,7 @@ int `packages/db/src/hub-cr196-titles.int.test.ts` (+ `migrate-hub.int.test.ts` 
 - Giới hạn kiêm nhiệm: khoá tư vấn theo (tenant,user) + đếm ⇒ lỗi 23514.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d8)
 
 ### ADDED platform/chuc-danh.md
 #### Yêu cầu: Chức danh do công ty quản lý

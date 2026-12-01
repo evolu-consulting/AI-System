@@ -45,7 +45,7 @@ Không frontend (A17), không API nhân viên admin-api (A9), không cổng Vi�
 - Access token còn hạn: auth Hub đã chặn qua `accountUsable` (snapshot nạp lại khi `config_changed`); hàm phát NOTIFY lúc COMMIT ⇒ không cần sửa middleware.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d8)
 
 ### ADDED company/cho-nghi-viec.md
 #### Yêu cầu: Cho nghỉ việc một lần, đủ hoặc không gì cả

@@ -30,7 +30,7 @@ API nhóm quyền `/admin/company/roles*` + `PUT /admin/company/members/:user_id
 - Quá 100 nhóm ⇒ 400 VALIDATION_ERROR `details.max`. Key nhóm tự sinh `r-xxxxxxxx`.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d8)
 
 ### ADDED platform/nhom-quyen-api.md
 #### Yêu cầu: Quản trị nhóm quyền công ty qua API

@@ -30,7 +30,7 @@ Không làm bảng/hộp (A14a/A14b/A15/A16/A17). Chạm: Sidebar (nhóm CÔNG T
 - `features/org` (OrgPage cũ) còn nguyên làm nguồn cho A14a, không còn route.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d8)
 
 ### ADDED web/cong-ty-khung.md
 #### Yêu cầu: Mục CÔNG TY đứng đầu thanh bên

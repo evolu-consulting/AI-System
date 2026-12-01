@@ -33,7 +33,7 @@ Không đổi quyền, API, contract, migration, toast kit, e2e. Mutation ngoài
 - [x] (QC) Ở 390px: bộ chọn `[data-testid="staff-reopen-ask"]` (role alert) và nút «Mở lại tài khoản» (`getByRole("button", { name: "Mở lại tài khoản" })`) nằm trọn trong vùng nhìn thấy, cao ≥ 44px. Người không có Phân quyền: Quản trị: thấy câu «Nhờ quản trị công ty mở lại tài khoản.», không có nút.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d8)
 
 ### MODIFIED admin/ho-so-cong-ty.md
 #### Yêu cầu: Thông báo lỗi 409 không trùng
