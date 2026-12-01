@@ -11,7 +11,8 @@
 import { expect, type Page, test } from "@playwright/test";
 import { loginToShell, PW, resetFixture, rowOf, seedAdmin } from "./support/helpers";
 
-test.describe.configure({ mode: "serial" });
+// Mật khẩu tạm có lúc hiện trên màn hình: tắt ảnh, vết và video cho cả file.
+test.use({ screenshot: "off", trace: "off", video: "off" });
 test.beforeAll(() => resetFixture());
 
 const API = process.env.E2E_API_URL ?? "http://localhost:3001";
@@ -41,7 +42,10 @@ const evoluToken = () => {
 };
 
 /** Quản trị công ty acme tạo một người (tên riêng của ca); `admin` ⇒ từng là quản trị rồi hạ về thành viên. */
-async function binhCreates(username: string, opts: { admin?: boolean } = {}): Promise<string> {
+async function binhCreates(
+  username: string,
+  opts: { admin?: boolean } = {},
+): Promise<{ id: string; oldPw: string }> {
   const tok = await binhToken();
   const email = `${username}@acme.test`;
   const c = await call(
@@ -57,17 +61,28 @@ async function binhCreates(username: string, opts: { admin?: boolean } = {}): Pr
     tok,
   );
   expect(c.status).toBe(201);
-  const user = c.json.user as { id: string; version: number };
+  const user = c.json.user as { id: string };
   if (opts.admin) {
-    const p = await call(
-      "PATCH",
-      `/admin/users/${user.id}`,
-      { version: user.version, role: "member" },
+    // Vai do nhóm quyền suy ra (PATCH role ⇒ 422 ROLE_DERIVED): hạ bằng API nhóm quyền của công ty.
+    const before = (await call("GET", `/admin/users/${user.id}`, undefined, tok)).json;
+    expect(before.role, "đang là quản trị công ty trước khi hạ").toBe("tenant_admin");
+    const roles = (await call("GET", "/admin/company/roles", undefined, tok)).json.items as {
+      id: string;
+      key: string | null;
+    }[];
+    const staff = roles.find((r) => r.key === "staff")?.id;
+    expect(staff, "công ty có nhóm Nhân viên").toBeTruthy();
+    const down = await call(
+      "PUT",
+      `/admin/company/members/${user.id}/role`,
+      { role_id: staff },
       tok,
     );
-    expect(p.status).toBe(200);
+    expect(down.status).toBe(200);
+    const after = (await call("GET", `/admin/users/${user.id}`, undefined, tok)).json;
+    expect(after.role).toBe("member");
   }
-  return user.id;
+  return { id: user.id, oldPw: String(c.json.temp_password) };
 }
 /** Quản trị công ty cho nghỉ/khoá (cùng một đường: `active=false`). */
 const binhLocks = async (id: string) =>
@@ -97,6 +112,19 @@ async function auditOf(id: string) {
 const supportRows = async (id: string) =>
   (await auditOf(id)).filter((x) => x.summary?.support === true);
 
+/** Khoá nhóm quyền hiện tại của một người (đọc bằng token quản trị công ty). */
+async function groupKeyOf(username: string): Promise<string | null | undefined> {
+  const tok = await binhToken();
+  const rows = (await call("GET", `/admin/company/staff?limit=100&q=${username}`, undefined, tok))
+    .json.items as { username: string; role: { id: string } | null }[];
+  const roles = (await call("GET", "/admin/company/roles", undefined, tok)).json.items as {
+    id: string;
+    key: string | null;
+  }[];
+  const roleId = rows.find((r) => r.username === username)?.role?.id;
+  return roles.find((r) => r.id === roleId)?.key;
+}
+
 /** Mở hộp mật khẩu tạm: đọc mật khẩu (không in), trả về để so sánh. */
 async function readTemp(page: Page): Promise<string> {
   const pw = page.getByRole("textbox", { name: "Mật khẩu tạm" });
@@ -106,13 +134,11 @@ async function readTemp(page: Page): Promise<string> {
 /** Đóng hộp mật khẩu: tìm nút theo tên; nếu hỏi «chưa sao chép» thì xác nhận đóng. */
 async function closeTemp(page: Page, temp: string) {
   await page.getByRole("button", { name: "Đóng", exact: true }).click();
-  const ask = page.getByRole("alertdialog");
-  if (await ask.isVisible().catch(() => false)) {
-    await ask.getByRole("button", { name: /^(Vẫn đóng|Đóng)$/ }).click();
-    await expect(ask).toBeHidden();
-  }
+  const ask = page.getByRole("alertdialog", { name: "Đóng mà chưa sao chép mật khẩu tạm?" });
+  await ask.getByRole("button", { name: "Đóng", exact: true }).click();
+  await expect(ask).toBeHidden();
   await expect(page.getByRole("textbox", { name: "Mật khẩu tạm" })).toHaveCount(0);
-  expect((await page.content()).includes(temp)).toBe(false);
+  expect((await page.content()).includes(temp), "mật khẩu không còn trong DOM").toBe(false);
 }
 
 async function reopenVia(page: Page, u: string, reason: string) {
@@ -127,7 +153,9 @@ async function reopenVia(page: Page, u: string, reason: string) {
 test("CR-199 B (a) · người đã nghỉ chỉ có «Mở lại tài khoản»: thiếu lý do không gửi, có lý do ⇒ mật khẩu tạm bắt đổi, mật khẩu cũ hỏng, đóng hộp thì mật khẩu biến khỏi DOM", async ({
   page,
 }) => {
-  const id = await binhCreates("cr199.nghi");
+  const { id, oldPw } = await binhCreates("cr199.nghi");
+  // Đối chứng: mật khẩu cũ thật sự dùng được trước khi bị khoá (không thì «mật khẩu cũ hỏng» là xanh giả).
+  expect((await login("acme", "cr199.nghi", oldPw)).json.status).toBe("password_change_required");
   await binhLocks(id);
   await asEvolu(page);
   await openMenu(page, "cr199.nghi");
@@ -155,8 +183,8 @@ test("CR-199 B (a) · người đã nghỉ chỉ có «Mở lại tài khoản»
     .filter({ has: page.getByRole("textbox", { name: "Mật khẩu tạm" }) });
   await expect(pwBox.locator(":focus")).toHaveCount(1);
   expect(sent).toBe(1);
-  const old = await login("acme", "cr199.nghi", PW);
-  expect(old.status).toBeGreaterThanOrEqual(400);
+  expect(temp === oldPw, "mật khẩu tạm phải khác mật khẩu cũ").toBe(false);
+  expect((await login("acme", "cr199.nghi", oldPw)).status, "mật khẩu cũ hỏng").toBe(401);
   const fresh = await login("acme", "cr199.nghi", temp);
   expect(fresh.json.status).toBe("password_change_required");
   await closeTemp(page, temp);
@@ -173,7 +201,7 @@ test("CR-199 B (a) · người đã nghỉ chỉ có «Mở lại tài khoản»
 test("CR-199 B (a2) · Huỷ hộp lý do trả focus về nút ⋯ của hàng, không gửi gì", async ({
   page,
 }) => {
-  const id = await binhCreates("cr199.huy");
+  const { id } = await binhCreates("cr199.huy");
   await binhLocks(id);
   await asEvolu(page);
   await openMenu(page, "cr199.huy");
@@ -189,36 +217,32 @@ test("CR-199 B (a2) · Huỷ hộp lý do trả focus về nút ⋯ của hàng,
 test("CR-199 B (b2) · người chỉ bị khoá, không cho nghỉ, cũng đi đường «Mở lại tài khoản» có lý do và về nhóm Nhân viên", async ({
   page,
 }) => {
-  const id = await binhCreates("cr199.khoa");
+  const { id } = await binhCreates("cr199.khoa");
   await binhLocks(id);
   await asEvolu(page);
   await reopenVia(page, "cr199.khoa", "Khách báo bị khoá nhầm");
   const temp = await readTemp(page);
   await closeTemp(page, temp);
-  const staff = (await call("GET", "/admin/company/staff?limit=100", undefined, await binhToken()))
-    .json.items as { username: string; role?: { name?: string } }[];
-  expect(staff.find((s) => s.username === "cr199.khoa")?.role?.name).toBe("Nhân viên");
+  expect(await groupKeyOf("cr199.khoa")).toBe("staff");
   expect((await supportRows(id)).length).toBe(1);
 });
 
 test("CR-199 B (b3) · người TỪNG là quản trị rồi hạ xuống: Evolu vẫn mở lại được (Q14), về nhóm Nhân viên", async ({
   page,
 }) => {
-  const id = await binhCreates("cr199.cuqt", { admin: true });
+  const { id } = await binhCreates("cr199.cuqt", { admin: true });
   await binhLocks(id);
   await asEvolu(page);
   await reopenVia(page, "cr199.cuqt", "Quản trị cũ quay lại");
   const temp = await readTemp(page);
   await closeTemp(page, temp);
-  const staff = (await call("GET", "/admin/company/staff?limit=100", undefined, await binhToken()))
-    .json.items as { username: string; role?: { name?: string } }[];
-  expect(staff.find((s) => s.username === "cr199.cuqt")?.role?.name).toBe("Nhân viên");
+  expect(await groupKeyOf("cr199.cuqt")).toBe("staff");
 });
 
 test("CR-199 B (b) · cấp lại mật khẩu tạm cho người đang hoạt động phải có lý do, lý do vào nhật ký công ty", async ({
   page,
 }) => {
-  const id = await binhCreates("cr199.hd");
+  const { id } = await binhCreates("cr199.hd");
   await asEvolu(page);
   await openMenu(page, "cr199.hd");
   await page.getByRole("menuitem", { name: "Cấp lại mật khẩu tạm", exact: true }).click();
@@ -272,7 +296,7 @@ test("CR-199 B (c) · nhân viên Evolu (cùng công ty platform): khoá rồi m
 });
 
 test("CR-199 B (d) · gọi thẳng /admin/users/:id/unlock cho người đã nghỉ của công ty khách ⇒ 409 USE_REOPEN (cần lát máy chủ)", async () => {
-  const id = await binhCreates("cr199.api");
+  const { id } = await binhCreates("cr199.api");
   await binhLocks(id);
   const r = await call("POST", `/admin/users/${id}/unlock`, {}, await evoluToken());
   expect(r.status).toBe(409);
@@ -284,9 +308,15 @@ const luminance = (rgb: string): number => {
   return (0.2126 * (m[0] ?? 0) + 0.7152 * (m[1] ?? 0) + 0.0722 * (m[2] ?? 0)) / 255;
 };
 
+const setEvoluTheme = async (theme: "light" | "dark") =>
+  expect((await call("PATCH", "/auth/me", { theme }, await evoluToken())).status).toBe(200);
+test.afterAll(() => setEvoluTheme("light"));
+
 async function mobileTheme(page: Page, theme: "light" | "dark") {
-  const id = await binhCreates(`cr199.m${theme}`);
+  const { id } = await binhCreates(`cr199.m${theme}`);
   await binhLocks(id);
+  // Giao diện lưu ở máy chủ thắng localStorage: đặt cả hai, rồi khẳng định nền thật bên dưới.
+  await setEvoluTheme(theme);
   await page.addInitScript((t) => localStorage.setItem("ai.theme", t), theme);
   await page.setViewportSize({ width: 390, height: 844 });
   await asEvolu(page);
