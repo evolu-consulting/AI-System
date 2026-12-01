@@ -19,7 +19,6 @@ const SHT_PATHS = [
   "/contracts/approvals",
   "/contracts/partners",
   "/contracts/products",
-  "/contracts/org", // CR-139 · Sơ đồ tổ chức
 ];
 
 test.describe("cách ly đối tác: DOM không có Sổ Hợp Tác", () => {
@@ -50,7 +49,7 @@ test.describe("cách ly đối tác: DOM không có Sổ Hợp Tác", () => {
     });
   }
 
-  test("chủ quản có quyền (Admin): nhóm SHT + đúng 7 link TRONG app (CR-188: «Kiểm tra tệp» đã bỏ khỏi thanh bên) (<Link>, không biểu tượng ngoài), href = đường dẫn contracts, cùng tab", async ({
+  test("chủ quản có quyền (Admin): nhóm SHT + đúng 6 link TRONG app (CR-196: Sơ đồ tổ chức sang CÔNG TY) (CR-188: «Kiểm tra tệp» đã bỏ khỏi thanh bên) (<Link>, không biểu tượng ngoài), href = đường dẫn contracts, cùng tab", async ({
     page,
   }) => {
     await page.goto("/community");
