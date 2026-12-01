@@ -20,7 +20,8 @@ const td = "border-b border-rule px-2 py-2 align-middle";
 // Cột thao tác ghim mép phải: bảng rộng hơn khung thì nút ⋯ vẫn thấy.
 const pin = "sticky right-0 bg-panel";
 // Màn hẹp (< 1400px) không đủ chỗ cho cột Email ⇒ ẩn cột, email hiện dưới tên (nếu không, cột ghim che «Trạng thái»).
-const emailCol = "max-[1399px]:hidden";
+// Tailwind v4: `max-[X]` là «nhỏ hơn X» ⇒ cùng số 1400 với `min-[1400px]` của dòng email dưới tên.
+const emailCol = "max-[1400px]:hidden";
 const dash = "—";
 
 export function StaffList(p: Props) {

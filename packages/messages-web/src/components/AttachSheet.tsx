@@ -176,7 +176,7 @@ function FileRow({
         className="flex w-9 shrink-0 flex-col items-center gap-0.5 text-dim"
       >
         <KindIcon mime={it.file.mime} name={name} size={20} />
-        <span className="text-[9px] font-bold leading-none tracking-wide text-foreground">
+        <span className="text-[10px] font-bold leading-none tracking-wide text-foreground">
           {fileTag(it.file.mime, name)}
         </span>
       </span>
