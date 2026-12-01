@@ -36,6 +36,8 @@ Unit domain (audience-edit, edit-input); int `post-audience-edit`; e2e viết, �
 - `mock-files.ts` giữ `File`, mỗi lần tạo URL mới (như bản thật).
 - Unit chạy từ `apps/workspace-web`: 250 pass, 10 fail, 9 lỗi nạp; lỗi giống hệt ở checkout staging (220 pass, 10 fail, 9 lỗi): `i18next.addResourceBundle is not a function` ở các test nạp `../i18n` (format, quote, logic, brand...) và `scope.test.ts` (chỉ `mobile.css`). Không do thư mục chạy, không do lát này.
 
+- Vòng 2: `settleAudience` (hàm thuần bất đồng bộ) tính lại kế hoạch sau mỗi câu trả lời với `p.audience` mới nhất (ref cập nhật bằng `useLayoutEffect`); nút × dùng `--card`/`--foreground`/`--rule`.
+
 ## Delta (so với docs/current)
 Trạng thái gộp: chưa gộp
 
@@ -64,6 +66,14 @@ Bài của công ty mình (người xem là chủ quản, có quyền sửa, kh�
 - Kịch bản: khi người xem là đối tác thì mọi lỗi tải bản gốc đều chặn lưu [test: apps/workspace-web/src/modules/community/domain/edit-guard.test.ts » đối tác: mọi lỗi (kể cả 404) ⇒ chặn]
 - Kịch bản: khi mở rộng từ «Chỉ nội bộ» sang «Tất cả đối tác» thì lưu thẳng, không hỏi, có đổi [test: e2e/community-web/cr197-post-edit.cm.ts » mở rộng từ «Chỉ nội bộ» sang «Tất cả đối tác» ⇒ lưu thẳng, không hỏi, có đổi]
 - Kịch bản: khi đang lưu hoặc chưa có bản gốc thì khoá ô nội dung, các trường, «Ai thấy bài», × và 📎 [test: thủ công — khoá theo fieldset disabled + useRef, kiểm ở bước soát giao diện]
+
+- Kịch bản: khi bảng tin nạp lại làm «Ai thấy bài» đổi trong lúc hộp xác nhận đang mở thì hỏi lại câu «người khác vừa đổi» và chỉ gửi khi câu trả lời khớp trạng thái mới nhất [test: apps/workspace-web/src/modules/community/domain/edit-guard.test.ts » prop đổi khi đang hỏi ⇒ hỏi lại câu «người khác vừa đổi» rồi mới gửi]
+- Kịch bản: khi dữ liệu đổi hai lần trong lúc hỏi thì hỏi lại đúng [test: apps/workspace-web/src/modules/community/domain/edit-guard.test.ts » prop đổi hai lần ⇒ hỏi lại đúng, chỉ gửi khi khớp trạng thái mới nhất]
+- Kịch bản: khi Huỷ ở bất kỳ bước nào thì không gửi [test: apps/workspace-web/src/modules/community/domain/edit-guard.test.ts » Huỷ ở bất kỳ bước nào ⇒ không gửi]
+- Kịch bản: khi không đụng ô thì không hỏi, không gửi [test: apps/workspace-web/src/modules/community/domain/edit-guard.test.ts » không đụng ô ⇒ không hỏi, không gửi]
+- Kịch bản: khi dữ liệu bài đã bị người khác đổi «Ai thấy bài» kể từ lúc mở form thì hiện dòng báo mức hiện tại (role=status) [test: apps/workspace-web/src/modules/community/domain/edit-guard.test.ts » hiện khi dữ liệu bài khác bản chụp lúc mở form, bỏ qua thứ tự id]
+- Kịch bản: khi thu hẹp thì người bị bỏ ra (đối tác cộng đồng và công ty kết nối) tải tệp của bài nhận 404, nhà cung cấp vẫn tải được [test: apps/hub-api/src/modules/packs/community/adapters/post-audience-edit.int.test.ts » thu hẹp: người bị bỏ ra (đối tác cộng đồng và công ty kết nối) không tải được tệp của bài (404), nhà cung cấp vẫn tải được]
+- Kịch bản: khi hiện nút × trên ảnh thì dùng token màu, không màu cứng [test: apps/workspace-web/src/styles/no-literal-colors.test.ts » không hex/rgb/hsl literal dưới modules/**/styles (dùng token globals.css)]
 
 #### Yêu cầu: Ảnh và tệp khi sửa bài
 Mỗi ảnh hiện đúng một lần (ảnh thật dưới nội dung), × gỡ từng mục; phần xem ảnh của thẻ ẩn khi sửa; 📎 không viền cùng hàng Huỷ / Lưu.

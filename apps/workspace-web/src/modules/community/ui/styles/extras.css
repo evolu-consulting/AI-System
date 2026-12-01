@@ -258,9 +258,11 @@
   position: absolute;
   top: 0;
   right: 0;
-  background: rgb(0 0 0 / 0.55);
-  color: #fff;
-  border-radius: 0 0 0 10px;
+  margin: 4px;
+  border: 1px solid var(--rule);
+  background: var(--card);
+  color: var(--foreground);
+  border-radius: 8px;
 }
 [data-mod="community"] .editmedia-pick {
   display: inline-grid;

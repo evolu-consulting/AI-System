@@ -292,6 +292,7 @@
       "sourceFailed": "Chưa tải được nội dung gốc của bài, nên chưa sửa được.",
       "audienceConcurrentTitle": "Người khác vừa đổi «Ai thấy bài»",
       "audienceConcurrentBody": "Có người vừa đổi «Ai thấy bài» của bài này. Lưu sẽ ghi đè thay đổi đó. Công ty không còn trong phạm vi mới sẽ không xem được bài và bình luận.",
+      "audienceChangedNote": "Người khác vừa đổi «Ai thấy bài» của bài này: {{now}}.",
       "saving": "Đang lưu…",
       "saveFailed": "Chưa lưu được, vui lòng thử lại.",
       "audienceConfirmTitle": "Đổi người xem bài?",

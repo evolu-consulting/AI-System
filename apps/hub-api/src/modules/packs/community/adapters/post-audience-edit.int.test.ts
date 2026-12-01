@@ -183,31 +183,30 @@ afterAll(async () => {
   await own?.end({ timeout: 2 });
 });
 
+/** Bài «Tất cả đối tác» có tệp + bình luận của s1a, b1, hB; kiểm TRƯỚC khi thu hẹp ai cũng đọc và tải được. */
+async function seedOpenPost(title: string) {
+  const fileId = await uploadPdf("hM");
+  const id = await mk(title, aud("all"), { media: [{ id: "x", kind: "file", label: "", fileId }] });
+  for (const who of ["s1a", "b1", "hB"] as const) {
+    expect(await inFeed(who, id)).toBe(true);
+    const w = await call(who, "POST", `/posts/${id}/comments`, { text: `Từ ${who}`, mentions: [] });
+    expect(w.status).toBe(201);
+    expect(await readsComments(who, id)).toBe(true);
+    expect(await download(who, fileId)).toBe(200);
+  }
+  return { id, fileId };
+}
+
 describe("CR-197 · sửa «Ai thấy bài»: công ty bị bỏ ra", () => {
   it("thu hẹp «Tất cả» sang «Nhà cung cấp»: khách hàng và công ty kết nối mất bài + bình luận, nhà cung cấp và nhân viên còn", async () => {
-    const fileId = await uploadPdf("hM");
-    const id = await mk("Thu hẹp sang NCC", aud("all"), {
-      media: [{ id: "x", kind: "file", label: "", fileId }],
-    });
-    for (const who of ["s1a", "b1", "hB"] as const) {
-      expect(await inFeed(who, id)).toBe(true);
-      const w = await call(who, "POST", `/posts/${id}/comments`, {
-        text: `Từ ${who}`,
-        mentions: [],
-      });
-      expect(w.status).toBe(201);
-      expect(await readsComments(who, id)).toBe(true); // TRƯỚC khi thu hẹp
-    }
-    for (const who of ["s1a", "b1"] as const) expect(await download(who, fileId)).toBe(200);
+    const { id } = await seedOpenPost("Thu hẹp sang NCC");
     const up = await patchAud("hA", id, aud("suppliers")); // người sửa (quản trị) khác người đăng (hM)
     expect(up.status).toBe(200);
     expect(await inFeed("s1a", id)).toBe(true);
     expect(await readsComments("s1a", id)).toBe(true);
-    expect(await download("s1a", fileId)).toBe(200);
     for (const who of ["b1", "hB"] as const) {
       expect(await inFeed(who, id)).toBe(false);
       expect(await readsComments(who, id)).toBe(false);
-      expect(await download(who, fileId)).not.toBe(200); // tệp của bài không tải được nữa
     }
     for (const who of ["hA", "hM"] as const) {
       expect(await inFeed(who, id)).toBe(true);
@@ -215,6 +214,16 @@ describe("CR-197 · sửa «Ai thấy bài»: công ty bị bỏ ra", () => {
     }
   });
 
+  it("thu hẹp: người bị bỏ ra (đối tác cộng đồng và công ty kết nối) không tải được tệp của bài (404), nhà cung cấp vẫn tải được", async () => {
+    const { id, fileId } = await seedOpenPost("Thu hẹp, tệp");
+    expect((await patchAud("hA", id, aud("suppliers"))).status).toBe(200);
+    expect(await download("s1a", fileId)).toBe(200);
+    expect(await download("b1", fileId)).toBe(404);
+    expect(await download("hB", fileId)).toBe(404);
+  });
+});
+
+describe("CR-197 · «Chọn công ty» bỏ đối tác", () => {
   it("«Chọn công ty» bỏ một đối tác trong cộng đồng, rồi bỏ công ty kết nối: người bị bỏ không đọc được bài và bình luận, người còn lại vẫn đọc", async () => {
     const id = await mk(
       "Chọn công ty",

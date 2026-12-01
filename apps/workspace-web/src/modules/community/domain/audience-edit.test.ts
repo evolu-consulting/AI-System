@@ -61,6 +61,9 @@ describe("needsNarrowConfirm", () => {
     expect(needsNarrowConfirm(a("cats", { cats: ["a"] }), a("cats", { cats: ["b"] }))).toBe(true);
     expect(needsNarrowConfirm(a("cats"), a("companies", { companies: ["x"] }))).toBe(true);
   });
+});
+
+describe("needsNarrowConfirm · «Chọn công ty»", () => {
   test("công ty → công ty: chỉ thêm (cả companies và tenants chứa tập cũ) ⇒ không hỏi", () => {
     const old = a("companies", { companies: ["x"], tenants: ["t1"] });
     expect(

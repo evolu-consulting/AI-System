@@ -292,6 +292,7 @@
       "sourceFailed": "Could not load the original post, so it cannot be edited yet.",
       "audienceConcurrentTitle": "Someone just changed who sees this post",
       "audienceConcurrentBody": "Someone just changed who sees this post. Saving will overwrite that change. Companies outside the new audience will no longer see the post or its comments.",
+      "audienceChangedNote": "Someone just changed who sees this post: {{now}}.",
       "saving": "Saving…",
       "saveFailed": "Could not save, please try again.",
       "audienceConfirmTitle": "Change who sees this post?",

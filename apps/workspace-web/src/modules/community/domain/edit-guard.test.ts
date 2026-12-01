@@ -1,7 +1,12 @@
 // CR-197 · luật an toàn khi sửa bài: khi nào gửi audience / hỏi xác nhận; khi nào được dùng bản đang xem làm bản gốc.
 import { describe, expect, test } from "bun:test";
 import type { PostAudience } from "@ai/contracts/community";
-import { audienceToSend, sourceFallback } from "./edit-guard";
+import {
+  audienceChangedByOthers,
+  audienceToSend,
+  settleAudience,
+  sourceFallback,
+} from "./edit-guard";
 
 const a = (mode: PostAudience["mode"], o: Partial<PostAudience> = {}): PostAudience => ({
   mode,
@@ -72,5 +77,90 @@ describe("sourceFallback", () => {
   });
   test("bài do đối tác đăng, người xem chủ quản ⇒ chặn", () => {
     expect(sourceFallback({ status: 404 }, { ...host, authorSide: "partner" })).toBe("blocked");
+  });
+});
+
+describe("audienceChangedByOthers", () => {
+  test("hiện khi dữ liệu bài khác bản chụp lúc mở form, bỏ qua thứ tự id", () => {
+    expect(audienceChangedByOthers(a("all"), a("internal"))).toBe(true);
+    expect(audienceChangedByOthers(a("all"), a("all"))).toBe(false);
+    expect(
+      audienceChangedByOthers(
+        a("companies", { companies: ["x", "y"] }),
+        a("companies", { companies: ["y", "x"] }),
+      ),
+    ).toBe(false);
+  });
+});
+
+const run = async (
+  snap: PostAudience,
+  current: PostAudience,
+  start: PostAudience,
+  onAsk: (n: number, set: (x: PostAudience) => void) => boolean,
+) => {
+  let latest = start;
+  const asked: string[] = [];
+  const r = await settleAudience({
+    snap,
+    current,
+    getLatest: () => latest,
+    ask: async (kind) => {
+      asked.push(kind);
+      return onAsk(asked.length, (x) => {
+        latest = x;
+      });
+    },
+  });
+  return { r, asked };
+};
+
+describe("settleAudience (lập kế hoạch → hỏi → kiểm lại)", () => {
+  test("không đụng ô ⇒ không hỏi, không gửi", async () => {
+    const { r, asked } = await run(a("all"), a("all"), a("internal"), () => true);
+    expect(asked).toEqual([]);
+    expect(r).toEqual({ ok: true, send: undefined });
+  });
+  test("không đổi trong lúc hỏi ⇒ chỉ hỏi một lần rồi gửi", async () => {
+    const { r, asked } = await run(a("all"), a("suppliers"), a("all"), () => true);
+    expect(asked).toEqual(["narrow"]);
+    expect(r).toEqual({ ok: true, send: a("suppliers") });
+  });
+  test("prop đổi khi đang hỏi ⇒ hỏi lại câu «người khác vừa đổi» rồi mới gửi", async () => {
+    const { r, asked } = await run(a("all"), a("suppliers"), a("all"), (n, set) => {
+      if (n === 1) set(a("internal"));
+      return true;
+    });
+    expect(asked).toEqual(["narrow", "concurrent"]);
+    expect(r).toEqual({ ok: true, send: a("suppliers") });
+  });
+  test("prop đổi hai lần ⇒ hỏi lại đúng, chỉ gửi khi khớp trạng thái mới nhất", async () => {
+    const { r, asked } = await run(a("all"), a("suppliers"), a("all"), (n, set) => {
+      if (n === 1) set(a("internal"));
+      if (n === 2) set(a("buyers"));
+      return true;
+    });
+    expect(asked).toEqual(["narrow", "concurrent", "concurrent"]);
+    expect(r.ok).toBe(true);
+  });
+});
+
+describe("settleAudience · huỷ và đổi liên tục", () => {
+  test("Huỷ ở bất kỳ bước nào ⇒ không gửi", async () => {
+    const first = await run(a("all"), a("suppliers"), a("all"), () => false);
+    expect(first.r).toEqual({ ok: false });
+    const second = await run(a("all"), a("suppliers"), a("all"), (n, set) => {
+      if (n === 1) set(a("internal"));
+      return n === 1;
+    });
+    expect(second.asked).toEqual(["narrow", "concurrent"]);
+    expect(second.r).toEqual({ ok: false });
+  });
+  test("đổi trong lúc hỏi thành đúng lựa chọn của người dùng ⇒ không cần gửi", async () => {
+    const { r } = await run(a("all"), a("suppliers"), a("all"), (n, set) => {
+      if (n === 1) set(a("suppliers"));
+      return true;
+    });
+    expect(r).toEqual({ ok: true, send: undefined });
   });
 });

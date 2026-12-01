@@ -3,12 +3,12 @@
 
 import type { MediaItem, PostAudience, PostView } from "@ai/contracts/community";
 import { Button } from "@ai/web-kit/ui/kit/button";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { confirmDialog } from "~/components/shared/dialog-bus";
 import { useApp } from "../application/ctx";
 import { audienceError, audienceSummary } from "../domain/audience";
 import { draftFromFields } from "../domain/compose";
-import { audienceToSend } from "../domain/edit-guard";
+import { audienceChangedByOthers, audienceToSend, settleAudience } from "../domain/edit-guard";
 import { buildEditInput } from "../domain/edit-input";
 import { mediaChanged, mergeUpload } from "../domain/edit-media";
 import { t } from "../i18n";
@@ -46,6 +46,10 @@ export function PostEditForm({ p, onClose }: { p: PostView; onClose: () => void 
   const showAud =
     isHostViewer && p.authorSide === "host" && p.source !== "connected" && !!snap && has(p, "edit");
   const [aud, setAud] = useState<PostAudience | undefined>(snap);
+  const latestAud = useRef(p.audience); // giá trị mới nhất trong dữ liệu bài, cập nhật ngay khi render được commit
+  useLayoutEffect(() => {
+    latestAud.current = p.audience;
+  }, [p.audience]);
   const src = useEditSource(p, (s) => setD(draftFromFields(p.type, s.body, s.fields, p.cats)));
   const plan =
     showAud && snap && aud && p.audience
@@ -58,10 +62,21 @@ export function PostEditForm({ p, onClose }: { p: PostView; onClose: () => void 
     lock.current = true;
     setSaving(true);
     try {
-      if (plan.confirm !== "none" && !(await ask(plan.confirm))) return;
+      let send: PostAudience | undefined;
+      if (showAud && snap && aud) {
+        const r = await settleAudience({
+          snap,
+          current: aud,
+          getLatest: () => latestAud.current ?? snap,
+          ask,
+        });
+        if (!r.ok) return;
+        send = r.send;
+      }
       setError(null);
       const media2 = mediaChanged(snapMedia.current, media) ? media : undefined;
-      await api.updatePost(p.id, buildEditInput(p, d, { media: media2, audience: plan.send }));
+      // KHÔNG await việc khác giữa kiểm lại cuối cùng và lệnh gửi
+      await api.updatePost(p.id, buildEditInput(p, d, { media: media2, audience: send }));
       toast(t("community.post.saved"));
       bump();
       onClose();
@@ -102,6 +117,11 @@ export function PostEditForm({ p, onClose }: { p: PostView; onClose: () => void 
             onChange={setAud}
             {...(snap?.mode === "cats" ? { catsLabel: audienceSummary(snap, p.type) } : {})}
           />
+        )}
+        {showAud && snap && p.audience && audienceChangedByOthers(snap, p.audience) && (
+          <div className="meta" role="status" data-testid="edit-aud-changed">
+            {t("community.post.audienceChangedNote", { now: audienceSummary(p.audience, p.type) })}
+          </div>
         )}
       </fieldset>
       <EditMediaList

@@ -36,3 +36,28 @@ export function sourceFallback(
   const own = ctx.isHost && ctx.authorSide === "host" && ctx.source !== "connected";
   return own && statusOf(err) === 404 ? "usePost" : "blocked";
 }
+
+/** Dữ liệu bài đã bị người khác đổi «Ai thấy bài» kể từ lúc mở form? (hiện dòng báo cho người sửa). */
+export const audienceChangedByOthers = (snap: PostAudience, latest: PostAudience): boolean =>
+  !sameAudience(snap, latest);
+
+/** Vòng «lập kế hoạch → hỏi → kiểm lại»: sau MỖI câu trả lời đọc lại giá trị mới nhất (`getLatest`) và tính lại kế hoạch.
+ *  Chỉ trả `send` khi câu vừa được trả lời đúng loại và đúng trạng thái mới nhất; Huỷ ở bước nào cũng ⇒ `ok: false`.
+ *  Gọi xong phải gửi NGAY (không `await` việc khác) để không còn khoảng trống cho giá trị đổi tiếp. */
+export async function settleAudience(i: {
+  snap: PostAudience;
+  current: PostAudience;
+  getLatest: () => PostAudience;
+  ask: (kind: "narrow" | "concurrent") => Promise<boolean>;
+}): Promise<{ ok: false } | { ok: true; send: PostAudience | undefined }> {
+  let answered: { kind: string; latest: PostAudience } | null = null;
+  for (;;) {
+    const latest = i.getLatest();
+    const plan = audienceToSend({ snap: i.snap, latest, current: i.current });
+    if (plan.confirm === "none") return { ok: true, send: plan.send };
+    if (answered && answered.kind === plan.confirm && sameAudience(answered.latest, latest))
+      return { ok: true, send: plan.send };
+    if (!(await i.ask(plan.confirm))) return { ok: false };
+    answered = { kind: plan.confirm, latest };
+  }
+}
