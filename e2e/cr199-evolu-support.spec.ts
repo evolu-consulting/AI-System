@@ -278,14 +278,17 @@ test("CR-199 B (c) · nhân viên Evolu (cùng công ty platform): khoá rồi m
   page,
 }) => {
   const tok = await evoluToken();
+  // Công ty của chính Evolu: cần `tenant_id` khi tạo, và vai ở đây luôn là platform_admin (M1-R12).
+  const me = (await call("GET", "/auth/me", undefined, tok)).json as { tenant: { id: string } };
+  const own = me.tenant.id;
   const c = await call(
     "POST",
-    "/admin/users",
+    `/admin/users?tenant_id=${own}`,
     {
       username: "cr199.evolu2",
       display_name: "Evolu Hai",
       email: "cr199.evolu2@evolu.test",
-      role: "member",
+      role: "platform_admin",
       locale: "vi",
     },
     tok,
@@ -341,10 +344,11 @@ async function mobileTheme(page: Page, theme: "light" | "dark") {
   await page.getByRole("menuitem", { name: "Mở lại tài khoản", exact: true }).click();
   const ask = page.getByRole("dialog", { name: `Mở lại tài khoản cr199.m${theme}?` });
   await expect(ask).toBeVisible();
-  const box = await ask
-    .getByRole("button", { name: "Mở lại tài khoản", exact: true })
-    .boundingBox();
-  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  const submit = ask.getByRole("button", { name: "Mở lại tài khoản", exact: true });
+  // hộp mở có hoạt ảnh phóng 0.95 → 1: chờ kích thước ổn định, ngưỡng giữ 44px
+  await expect
+    .poll(async () => (await submit.boundingBox())?.height ?? 0)
+    .toBeGreaterThanOrEqual(44);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
@@ -442,14 +446,16 @@ test("CR-199 B (f) · tải lại danh sách chậm không giữ hộp lý do: h
   slow = false;
 });
 
-/** Vào Users bằng đường trong app (thanh bên), để Back là điều hướng của router chứ không phải nạp tài liệu mới. */
+/** Vào Users như người dùng thật (Công ty → acme → tab Thành viên), để Back là điều hướng của router chứ không phải nạp tài liệu mới. */
 async function asEvoluSpa(page: Page) {
   const a = seedAdmin();
   await loginToShell(page, "platform", a.username, a.password);
   await page
     .getByRole("navigation", { name: "Điều hướng chính" })
-    .getByRole("link", { name: "Người dùng", exact: true })
+    .getByRole("link", { name: "Công ty", exact: true })
     .click();
+  await page.getByRole("table").getByRole("link", { name: "acme", exact: true }).click();
+  await page.getByRole("tab", { name: "Thành viên", exact: true }).click();
   await expect(page.getByRole("table", { name: "Users" })).toBeVisible();
 }
 const leaveAsk = (page: Page) =>
@@ -529,7 +535,7 @@ test("CR-199 B (g3) · «Vẫn rời trang» khi hộp mật khẩu đang mở �
   const temp = await readTemp(page);
   await page.goBack();
   await leaveAsk(page).getByRole("button", { name: "Vẫn rời trang", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Tổng quan", level: 1 })).toBeVisible();
+  await expect(page).toHaveURL(/\/tenants(\?.*)?$/); // mục lịch sử trước đó là danh sách công ty
   await expect(page.getByRole("textbox", { name: "Mật khẩu tạm" })).toHaveCount(0);
   expect(await secretOnPage(page, temp), "mật khẩu không còn trên trang").toBe(false);
 });
