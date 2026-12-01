@@ -257,14 +257,7 @@ test("«⋯» của dòng A rồi dòng B lúc menu A đang đóng: menu B mở,
     .getByTestId("conv-row")
     .filter({ hasNotText: /giám đốc|nhân viên kinh doanh/i })
     .first();
-  if ((await other.count()) === 0) {
-    test.info().annotations.push({
-      type: "chưa kiểm",
-      description: "không có người thứ hai để dựng dòng B",
-    });
-    await ctx.close();
-    return;
-  }
+  await expect(other, "phải có người thứ hai để dựng dòng B (không bỏ qua ca)").toBeVisible();
   await other.click();
   const hello = `Đo hai dòng ${TAG}`;
   await a.getByRole("textbox", { name: "Nhập tin nhắn" }).fill(hello);
