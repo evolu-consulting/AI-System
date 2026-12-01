@@ -251,9 +251,10 @@ test("390px cảm ứng: vuốt trong danh sách người cuộn danh sách, th�
   const list = page.getByTestId("person-pick-list");
   await expect(list.getByRole("option")).toHaveCount(16); // «Chưa có» + 15
   const bodyTop = await body.evaluate((e) => e.scrollTop); // Playwright có thể đã cuộn tới ô khi bấm
+  const mainTop = await main.evaluate((e) => e.scrollTop); // mốc ngay trước khi vuốt danh sách (như thân hộp)
   await probe("danhsach", list);
   res["hop.sau"] = (await body.evaluate((e) => e.scrollTop)) - bodyTop;
-  res["trang.sau"] = await main.evaluate((e) => e.scrollTop);
+  res["trang.sau"] = (await main.evaluate((e) => e.scrollTop)) - mainTop;
   const info = JSON.stringify(res);
   test.info().annotations.push({ type: "L11", description: info });
   console.log(`[L11] ${info}`);

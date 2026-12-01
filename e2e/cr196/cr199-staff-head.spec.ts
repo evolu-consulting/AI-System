@@ -347,7 +347,10 @@ test.describe("cấp quản lý: trưởng phòng", () => {
     await openMove(page, WHO.quan);
     const btn = page.getByTestId("head-suggest");
     await expect(btn).toBeVisible();
-    expect((await btn.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+    // hộp mở có hoạt ảnh phóng 0.95 → 1: chờ kích thước ổn định, ngưỡng giữ 44px
+    await expect
+      .poll(async () => (await btn.boundingBox())?.height ?? 0)
+      .toBeGreaterThanOrEqual(44);
     expect(await wide()).toBeLessThanOrEqual(0);
   });
 });

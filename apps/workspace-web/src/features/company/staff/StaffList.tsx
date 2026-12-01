@@ -106,7 +106,7 @@ export function StaffList(p: Props) {
               <TitleCol r={r} c={p.ctx} />
             </td>
             <td className={`${td} min-w-28 text-sm`}>
-              <ManagerCol r={r} c={p.ctx} />
+              <ManagerCol r={r} c={p.ctx} oneLine />
             </td>
             <td className={`${td} min-w-40`}>
               <RoleCol r={r} c={p.ctx} />

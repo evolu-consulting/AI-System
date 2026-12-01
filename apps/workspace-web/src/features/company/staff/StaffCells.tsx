@@ -92,7 +92,8 @@ export function RoleCol({ r, c }: { r: StaffRow; c: CellCtx }) {
 }
 
 /** Cấp quản lý; nếu không phải trưởng phòng thì thêm dòng cảnh báo (icon + chữ + gợi ý khi rê chuột; dữ liệu giữ nguyên). */
-export function ManagerCol({ r, c }: { r: StaffRow; c: CellCtx }) {
+/** `oneLine` (bảng): tên dài cắt một dòng, rê chuột thấy đủ ⇒ dòng có cảnh báo vẫn ≤ 72px. Thẻ 390px hiện đủ tên. */
+export function ManagerCol({ r, c, oneLine }: { r: StaffRow; c: CellCtx; oneLine?: boolean }) {
   const { t } = useTranslation();
   const name = r.manager?.display_name;
   const Warn = ICONS.warning;
@@ -100,7 +101,7 @@ export function ManagerCol({ r, c }: { r: StaffRow; c: CellCtx }) {
   if (!managerNotHead(c.heads, r.manager?.user_id)) return <>{name}</>;
   return (
     <span className="flex min-w-0 flex-col" data-testid="manager-not-head">
-      <span>{name}</span>
+      {oneLine ? <TruncText text={name} className="block max-w-28" /> : <span>{name}</span>}
       <span
         className="flex max-w-36 items-start gap-1 text-xs leading-4 text-warning"
         title={t("company.staff.manager.notHeadTip", { name })}
