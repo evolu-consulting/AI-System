@@ -1506,6 +1506,8 @@
         "notFound": "Person not found. The list was reloaded.",
         "notLeft": "This account is active, no need to reopen. If a new password is needed, use “Reissue temporary password”. The list was reloaded.",
         "unknown": "The result is unclear. Check the status in the reloaded list. If this person was reopened but you did not see the temporary password, use “Reissue temporary password”.",
+        "unknownReset": "It is unclear whether the password changed. Close this box and reissue it to get a new password.",
+        "notDone": "The system could not process this right now. Nothing changed, try again in a few minutes.",
         "conflict": "The account status just changed. The list was reloaded; check and try again."
       }
     },

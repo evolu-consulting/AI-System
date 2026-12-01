@@ -83,8 +83,30 @@ type ErrLike = { code?: string; status?: number; details?: unknown };
 const E = "users.support.err";
 const STALE = { reload: true, stale: true } as const;
 
+/**
+ * Kết quả có thể đã ghi hay chưa: mạng đứt, 502/504 và mọi 5xx do proxy (không có mã của API) ⇒ `unknown`;
+ * 503 có mã của API (vd `AUTH_UNAVAILABLE`: Redis lỗi, trả TRƯỚC khi ghi DB) ⇒ `notDone` (chưa làm, gửi lại được).
+ */
+export function outcomeOf(err: ErrLike): "unknown" | "notDone" | null {
+  const status = err.status ?? 0;
+  if (err.code === "NETWORK_ERROR") return "unknown";
+  if (status === 503 && err.code && err.code !== "HTTP_ERROR") return "notDone";
+  return status >= 500 ? "unknown" : null;
+}
+
+function outcomeView(err: ErrLike, kind: "reopen" | "reset"): SupportErrorView | null {
+  const o = outcomeOf(err);
+  if (o === "notDone") return { key: `${E}.notDone` };
+  if (o === "unknown")
+    return { key: `${E}.${kind === "reset" ? "unknownReset" : "unknown"}`, ...STALE };
+  return null;
+}
+
 /** Lỗi nghiệp vụ của các hành động hỗ trợ; `null` ⇒ để nơi gọi dùng cách mô tả chung. */
-export function describeSupportError(err: ErrLike): SupportErrorView | null {
+export function describeSupportError(
+  err: ErrLike,
+  kind: "reopen" | "reset" = "reopen",
+): SupportErrorView | null {
   const reason = (err.details as { reason?: unknown } | null | undefined)?.reason;
   if (err.code === "REASON_REQUIRED") return { key: `${E}.reasonRequired`, field: true };
   if (err.code === "USE_REOPEN") return { key: `${E}.useReopen`, ...STALE };
@@ -96,7 +118,8 @@ export function describeSupportError(err: ErrLike): SupportErrorView | null {
     return { key: `${E}.notLeft`, ...STALE };
   if (err.code === "VALIDATION_ERROR" && reason === "staff_left")
     return { key: `${E}.useReopen`, ...STALE };
-  if (err.code === "NETWORK_ERROR") return { key: `${E}.unknown`, ...STALE };
+  const outcome = outcomeView(err, kind);
+  if (outcome) return outcome;
   if (err.status === 404) return { key: `${E}.notFound`, ...STALE };
   if (err.status === 409) return { key: `${E}.conflict`, ...STALE };
   return null;

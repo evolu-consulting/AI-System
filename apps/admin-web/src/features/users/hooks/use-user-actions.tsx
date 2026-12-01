@@ -15,7 +15,10 @@ import {
   type SupportAsk,
   SupportReasonDialog,
 } from "../components/dialogs/SupportReasonDialog";
-import { TempPasswordLeaveGuard } from "../components/dialogs/TempPasswordLeaveGuard";
+import {
+  TempPasswordLeaveGuard,
+  useLeaveGuard,
+} from "../components/dialogs/TempPasswordLeaveGuard";
 import { type PendingAction, UserActionDialog } from "../components/dialogs/UserActionDialog";
 import type { UserActionKind } from "../lib/status";
 import {
@@ -107,7 +110,7 @@ function useRunSupport(onTemp: (r: TempShown) => void) {
       } catch (err) {
         if (err instanceof ApiError && err.code === "UNAUTHORIZED")
           return { text: "", field: false };
-        const view = err instanceof ApiError ? describeSupportError(err) : null;
+        const view = err instanceof ApiError ? describeSupportError(err, kind) : null;
         if (view?.reload) reload();
         if (view) return { text: tr(view.key), field: view.field === true, stale: view.stale };
         const spec = describeError(err);
@@ -159,6 +162,9 @@ export function useUserActions(): {
     [runPlain, track],
   );
   const runSupport = useRunSupport(setReset);
+  const blocker = useLeaveGuard(sending || reset !== null);
+  // Cảnh báo rời trang đang mở: ẩn các hộp khác (giữ state) để không chồng lên nhau, hiện lại sau «Ở lại».
+  const blocked = blocker.status === "blocked";
 
   const isTarget = useCallback(
     (user: User) => isEvoluTarget(role && tenantId ? { role, tenantId } : null, user),
@@ -193,6 +199,7 @@ export function useUserActions(): {
       {ask ? (
         <SupportReasonDialog
           ask={ask}
+          hidden={blocked}
           onClose={() => {
             setAsk(null);
             restoreFocus();
@@ -204,10 +211,11 @@ export function useUserActions(): {
           }}
         />
       ) : null}
-      <TempPasswordLeaveGuard active={sending || reset !== null} />
+      <TempPasswordLeaveGuard blocker={blocker} />
       {reset ? (
         <ResetPasswordDialog
           result={reset}
+          hidden={blocked}
           title={reset.title}
           onClose={() => {
             setReset(null);

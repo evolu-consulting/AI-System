@@ -17,16 +17,17 @@ import { UncopiedConfirm } from "../drawer/UncopiedConfirm";
 export type ResetResult = { tenantKey: string; username: string; password: string };
 
 /** `title`: tiêu đề khác mặc định (vd "Tài khoản … đã được tạo"). */
-type Props = { result: ResetResult; title?: string; onClose: () => void };
+/** `hidden`: ẩn tạm (giữ state) khi có hộp cảnh báo rời trang. */
+type Props = { result: ResetResult; title?: string; hidden?: boolean; onClose: () => void };
 
-export function ResetPasswordDialog({ result, title, onClose }: Props) {
+export function ResetPasswordDialog({ result, title, hidden, onClose }: Props) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   const [asking, setAsking] = useState(false);
   const requestClose = () => (copied ? onClose() : setAsking(true));
   return (
     <>
-      <Dialog open onOpenChange={(open) => !open && requestClose()}>
+      <Dialog open={!hidden} onOpenChange={(open) => !open && requestClose()}>
         <DialogContent showCloseButton={false} onInteractOutside={(e) => e.preventDefault()}>
           <DialogHeader>
             <DialogTitle>

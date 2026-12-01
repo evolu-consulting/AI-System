@@ -75,7 +75,7 @@ describe("CR-199 B · ánh xạ lỗi", () => {
     expect(describeSupportError({ code: "HTTP_ERROR", status: 409 })?.key).toBe(
       "users.support.err.conflict",
     );
-    expect(describeSupportError({ code: "HTTP_ERROR", status: 500 })).toBeNull();
+    expect(describeSupportError({ code: "HTTP_ERROR", status: 400 })).toBeNull();
   });
   test("hàng cũ: VALIDATION_ERROR staff_not_left / staff_left, USE_REOPEN, mạng đứt ⇒ nêu việc kế tiếp, tải lại danh sách, không cho gửi lại", () => {
     const v = (reason: string) =>
@@ -149,5 +149,35 @@ describe("describeMenuError · menu thường chỉ đổi câu cho USE_REOPEN",
       { code: "NETWORK_ERROR", status: 0 },
     ])
       expect(describeMenuError(e)).toBeNull();
+  });
+});
+
+describe("CR-199 B · mất kết nối và lỗi 5xx: chưa rõ kết quả hay chưa làm", () => {
+  const k = (e: Parameters<typeof describeSupportError>[0], kind?: "reopen" | "reset") =>
+    describeSupportError(e, kind);
+  test("mạng đứt, 502, 504, 503 từ proxy không có mã API ⇒ chưa rõ kết quả, tải lại, không gửi lại", () => {
+    for (const e of [
+      { code: "NETWORK_ERROR", status: 0 },
+      { code: "HTTP_ERROR", status: 502 },
+      { code: "HTTP_ERROR", status: 504 },
+      { code: "HTTP_ERROR", status: 503 },
+    ]) {
+      expect(k(e)).toEqual({ key: "users.support.err.unknown", reload: true, stale: true });
+    }
+  });
+  test("mở lại giữ ý kiểm lại trạng thái; cấp lại mật khẩu nói rõ không biết đã đổi chưa", () => {
+    expect(k({ code: "NETWORK_ERROR", status: 0 }, "reset")?.key).toBe(
+      "users.support.err.unknownReset",
+    );
+    expect(k({ code: "NETWORK_ERROR", status: 0 }, "reopen")?.key).toBe(
+      "users.support.err.unknown",
+    );
+  });
+  test("503 có mã của API (Redis lỗi, trả trước khi ghi) ⇒ chưa làm, GIỮ hộp cho gửi lại (không stale, không tải lại)", () => {
+    const v = k({ code: "AUTH_UNAVAILABLE", status: 503 }, "reset");
+    expect(v).toEqual({ key: "users.support.err.notDone" });
+  });
+  test("4xx khác không bị coi là chưa rõ kết quả", () => {
+    expect(k({ code: "HTTP_ERROR", status: 400 })).toBeNull();
   });
 });

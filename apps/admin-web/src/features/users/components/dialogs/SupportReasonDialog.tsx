@@ -22,12 +22,14 @@ export type SubmitError = { text: string; field: boolean; stale?: boolean };
 
 type Props = {
   ask: SupportAsk;
+  /** Ẩn tạm (giữ chữ đã nhập và trạng thái gửi) khi có hộp cảnh báo rời trang. */
+  hidden?: boolean;
   /** `null` = thành công (nơi gọi đóng hộp); có giá trị = lỗi, hộp giữ nguyên chữ đã nhập. */
   onSubmit: (reason: string) => Promise<SubmitError | null>;
   onClose: () => void;
 };
 
-export function SupportReasonDialog({ ask, onSubmit, onClose }: Props) {
+export function SupportReasonDialog({ ask, hidden, onSubmit, onClose }: Props) {
   const { t } = useTranslation();
   const [reason, setReason] = useState("");
   const [fieldError, setFieldError] = useState<string | null>(null);
@@ -68,7 +70,7 @@ export function SupportReasonDialog({ ask, onSubmit, onClose }: Props) {
 
   const params = { username: user.username, name: user.display_name, tenant: user.tenant_key };
   return (
-    <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
+    <Dialog open={!hidden} onOpenChange={(open) => !open && !busy && onClose()}>
       <DialogContent
         showCloseButton={false}
         onInteractOutside={(e) => e.preventDefault()}

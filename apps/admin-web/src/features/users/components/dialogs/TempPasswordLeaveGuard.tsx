@@ -11,14 +11,19 @@ import {
 import { Button } from "@ai/web-kit/ui/kit/button";
 import { useBlocker } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { shouldBlockLeave } from "../../lib/leave-guard";
 
-export function TempPasswordLeaveGuard({ active }: { active: boolean }) {
-  const { t } = useTranslation();
-  const blocker = useBlocker({
-    shouldBlockFn: ({ current, next }) => active && current.pathname !== next.pathname,
+export function useLeaveGuard(active: boolean) {
+  return useBlocker({
+    shouldBlockFn: ({ current, next }) => shouldBlockLeave(active, current, next),
     enableBeforeUnload: () => active,
     withResolver: true,
   });
+}
+export type LeaveBlocker = ReturnType<typeof useLeaveGuard>;
+
+export function TempPasswordLeaveGuard({ blocker }: { blocker: LeaveBlocker }) {
+  const { t } = useTranslation();
   return (
     <AlertDialog
       open={blocker.status === "blocked"}

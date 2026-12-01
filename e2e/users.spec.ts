@@ -1,4 +1,3 @@
-// biome-ignore-all lint/suspicious/noUndeclaredEnvVars: biến e2e/test, không ảnh hưởng cache build
 // ADM-FR-04, ADM-FR-05, ADM-BR-08, ADM-BR-09 · e2e Users (test-plan E3).
 import { expect, type Page, test } from "@playwright/test";
 import {
@@ -10,14 +9,11 @@ import {
   TENANT_ID,
   withOwner,
 } from "./support/helpers";
+import { noSecretArtifacts } from "./support/no-secret-artifacts";
 
 test.describe.configure({ mode: "serial" });
-// Có ca hiện mật khẩu tạm: tắt ảnh, vết, video và ARIA snapshot khi ca đỏ (xem đầu `cr199-evolu-support.spec.ts`).
-test.use({ screenshot: "off", trace: "off", video: "off" });
-process.env.PLAYWRIGHT_NO_COPY_PROMPT = "1";
-test.afterAll(() => {
-  delete process.env.PLAYWRIGHT_NO_COPY_PROMPT;
-});
+// Có ca hiện mật khẩu tạm: tắt ảnh/vết/video và xoá ARIA snapshot khỏi lỗi (xem helper).
+noSecretArtifacts();
 test.beforeAll(() => {
   resetFixture();
 });

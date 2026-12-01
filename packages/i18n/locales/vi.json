@@ -1506,6 +1506,8 @@
         "notFound": "Không tìm thấy người này. Danh sách đã được tải lại.",
         "notLeft": "Tài khoản này đang hoạt động, không cần mở lại. Nếu cần mật khẩu mới, dùng «Cấp lại mật khẩu tạm». Danh sách đã được tải lại.",
         "unknown": "Chưa rõ kết quả, hãy kiểm tra lại trạng thái trong danh sách vừa tải. Nếu người này đã được mở lại mà chưa thấy mật khẩu tạm, dùng «Cấp lại mật khẩu tạm».",
+        "unknownReset": "Không rõ mật khẩu đã đổi chưa. Đóng hộp rồi cấp lại để lấy mật khẩu mới.",
+        "notDone": "Hệ thống tạm thời chưa xử lý được. Chưa có gì thay đổi, hãy thử lại sau ít phút.",
         "conflict": "Trạng thái tài khoản vừa thay đổi. Danh sách đã được tải lại, hãy kiểm tra rồi làm lại."
       }
     },
