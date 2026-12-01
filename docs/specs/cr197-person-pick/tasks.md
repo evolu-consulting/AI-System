@@ -57,3 +57,4 @@ Enter chỉ chọn dòng người dùng đã tới hoặc dòng suy ra từ dữ
 
 ## Việc còn lại
 - Chưa chạy e2e (máy thiếu RAM): `person-pick.spec.ts` và các e2e đã đổi vai trò cần điều phối chạy cuối đợt. Cuộn chuột/cảm ứng trong Dialog chưa kiểm bằng trình duyệt thật.
+- L11 (vuốt cảm ứng không cuộn danh sách ở 390px): ca e2e `person-pick.spec.ts` » «390px cảm ứng: vuốt trong danh sách người cuộn danh sách, thân hộp và trang nền đứng yên» đã viết, CHƯA tái hiện được vì đối chứng chưa chạy được (3 lượt evotest: đối chứng lỗi do khối thêm bị flex co về 0; đã sửa ở commit cuối, chưa chạy lại). Chưa sửa code.
