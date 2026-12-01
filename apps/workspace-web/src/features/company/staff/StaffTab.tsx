@@ -20,7 +20,7 @@ import { StaffChips, StaffFilters } from "./StaffFilters";
 import { StaffPanel } from "./StaffPanel";
 import { type Chip, chipStatus, type MenuAction, showEmailCol } from "./staff.lib";
 import { type TempPassword, TempPasswordDialog } from "./TempPasswordDialog";
-import { useDepartments, useReloadStaff, useStaffList } from "./use-staff";
+import { useDepartments, useHeadIds, useReloadStaff, useStaffList } from "./use-staff";
 import { useStaffActions } from "./use-staff-actions";
 
 export function StaffTab() {
@@ -58,6 +58,7 @@ export function StaffTab() {
     offset: (page - 1) * pageSize,
   });
   const depts = useDepartments();
+  const heads = useHeadIds();
   const roles = useRoles();
   const titles = useTitles();
   const suggestRoles = useSuggestRoles();
@@ -69,6 +70,7 @@ export function StaffTab() {
     titles: titles.data?.items ?? [],
     suggestRoles,
     reload,
+    heads,
   };
 
   const { reopen, confirm, setConfirm, pending, confirmed } = useStaffActions(setTemp, reload);
@@ -146,17 +148,13 @@ export function StaffTab() {
         onOpenChange={setAdding}
         canPerm={lv.canPermAdmin}
         needReason={isPlatform}
-        onDone={(r) => {
+        onTemp={setTemp}
+        onDone={() => {
           // Người mới ở «Chưa đăng nhập», không có trong «Đang làm» ⇒ chuyển chip để thấy ngay dòng vừa tạo.
           setChip("locked");
           setPage(1);
           setQRaw("");
           setQ("");
-          setTemp({
-            title: t("company.staff.create.doneTitle"),
-            username: r.username,
-            password: r.temp_password,
-          });
           reload();
         }}
       />

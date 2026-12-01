@@ -13,7 +13,9 @@ import { ICONS } from "@ai/web-kit/ui/kit/icons";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-export type TempPassword = { title: string; username?: string; password: string };
+import type { TempPassword } from "./temp-password";
+
+export type { TempPassword };
 
 export function TempPasswordDialog(p: { value: TempPassword | null; onClose: () => void }) {
   const { t } = useTranslation();

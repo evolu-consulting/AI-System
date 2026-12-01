@@ -158,6 +158,12 @@
         "pickInvalid": "This choice is not valid. Pick again.",
         "adminWarn": "This person will be a company administrator. If they forget their password, Evolu staff must reset it, even after the role is changed."
       },
+      "manager": {
+        "suggest": "Suggested: {{name}}",
+        "notHead": "{{name}} is not a department head. You can keep this, but a department head is better.",
+        "notHeadShort": "Not a department head",
+        "notHeadTip": "{{name}} is not a department head. Kept as is, but a department head is better."
+      },
       "move": {
         "title": "Change department",
         "department": "New department",

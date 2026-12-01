@@ -9,6 +9,7 @@ import { RoleSelect } from "../roles";
 import { useRoles } from "../roles/use-roles";
 import { TitleCell } from "../titles";
 import { localName } from "../titles/titles-logic";
+import { managerNotHead } from "./heads";
 import { STATUS_META } from "./staff.lib";
 
 export type CellCtx = {
@@ -18,6 +19,8 @@ export type CellCtx = {
   titles: readonly JobTitle[];
   suggestRoles: Parameters<typeof TitleCell>[0]["roles"];
   reload: () => void;
+  /** Tập trưởng phòng (một truy vấn org chung); null = chưa tải xong hoặc lỗi ⇒ không cảnh báo. */
+  heads: ReadonlySet<string> | null;
 };
 
 export function PersonCell({ r, you }: { r: StaffRow; you: boolean }) {
@@ -85,5 +88,26 @@ export function RoleCol({ r, c }: { r: StaffRow; c: CellCtx }) {
       isSelf={r.user_id === c.selfId}
       onChanged={c.reload}
     />
+  );
+}
+
+/** Cấp quản lý; nếu không phải trưởng phòng thì thêm dòng cảnh báo (icon + chữ + gợi ý khi rê chuột; dữ liệu giữ nguyên). */
+export function ManagerCol({ r, c }: { r: StaffRow; c: CellCtx }) {
+  const { t } = useTranslation();
+  const name = r.manager?.display_name;
+  const Warn = ICONS.warning;
+  if (!name) return <>—</>;
+  if (!managerNotHead(c.heads, r.manager?.user_id)) return <>{name}</>;
+  return (
+    <span className="flex min-w-0 flex-col" data-testid="manager-not-head">
+      <span>{name}</span>
+      <span
+        className="flex max-w-36 items-start gap-1 text-xs leading-4 text-warning"
+        title={t("company.staff.manager.notHeadTip", { name })}
+      >
+        <Warn className="mt-px size-3.5 shrink-0" aria-hidden="true" />
+        {t("company.staff.manager.notHeadShort")}
+      </span>
+    </span>
   );
 }

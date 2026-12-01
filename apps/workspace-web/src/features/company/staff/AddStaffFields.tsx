@@ -8,8 +8,9 @@ import { PersonPick } from "~/shared/ui/PersonPick";
 import { useRoles } from "../roles/use-roles";
 import { useTitles } from "../titles";
 import { localName } from "../titles/titles-logic";
-import { headsSource } from "./heads";
-import { useDepartments } from "./use-staff";
+import { SuggestHead } from "./HeadHints";
+import { headsSource, suggestedHead } from "./heads";
+import { useDepartments, useOrgData } from "./use-staff";
 
 export type AddForm = {
   name: string;
@@ -47,6 +48,8 @@ export function AddStaffFields({
   const { t, i18n } = useTranslation();
   const depts = useDepartments();
   const qc = useQueryClient();
+  const org = useOrgData();
+  const sug = org && f.dept ? suggestedHead(org, f.dept) : null;
   const titles = useTitles().data?.items ?? [];
   const roles = useRoles().data?.items ?? [];
   return (
@@ -120,8 +123,8 @@ export function AddStaffFields({
       )}
       <Field id="st-manager" label={t("company.staff.create.manager")} error={fe("manager")}>
         <PersonPick
-          source="company-staff-heads"
-          fetchPage={headsSource(qc)}
+          source={`company-staff-heads::${sug?.id ?? ""}`}
+          fetchPage={headsSource(qc, undefined, { firstId: sug?.id })}
           value={mgr.id}
           valueName={mgr.name}
           onChange={(id, n) => setMgr({ id, name: n })}
@@ -131,6 +134,11 @@ export function AddStaffFields({
           fill
         />
       </Field>
+      <SuggestHead
+        empty={!mgr.id}
+        suggest={sug}
+        onPick={(h) => setMgr({ id: h.id, name: h.name })}
+      />
     </>
   );
 }

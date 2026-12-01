@@ -1,6 +1,6 @@
 // CR-196 A14b · hộp «Thêm nhân viên»: họ tên, tên đăng nhập (gợi ý, sửa được), email (tuỳ chọn), phòng ban, chức danh chính
 // (nhóm quyền tự điền theo gợi ý của chức danh; chỉ Phân quyền: Quản trị mới đổi), cấp quản lý. Xong ⇒ mật khẩu tạm hiện một lần.
-import { STAFF_NAME_MAX, type StaffCreateResponse } from "@ai/contracts/company";
+import { STAFF_NAME_MAX } from "@ai/contracts/company";
 import { Button } from "@ai/web-kit/ui/kit/button";
 import {
   Dialog,
@@ -30,6 +30,7 @@ import {
   staffErrorKey,
   staffFormErrors,
 } from "./staff.lib";
+import { passThroughTemp, type TempPassword } from "./temp-password";
 import { FormAlert, type FormErrs, useFormErrs } from "./use-form-errs";
 
 type Props = {
@@ -38,7 +39,9 @@ type Props = {
   canPerm: boolean;
   /** Người Evolu hỗ trợ: bắt buộc nhập lý do (header `X-Support-Reason`). */
   needReason: boolean;
-  onDone: (r: StaffCreateResponse, name: string) => void;
+  /** Mật khẩu tạm đi thẳng vào hộp «hiện một lần» của màn Nhân viên (không qua `data` của mutation). */
+  onTemp: (t: TempPassword) => void;
+  onDone: (name: string) => void;
 };
 /** Thứ tự ô trên form → id control (focus ô sai đầu tiên). */
 const FOCUS_ID: [string, string][] = [
@@ -114,15 +117,20 @@ export function AddStaffDialog(p: Props) {
   const roleObj = roles.find((r) => r.id === roleId);
   const adminWarn = p.canPerm && isAdminRole(roleObj);
 
-  const done = (r: StaffCreateResponse) => {
+  const toBox = (r: { username: string; temp_password: string }): TempPassword => ({
+    title: t("company.staff.create.doneTitle"),
+    username: r.username,
+    password: r.temp_password,
+  });
+  const done = () => {
     toast.success(t("company.staff.toast.created", { name: f.name.trim() }));
-    p.onDone(r, f.name.trim());
+    p.onDone(f.name.trim());
     p.onOpenChange(false);
   };
   const create = useMutation({
     meta: { ownConflict: true },
-    mutationFn: () =>
-      createStaff(
+    mutationFn: async () => {
+      const r = await createStaff(
         {
           display_name: f.name.trim(),
           username: username.trim().toLowerCase(),
@@ -133,7 +141,9 @@ export function AddStaffDialog(p: Props) {
           ...(f.title ? { titles: { primary: f.title, extras: [] } } : {}),
         },
         reason,
-      ),
+      );
+      return passThroughTemp(r, toBox, p.onTemp);
+    },
     onSuccess: done,
     onError: (e) => {
       const r = staffFormErrors(e);
@@ -158,10 +168,10 @@ export function AddStaffDialog(p: Props) {
   };
   const reopen = useMutation({
     meta: { ownConflict: true },
-    mutationFn: () => reopenStaff(left as string),
-    onSuccess: (r) => {
+    mutationFn: async () => passThroughTemp(await reopenStaff(left as string), toBox, p.onTemp),
+    onSuccess: () => {
       toast.success(t("company.staff.toast.reopened", { name: f.name.trim() }));
-      p.onDone(r, f.name.trim());
+      p.onDone(f.name.trim());
       p.onOpenChange(false);
     },
     onError: (e) => toast.error(t(staffErrorKey(e).key)),

@@ -17,9 +17,10 @@ import { useTranslation } from "react-i18next";
 import { OptionSelect } from "~/shared/ui/OptionSelect";
 import { PersonPick } from "~/shared/ui/PersonPick";
 import { updateStaff } from "./api";
-import { headsSource } from "./heads";
+import { ManagerWarn, SuggestHead } from "./HeadHints";
+import { headsSource, managerNotHead, suggestedHead } from "./heads";
 import { staffErrorKey } from "./staff.lib";
-import { useDepartments } from "./use-staff";
+import { useDepartments, useHeadIds, useOrgData } from "./use-staff";
 
 export function MoveDialog(p: {
   row: StaffRow | null;
@@ -29,6 +30,8 @@ export function MoveDialog(p: {
   const { t } = useTranslation();
   const depts = useDepartments();
   const qc = useQueryClient();
+  const org = useOrgData();
+  const heads = useHeadIds();
   const { row } = p;
   const [dept, setDept] = useState("");
   const [mgr, setMgr] = useState<{ id: string; name: string }>({ id: "", name: "" });
@@ -38,6 +41,8 @@ export function MoveDialog(p: {
     setMgr({ id: row?.manager?.user_id ?? "", name: row?.manager?.display_name ?? "" });
     setErr(null);
   }, [row]);
+  // Gợi ý theo phòng ĐANG CHỌN trong hộp; đổi phòng thì gợi ý đổi, không tự đổi cấp quản lý đã chọn.
+  const sug = org && row ? suggestedHead(org, dept, row.user_id) : null;
   const save = useMutation({
     meta: { ownConflict: true },
     mutationFn: () =>
@@ -78,8 +83,8 @@ export function MoveDialog(p: {
           </Field>
           <Field id="move-manager" label={t("company.staff.move.manager")} error={err}>
             <PersonPick
-              source="company-staff-heads"
-              fetchPage={headsSource(qc)}
+              source={`company-staff-heads:${row?.user_id ?? ""}:${sug?.id ?? ""}`}
+              fetchPage={headsSource(qc, undefined, { userId: row?.user_id, firstId: sug?.id })}
               value={mgr.id}
               valueName={mgr.name}
               onChange={(id, name) => setMgr({ id, name })}
@@ -90,6 +95,12 @@ export function MoveDialog(p: {
               fill
             />
           </Field>
+          <ManagerWarn show={managerNotHead(heads, mgr.id)} name={mgr.name} />
+          <SuggestHead
+            empty={!mgr.id}
+            suggest={sug}
+            onPick={(h) => setMgr({ id: h.id, name: h.name })}
+          />
         </DialogBody>
         <DialogFooter>
           <Button variant="quiet" onClick={p.onClose}>

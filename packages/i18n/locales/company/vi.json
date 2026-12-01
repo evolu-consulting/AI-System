@@ -158,6 +158,12 @@
         "pickInvalid": "Lựa chọn này chưa đúng. Chọn lại.",
         "adminWarn": "Người này sẽ là quản trị công ty. Nếu quên mật khẩu, phải nhờ đội Evolu, kể cả sau khi đổi nhóm."
       },
+      "manager": {
+        "suggest": "Gợi ý: {{name}}",
+        "notHead": "{{name}} không phải trưởng phòng. Vẫn giữ được, nhưng nên chọn trưởng phòng.",
+        "notHeadShort": "Không phải trưởng phòng",
+        "notHeadTip": "{{name}} không phải trưởng phòng. Vẫn giữ nguyên, nhưng nên chọn trưởng phòng."
+      },
       "move": {
         "title": "Chuyển phòng ban",
         "department": "Phòng ban mới",

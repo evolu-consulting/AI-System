@@ -2,7 +2,7 @@
 import type { StaffRow } from "@ai/contracts/company";
 import { TruncText } from "@ai/web-kit/ui/kit/trunc-text";
 import { useTranslation } from "react-i18next";
-import { type CellCtx, PersonCell, RoleCol, StatusCell, TitleCol } from "./StaffCells";
+import { type CellCtx, ManagerCol, PersonCell, RoleCol, StatusCell, TitleCol } from "./StaffCells";
 import { StaffMenu } from "./StaffMenu";
 import type { MenuAction } from "./staff.lib";
 
@@ -57,9 +57,9 @@ export function StaffList(p: Props) {
             )}
             <TitleCol r={r} c={p.ctx} />
             <RoleCol r={r} c={p.ctx} />
-            <span className="text-sm text-dim">
-              {t("company.staff.col.manager")}: {r.manager?.display_name ?? dash}
-            </span>
+            <div className="flex min-w-0 gap-1 text-sm text-dim">
+              {t("company.staff.col.manager")}: <ManagerCol r={r} c={p.ctx} />
+            </div>
           </li>
         ))}
       </ul>
@@ -104,7 +104,9 @@ export function StaffList(p: Props) {
             <td className={td}>
               <TitleCol r={r} c={p.ctx} />
             </td>
-            <td className={`${td} min-w-28 text-sm`}>{r.manager?.display_name ?? dash}</td>
+            <td className={`${td} min-w-28 text-sm`}>
+              <ManagerCol r={r} c={p.ctx} />
+            </td>
             <td className={`${td} min-w-40`}>
               <RoleCol r={r} c={p.ctx} />
             </td>

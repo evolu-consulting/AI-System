@@ -1,9 +1,10 @@
 // CR-196 A14 · react-query cho tab Nhân viên: danh sách (tìm + phân trang ở máy chủ), phòng ban (từ sơ đồ), tải lại.
 import type { StaffListQuery } from "@ai/contracts/company";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo } from "react";
 import { orgFullKey } from "~/features/org/api";
 import { fetchStaff, staffKeys } from "./api";
-import { orgOptions } from "./heads";
+import { headIdsOf, orgOptions } from "./heads";
 
 export type StaffParams = Pick<
   StaffListQuery,
@@ -33,4 +34,15 @@ export function useReloadStaff() {
     qc.invalidateQueries({ queryKey: staffKeys.all });
     qc.invalidateQueries({ queryKey: orgFullKey });
   };
+}
+
+/** Dữ liệu sơ đồ dùng chung (một truy vấn cho cả màn); chưa tải xong hoặc lỗi ⇒ undefined. */
+export function useOrgData() {
+  return useQuery({ ...orgOptions(), retry: false }).data;
+}
+
+/** Tập id trưởng phòng, tính một lần cho mỗi dữ liệu org. null = chưa tải xong hoặc lỗi ⇒ không được cảnh báo. */
+export function useHeadIds(): ReadonlySet<string> | null {
+  const org = useOrgData();
+  return useMemo(() => (org ? headIdsOf(org.departments) : null), [org]);
 }
