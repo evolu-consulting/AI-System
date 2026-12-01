@@ -41,6 +41,8 @@ Không sửa code/test/`CLAUDE.md`/STATE/TECH-DEBT/CODEMAP/PRODUCTION-NOTES/RELE
   3. `cr197-person-pick` ghi mục L11 (vuốt cảm ứng không cuộn danh sách ở 390px) chưa tái hiện, và rủi ro hộp `DropdownMenuContent` ở 36 file web-kit chưa đo (cr198-menu-reopen): để ở tasks.md của lát, chưa là luật.
 - **Mục mở d1–d8 còn lại, không đổi:** 4 lát cr196-* (a5, a6, a14, account-help) đã áp, còn «chưa gộp» do liên kết test; `account-help` có tiêu đề e2e mới ở `e2e/cr196/account-help.spec.ts:282` (do cr197-staff-form), `sht/cong-ty-nhan-vien.md:13` còn `⚠ Test:`. Các `⚠ Chờ gộp` cũ khác (`engine/quy-trinh-3-cong-ty.md:7`, `engine/quy-trinh-cr127.md:50`, `pack-contracts/tin-nhan.md:107`) giữ nguyên.
 
+- Điều phối soát: L11 ĐÃ kết luận, không phải lỗi app trong Chromium mô phỏng điện thoại (`docs/specs/cr197-person-pick/tasks.md:27`); ghi chú cũ ở `:61` hết hiệu lực, chưa kiểm trên điện thoại thật. Đối chiếu máy: 11/11 Kịch bản `cr197-messages` và 27/27 Kịch bản `cr198-menu-reopen` có trong `pack-contracts/tin-nhan-giao-dien.md`. Luật cột Email 1400px: mới có Kịch bản «email hiện đúng một chỗ», mô tả ngưỡng để Delta sau.
+
 ## Delta (so với docs/current)
 Trạng thái gộp: chưa gộp
 
