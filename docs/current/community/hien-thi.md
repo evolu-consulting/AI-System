@@ -211,9 +211,9 @@ Các mục dưới thắng nội dung cũ cùng chủ đề ở trên. Chi tiế
 Thanh tab sticky dính sát mép vùng cuộn, không đè thẻ bài đầu (dòng tác giả bài đầu luôn thấy) và không để khoảng trống lớn trên composer.
 CR-186 (nguồn: cr186-composer): Ô đăng bài + thanh tab dính đầu vùng cuộn khi ô thu gọn, nền đặc, có bóng nhẹ dưới khi đang dính (bài cuộn bên dưới không lộ phía trên). Trên điện thoại (≤ 640px) loại bài trong ô đăng mở là MỘT hàng nút cuộn ngang, cao ≥ 44px, không tràn; khi cuộn xuống (và chưa có nháp) ô thu thành một dòng «Viết bài…», bấm ⇒ cuộn về đầu và mở đầy đủ.
 ⚠ Đã đổi tiếp (cr191-composer-audience, cr191-feed-ui, đã gộp): ô đăng là dòng «Viết bài…» mở hộp thoại, không còn nút «Nhắc tên» riêng ở ô đăng (nhắc bằng «@» trong thân bài); bảng tin một cột, không còn hàng tab sticky. Xem các mục cuối file.
-- Kịch bản: khi mở ô đăng ở 390px thì ba nút loại bài cùng một hàng, cao ≥ 44px, trang không cuộn ngang [test: e2e/community-web/cr186-composer.cm.ts » ô đăng mở: loại bài là một hàng nút ≥ 44px, không tràn ngang] ⚠ Test: tiêu đề không còn trong file
-- Kịch bản: khi cuộn xuống ở 390px thì ô đăng thành «Viết bài…» dính dưới thanh trên; bấm thì mở đầy đủ [test: e2e/community-web/cr186-composer.cm.ts » cuộn xuống: ô đăng dính dưới thanh trên, thu thành «Viết bài…», bấm ⇒ mở đầy đủ] ⚠ Test: tiêu đề không còn trong file
-- Kịch bản: khi mở Nhắc tên ở 390px thì dòng người cao ≥ 44px và ô lọc không tràn [test: e2e/community-web/cr186-composer.cm.ts » hộp Nhắc tên: dòng cao ≥ 44px, bộ lọc nhóm không tràn] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi mở ô đăng ở 390px thì ba nút loại bài cùng một hàng, cao ≥ 44px, trang không cuộn ngang [test: e2e/community-web/cr186-composer.cm.ts » hộp «Viết bài…»: loại bài là một hàng nút ≥ 44px, không tràn ngang]
+- Kịch bản: khi cuộn xuống ở 390px thì ô đăng thành «Viết bài…» dính dưới thanh trên; bấm thì mở đầy đủ [test: thủ công — luật đã được CR-193 thay (ô đăng bài không dính khi cuộn, e2e/community-web/cr191-feed-ui.cm.ts)] ⚠ Đã đổi tiếp (CR-193)
+- Kịch bản: khi mở Nhắc tên ở 390px thì dòng người cao ≥ 44px và ô lọc không tràn [test: thủ công — luật đã được CR-193 thay (Nhắc tên là danh sách thả «@», không còn hộp có bộ lọc nhóm)] ⚠ Đã đổi tiếp (CR-193)
 
 ## CR-129/130/UAT · gộp 2026-11-12 (đợt cr132)
 Nguồn: cr130-p1, cr129-media, fix-uat-community.
@@ -245,11 +245,11 @@ Giữ nguyên (CR-129): ảnh chỉ tải khi cuộn tới; «qua lại» đi v�
 - Kịch bản: khi quản trị mở hai màn này thì không có dòng tiêu đề lặp tên tab [test: thủ công — chưa viết]
 
 #### Yêu cầu: Nút thu gọn ô đăng thẳng hàng với nút loại bài (nguồn: cr147a-feed-ux)
-- Kịch bản: khi ô đăng mở thì nút thu gọn cùng hàng, cùng cao, căn giữa dọc [test: e2e/community-web/cr147-feed.cm.ts » ô đăng mở: nút thu gọn cùng hàng, cùng chiều cao và căn giữa dọc với nút loại bài] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi ô đăng mở thì nút thu gọn cùng hàng, cùng cao, căn giữa dọc [test: thủ công — luật đã được cr186-composer thay (ô đăng là dòng «Viết bài…» mở hộp thoại soạn, không còn nút thu gọn)] ⚠ Đã đổi tiếp (cr186-composer)
 
 #### Yêu cầu: Bình luận mặc định hiện 2 mới nhất (nguồn: cr147a-feed-ux)
-- Kịch bản: khi bài có > 2 bình luận thì hiện 2 mới nhất và nút «Xem thêm N bình luận» mở phần còn lại [test: e2e/community-web/cr147-feed.cm.ts » bài có 3 bình luận: mặc định 2 mới nhất, «Xem thêm 1 bình luận» mở phần cũ] ⚠ Test: tiêu đề không còn trong file
-- Kịch bản: khi cắt danh sách thì giữ 2 cuối, ≤ 2 hiện hết [test: apps/workspace-web/src/modules/community/domain/thread-recent.test.ts » visibleComments (CR-147)] ⚠ Test: file không tồn tại
+- Kịch bản: khi bài có > 2 bình luận thì hiện 2 mới nhất và nút «Xem thêm N bình luận» mở phần còn lại [test: thủ công — luật đã được cr186-composer thay (hiện 3 bình luận mới nhất thay vì 2)] ⚠ Đã đổi tiếp (cr186-composer)
+- Kịch bản: khi cắt danh sách thì giữ 2 cuối, ≤ 2 hiện hết [test: thủ công — luật đã được cr186-composer thay (cắt giữ 3 bình luận cuối thay vì 2)] ⚠ Đã đổi tiếp (cr186-composer)
 
 #### Yêu cầu: Bảng tin tải lại từ đầu khi đổi người xem (nguồn: fix-e2e-community)
 Đổi người xem, vai hoặc bộ lọc thì danh sách bị bỏ và nạp lại từ trang đầu; chỉ khi cùng phạm vi (đăng, thích…) mới gộp để giữ phần đã tải dần.
@@ -257,11 +257,11 @@ Giữ nguyên (CR-129): ảnh chỉ tải khi cuộn tới; «qua lại» đi v�
 
 #### Yêu cầu: Ảnh đại diện nén tới ≤ 150 KB (nguồn: fix-e2e-community)
 Ảnh đại diện cắt vuông ≤ 256 px, xuất WebP rồi JPEG nhẹ dần tới ≤ 150 KB; không đạt thì báo «Chưa lưu được ảnh», không gửi tệp gốc.
-- Kịch bản: khi trình duyệt chỉ trả PNG to thì chọn bản JPEG ≤ 150 KB, không có thì không lưu [test: apps/workspace-web/src/modules/community/domain/avatar-encode.test.ts » encodeAvatar]; [test: apps/workspace-web/src/modules/community/domain/image.test.ts » pickAvatarBlob] ⚠ Test: file không tồn tại
+- Kịch bản: khi trình duyệt chỉ trả PNG to thì chọn bản JPEG ≤ 150 KB, không có thì không lưu [test: apps/workspace-web/src/shared/image-crop/avatar-encode.test.ts » encodeAvatar]; [test: apps/workspace-web/src/shared/image-crop/image.test.ts » pickAvatarBlob]
 
 #### Yêu cầu: Nút thu gọn ô đăng luôn ở hàng đầu (nguồn: fix-e2e-community)
 Nút thu gọn đứng ở góc phải hàng đầu của ô đăng, cùng cao với nút loại bài, với mọi vai.
-- Kịch bản: khi chủ quản mở ô đăng thì nút thu gọn cùng hàng với nút loại bài [test: e2e/community-web/cr147-feed.cm.ts » ô đăng mở: nút thu gọn cùng hàng] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi chủ quản mở ô đăng thì nút thu gọn cùng hàng với nút loại bài [test: thủ công — luật đã được cr186-composer thay (ô đăng là dòng «Viết bài…» mở hộp thoại soạn, không còn nút thu gọn)] ⚠ Đã đổi tiếp (cr186-composer)
 
 ## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d3) — lát: cr164-attach-layout, cr166-ui-fix, cr172-ui-align, cr173-attach-redesign, fix-community-delete
 
@@ -271,7 +271,7 @@ Khối ảnh/tệp của bài nằm giữa thẻ, lề hai bên cùng chữ củ
 
 #### Yêu cầu: Bảng tin — ô đăng bài thẳng mép với cột (CR-172) (nguồn: cr172-ui-align)
 Ô đăng bài không có đệm ngang riêng của khối dính: mép trái/phải trùng thanh tab và thẻ bài cùng cột (thẳng hàng với khối «Bộ lọc» bên phải).
-- Kịch bản: ô đăng bài và thanh tab có cùng mép trái/phải [test: e2e/community-web/composer.cm.ts » CR172 · ô đăng bài thẳng mép trái/phải với thanh tab của bảng tin] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: ô đăng bài và thanh tab có cùng mép trái/phải [test: thủ công — luật đã được cr191-feed-ui thay (lọc nằm trong sheet, không còn thanh tab, xem e2e/community-web/composer.cm.ts)] ⚠ Đã đổi tiếp (cr191-feed-ui)
 
 #### Yêu cầu: Đính tệp lúc soạn bài/tin dùng nút kẹp giấy chung và thẻ tệp nhỏ (CR-173) (nguồn: cr173-attach-redesign)
 Ô soạn bài (Bảng tin, sửa bài), Tin nhắn (Sổ Hợp Tác + Chat AI) và Chat AI dùng MỘT nút icon kẹp giấy (`AttachPickButton`, web-kit, có tên + chú thích) và thẻ tệp bản gọn (`AttachDraftList compact`): biểu tượng theo loại, tên cắt giữa, ✕ bỏ, thanh tiến trình. Luật loại/cỡ giữ ở hàng đợi của từng ô soạn.
@@ -293,7 +293,7 @@ Bảng tin là MỘT cột: ô đăng bài, thanh dính có nút «Lọc», rồ
 - Kịch bản: khi lọc theo một công ty đã kết nối thì chỉ bài công ty đó [test: e2e/community-web/cr191-feed-ui.cm.ts » lọc theo một công ty đã kết nối]
 - Kịch bản: khi đổi lọc thì cột bài và nút Lọc không nhảy [test: e2e/community-web/cr191-feed-ui.cm.ts » đổi lọc: cột bài và nút Lọc không nhảy (đo bounding box)]
 - Kịch bản: khi xem thẻ bài ở máy tính thì icon thao tác 28px cách 2px, có tên đọc được [test: e2e/community-web/cr191-feed-ui.cm.ts » icon Sửa/Xoá/Ẩn ở thẻ bài: 28px cách 2px trên máy tính, có tên đọc được]
-- Kịch bản: khi xem ở điện thoại thì icon 44px sát nhau và nút Lọc nổi đáy mở sheet từ dưới [test: e2e/community-web/cr191-feed-ui.cm.ts » điện thoại: icon thẻ bài 44px sát nhau, nút Lọc nổi đáy mở sheet từ dưới] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi xem ở điện thoại thì icon 44px sát nhau và nút Lọc nổi đáy mở sheet từ dưới [test: thủ công — luật đã được CR-195 thay (thẻ bài điện thoại một nút ⋯ 44px, không còn icon rời, commit 17304c4f6)] ⚠ Đã đổi tiếp (CR-195)
 - Kịch bản: khi chọn nguồn thì gửi đúng tham số lọc, đếm và nhãn nguồn đúng [test: apps/workspace-web/src/modules/community/domain/feed-source.test.ts » nguồn ⇒ query: tất cả không gửi gì, mình/đối tác gửi source, một công ty gửi authorOrgId]
 - Kịch bản: khi nguồn là Đối tác thì ẩn số đếm (máy chủ chỉ đếm bài công ty mình) [test: apps/workspace-web/src/modules/community/domain/feed-source.test.ts » đếm: chỉ «Công ty mình» có số theo tab, nguồn đối tác và «Tất cả» ẩn số]
 - Kịch bản: khi đếm bộ lọc đang bật thì không tính «Tất cả» [test: apps/workspace-web/src/modules/community/domain/feed-source.test.ts » đếm số lọc đang bật: loại ≠ Tất cả, nhóm hàng, khu vực, nguồn]

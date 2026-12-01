@@ -25,7 +25,7 @@ Không đổi API/contract. Không đổi chat-web.
 - Khoá `pts.mine` không còn chỗ dùng trong code; vẫn đổi chữ cho nhất quán.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 
 ### MODIFIED community/hien-thi.md
 #### Yêu cầu: Ảnh và tệp trong bài căn giữa, lề đồng đều với chữ
@@ -35,9 +35,9 @@ Khối ảnh/tệp của bài nằm giữa thẻ, lề hai bên cùng chữ củ
 ### MODIFIED pack-contracts/tin-nhan.md
 #### Yêu cầu: Dải «Mình giữ hẹn với đối tác này»
 Dải nói rõ là mức công ty mình giữ hẹn (thanh toán, giao hàng…) trong 90 ngày qua.
-- Kịch bản: khi mở trang Đối tác thì thấy vùng «Mình giữ hẹn với đối tác này» nhắc đến mốc [test: e2e/deployed/02-contracts-pages.deployed.ts » Đối tác: dải 'Mình giữ hẹn với đối tác này' (C10) trên danh sách]
+- Kịch bản: khi mở trang Đối tác thì thấy vùng «Mình giữ hẹn với đối tác này» nhắc đến mốc [test: e2e/deployed/02-contracts-pages.deployed.ts » Đối tác: dải 'Mình giữ hẹn với các đối tác' (C10) trên danh sách]
 
 ### MODIFIED contracts/partner-pick.md
 #### Yêu cầu: Menu «⋯» không bị khung che
 Menu nổi trên mọi khung và lật lên khi gần mép dưới màn.
-- Kịch bản: khi nút gần mép dưới thì menu lật lên [test: apps/workspace-web/src/components/shared/pop-menu.test.ts » gần mép dưới màn ⇒ lật lên]
+- Kịch bản: khi nút gần mép dưới thì menu lật lên [test: thủ công — test gốc apps/workspace-web/src/components/shared/pop-menu.test.ts đã bị gỡ ở 3adff737b, chưa có test tự động]

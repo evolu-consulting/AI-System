@@ -6,12 +6,12 @@ lane: Sonnet (hộp «Xem» dùng chung; không migration, không đổi quyền
 # CR-149 · Xem trước tệp trong hộp: ảnh, PDF (pdf.js), Word .docx (docx-preview)
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 
 ### MODIFIED pack-contracts/tai-lieu-kem.md
 #### Yêu cầu: Một khối «Tài liệu kèm» cho mọi tệp ngoài file chính
 Mỗi dòng (tệp gắn vào HĐ và tệp kèm bước duyệt) có MỘT nút «Xem» mở hộp xem chung: tên tệp, cỡ, lúc tải lên, «Tải về»; ảnh hiện ảnh, PDF cuộn trang + phóng to/thu nhỏ, Word .docx hiện nội dung; loại khác (Excel, .doc cũ, SVG/HTML…) hiện tên + «Tải về». File hợp đồng chính («Xem hợp đồng gốc») và hồ sơ duyệt (CR-144) dùng cùng bộ hiển thị. pdf.js và docx-preview chỉ nạp khi mở hộp (chunk `viewer-*`); worker pdf.js đóng gói cục bộ, không CDN.
-- Kịch bản: khi chọn kiểu xem thì chỉ ảnh raster, PDF, .docx xem được; SVG/HTML/.doc/Excel là loại khác; mime chung chung thì dựa đuôi tên [test: apps/workspace-web/src/components/shared/file-viewer/viewer-kind.test.ts » chỉ ảnh raster, PDF và docx xem được]
+- Kịch bản: khi chọn kiểu xem thì chỉ ảnh raster, PDF, .docx xem được; SVG/HTML/.doc/Excel là loại khác; mime chung chung thì dựa đuôi tên [test: packages/web-kit/src/viewer-kind.test.ts » chỉ ảnh raster, PDF và docx xem được]
 - Kịch bản: khi hồ sơ duyệt hiện tệp thì ảnh/PDF đi qua bộ hiển thị chung, tệp lạ chỉ có «Tải về» [test: apps/workspace-web/src/features/contract-approval/components/EvidenceView.test.tsx » hộp Xem hiện người duyệt và chữ ký ngay, ảnh, PDF và tệp lạ]
 - Kịch bản: chunk viewer-* có trần riêng, bundle đầu không tăng [test: apps/workspace-web/scripts/check-bundle.test.ts » CR-149: chunk viewer-* (pdf.js/docx) được 520 KB]
 - Kịch bản: e2e bấm «Xem» mở PDF (trang + phóng to) và DOCX (chữ trong tệp) [test: thủ công — e2e/cr149/file-preview.spec.ts viết sẵn, chạy một lần cuối đợt]

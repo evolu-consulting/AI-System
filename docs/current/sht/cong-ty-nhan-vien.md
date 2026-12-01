@@ -10,4 +10,4 @@ Bảng nhân viên cuộn riêng, chip cùng hàng nút Thêm, email dưới tê
 - Kịch bản: quản trị chuyển phòng ban cho một người [test: e2e/cr196/staff.spec.ts » chuyển phòng ban]
 - Kịch bản: cấp lại mật khẩu tạm hiện một lần kèm nút Chép ⚠ Đã đổi tiếp (cr196-reset-admin-only, Q11): mục theo cờ `can_reset_password` của máy chủ, chỉ quản trị công ty [test: e2e/cr196/staff.spec.ts » cấp lại mật khẩu tạm]
 - Kịch bản: chip Đã nghỉ chỉ có Mở lại tài khoản ⚠ Đã đổi tiếp (cr196-reopen-admin-only, Q12): mục «Mở lại tài khoản» theo cờ `can_reopen` của máy chủ (chỉ quản trị công ty), không theo Nhân viên: Quản trị [test: e2e/cr196/staff.spec.ts » chip Đã nghỉ]
-- Kịch bản: menu theo quyền, trạng thái và dòng của mình [test: apps/workspace-web/src/features/company/staff/staff.lib.test.ts » quyền: cột email và menu] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: menu theo quyền, trạng thái và dòng của mình [test: apps/workspace-web/src/features/company/staff/staff.lib.test.ts » quyền: cột email chỉ cho Nhân viên: Quản trị; apps/workspace-web/src/features/company/staff/staff.lib.test.ts » menu ⋯ theo cờ × trạng thái]

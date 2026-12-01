@@ -21,7 +21,7 @@ CR-198 (nguồn: cr198-menu-reopen): bấm lại «⋯» của chính dòng ngay
 - Kịch bản: khi đánh dấu chưa đọc cuộc đã đọc thì hiện 1 và nhóm cộng 1 [test: packages/messages-web/src/lib/directory.test.ts » đánh dấu chưa đọc cuộc đã đọc ⇒ hiện 1 và nhóm +1 (max(thật, cờ))]
 - Kịch bản: khi bấm «Xem thêm (n)» thì n là số còn lại và trang kế nối vào đúng nhóm [test: packages/messages-web/src/lib/directory.test.ts » nối trang kế vào cuối nhóm, bỏ dòng trùng, đổi con trỏ, nhóm khác giữ nguyên]
 - Kịch bản: khi đổi tab mà dữ liệu mới chưa về thì giữ dữ liệu cũ [test: packages/messages-web/src/lib/directory.test.ts » chưa có danh bạ: chờ hoặc lỗi, có danh bạ cũ ⇒ vẫn hiện (làm mờ), lỗi chỉ khi tab Chưa đọc lỗi]
-- Kịch bản: khi chưa chọn mở/thu thì nhóm có chưa đọc mở sẵn, còn lại thu [test: packages/messages-web/src/lib/collapse.test.ts » chưa chọn: có chưa đọc ⇒ mở, không ⇒ thu] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi chưa chọn mở/thu thì nhóm có chưa đọc mở sẵn, còn lại thu [test: packages/messages-web/src/lib/collapse.test.ts » chưa chọn: mặc định đầu có chưa đọc ⇒ mở, không ⇒ thu]
 - Kịch bản: khi người dùng mở/thu thì nhớ trên máy, không nhớ được cũng không lỗi [test: packages/messages-web/src/lib/collapse.test.ts » ghi rồi đọc lại, setOpen không sửa bản cũ]
 - Kịch bản: khi bộ nhớ trình duyệt bị chặn thì không ném lỗi [test: packages/messages-web/src/lib/collapse.test.ts » không truy cập được (chế độ riêng tư) ⇒ không ném lỗi]
 - Kịch bản: khi người chưa từng nhắn thì dòng không giờ, không chưa đọc, không «⋯» [test: packages/messages-web/src/lib/rows.test.ts » người chưa từng nhắn: không giờ, không chưa đọc, không «⋯»]
@@ -31,7 +31,7 @@ CR-198 (nguồn: cr198-menu-reopen): bấm lại «⋯» của chính dòng ngay
 - Kịch bản: khi người được giao nhận tin thì thấy chưa đọc ở nhóm, mở thì hết, nhóm «Nội bộ» cuối [test: e2e/cr127/j18-tin-nhan.spec.ts » A nhắn B: B thấy chưa đọc, mở thì hết, A thấy «Đã xem»]
 - Kịch bản: khi nhân viên mở trang thì «Nội bộ» là nhóm cuối, không còn tab «Đối tác» [test: e2e/cr127/j20-tin-nhan-danh-ba.spec.ts » Danh sách một kiểu]
 - Kịch bản: khi cuộc đang mở thì nhóm chứa nó luôn mở [test: packages/messages-web/src/lib/collapse.test.ts » nhóm chứa cuộc đang mở luôn mở, kể cả đã thu hay hết chưa đọc]
-- Kịch bản: khi hết chưa đọc thì nhóm không tự thu [test: packages/messages-web/src/lib/collapse.test.ts » mặc định chỉ tính một lần: hết chưa đọc không tự thu, nhóm thu vẫn thu khi có chưa đọc mới] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi hết chưa đọc thì nhóm không tự thu [test: packages/messages-web/src/lib/collapse.test.ts » mặc định chỉ mở thêm, không tự thu: hết chưa đọc vẫn mở]
 - Kịch bản: khi nhóm đang thu nhận tin mới thì mở ra, hết chưa đọc không tự thu [test: packages/messages-web/src/lib/collapse.test.ts » mặc định chỉ mở thêm, không tự thu: hết chưa đọc vẫn mở, nhóm thu có chưa đọc mới thì mở]
 - Kịch bản: khi rê vào ảnh người thì chưa có thẻ ở 200 ms, sau đó có thẻ, rời chuột thì ẩn [test: e2e/cr179/cr197-tin-nhan.spec.ts » Tin nhắn CR-197: thẻ người, vòng tải và «Ảnh & tệp»]
 - Kịch bản: khi chọn phía đặt thẻ thì phải, trái, dưới, trên theo chỗ trống, không vừa thì chọn phía nhiều chỗ nhất [test: packages/messages-web/src/lib/timing.test.ts » không phía nào vừa ⇒ chọn phía còn nhiều chỗ nhất]

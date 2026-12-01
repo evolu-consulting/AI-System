@@ -31,7 +31,7 @@ unit: `packages/web-kit/src/password-strength.test.ts`, `features/shell/lib/chan
 - `strength.test.ts` của admin-web dời sang web-kit (`password-strength.test.ts`, cùng nội dung) ⇒ `test:lock:write` ghi lại.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 
 ### ADDED sht/doi-mat-khau-va-tim-thay.md
 #### Yêu cầu: Đổi mật khẩu tại chỗ trong Sổ Hợp Tác
@@ -41,9 +41,9 @@ Menu tài khoản mở hộp thoại hiện tại / mới / nhập lại; độ 
 - Kịch bản: hành trình đổi mật khẩu trong trình duyệt [test: e2e/contracts-web/cr187-password.cw.ts » đổi mật khẩu tại chỗ: sai hiện tại ⇒ lỗi trong hộp, rồi đúng ⇒ đã đổi]
 #### Yêu cầu: Công tắc «Cho công ty khác tìm thấy công ty mình» ở Đối tác
 Chỉ quản trị công ty thấy; bật khi đủ tên pháp lý + MST, thiếu thì khoá và nói lý do; đã gỡ khỏi Admin.
-- Kịch bản: khi vai khác quản trị công ty thì không thấy thẻ [test: apps/workspace-web/src/features/partners/lib/discoverable.test.ts » vai khác quản trị công ty không thấy thẻ]
+- Kịch bản: khi vai khác quản trị công ty thì không thấy thẻ [test: thủ công — luật đã được CR-191 thay (BR-187-5: vai khác quản trị Sổ Hợp Tác thấy công tắc khoá kèm lý do)]
 - Kịch bản: khi thiếu MST thì công tắc khoá và báo lý do [test: apps/workspace-web/src/features/partners/lib/discoverable.test.ts » thiếu MST hoặc tên pháp lý ⇒ khoá + báo lý do]
-- Kịch bản: hành trình bật công tắc [test: e2e/contracts-web/cr187-discover.cw.ts » quản trị công ty: bật công tắc ⇒ một PUT {listed:true}]
+- Kịch bản: hành trình bật công tắc [test: thủ công — luật đã được CR-191 thay (BR-187-5: công tắc do quản trị Sổ Hợp Tác đổi, e2e/contracts-web/cr187-discover.cw.ts)]
 
 ## Việc còn lại
 Chạy e2e cuối đợt. Báo agent CR-191: `PartnersPage.tsx` có `<DiscoverableCard />` dưới `<InviteBanner />`.

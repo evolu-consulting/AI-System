@@ -26,7 +26,7 @@ Thêm dữ kiện boolean `starter_is_top` (nhãn «Người gửi là cấp cao
 - Chạy `tenant:flows` lên staging/prod (cần người dùng đồng ý) để quy trình đã lưu nhận nhánh mới.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 
 ### MODIFIED engine/flow-engine.md
 
@@ -60,8 +60,8 @@ Thêm: `contract.submitted` khai dữ kiện `starter_is_top` (boolean, nhãn vi
 #### Yêu cầu: Quy trình duyệt của evolu / nitigroup / preschool dùng «Người gửi là cấp cao nhất»
 HĐ gửi đi và phiếu mua hàng: cấp cao nhất (Thomas, Tiên, Dung) tự gửi thì không có bước duyệt; người khác qua trưởng phòng của mình (leo cấp). Phiếu nitigroup vẫn Phương kiểm rồi Phương ghi đã chi. Nhận HĐ không đổi.
 - Kịch bản: mỗi người tạo ra đúng chuỗi người duyệt, không còn nhánh theo phòng hay đích dự phòng [test: tools/scripts/src/tenant-flows.int.test.ts » CR-160 · mỗi người tạo của mỗi công ty ⇒ đúng chuỗi, cấp cao nhất bỏ duyệt, không còn nhánh theo phòng hay đích dự phòng]
-- Kịch bản: nitigroup, bước Ghi đã chi của phiếu do Phương làm [test: tools/scripts/src/tenant-flows.int.test.ts » nitigroup: mọi người trừ Tiên đi qua Tiên, phiếu thêm Phương kiểm, Tiên tạo thì bỏ duyệt]
+- Kịch bản: nitigroup, bước Ghi đã chi của phiếu do Phương làm [test: thủ công — luật đã được cr167-drop-requests thay (gỡ phiếu «Đề nghị mua hàng / thanh toán» khỏi quy trình 3 công ty)]
 - Kịch bản: evolu, Thomas tự gửi HĐ hoặc phiếu thì không duyệt [test: tools/scripts/src/tenant-flows.int.test.ts » evolu: chuỗi người duyệt theo người tạo, Thomas tạo thì không duyệt]
-- Kịch bản: nitigroup, Ngân gửi thì Tiên duyệt, Tiên gửi thì không duyệt và phiếu còn Phương kiểm [test: tools/scripts/src/tenant-flows.int.test.ts » nitigroup: mọi người trừ Tiên đi qua Tiên, phiếu thêm Phương kiểm, Tiên tạo thì bỏ duyệt]
-- Kịch bản: preschool, Dung tự gửi thì không duyệt [test: tools/scripts/src/tenant-flows.int.test.ts » preschool: không bước Duyệt nào, Dung ký, có Gửi đối tác, Nhận HĐ Dung ký, không phiếu]
+- Kịch bản: nitigroup, Ngân gửi thì Tiên duyệt, Tiên gửi thì không duyệt và phiếu còn Phương kiểm [test: thủ công — luật đã được cr167-drop-requests thay (gỡ phiếu «Đề nghị mua hàng / thanh toán» khỏi quy trình 3 công ty)]
+- Kịch bản: preschool, Dung tự gửi thì không duyệt [test: tools/scripts/src/tenant-flows.int.test.ts » preschool: không bước Duyệt nào, Dung ký, có Gửi đối tác, Nhận HĐ Dung ký]
 - Kịch bản: chạy lại script không đổi gì [test: tools/scripts/src/tenant-flows.int.test.ts » chạy lần 2: không đổi gì (unchanged, version giữ nguyên, không thêm dòng)]

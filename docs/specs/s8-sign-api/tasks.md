@@ -48,7 +48,7 @@ Không web, không Lưu chữ ký, không migration. Chạm: `packages/contracts
 - B · Hiệu năng (evotest): Lưu 50 trang + 50 dấu 74 ms, Lưu 1 dấu 49 ms; số câu SQL phía gói mỗi lần Lưu = 13 (cố định, không theo số dấu) + hub 1 tx đọc (thiết lập, hồ sơ, 2 chữ ký) + 1 tx audit.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 
 ### ADDED docs/current/pack-contracts/ky-tren-tai-lieu.md
 #### Yêu cầu: Chỉ người tải lên đánh dấu «Cần ký» và đặt chỗ ký, khi hợp đồng chưa khoá
@@ -84,7 +84,7 @@ Người đang có lượt ký (không cần là người tạo hợp đồng) b
 - Kịch bản: khi chưa có chữ ký thì báo thiếu chữ ký, trang ngoài tệp thì báo lỗi, đều không sinh bản [test: apps/hub-api/src/modules/packs/contracts/adapters/sign-save.int.test.ts » K5: chưa có chữ ký ⇒ signature_missing, không bản mới, trang ngoài tệp ⇒ 422 SIGN_PAGE_NOT_FOUND]
 - Kịch bản: khi công ty khác gọi thì thấy không có hợp đồng [test: apps/hub-api/src/modules/packs/contracts/adapters/sign-save.int.test.ts » khác công ty ⇒ not_found]
 - Kịch bản: khi lấy chữ ký để in thì đúng bản đang dùng của đúng người, và nhật ký document_signed được ghi [test: apps/hub-api/src/modules/packs/contracts/adapters/sign-save.int.test.ts » signature_for_stamp trả chữ ký ĐANG DÙNG của đúng người, audit document_signed ghi vào hub.audit_log]
-- Kịch bản: khi xét dấu vào ô và dòng dưới chữ ký thì luật thuần cho đúng kết quả [test: apps/hub-api/src/modules/packs/contracts/domain/sign.rules.test.ts » marksIssue (BR-C1)] [test: apps/hub-api/src/modules/packs/contracts/domain/sign.rules.test.ts » captionText]
+- Kịch bản: khi xét dấu vào ô và dòng dưới chữ ký thì luật thuần cho đúng kết quả [test: apps/hub-api/src/modules/packs/contracts/domain/sign.rules.test.ts » marksIssue (BR-C1)] [test: apps/hub-api/src/modules/packs/contracts/domain/sign.rules.test.ts » marksIssue (BR-C1); apps/hub-api/src/modules/packs/contracts/domain/sign.rules.test.ts » signedOnLine (BR-188-2)]
 - Kịch bản: khi Lưu tệp 50 trang thì dưới 3 giây và số câu SQL không đổi theo số dấu [test: apps/hub-api/src/modules/packs/contracts/adapters/sign-save.int.test.ts » Lưu tệp 50 trang: thời gian + số câu SQL mỗi lần Lưu (cố định)]
 
 #### Yêu cầu: Xem mọi bản đã ký

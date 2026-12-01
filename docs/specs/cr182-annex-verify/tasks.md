@@ -27,7 +27,7 @@ unit `verify-file.rules.test.ts`; int `verify-file.int.test.ts`; e2e `e2e/contra
 - Mục menu «Kiểm tra tệp» là mục tĩnh, mọi nhân viên (máy chủ chỉ trả HĐ người đó thấy).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 
 ### ADDED pack-contracts/ky-tren-tai-lieu.md
 #### Yêu cầu: Phụ lục ký sau
@@ -35,13 +35,13 @@ HĐ đã duyệt có nút «Thêm phụ lục cần ký»: tải PDF ⇒ tạo p
 - Kịch bản: khi người dùng tải phụ lục cho HĐ đã duyệt thì phụ lục có hướng và đối tác của HĐ gốc [test: e2e/cr181/journey-dot2.spec.ts » phụ lục cần ký: sale thêm phụ lục trên HĐ đã ký ⇒ phụ lục dưới HĐ gốc, Gửi duyệt ⇒ trưởng phòng có việc]
 #### Yêu cầu: Kiểm tra tệp
 Người dùng tải một tệp lên màn «Kiểm tra tệp»; máy chủ băm sha256 (không lưu tệp) và so với bản đã ký, tệp gốc cần ký của công ty mình, chỉ trong HĐ người đó thấy.
-- Kịch bản: khi tệp trùng bản đã ký thì báo khớp kèm mã kiểm tra và người ký [test: apps/hub-api/src/modules/packs/contracts/adapters/verify-file.int.test.ts » khớp bản đã ký ⇒ HĐ, mã kiểm tra, người ký, bản để mở]
-- Kịch bản: khi tệp trùng tệp gốc thì báo «Bản gốc» [test: apps/hub-api/src/modules/packs/contracts/adapters/verify-file.int.test.ts » khớp tệp gốc cần ký ⇒ «Bản gốc»]
+- Kịch bản: khi tệp trùng bản đã ký thì báo khớp kèm mã kiểm tra và người ký [test: apps/hub-api/src/modules/packs/contracts/adapters/verify-file.int.test.ts » khớp bản đã ký ⇒ HĐ, loại, mã kiểm tra, người ký, bản để mở]
+- Kịch bản: khi tệp trùng tệp gốc thì báo «Bản gốc» [test: thủ công — luật đã được cr188-verify-file-all thay (tệp gốc chưa ký ⇒ không khớp, Q3)]
 - Kịch bản: khi tệp bị sửa một byte thì không khớp [test: apps/hub-api/src/modules/packs/contracts/adapters/verify-file.int.test.ts » tệp sửa 1 byte ⇒ không khớp]
-- Kịch bản: khi người gọi không thấy HĐ thì không khớp và không lộ [test: apps/hub-api/src/modules/packs/contracts/adapters/verify-file.int.test.ts » người không có quyền xem HĐ ⇒ không khớp, không lộ]
+- Kịch bản: khi người gọi không thấy HĐ thì không khớp và không lộ [test: thủ công — luật đã được cr188-verify-file-all thay (không quyền xem ⇒ chỉ «khớp», che chi tiết)]
 - Kịch bản: khi tệp thuộc công ty khác thì không khớp [test: apps/hub-api/src/modules/packs/contracts/adapters/verify-file.int.test.ts » khác công ty ⇒ không khớp (cả hai chiều)]
-- Kịch bản: khi chọn mã kiểm tra thì lấy 8 ký tự đầu viết hoa [test: apps/hub-api/src/modules/packs/contracts/domain/verify-file.rules.test.ts » bản đã ký ⇒ mã kiểm tra = 8 ký tự đầu viết hoa]
-- Kịch bản: khi khớp thì màn hiện nút Xem bản đã ký [test: e2e/contracts-web/cr182-annex-verify.cw.ts » kiểm tra tệp: khớp bản đã ký ⇒ có mã kiểm tra và nút Xem bản đã ký]
+- Kịch bản: khi chọn mã kiểm tra thì lấy 8 ký tự đầu viết hoa [test: apps/hub-api/src/modules/packs/contracts/domain/approval-record.sign.test.ts » mã kiểm tra = 8 ký tự đầu của sha256, viết hoa]
+- Kịch bản: khi khớp thì màn hiện nút Xem bản đã ký [test: thủ công — luật đã được cr188-verify-file-all thay (màn kiểm tra tệp hiện nút «Mở hợp đồng», e2e/contracts-web/cr188-verify.cw.ts)]
 
 ## Việc còn lại
 - Chưa chạy e2e. Chưa có int cho `annexInherit` (cha không phải HĐ done ⇒ PARENT_INVALID).

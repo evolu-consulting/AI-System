@@ -11,5 +11,5 @@ Khi kết nối dừng do 4xx rồi người nghe mới mở lại, mọi ngư�
 #### Yêu cầu: Tin nhắn — mặc định lọc theo công ty mình, ô soạn căn giữa (CR-172) (nguồn: cr172-ui-align)
 Vào «Tin nhắn» (Sổ Hợp Tác và Chat AI) chip lọc mặc định = công ty mình; «Tất cả» chọn tay hoặc `?company=all`. Nút Đính kèm và Gửi căn giữa theo chiều dọc với ô soạn.
 - Kịch bản: rỗng/sai ⇒ công ty mình; `all` rõ ràng ⇒ tất cả [test: packages/messages-web/src/lib/partner-web.test.ts » CR-169 · bộ lọc công ty]
-- Kịch bản: mặc định chip công ty mình, «Tất cả» hiện cuộc với đối tác [test: e2e/cr169/tin-nhan-cong-ty.spec.ts » CR169-J3 · Vy: lọc chip công ty (Preschool / công ty mình) và tìm theo tên ngay trong danh sách cuộc] ⚠ Test: tiêu đề không còn trong file
-- Kịch bản: Gửi và Đính kèm căn giữa với ô soạn [test: e2e/cr169/tin-nhan-cong-ty.spec.ts » CR172-J1 · Tin nhắn: nút Gửi và Đính kèm căn giữa theo chiều dọc với ô soạn, Sổ Hợp Tác và Chat AI cùng gói] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: mặc định chip công ty mình, «Tất cả» hiện cuộc với đối tác [test: thủ công — luật đã được cr190-msg-list-ui thay (danh bạ nhóm thay chip lọc công ty, commit aafd63ee4)] ⚠ Đã đổi tiếp (cr190-msg-list-ui)
+- Kịch bản: Gửi và Đính kèm căn giữa với ô soạn [test: thủ công — luật đã được CR-178 thay (nút Gửi và Đính kèm cùng một hàng cố định ở đáy ô soạn, e2e/cr169/tin-nhan-cong-ty.spec.ts CR172-J1)] ⚠ Đã đổi tiếp (CR-178)

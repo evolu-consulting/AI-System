@@ -30,14 +30,14 @@ Sửa các lỗi web do soát UI lượt 4 (CR-182 + CR-184), `docs/specs/CR-181
 - e2e `cr182-assign.cw.ts`: mock dùng `role.key = "giam_doc"` trái hợp đồng (`ROLE_KEY_RE` không cho `_`) ⇒ sửa mock thành `giam-doc` (việc của qc).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 
 ### MODIFIED sht/cai-dat-va-quyen.md
 #### Yêu cầu: Sơ đồ quy trình duyệt đang dùng của tenant dùng gói sơ đồ chung (CR-106/108/113, UW-FR-14) (nguồn: cr118-flow-canvas)
 - Kịch bản: khi mở sơ đồ quy trình ở Cài đặt thì chữ thẻ bước giữ cỡ thật (zoom 1) và sơ đồ dài cuộn trong khung [test: apps/workspace-web/src/features/settings/lib/flow-box.test.ts » sơ đồ dài]
 - Kịch bản: khi mở `/contracts/verify` thì không bị chuyển thành `/contracts/c/verify` [test: apps/workspace-web/src/shared/kernel/legacy-routes.test.ts » quét cây route]
 - Kịch bản: khi lưu chỗ ký mà màn gặp lỗi hiển thị thì hiện câu tiếng Việt kèm «Tải lại» [test: apps/workspace-web/src/features/doc-sign/components/sign-error-boundary.test.tsx » màn thay thế]
-- Kịch bản: khi một nhóm có nhiều người ký thì mỗi avatar có tooltip đúng tên người đó [test: apps/workspace-web/src/features/doc-sign/lib/contract-view.test.ts » mỗi avatar một tooltip]
+- Kịch bản: khi một nhóm có nhiều người ký thì mỗi avatar có tooltip đúng tên người đó [test: apps/workspace-web/src/features/doc-sign/components/contract/SignersStrip.test.tsx » nhóm: một avatar mỗi thành viên, tooltip chỉ là tên người đó]
 
 ## Việc còn lại
 - qc: sửa mock `cr182-assign.cw.ts` (`giam_doc` → `giam-doc`); chạy lại `e2e/cr181/fan-seam-sign.spec.ts` (LockedMark nay có cỡ).

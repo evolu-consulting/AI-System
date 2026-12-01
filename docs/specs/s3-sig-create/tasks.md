@@ -28,7 +28,7 @@ Không làm màn chặn sau đăng nhập, trang «Chữ ký của tôi», API (
 - «Làm sau» gọi `onLater` do chỗ dùng cấp; component không tự điều hướng.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 
 ### ADDED docs/current/hub/chu-ky.md
 #### Yêu cầu: Tạo chữ ký bằng vẽ, tải ảnh hoặc gõ họ tên
@@ -40,7 +40,7 @@ Màn tạo chữ ký chỉ hiện các cách công ty cho phép; ảnh lưu là 
 - Kịch bản: khi tải ảnh chụp thì điểm sáng thành trong suốt [test: apps/workspace-web/src/features/my-signature/my-signature.test.tsx » xoá nền: điểm sáng thành trong suốt, điểm tối giữ nét]
 
 #### Yêu cầu: Dòng dưới chữ ký theo định dạng
-- Kịch bản: khi bật nhiều dòng thì thứ tự là Họ tên · Chức danh · Ngày · Giờ [test: apps/workspace-web/src/features/my-signature/my-signature.test.tsx » thứ tự Họ tên · Chức danh · Ngày · Giờ]
+- Kịch bản: khi bật nhiều dòng thì thứ tự là Họ tên · Chức danh · Ngày · Giờ [test: thủ công — luật đã được cr188-sign-caption-stamp thay (màn tạo không còn ngày/giờ, ngày giờ ký in ở dòng dưới chữ ký)]
 
 ## Việc còn lại
 - s4 nối API + màn chặn; kiểm bằng mắt trên trình duyệt thật (vẽ bằng ngón tay, phông) — chưa chạy được ở lát này.

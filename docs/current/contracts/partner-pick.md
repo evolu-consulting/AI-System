@@ -11,4 +11,4 @@ tên/tên ngắn/MST; không bao giờ trả đối tác tenant khác; đầu v�
 
 #### Yêu cầu: Menu «⋯» không bị khung che (nguồn: cr166-ui-fix)
 Menu nổi trên mọi khung và lật lên khi gần mép dưới màn.
-- Kịch bản: khi nút gần mép dưới thì menu lật lên [test: apps/workspace-web/src/components/shared/pop-menu.test.ts » gần mép dưới màn ⇒ lật lên] ⚠ Test: file không tồn tại
+- Kịch bản: khi nút gần mép dưới thì menu lật lên [test: thủ công — test gốc apps/workspace-web/src/components/shared/pop-menu.test.ts đã bị gỡ ở 3adff737b, chưa có test tự động]

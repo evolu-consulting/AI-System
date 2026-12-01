@@ -6,7 +6,7 @@
 | cr146b | Panel node Ký bắt buộc, bỏ signer_group_id, ngưỡng/người phụ trách vào quy trình Nhận HĐ | decisions.md mục 6–7 | [ ] |
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 
 ### MODIFIED sht/cai-dat-va-quyen.md
 (thay yêu cầu «Quy trình duyệt chỉ chọn ở một nơi», `cai-dat-va-quyen.md:90-93`)
@@ -21,7 +21,7 @@ Cài đặt liệt kê mọi quy trình Bật cho hợp đồng theo thứ tự 
 
 #### Yêu cầu: Tab «Ký & đối tác» đổi thành «Kết nối» (chỉ kết nối cấp công ty)
 Tab chỉ còn kết nối/công tắc ký số và trạng thái «Đối tác xác nhận». Khối «Người ký HĐ» và ngưỡng/người phụ trách hợp đồng nhận gỡ khỏi UI (backend gỡ ở cr146b).
-- Kịch bản: khi mở tab thì nhãn là «Kết nối» [test: packages/i18n/src/settings-paths.test.ts » CR-138b · tab Kết nối]
+- Kịch bản: khi mở tab thì nhãn là «Kết nối» [test: thủ công — luật đã được CR-185 thay (mục «Kết nối» đã bỏ khỏi Cài đặt, xem packages/i18n/src/settings-paths.test.ts)]
 - Kịch bản: khi bật công tắc ký số trong tab Kết nối thì lưu được [test: e2e/journey-approval/cr125-s2-settings-flow.spec.ts » 3 · công tắc ký số trong Cài đặt bật được thật (lưu, tải lại vẫn bật)]
 
 ## Quyết định trong lúc làm

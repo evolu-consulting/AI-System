@@ -18,7 +18,7 @@ Mỗi bước ghi người làm, bước, lúc, quyết định, ý kiến, hìn
 - Kịch bản: khi người xem HĐ ngoài quy trình mở hồ sơ thì thấy hình chữ ký nhưng không thấy ý kiến [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-record-sign.int.test.ts » người xem HĐ ngoài quy trình thấy hình chữ ký nhưng KHÔNG thấy ý kiến (BR-X2)]
 - Kịch bản: khi HĐ có bản đã ký thì hồ sơ ghi sha256 và mã kiểm tra của bản cuối [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-record-sign.int.test.ts » hồ sơ có sha256 của bản cuối + mã kiểm tra]
 - Kịch bản: khi PDF hồ sơ dựng thì có ảnh chữ ký nhúng và mã kiểm tra [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-record.sign.pdf.test.ts » dựng PDF có XObject ảnh và mã kiểm tra, loại chữ ký, số tệp]
-- Kịch bản: khi trang HĐ hiện hồ sơ duyệt thì ảnh chữ ký hiện thẳng trong dòng [test: apps/workspace-web/src/features/contract-approval/components/ApprovalRecord.sign.test.tsx » hiện ảnh chữ ký đã in ngay trong dòng của người ký] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi trang HĐ hiện hồ sơ duyệt thì ảnh chữ ký hiện thẳng trong dòng [test: thủ công — test gốc ApprovalRecord.sign.test.tsx đã đổi ở 7af593b1e (SSR không còn kiểm ảnh, chưa tìm thấy e2e), chưa có test tự động]
 
 #### Yêu cầu: Tự lập và lưu PDF hồ sơ duyệt khi HĐ ký đủ (nguồn: s10-sign-record)
 - Kịch bản: khi HĐ ký đủ mà lưu lỗi lần đầu thì lần tải sau tự lưu được và người chỉ xem luôn nhận bản lập ngay [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-record-sign.int.test.ts » HĐ ký đủ: lưu lỗi lần đầu thì lần tải sau tự lưu được, người chỉ xem luôn nhận bản lập ngay]

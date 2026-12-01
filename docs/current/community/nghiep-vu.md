@@ -266,7 +266,7 @@ CR-186 (nguồn: cr186-mention-store): Bình luận lưu danh sách NGƯỜI đ�
 - Kịch bản: chủ bài bình luận không cần bước ẩn nào [test: e2e/community-web/cr129-mention.cs.ts » M1]
 - Kịch bản: khi chủ quản khác người tạo bài nhắc người thấy được bài thì 201 và người đó nhận chuông trỏ đúng bình luận [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » N2 · chủ quản KHÁC người tạo bài nhắc người thấy được bài ⇒ 201, người đó nhận chuông trỏ đúng bình luận, người viết không nhận]
 - Kịch bản: khi nhắc người ngoài quyền xem bài thì 422 và không ghi bình luận, không chuông [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » người NGOÀI quyền xem bài (khách mua, bài chỉ cho NCC) ⇒ 422 MENTION_USER_NOT_ALLOWED, không ghi bình luận, không chuông, người tenant khác ⇒ 422]
-- Kịch bản: khi gõ «@» ở ô bình luận thì mở hộp «Nhắc tên» có lọc nhóm + tìm, chọn người thì «@Tên» vào chữ [test: e2e/community-web/cr186-comment-mention.cm.ts » gõ «@» ở ô bình luận ⇒ hộp «Nhắc tên» có lọc nhóm + tìm, chọn người ⇒ «@Tên» vào chữ, gửi ⇒ bình luận hiện «@Tên»] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi gõ «@» ở ô bình luận thì mở hộp «Nhắc tên» có lọc nhóm + tìm, chọn người thì «@Tên» vào chữ [test: thủ công — luật đã được CR-193 thay (bình luận gõ @ mở danh sách thả gợi ý, không còn hộp Nhắc tên, e2e/community-web/cr191-feed-ui.cm.ts)] ⚠ Đã đổi tiếp (CR-193)
 - Kịch bản: khi chủ quản nhắc người thì chủ quản thấy đủ, đối tác chỉ thấy chủ quản và công ty mình, sửa chữ giữ lời nhắc và không chuông mới [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » lưu + đọc: người được nhắc theo bình luận, che theo người xem (đối tác chỉ thấy chủ quản + công ty mình), sửa chữ giữ lời nhắc, không chuông mới, bình luận cũ không có trường]
 - Kịch bản: khi bình luận có người được nhắc thì hiện «Nhắc: …» và «@Tên» tô đậm [test: e2e/community-web/cr186-mention-store.cm.ts » bình luận có người được nhắc hiện dòng «Nhắc: …» và «@Tên» tô đậm, bình luận cũ không có dòng này]
 
@@ -332,9 +332,9 @@ Client cắt vuông ≤ 256 px WebP trước khi gửi; server (zod và CHECK 01
 #### Yêu cầu: Công ty đã kết nối xem bài công khai của nhau (nguồn: CR-161, CR-169)
 Ngoại lệ có chủ ý với «không kết nối trực tiếp giữa công ty»: người Toàn quyền của công ty đã kết nối (CR-161) xem được mọi bài chủ quản đang hiệu lực có người xem «tất cả» của công ty kia, bản đã che liên hệ, chỉ đọc; ngắt kết nối thì mất ngay.
 Như CR-161 nhưng mọi nhân viên nội bộ có quyền Sổ Hợp Tác (không chỉ Toàn quyền) xem được, và xem trong «Tin nhắn» thay vì trang đối tác.
-- Kịch bản: khi chưa hoặc đã ngắt kết nối thì xem bài bị 404 [test: apps/hub-api/src/modules/packs/community/adapters/connected-posts.int.test.ts; apps/hub-api/src/modules/packs/contracts/connect/connect.routes.int.test.ts » R10 bài công khai; apps/hub-api/src/modules/packs/contracts/connect/connect.routes.int.test.ts » R6 ngắt kết nối + audit] ⚠ Test: tiêu đề không còn trong file
-- Kịch bản: khi bài có số điện thoại thì công ty kết nối chỉ thấy bản đã che [test: apps/hub-api/src/modules/packs/community/adapters/connected-posts.int.test.ts; apps/hub-api/src/modules/packs/contracts/connect/connect.routes.int.test.ts » R10 bài công khai] ⚠ Test: tiêu đề không còn trong file
-- Kịch bản: khi nhân viên thường gọi xem bài công ty đã kết nối thì 200 bản đã che; user external thì 403 [test: e2e/cr169/tin-nhan-cong-ty.spec.ts » CR169-J5] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi chưa hoặc đã ngắt kết nối thì xem bài bị 404 [test: apps/hub-api/src/modules/packs/community/adapters/connected-posts.int.test.ts; apps/hub-api/src/modules/packs/community/adapters/connected-posts.int.test.ts » ngắt kết nối ⇒ biến mất ở lần gọi kế; apps/hub-api/src/modules/packs/contracts/connect/connect.routes.int.test.ts » R6 ngắt kết nối + audit]
+- Kịch bản: khi bài có số điện thoại thì công ty kết nối chỉ thấy bản đã che [test: apps/hub-api/src/modules/packs/community/adapters/connected-posts.int.test.ts; apps/hub-api/src/modules/packs/community/adapters/connected-posts.int.test.ts » che trường nội bộ]
+- Kịch bản: khi nhân viên thường gọi xem bài công ty đã kết nối thì 200 bản đã che; user external thì 403 [test: thủ công — luật đã được CR-191 thay (đường /connect/posts đã gỡ, bài công ty kết nối nằm ở bảng tin gộp)] ⚠ Đã đổi tiếp (cr191-feed-ui)
 
 ## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d5) — lát: cr186-composer, fix-cr186-ui, cr186-comment-mention, cr186-mention-store
 
@@ -342,7 +342,7 @@ Như CR-161 nhưng mọi nhân viên nội bộ có quyền Sổ Hợp Tác (kh�
 Ngoài ô tìm tên, chủ quản có ô lọc nhóm «Tất cả · Nội bộ · Đối tác · Khách hàng» (`group` ở `GET /pack/community/mentionable-people`). Nội bộ = chủ quản; Đối tác = công ty có vai nhà cung cấp (hoặc chưa có vai); Khách hàng = công ty có vai mua. Lọc chỉ thu hẹp tập người xem được bài. Mỗi dòng: avatar, họ tên, công ty (nội bộ: «Nội bộ»), cao ≥ 44px; danh sách tải dần.
 ⚠ Đã đổi tiếp (cr191-composer-audience, đã gộp): ô đăng bài không còn nút «Nhắc tên» riêng; hộp này còn dùng cho «@» trong bình luận.
 - Kịch bản: khi lọc nhóm thì chỉ người đúng nhóm, vẫn trong phạm vi người xem bài; group sai thì 400 [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » CR-186 · lọc nhóm: Nội bộ = chủ quản, Đối tác = công ty NCC, Khách hàng = công ty có vai mua, chỉ thu hẹp (không mở thêm quyền), group sai ⇒ 400]
-- Kịch bản: khi chọn «Khách hàng» ở hộp Nhắc tên thì chỉ hiện người công ty khách hàng [test: e2e/community-web/cr186-composer.cm.ts » Nhắc tên: lọc nhóm Tất cả · Nội bộ · Đối tác · Khách hàng + tìm tên] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi chọn «Khách hàng» ở hộp Nhắc tên thì chỉ hiện người công ty khách hàng [test: thủ công — luật đã được CR-193 thay (Nhắc tên là danh sách thả «@», không còn lọc nhóm Tất cả · Nội bộ · Đối tác · Khách hàng)] ⚠ Đã đổi tiếp (CR-193)
 
 #### Yêu cầu: Bảng tin trả kèm 3 bình luận mới nhất (CR-186, thay 2 của CR-147) (nguồn: cr186-composer, fix-cr186-ui)
 `recentComments` = 3 bình luận mới nhất người xem được (cũ → mới); «Xem thêm» tải phần cũ hơn như CR-147.

@@ -7,7 +7,7 @@ Cập nhật: 2026-12-01 · Nguồn: cr147b-people-profile (đợt gop-2026-12-0
 - Kịch bản: khi người dùng chọn ảnh hợp lệ thì lưu, đọc lại thấy ảnh, xoá bằng null thì về chữ cái đầu [test: apps/hub-api/src/modules/people/people.int.test.ts » tự đổi avatar + ảnh bìa, đọc lại, xoá bằng null]
 - Kịch bản: khi người khác cùng công ty hoặc công ty khác ghi vào hàng của tôi thì bị chặn (RLS) [test: apps/hub-api/src/modules/people/people.int.test.ts » N2 · người khác cùng công ty không ghi được hàng của tôi]
 - Kịch bản: khi ảnh sai định dạng hoặc quá lớn thì bị từ chối [test: apps/hub-api/src/modules/people/people.int.test.ts » luật ảnh (cùng CR-138)]
-- Kịch bản: khi chọn tệp thì kiểm định dạng/dung lượng theo loại ảnh và cắt vuông giữa ảnh [test: apps/workspace-web/src/modules/community/domain/image.test.ts » định dạng + dung lượng theo loại ảnh; apps/workspace-web/src/modules/community/domain/image.test.ts » cắt vuông giữa ảnh] ⚠ Test: file không tồn tại
+- Kịch bản: khi chọn tệp thì kiểm định dạng/dung lượng theo loại ảnh và cắt vuông giữa ảnh [test: apps/workspace-web/src/shared/image-crop/image.test.ts » định dạng + dung lượng theo loại ảnh; apps/workspace-web/src/shared/image-crop/image.test.ts » cắt vuông giữa ảnh]
 - Kịch bản: khi chưa có ảnh thì avatar là chữ cái đầu của tên (một từ ⇒ 1 chữ, nhiều từ ⇒ từ đầu + từ cuối) [test: packages/web-kit/src/ui/PersonAvatar.test.ts » một từ ⇒ 1 chữ]
 - Kịch bản: khi người dùng đổi rồi xoá ảnh ở hồ sơ cá nhân thì thấy ảnh, tải lại vẫn còn, xoá về chữ cái đầu [test: e2e/community-web/cr147b-people.cs.ts » P1 · đổi + xoá ảnh đại diện ở hồ sơ cá nhân]
 

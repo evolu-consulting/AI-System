@@ -30,20 +30,20 @@ phụ thuộc: cr185-avatar (đã gộp)
 - Giữ markup `fieldset.seg` + nút (không đổi sang ToggleGroup role=radio) để e2e cũ `getByRole("button")` vẫn đúng.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 
 ### MODIFIED community/hien-thi.md
 #### Yêu cầu: Thanh tab bảng tin không che bài đầu (nguồn: cr120-handson-fixes)
 Ô đăng bài + thanh tab dính đầu vùng cuộn khi ô thu gọn, nền đặc, có bóng nhẹ dưới khi đang dính (bài cuộn bên dưới không lộ phía trên). Trên điện thoại (≤ 640px) loại bài trong ô đăng mở là MỘT hàng nút cuộn ngang, cao ≥ 44px, không tràn; khi cuộn xuống (và chưa có nháp) ô thu thành một dòng «Viết bài…», bấm ⇒ cuộn về đầu và mở đầy đủ.
-- Kịch bản: khi mở ô đăng ở 390px thì ba nút loại bài cùng một hàng, cao ≥ 44px, trang không cuộn ngang [test: e2e/community-web/cr186-composer.cm.ts » ô đăng mở: loại bài là một hàng nút ≥ 44px, không tràn ngang]
-- Kịch bản: khi cuộn xuống ở 390px thì ô đăng thành «Viết bài…» dính dưới thanh trên; bấm thì mở đầy đủ [test: e2e/community-web/cr186-composer.cm.ts » cuộn xuống: ô đăng dính dưới thanh trên, thu thành «Viết bài…», bấm ⇒ mở đầy đủ]
-- Kịch bản: khi mở Nhắc tên ở 390px thì dòng người cao ≥ 44px và ô lọc không tràn [test: e2e/community-web/cr186-composer.cm.ts » hộp Nhắc tên: dòng cao ≥ 44px, bộ lọc nhóm không tràn]
+- Kịch bản: khi mở ô đăng ở 390px thì ba nút loại bài cùng một hàng, cao ≥ 44px, trang không cuộn ngang [test: e2e/community-web/cr186-composer.cm.ts » hộp «Viết bài…»: loại bài là một hàng nút ≥ 44px, không tràn ngang]
+- Kịch bản: khi cuộn xuống ở 390px thì ô đăng thành «Viết bài…» dính dưới thanh trên; bấm thì mở đầy đủ [test: thủ công — luật đã được CR-193 thay (ô đăng bài không dính khi cuộn, e2e/community-web/cr191-feed-ui.cm.ts)]
+- Kịch bản: khi mở Nhắc tên ở 390px thì dòng người cao ≥ 44px và ô lọc không tràn [test: thủ công — luật đã được CR-193 thay (Nhắc tên là danh sách thả «@», không còn hộp có bộ lọc nhóm)]
 
 ### MODIFIED community/nghiep-vu.md
 #### Yêu cầu: Hộp «Nhắc tên» lọc theo nhóm, tải dần (CR-186)
 Ngoài ô tìm tên, chủ quản có ô lọc nhóm «Tất cả · Nội bộ · Đối tác · Khách hàng» (`group` ở `GET /pack/community/mentionable-people`). Nội bộ = chủ quản; Đối tác = công ty có vai nhà cung cấp (hoặc chưa có vai); Khách hàng = công ty có vai mua. Lọc chỉ thu hẹp tập người xem được bài. Mỗi dòng: avatar, họ tên, công ty (nội bộ: «Nội bộ»), cao ≥ 44px; danh sách tải dần.
 - Kịch bản: khi lọc nhóm thì chỉ người đúng nhóm, vẫn trong phạm vi người xem bài; group sai thì 400 [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » CR-186 · lọc nhóm: Nội bộ = chủ quản, Đối tác = công ty NCC, Khách hàng = công ty có vai mua, chỉ thu hẹp (không mở thêm quyền), group sai ⇒ 400]
-- Kịch bản: khi chọn «Khách hàng» ở hộp Nhắc tên thì chỉ hiện người công ty khách hàng [test: e2e/community-web/cr186-composer.cm.ts » Nhắc tên: lọc nhóm Tất cả · Nội bộ · Đối tác · Khách hàng + tìm tên]
+- Kịch bản: khi chọn «Khách hàng» ở hộp Nhắc tên thì chỉ hiện người công ty khách hàng [test: thủ công — luật đã được CR-193 thay (Nhắc tên là danh sách thả «@», không còn lọc nhóm Tất cả · Nội bộ · Đối tác · Khách hàng)]
 
 #### Yêu cầu: Bảng tin trả kèm 3 bình luận mới nhất (CR-186, thay 2 của CR-147)
 `recentComments` = 3 bình luận mới nhất người xem được (cũ → mới); «Xem thêm» tải phần cũ hơn như CR-147.

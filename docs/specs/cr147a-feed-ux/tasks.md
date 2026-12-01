@@ -23,7 +23,7 @@ Hộp chọn «Nhắc tên», avatar/bìa/hồ sơ (cr147b), xem trước PDF/Wo
 - Ý 1: giữ đoạn dẫn của đối tác (`intro`); chỉ bỏ tiêu đề ở chế độ `bare`.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 
 ### MODIFIED community/hien-thi.md
 
@@ -31,11 +31,11 @@ Trạng thái gộp: chưa gộp
 - Kịch bản: khi quản trị mở hai màn này thì không có dòng tiêu đề lặp tên tab [test: thủ công — chưa viết]
 
 #### Yêu cầu: Nút thu gọn ô đăng thẳng hàng với nút loại bài
-- Kịch bản: khi ô đăng mở thì nút thu gọn cùng hàng, cùng cao, căn giữa dọc [test: e2e/community-web/cr147-feed.cm.ts » ô đăng mở: nút thu gọn cùng hàng, cùng chiều cao và căn giữa dọc với nút loại bài]
+- Kịch bản: khi ô đăng mở thì nút thu gọn cùng hàng, cùng cao, căn giữa dọc [test: thủ công — luật đã được cr186-composer thay (ô đăng là dòng «Viết bài…» mở hộp thoại soạn, không còn nút thu gọn)]
 
 #### Yêu cầu: Bình luận mặc định hiện 2 mới nhất
-- Kịch bản: khi bài có > 2 bình luận thì hiện 2 mới nhất và nút «Xem thêm N bình luận» mở phần còn lại [test: e2e/community-web/cr147-feed.cm.ts » bài có 3 bình luận: mặc định 2 mới nhất, «Xem thêm 1 bình luận» mở phần cũ]
-- Kịch bản: khi cắt danh sách thì giữ 2 cuối, ≤ 2 hiện hết [test: apps/workspace-web/src/modules/community/domain/thread-recent.test.ts » visibleComments (CR-147)]
+- Kịch bản: khi bài có > 2 bình luận thì hiện 2 mới nhất và nút «Xem thêm N bình luận» mở phần còn lại [test: thủ công — luật đã được cr186-composer thay (hiện 3 bình luận mới nhất thay vì 2)]
+- Kịch bản: khi cắt danh sách thì giữ 2 cuối, ≤ 2 hiện hết [test: thủ công — luật đã được cr186-composer thay (cắt giữ 3 bình luận cuối thay vì 2)]
 
 ### MODIFIED community/nghiep-vu.md
 

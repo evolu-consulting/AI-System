@@ -343,7 +343,7 @@ Mỗi dòng hồ sơ có chữ ký/tệp hiện nút «Xem» mở hộp: ngườ
 CR-149 thay phần khung PDF ở trên: Hộp «Xem» hồ sơ duyệt: PDF dựng bằng pdf.js (không còn khung iframe), thêm Word .docx; giữ `?inline=1` + CSP sandbox của CR-144 (bytes vẫn lấy qua route có kiểm quyền, Bearer, không route mới).
 - Kịch bản: khi người đọc được hồ sơ thì hồ sơ trả kèm tên + loại của chữ ký và tệp, người được giao (không phải người tạo) cũng thấy, người chỉ xem không thấy [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-evidence-file.int.test.ts » người được giao duyệt không phải người tạo cũng thấy files]
 - Kịch bản: khi mở hộp «Xem» thì chữ ký hiện bằng ảnh, PDF bằng khung, loại khác chỉ hiện tên [test: apps/workspace-web/src/features/contract-approval/components/EvidenceView.test.tsx » hộp Xem hiện người duyệt và chữ ký ngay, ảnh, PDF và tệp lạ]
-- Kịch bản: khi phân loại tệp thì chỉ ảnh raster và PDF xem được, SVG/HTML là loại khác [test: apps/workspace-web/src/features/contract-approval/lib/evidence-kind.test.ts » chỉ ảnh raster và PDF xem được] ⚠ Test: file không tồn tại
+- Kịch bản: khi phân loại tệp thì chỉ ảnh raster và PDF xem được, SVG/HTML là loại khác [test: thủ công — luật đã được cr149-file-preview thay (thêm .docx, viewerKind chuyển sang packages/web-kit/src/viewer-kind.ts)] ⚠ Đã đổi tiếp (cr149-file-preview)
 
 #### Yêu cầu: Tệp bằng chứng chỉ hiển thị nội tuyến khi là ảnh raster hoặc PDF (nguồn: cr144-evidence-dialog)
 Tải tệp bằng chứng giữ quyền cũ (ai xem được hồ sơ mới lấy được tệp; người ngoài nhận 404). Thêm `?inline=1`: chỉ ảnh png/jpg/webp/gif và PDF trả `inline`; SVG, HTML và loại khác luôn `attachment`; luôn `nosniff`; khi inline thêm `content-security-policy: sandbox; default-src 'none'`.

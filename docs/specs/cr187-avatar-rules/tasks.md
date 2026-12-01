@@ -27,13 +27,13 @@ Không đổi phông, không sửa Community/Tin nhắn, không dòng «tối đ
 - Cờ toàn màn là danh sách đường dẫn `FULLSCREEN_PATHS` rỗng; lát áp trang thêm đường dẫn vào.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 
 ### MODIFIED web/bang-tin-giao-dien.md
 #### Yêu cầu: Màu avatar người khi không có ảnh
 Avatar người không ảnh có màu nền cố định theo mã người (10 màu, tương phản ≥ 4,5:1 sáng và tối); đổi tên không đổi màu; có ảnh thì dùng ảnh.
-- Kịch bản: khi cùng mã người đổi tên thì màu giữ nguyên [test: apps/workspace-web/src/shared/ui/person-avatar.test.tsx » không ảnh + có id ⇒ nền/chữ là token avatar theo băm id]
-- Kịch bản: khi có ảnh thì không dùng màu [test: apps/workspace-web/src/shared/ui/person-avatar.test.tsx » có ảnh ⇒ không dùng màu]
+- Kịch bản: khi cùng mã người đổi tên thì màu giữ nguyên [test: packages/web-kit/src/ui/avatar-color.test.ts » ổn định: cùng id ⇒ cùng chỉ số, trong 0..9]
+- Kịch bản: khi có ảnh thì không dùng màu [test: apps/workspace-web/src/shared/ui/person-avatar.test.tsx » có ảnh ⇒ vẽ ảnh, không chữ cái đầu]
 - Kịch bản: khi đo token thì mọi cặp ≥ 4,5:1 cả hai chế độ [test: packages/web-kit/src/ui/avatar-color.test.ts » đủ 10 cặp, tương phản ≥ 4,5:1]
 
 ## Việc còn lại

@@ -71,7 +71,7 @@ Sơ đồ chỉ đọc trong Cài đặt › Quy trình duyệt do gói chung `@
 - Kịch bản: khi mở sơ đồ quy trình ở Cài đặt thì chữ thẻ bước giữ cỡ thật (zoom 1) và sơ đồ dài cuộn trong khung [test: apps/workspace-web/src/features/settings/lib/flow-box.test.ts » sơ đồ dài]
 - Kịch bản: khi mở `/contracts/verify` thì không bị chuyển thành `/contracts/c/verify` [test: apps/workspace-web/src/shared/kernel/legacy-routes.test.ts » quét cây route]
 - Kịch bản: khi lưu chỗ ký mà màn gặp lỗi hiển thị thì hiện câu tiếng Việt kèm «Tải lại» [test: apps/workspace-web/src/features/doc-sign/components/sign-error-boundary.test.tsx » màn thay thế]
-- Kịch bản: khi một nhóm có nhiều người ký thì mỗi avatar có tooltip đúng tên người đó [test: apps/workspace-web/src/features/doc-sign/lib/contract-view.test.ts » mỗi avatar một tooltip] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi một nhóm có nhiều người ký thì mỗi avatar có tooltip đúng tên người đó [test: apps/workspace-web/src/features/doc-sign/components/contract/SignersStrip.test.tsx » nhóm: một avatar mỗi thành viên, tooltip chỉ là tên người đó]
 
 #### Yêu cầu: Cài đặt › Ứng dụng & quy trình (tenant tự sửa luật chọn quy trình) (nguồn: cr118-tenant-settings)
 Quản trị công ty + chủ gói thấy mục "Ứng dụng & quy trình": mức, add-on, mỗi khe các quy trình đã gán (tên, phiên bản, sơ đồ chỉ đọc) và bộ sửa luật
@@ -136,13 +136,13 @@ Menu tài khoản đặt tên theo nơi mở (Cài đặt Sổ Hợp Tác / Cài
 #### Yêu cầu: Tab «Ký & đối tác» tách khỏi «Quy trình duyệt» (nguồn: settings-split)
 «Quy trình duyệt» chỉ còn quy trình đang áp dụng (chỉ xem) và «Uỷ quyền khi vắng». Ký số, Người ký HĐ + thời gian tự trả việc, Đối tác xác nhận nằm ở tab «Ký & đối tác» (`?sec=sign`, chỉ chủ sở hữu thấy); mỗi khối có một câu nói nó dùng cho bước nào của quy trình. Link cũ trỏ tới các khối này trỏ tab mới.
 ⚠ Đã đổi tiếp (cr185-settings, đã gộp): tab «Ký & đối tác» / «Kết nối» đã bỏ; `?sec=sign` mở «Quy trình duyệt»; ký số nằm ở Cài đặt › Chữ ký; Cài đặt chỉ còn 5 mục (`section-key.ts:4`, `:10`). Xem «Bỏ mục Cài đặt › Kết nối…» ở đợt d5 cuối file.
-- Kịch bản: khi mở khoá sec=sign thì vào tab Ký & đối tác và tab nằm trong 6 mục của chủ sở hữu [test: apps/workspace-web/src/features/settings/lib/section-key.test.ts » chủ sở hữu thấy đủ 6 mục] ⚠ Test: tiêu đề đổi thành «đủ 5 mục» (CR-185) — đã đổi ở cr185-settings (đã gộp)
+- Kịch bản: khi mở khoá sec=sign thì vào tab Ký & đối tác và tab nằm trong 6 mục của chủ sở hữu [test: thủ công — luật đã được CR-185 thay (mục «Kết nối» bỏ, chủ sở hữu thấy 5 mục, section-key.test.ts)] ⚠ Đã đổi tiếp (CR-185)
 - Kịch bản: khi người không phải chủ sở hữu mở Cài đặt thì chỉ thấy Quy trình duyệt, không thấy Ký & đối tác [test: apps/workspace-web/src/features/settings/components/SettingsNav.test.ts » CR-138 Q6]
-- Kịch bản: khi câu hướng dẫn nhắc ký số thì đường dẫn là Cài đặt › Ký & đối tác [test: packages/i18n/src/settings-paths.test.ts » CR-138b · tab Ký & đối tác] ⚠ Test: tiêu đề không còn (CR-185 bỏ tab) — đã đổi ở cr185-settings (đã gộp)
+- Kịch bản: khi câu hướng dẫn nhắc ký số thì đường dẫn là Cài đặt › Ký & đối tác [test: thủ công — luật đã được CR-185 thay (ký số nằm ở «Chữ ký», packages/i18n/src/settings-paths.test.ts)] ⚠ Đã đổi tiếp (CR-185)
 - Kịch bản: khi bật công tắc ký số ở tab Ký & đối tác thì lưu và tải lại vẫn bật [test: e2e/journey-approval/cr125-s2-settings-flow.spec.ts » 3 · công tắc ký số]
 
 #### Yêu cầu: Mô tả Cài đặt «Ký & đối tác» nói đúng tác động (nguồn: cr143-ux-fixes)
-- Kịch bản: khi quản trị đọc Ký số, Nhóm Người ký HĐ, ngưỡng Quan trọng, Người phụ trách thì mỗi mục có đúng một câu mô tả đã chốt [test: packages/i18n/src/cr143-copy.test.ts » Mô tả cài đặt Ký & đối tác đúng lời đã chốt] ⚠ Test: tiêu đề nay «Mô tả cài đặt tab Kết nối…» — đã đổi ở cr185-settings (đã gộp)
+- Kịch bản: khi quản trị đọc Ký số, Nhóm Người ký HĐ, ngưỡng Quan trọng, Người phụ trách thì mỗi mục có đúng một câu mô tả đã chốt [test: packages/i18n/src/cr143-copy.test.ts » Mô tả cài đặt tab Kết nối đúng lời đã chốt]
 
 ## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d2) — lát: cr146a-flow-list, cr146b-sign-per-flow, cr151-list-paging, fix-flow-author-copy, cr159-onboard-users
 
@@ -150,7 +150,7 @@ Menu tài khoản đặt tên theo nơi mở (Cài đặt Sổ Hợp Tác / Cài
 Tab chỉ còn kết nối/công tắc ký số và trạng thái «Đối tác xác nhận». Khối «Người ký HĐ» và ngưỡng/người phụ trách hợp đồng nhận gỡ khỏi UI (backend gỡ ở cr146b).
 ⚠ Đã đổi tiếp (cr185-settings, đã gộp): mục «Kết nối» đã bỏ, điều kiện đối tác thành cảnh báo ở «Quy trình duyệt».
 ⚠ Đã đổi tiếp (cr184-connect, đã gộp): ký số qua nhà cung cấp nay nằm ở Cài đặt › Chữ ký; xem mục «Cài đặt › Kết nối chỉ còn việc gửi và nhận hợp đồng với đối tác» bên dưới.
-- Kịch bản: khi mở tab thì nhãn là «Kết nối» [test: packages/i18n/src/settings-paths.test.ts » CR-138b · tab Kết nối] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi mở tab thì nhãn là «Kết nối» [test: thủ công — luật đã được CR-185 thay (mục «Kết nối» đã bỏ khỏi Cài đặt, xem packages/i18n/src/settings-paths.test.ts)] ⚠ Đã đổi tiếp (CR-185)
 - Kịch bản: khi bật công tắc ký số trong tab Kết nối thì lưu được [test: e2e/journey-approval/cr125-s2-settings-flow.spec.ts » 3 · công tắc ký số trong Cài đặt bật được thật (lưu, tải lại vẫn bật)]
 
 #### Yêu cầu: Cài đặt công ty không còn ngưỡng, người phụ trách hợp đồng nhận và nhóm Người ký HĐ (nguồn: cr146b-sign-per-flow)
@@ -190,8 +190,8 @@ Mục `users:` (email, tên, chức vụ, vai `admin` hoặc `member`) tạo ng�
 
 #### Yêu cầu: Menu Sổ Hợp Tác không có mục «Yêu cầu» (CR-167) (nguồn: cr167-drop-requests)
 Mục «Yêu cầu» không hiện ở menu trái và thanh «Thêm» trên mobile; trang `/contracts/requests` vẫn mở được bằng địa chỉ. Bộ quy trình của công ty chỉ gồm «Duyệt hợp đồng gửi đi» và «Nhận hợp đồng từ đối tác».
-- Kịch bản: thành viên có gói Sổ Hợp Tác thấy 7 mục, không có «Yêu cầu» [test: apps/workspace-web/src/shell/nav.test.ts » thành viên/chủ sở hữu có cả hai gói: Sổ Hợp Tác trước, Community sau, đủ 7 + 2 mục (CR-142 Sơ đồ tổ chức, CR-167 gỡ Yêu cầu)] ⚠ Test: tiêu đề không còn trong file ⚠ Đã đổi tiếp (cr196-a13-company-shell): menu có nhóm CÔNG TY đứng trước Sổ Hợp Tác, Sổ Hợp Tác không còn mục Sơ đồ tổ chức (`web/cong-ty-khung.md`)
-- Kịch bản: menu desktop đúng thứ tự nhãn và đường dẫn, không «Yêu cầu» [test: e2e/N1/shell.n1.ts » PK-FR-10 · nav-v2 · menu chính 7 mục (CR-132 thêm Tin nhắn, CR-142 Sơ đồ tổ chức, CR-167 gỡ Yêu cầu) đúng nhãn, thứ tự và đường dẫn: Tổng quan /contracts · Hợp đồng /contracts/list · Đối tác /contracts/partners · Sản phẩm & Giá /contracts/products] ⚠ Test: tiêu đề không còn trong file ⚠ Đã đổi tiếp (cr196-a13-company-shell): nhóm CÔNG TY đứng đầu thanh bên (`web/cong-ty-khung.md`)
+- Kịch bản: thành viên có gói Sổ Hợp Tác thấy 7 mục, không có «Yêu cầu» [test: thủ công — luật đã được cr196-a13-company-shell thay (menu có nhóm CÔNG TY, 8 mục, xem e2e/N1/shell.n1.ts)]
+- Kịch bản: menu desktop đúng thứ tự nhãn và đường dẫn, không «Yêu cầu» [test: thủ công — luật đã được cr196-a13-company-shell thay (menu có nhóm CÔNG TY đứng đầu, 8 mục, xem e2e/N1/shell.n1.ts)]
 - Kịch bản: script không tạo quy trình phiếu cho công ty nào [test: tools/scripts/src/tenant-flows.int.test.ts » lần 1: đủ số quy trình, đang Bật + đã áp dụng, không có phiếu «Đề nghị mua hàng / thanh toán» (CR-167)]
 
 ## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d4) — lát: s5-sig-settings, cr184-connect, cr184-flow
@@ -206,7 +206,7 @@ Ký số qua nhà cung cấp (công tắc, nhà cung cấp mặc định, ảnh 
 ⚠ Đã đổi tiếp (cr185-settings, đã gộp): mục «Kết nối» không còn; phần gửi/nhận hợp đồng với đối tác chỉ còn là cảnh báo điều kiện ở «Quy trình duyệt» (mục «Bỏ mục Cài đặt › Kết nối…» cuối file).
 - Kịch bản: khi chỉ có nhà cung cấp Ký thử hoặc ký số tắt thì ẩn «Vị trí ô ký» [test: apps/workspace-web/src/features/contract-esign/lib/esign-view.test.ts » chỉ Ký thử/CA ⇒ ẩn]
 - Kịch bản: khi có DocuSign đang bật thì hiện «Vị trí ô ký» [test: apps/workspace-web/src/features/contract-esign/lib/esign-view.test.ts » có DocuSign (envelope) đang bật ⇒ hiện]
-- Kịch bản: công tắc ký số hiện ở Cài đặt › Chữ ký, không còn ở Kết nối [test: e2e/contracts-web/cr184-settings.cw.ts » CR-184 · Kết nối chỉ còn «Gửi và nhận hợp đồng với đối tác», Ký số nằm ở Chữ ký] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: công tắc ký số hiện ở Cài đặt › Chữ ký, không còn ở Kết nối [test: e2e/contracts-web/cr184-settings.cw.ts » CR-185 · không còn mục «Kết nối»]
 
 #### Yêu cầu: Cài đặt › Quy trình duyệt vẽ cùng sơ đồ với trang quản trị (CR-184) (nguồn: cr184-flow)
 Sơ đồ chỉ xem của quy trình đang chọn gồm Bắt đầu → các bước → nút Nếu (nhánh Đúng / Sai) → Gửi đối tác → Kết thúc, theo đúng cạnh của định nghĩa; dùng chung code dựng đồ thị `@ai/flow-canvas` với trang quản trị. `GET /approval-flow` trả thêm `graph` (mọi stage) và `sign.provider`, các trường cũ giữ nguyên. Câu «các bước dưới đây là những bước có thể chạy» bỏ. Công tắc «Sơ đồ | Danh sách» giữ; Danh sách đi theo thứ tự sơ đồ và ghi rõ nhánh.

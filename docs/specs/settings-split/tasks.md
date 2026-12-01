@@ -13,14 +13,14 @@
 - Int test hub partner-confirm bỏ ca nhóm theo mẫu (không còn mẫu); luật nhóm vẫn có unit ở contracts. Chưa chạy int (cần evotest).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 
 ### MODIFIED sht/cai-dat-va-quyen.md
 #### Yêu cầu: Tab «Ký & đối tác» tách khỏi «Quy trình duyệt»
 «Quy trình duyệt» chỉ còn quy trình đang áp dụng (chỉ xem) và «Uỷ quyền khi vắng». Ký số, Người ký HĐ + thời gian tự trả việc, Đối tác xác nhận nằm ở tab «Ký & đối tác» (`?sec=sign`, chỉ chủ sở hữu thấy); mỗi khối có một câu nói nó dùng cho bước nào của quy trình. Link cũ trỏ tới các khối này trỏ tab mới.
-- Kịch bản: khi mở khoá sec=sign thì vào tab Ký & đối tác và tab nằm trong 6 mục của chủ sở hữu [test: apps/workspace-web/src/features/settings/lib/section-key.test.ts » chủ sở hữu thấy đủ 6 mục]
+- Kịch bản: khi mở khoá sec=sign thì vào tab Ký & đối tác và tab nằm trong 6 mục của chủ sở hữu [test: thủ công — luật đã được CR-185 thay (mục «Kết nối» bỏ, chủ sở hữu thấy 5 mục, section-key.test.ts)]
 - Kịch bản: khi người không phải chủ sở hữu mở Cài đặt thì chỉ thấy Quy trình duyệt, không thấy Ký & đối tác [test: apps/workspace-web/src/features/settings/components/SettingsNav.test.ts » CR-138 Q6]
-- Kịch bản: khi câu hướng dẫn nhắc ký số thì đường dẫn là Cài đặt › Ký & đối tác [test: packages/i18n/src/settings-paths.test.ts » CR-138b · tab Ký & đối tác]
+- Kịch bản: khi câu hướng dẫn nhắc ký số thì đường dẫn là Cài đặt › Ký & đối tác [test: thủ công — luật đã được CR-185 thay (ký số nằm ở «Chữ ký», packages/i18n/src/settings-paths.test.ts)]
 - Kịch bản: khi bật công tắc ký số ở tab Ký & đối tác thì lưu và tải lại vẫn bật [test: e2e/journey-approval/cr125-s2-settings-flow.spec.ts » 3 · công tắc ký số]
 
 ### MODIFIED sht/gui-doi-tac-dieu-kien-bat.md

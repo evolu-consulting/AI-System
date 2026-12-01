@@ -29,7 +29,7 @@ Không thiết kế lại Tin nhắn/bảng tin (CR-190/191).
 - Nợ: màu cứng ở `style=` ngoài vùng rõ ràng không còn thấy trong Community/SHT.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 
 ### ADDED web/giao-dien-on-dinh.md
 #### Yêu cầu: Giao diện ổn định (cuộn, nháy, nút icon, tương phản)
@@ -38,7 +38,7 @@ Tin nhắn là trang toàn màn: trang đứng yên, chỉ khung con cuộn, tê
 - Kịch bản: khi đổi người xem thì bỏ bài cũ [test: apps/workspace-web/src/modules/community/domain/feed-merge.test.ts » đổi người xem ⇒ reset (bỏ bài cũ, kể cả khi bộ lọc cũng đổi)]
 - Kịch bản: khi xem sáng hoặc tối thì chữ/nền đạt 4,5 [test: packages/web-kit/src/styles/tokens.test.ts » chế độ tối: mọi cặp chữ/nền token đạt 4,5]
 - Kịch bản: khi mở Tin nhắn thì là trang toàn màn [test: apps/workspace-web/src/features/shell/lib/shell-lib.test.ts » mặc định chỉ Tin nhắn toàn màn, khai báo đường dẫn ⇒ khớp chính nó và con]
-- Kịch bản: khi bấm Tất cả/Cần bán thì khung tab không nhảy [test: e2e/community-web/cr187-ui.cm.ts » đổi tab Tất cả → Cần bán: khung các tab không đổi cỡ, số đếm không về 0]
+- Kịch bản: khi bấm Tất cả/Cần bán thì khung tab không nhảy [test: thủ công — luật đã được cr191-feed-ui thay (lọc loại bài nằm trong sheet, không còn hàng tab, e2e/community-web/cr187-ui.cm.ts)]
 - Kịch bản: khi xem bình luận thì nút icon 28px cách 2px [test: e2e/community-web/cr187-ui.cm.ts » nút icon của bình luận: 28px cách 2px trên máy tính]
 - Kịch bản: khi mở Tin nhắn thì không có thanh cuộn trang [test: e2e/cr187/messages-fullscreen.spec.ts » Tin nhắn: không có thanh cuộn trang, dòng hội thoại không tràn sang khung phải]
 

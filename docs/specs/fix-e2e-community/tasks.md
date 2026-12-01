@@ -23,7 +23,7 @@ Không đổi contract, hub, e2e. Chạm: `modules/community` (application, doma
 - (1) Dùng `position:absolute` thay vì chỉnh thứ tự flex: nút luôn ở hàng 1 bất kể số control (chủ quản có «Điền từ» + nút 👤+).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 
 ### MODIFIED community/hien-thi.md
 #### Yêu cầu: Bảng tin tải lại từ đầu khi đổi người xem
@@ -32,8 +32,8 @@ Trạng thái gộp: chưa gộp
 
 #### Yêu cầu: Ảnh đại diện nén tới ≤ 150 KB
 Ảnh đại diện cắt vuông ≤ 256 px, xuất WebP rồi JPEG nhẹ dần tới ≤ 150 KB; không đạt thì báo «Chưa lưu được ảnh», không gửi tệp gốc.
-- Kịch bản: khi trình duyệt chỉ trả PNG to thì chọn bản JPEG ≤ 150 KB, không có thì không lưu [test: apps/workspace-web/src/modules/community/domain/avatar-encode.test.ts » encodeAvatar]; [test: apps/workspace-web/src/modules/community/domain/image.test.ts » pickAvatarBlob]
+- Kịch bản: khi trình duyệt chỉ trả PNG to thì chọn bản JPEG ≤ 150 KB, không có thì không lưu [test: apps/workspace-web/src/shared/image-crop/avatar-encode.test.ts » encodeAvatar]; [test: apps/workspace-web/src/shared/image-crop/image.test.ts » pickAvatarBlob]
 
 #### Yêu cầu: Nút thu gọn ô đăng luôn ở hàng đầu
 Nút thu gọn đứng ở góc phải hàng đầu của ô đăng, cùng cao với nút loại bài, với mọi vai.
-- Kịch bản: khi chủ quản mở ô đăng thì nút thu gọn cùng hàng với nút loại bài [test: e2e/community-web/cr147-feed.cm.ts » ô đăng mở: nút thu gọn cùng hàng]
+- Kịch bản: khi chủ quản mở ô đăng thì nút thu gọn cùng hàng với nút loại bài [test: thủ công — luật đã được cr186-composer thay (ô đăng là dòng «Viết bài…» mở hộp thoại soạn, không còn nút thu gọn)]

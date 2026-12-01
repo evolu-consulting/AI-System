@@ -24,14 +24,14 @@ Sửa 8 điểm soát: XSS xem Word, lộ thẻ người cho đối tác, trần
 - (1) e2e `e2e/cr149/file-preview.spec.ts:92` đọc chữ Word từ `docx-viewer`; nay nội dung nằm trong iframe ⇒ QC cần đổi sang `frameLocator('[data-testid="docx-frame"]')`.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 
 ### MODIFIED pack-contracts/tai-lieu-kem.md
 
 #### Yêu cầu: Xem tệp Word không chạy được nội dung độc hại
 Tệp .docx do người khác tải lên được dựng thành HTML trong khung `iframe sandbox` rỗng (không script, không cùng origin); liên kết chỉ giữ http(s), mailto, `#`.
 - Kịch bản: khi tệp Word có liên kết javascript: thì liên kết bị gỡ, liên kết https giữ và mở tab mới an toàn [test: apps/workspace-web/src/components/shared/file-viewer/docx-safe.test.tsx » liên kết javascript: bị gỡ href]
-- Kịch bản: khi mở tệp Word thì khung xem là iframe sandbox không allow-scripts và không allow-same-origin [test: apps/workspace-web/src/components/shared/file-viewer/docx-safe.test.tsx » iframe sandbox rỗng]
+- Kịch bản: khi mở tệp Word thì khung xem là iframe sandbox không allow-scripts và không allow-same-origin [test: apps/workspace-web/src/components/shared/file-viewer/docx-safe.test.tsx » iframe sandbox chỉ allow-popups (+ escape): không allow-scripts, không allow-same-origin]
 
 ### MODIFIED community/nghiep-vu.md
 
@@ -60,8 +60,8 @@ Con trỏ trang danh bạ chứa tên phòng + tên người nên trần 1024 k�
 
 #### Yêu cầu: Thẻ người được lưu theo phiên
 Cache thẻ người (avatar, phòng, chức vụ) gắn với tenant + người dùng; đổi phiên ⇒ xoá sạch, kết quả đang bay của phiên cũ bị bỏ; thẻ làm mới thì giao diện cập nhật.
-- Kịch bản: khi đổi người dùng hoặc công ty thì thẻ của phiên trước không còn [test: apps/workspace-web/src/features/messages/lib/person-card-store.test.ts » đổi phiên (user/tenant)]
-- Kịch bản: khi thẻ hết hạn rồi tải lại thì phiên bản tăng để giao diện cập nhật [test: apps/workspace-web/src/features/messages/lib/person-card-store.test.ts » thẻ hết hạn rồi tải lại]
+- Kịch bản: khi đổi người dùng hoặc công ty thì thẻ của phiên trước không còn [test: packages/messages-web/src/lib/person-card-store.test.ts » đổi phiên (user/tenant)]
+- Kịch bản: khi thẻ hết hạn rồi tải lại thì phiên bản tăng để giao diện cập nhật [test: packages/messages-web/src/lib/person-card-store.test.ts » thẻ hết hạn rồi tải lại]
 
 ### MODIFIED engine/company-flows.md
 

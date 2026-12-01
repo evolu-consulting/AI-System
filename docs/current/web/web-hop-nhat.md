@@ -85,7 +85,7 @@ Một component nút (`Btn`) cho mọi thanh hành động: các nút đứng c�
 - Kịch bản: cùng hàng cùng cỡ — md là `.btn`, sm thêm `.btn-sm` [test: apps/workspace-web/src/components/ui/Btn.test.tsx » cỡ: md = .btn (40px), sm thêm .btn-sm (36px), icon không có btn-sm]
 - Kịch bản: tải lại có dữ liệu cũ ⇒ giữ dữ liệu + chỉ báo [test: apps/workspace-web/src/lib/load-phase.test.ts » có dữ liệu + đang tải lại ⇒ refreshing, xong ⇒ idle]
 - Kịch bản: chỉ báo tải lại và khung xương lần đầu [test: apps/workspace-web/src/components/shared/Refreshing.test.tsx » fetching ⇒ thanh chỉ báo + aria-busy, giữ nội dung cũ]
-- Kịch bản: chữ dài cắt «…» kèm tooltip [test: apps/workspace-web/src/components/shared/TruncText.test.tsx » chuỗi ⇒ title = đủ chuỗi, có truncate] ⚠ Test: tiêu đề không còn trong file (nay «chuỗi ⇒ có truncate, hiện đủ chữ, không title trần»)
+- Kịch bản: chữ dài cắt «…» kèm tooltip [test: apps/workspace-web/src/components/shared/TruncText.test.tsx » chuỗi ⇒ có truncate, hiện đủ chữ]
 - Kịch bản: toast lỗi tự tắt 3 giây, lỗi có nút hành động ở lại [test: packages/web-kit/src/ui/toast.test.ts » lỗi có nút hành động ở lại tới khi bấm (không mất nút sau 3s)]
 
 #### Yêu cầu: Đầu trang HĐ nháp gọn (CR-135 Q2) (nguồn: cr135a-head)
@@ -121,4 +121,4 @@ Workspace-web và Chat AI hiện ở thanh trên một chip chung (`UserChip`, w
 Mọi hộp thoại modal dùng MỘT dialog chung (shadcn/Radix). Hộp cao tối đa khoảng 90% khung nhìn (màn nhỏ gần như đầy màn); tiêu đề và hàng nút luôn nằm trong khung nhìn, chỉ phần thân có thanh cuộn riêng; trang nền bị khoá cuộn khi hộp mở. Popover (chuông) và sheet bên không thuộc quy tắc này.
 - Kịch bản: khi hộp thoại dài hơn khung nhìn thì thân có thanh cuộn riêng, tiêu đề và nút Lưu vẫn trong khung nhìn, nền khoá cuộn [test: e2e/contracts-web/cr175-dialog-scroll.cw.ts » CR175 · hộp dài: thân cuộn riêng, tiêu đề + nút Lưu vẫn trong khung nhìn, nền khoá cuộn]
 - Kịch bản: khi dùng DialogHeader, DialogBody, DialogFooter thì header và footer không co lại, chỉ body cuộn [test: apps/workspace-web/src/components/ui/dialog.test.tsx » Header + Footer không co lại, Body là phần duy nhất overflow-y-auto]
-- Kịch bản: khi bốn app có bản chép dialog thì cùng khung cao tối đa và có DialogBody [test: apps/workspace-web/src/components/ui/dialog.test.tsx » bốn bản chép dialog cùng khung: cao tối đa 90vh, cột flex, có DialogBody] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi bốn app có bản chép dialog thì cùng khung cao tối đa và có DialogBody [test: apps/workspace-web/src/components/ui/dialog.test.tsx » bản chép dialog còn lại cùng khung: cao tối đa 90vh, cột flex, có DialogBody]

@@ -28,7 +28,7 @@ migration: không
 - `loading` của Btn khoá nút và có vòng quay; `disabled` + `loading` cùng lúc ⇒ vẫn là khoá (reason hiện khi `disabled`).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 
 ### ADDED web/web-hop-nhat.md
 #### Yêu cầu: Chuẩn UI chung của workspace-web (CR-134)
@@ -37,7 +37,7 @@ Một component nút (`Btn`) cho mọi thanh hành động: các nút đứng c�
 - Kịch bản: cùng hàng cùng cỡ — md là `.btn`, sm thêm `.btn-sm` [test: apps/workspace-web/src/components/ui/Btn.test.tsx » cỡ: md = .btn (40px), sm thêm .btn-sm (36px), icon không có btn-sm]
 - Kịch bản: tải lại có dữ liệu cũ ⇒ giữ dữ liệu + chỉ báo [test: apps/workspace-web/src/lib/load-phase.test.ts » có dữ liệu + đang tải lại ⇒ refreshing, xong ⇒ idle]
 - Kịch bản: chỉ báo tải lại và khung xương lần đầu [test: apps/workspace-web/src/components/shared/Refreshing.test.tsx » fetching ⇒ thanh chỉ báo + aria-busy, giữ nội dung cũ]
-- Kịch bản: chữ dài cắt «…» kèm tooltip [test: apps/workspace-web/src/components/shared/TruncText.test.tsx » chuỗi ⇒ title = đủ chuỗi, có truncate]
+- Kịch bản: chữ dài cắt «…» kèm tooltip [test: apps/workspace-web/src/components/shared/TruncText.test.tsx » chuỗi ⇒ có truncate, hiện đủ chữ]
 - Kịch bản: toast lỗi tự tắt 3 giây, lỗi có nút hành động ở lại [test: packages/web-kit/src/ui/toast.test.ts » lỗi có nút hành động ở lại tới khi bấm (không mất nút sau 3s)]
 
 ## Việc còn lại

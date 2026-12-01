@@ -11,7 +11,7 @@ Khi mọi tệp cần ký đã ký đủ (cả Bên B) thì đầu trang HĐ ghi
 - Kịch bản: thêm .docx ⇒ hiện trong khối, có link tải, rồi gỡ [test: apps/hub-api/src/modules/packs/contracts/adapters/contract-files.int.test.ts » thêm → liệt kê hai nhóm → link tải → gỡ]
 - Kịch bản: gom hai nhóm và tính quyền gỡ từng dòng [test: apps/hub-api/src/modules/packs/contracts/domain/contract-files.rules.test.ts » hai nhóm trong một khối]
 - Kịch bản: e2e thêm .docx thấy trong khối và tải được [test: thủ công — e2e/contract-files/contract-files.spec.ts viết sẵn, chạy một lần cuối đợt]
-- Kịch bản: khi chọn kiểu xem thì chỉ ảnh raster, PDF, .docx xem được; SVG/HTML/.doc/Excel là loại khác; mime chung chung thì dựa đuôi tên [test: apps/workspace-web/src/components/shared/file-viewer/viewer-kind.test.ts » chỉ ảnh raster, PDF và docx xem được] ⚠ Test: file không tồn tại ⚠ Đã đổi tiếp (cr194-txt-view, cr195-postcard-mobile): .txt/.csv/.md/.log cũng xem được ở hộp «Xem» (`TextPane.tsx`), HTML vẫn tải về; xem sht/xem-tep.md
+- Kịch bản: khi chọn kiểu xem thì chỉ ảnh raster, PDF, .docx xem được; SVG/HTML/.doc/Excel là loại khác; mime chung chung thì dựa đuôi tên [test: packages/web-kit/src/viewer-kind.test.ts » chỉ ảnh raster, PDF và docx xem được]
 - Kịch bản: khi hồ sơ duyệt hiện tệp thì ảnh/PDF đi qua bộ hiển thị chung, tệp lạ chỉ có «Tải về» [test: apps/workspace-web/src/features/contract-approval/components/EvidenceView.test.tsx » hộp Xem hiện người duyệt và chữ ký ngay, ảnh, PDF và tệp lạ]
 - Kịch bản: chunk viewer-* có trần riêng, bundle đầu không tăng [test: apps/workspace-web/scripts/check-bundle.test.ts » CR-149: chunk viewer-* (pdf.js/docx) được 520 KB]
 - Kịch bản: e2e bấm «Xem» mở PDF (trang + phóng to) và DOCX (chữ trong tệp) [test: thủ công — e2e/cr149/file-preview.spec.ts viết sẵn, chạy một lần cuối đợt]
@@ -46,7 +46,7 @@ Bảng tệp kèm chặn đọc chéo công ty bằng RLS.
 #### Yêu cầu: Xem tệp Word không chạy được nội dung độc hại (nguồn: fix-review-r1)
 Tệp .docx do người khác tải lên được dựng thành HTML trong khung `iframe sandbox` rỗng (không script, không cùng origin); liên kết chỉ giữ http(s), mailto, `#`.
 - Kịch bản: khi tệp Word có liên kết javascript: thì liên kết bị gỡ, liên kết https giữ và mở tab mới an toàn [test: apps/workspace-web/src/components/shared/file-viewer/docx-safe.test.tsx » liên kết javascript: bị gỡ href]
-- Kịch bản: khi mở tệp Word thì khung xem là iframe sandbox không allow-scripts và không allow-same-origin [test: apps/workspace-web/src/components/shared/file-viewer/docx-safe.test.tsx » iframe sandbox rỗng] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi mở tệp Word thì khung xem là iframe sandbox không allow-scripts và không allow-same-origin [test: apps/workspace-web/src/components/shared/file-viewer/docx-safe.test.tsx » iframe sandbox chỉ allow-popups (+ escape): không allow-scripts, không allow-same-origin]
 
 #### Yêu cầu: Xem tệp Word mở được liên kết https ở tab mới, phần kiểu dáng cũng sạch (nguồn: fix-review-r2)
 Khung xem Word là iframe sandbox chỉ cho mở cửa sổ mới (không script, không cùng origin); liên kết https mở tab mới. Phần kiểu dáng của tài liệu chỉ lấy văn bản của thẻ style, ký tự `<` bị thoát nên không thể chèn HTML.

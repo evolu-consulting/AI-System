@@ -11,6 +11,6 @@ Menu tài khoản mở hộp thoại hiện tại / mới / nhập lại; độ 
 #### Yêu cầu: Công tắc «Cho công ty khác tìm thấy công ty mình» ở Đối tác (nguồn: cr187-pw-and-discover)
 Chỉ quản trị công ty thấy; bật khi đủ tên pháp lý + MST, thiếu thì khoá và nói lý do; đã gỡ khỏi Admin.
 ⚠ Đã đổi tiếp (cr191-partner-connect, đã gộp): công tắc nay do quản trị Sổ Hợp Tác (nhóm Toàn quyền) đổi; vai khác THẤY công tắc khoá kèm lý do thay vì không thấy; xem [ket-noi-doi-tac.md](ket-noi-doi-tac.md).
-- Kịch bản: khi vai khác quản trị công ty thì không thấy thẻ [test: apps/workspace-web/src/features/partners/lib/discoverable.test.ts » vai khác quản trị công ty không thấy thẻ] ⚠ Test: tiêu đề không còn trong file ⚠ Đã đổi tiếp (cr191-partner-connect): vai khác thấy công tắc khoá kèm lý do
+- Kịch bản: khi vai khác quản trị công ty thì không thấy thẻ [test: thủ công — luật đã được CR-191 thay (BR-187-5: vai khác quản trị Sổ Hợp Tác thấy công tắc khoá kèm lý do)]
 - Kịch bản: khi thiếu MST thì công tắc khoá và báo lý do [test: apps/workspace-web/src/features/partners/lib/discoverable.test.ts » thiếu MST hoặc tên pháp lý ⇒ khoá + báo lý do]
-- Kịch bản: hành trình bật công tắc [test: e2e/contracts-web/cr187-discover.cw.ts » quản trị công ty: bật công tắc ⇒ một PUT {listed:true}] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: hành trình bật công tắc [test: thủ công — luật đã được CR-191 thay (BR-187-5: công tắc do quản trị Sổ Hợp Tác đổi, e2e/contracts-web/cr187-discover.cw.ts)] ⚠ Đã đổi tiếp (CR-191)

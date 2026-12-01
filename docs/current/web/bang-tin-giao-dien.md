@@ -12,6 +12,6 @@ Avatar người dùng chung: [giao-dien-chung.md](giao-dien-chung.md). Hồ sơ 
 
 #### Yêu cầu: Màu avatar người khi không có ảnh (nguồn: cr187-avatar-rules)
 Avatar người không ảnh có màu nền cố định theo mã người (10 màu, tương phản ≥ 4,5:1 sáng và tối); đổi tên không đổi màu; có ảnh thì dùng ảnh.
-- Kịch bản: khi cùng mã người đổi tên thì màu giữ nguyên [test: apps/workspace-web/src/shared/ui/person-avatar.test.tsx » không ảnh + có id ⇒ nền/chữ là token avatar theo băm id] ⚠ Test: tiêu đề không còn trong file
-- Kịch bản: khi có ảnh thì không dùng màu [test: apps/workspace-web/src/shared/ui/person-avatar.test.tsx » có ảnh ⇒ không dùng màu] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi cùng mã người đổi tên thì màu giữ nguyên [test: packages/web-kit/src/ui/avatar-color.test.ts » ổn định: cùng id ⇒ cùng chỉ số, trong 0..9]
+- Kịch bản: khi có ảnh thì không dùng màu [test: apps/workspace-web/src/shared/ui/person-avatar.test.tsx » có ảnh ⇒ vẽ ảnh, không chữ cái đầu]
 - Kịch bản: khi đo token thì mọi cặp ≥ 4,5:1 cả hai chế độ [test: packages/web-kit/src/ui/avatar-color.test.ts » đủ 10 cặp, tương phản ≥ 4,5:1]

@@ -32,14 +32,14 @@ Người dùng chốt «Nhắc người ở cả hai»: «@» trong ô bình lu�
 - Nhắc người chỉ chặn ở service (không đổi RLS): bình luận của chủ quản đối tác nào cũng thấy, của đối tác chỉ cùng công ty ⇒ người được nhắc luôn thấy bình luận.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 
 ### MODIFIED community/nghiep-vu.md
 #### Yêu cầu: Bình luận thường, không còn bước «Nhắn riêng» (CR-129)
 «@» trong ô bình luận (hoặc nút «Nhắc tên») mở CHUNG hộp «Nhắc tên» của ô đăng bài và nhắc NGƯỜI: gửi `mentionUserIds` (≤ 10), chỉ người thấy được bài (đối tác: chỉ đồng nghiệp công ty mình), ngoài tập ⇒ 422 `MENTION_USER_NOT_ALLOWED`. Người được nhắc nhận chuông «X nhắc bạn trong một bình luận» trỏ đúng bình luận; người viết không nhận. Không còn gợi ý nhắc công ty (`GET /posts/:id/mentionables` bỏ); bình luận cũ nhắc công ty vẫn hiện như cũ (chỉ đọc).
 - Kịch bản: khi chủ quản khác người tạo bài nhắc người thấy được bài thì 201 và người đó nhận chuông trỏ đúng bình luận [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » N2 · chủ quản KHÁC người tạo bài nhắc người thấy được bài ⇒ 201, người đó nhận chuông trỏ đúng bình luận, người viết không nhận]
 - Kịch bản: khi nhắc người ngoài quyền xem bài thì 422 và không ghi bình luận, không chuông [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » người NGOÀI quyền xem bài (khách mua, bài chỉ cho NCC) ⇒ 422 MENTION_USER_NOT_ALLOWED, không ghi bình luận, không chuông, người tenant khác ⇒ 422]
-- Kịch bản: khi gõ «@» ở ô bình luận thì mở hộp «Nhắc tên» có lọc nhóm + tìm, chọn người thì «@Tên» vào chữ [test: e2e/community-web/cr186-comment-mention.cm.ts » gõ «@» ở ô bình luận ⇒ hộp «Nhắc tên» có lọc nhóm + tìm, chọn người ⇒ «@Tên» vào chữ, gửi ⇒ bình luận hiện «@Tên»]
+- Kịch bản: khi gõ «@» ở ô bình luận thì mở hộp «Nhắc tên» có lọc nhóm + tìm, chọn người thì «@Tên» vào chữ [test: thủ công — luật đã được CR-193 thay (bình luận gõ @ mở danh sách thả gợi ý, không còn hộp Nhắc tên, e2e/community-web/cr191-feed-ui.cm.ts)]
 
 ## Việc còn lại
 - QC sửa `cr129-mention.cs.ts`, chạy `cr186-comment-mention.cm.ts`; soát hình hộp «Nhắc tên» trong bình luận.

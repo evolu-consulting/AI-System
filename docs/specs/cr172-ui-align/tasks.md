@@ -1,13 +1,13 @@
 # cr172-ui-align — CR-172 (UI: căn chỉnh, avatar + tên, lọc Tin nhắn mặc định, trạng thái trống)
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 
 ### MODIFIED community/hien-thi.md
 
 #### Yêu cầu: Bảng tin — ô đăng bài thẳng mép với cột (CR-172)
 Ô đăng bài không có đệm ngang riêng của khối dính: mép trái/phải trùng thanh tab và thẻ bài cùng cột (thẳng hàng với khối «Bộ lọc» bên phải).
-- Kịch bản: ô đăng bài và thanh tab có cùng mép trái/phải [test: e2e/community-web/composer.cm.ts » CR172 · ô đăng bài thẳng mép trái/phải với thanh tab của bảng tin]
+- Kịch bản: ô đăng bài và thanh tab có cùng mép trái/phải [test: thủ công — luật đã được cr191-feed-ui thay (lọc nằm trong sheet, không còn thanh tab, xem e2e/community-web/composer.cm.ts)]
 
 ### MODIFIED web/trang-thai-trong.md
 
@@ -28,8 +28,8 @@ Workspace-web và Chat AI hiện ở thanh trên một chip chung (`UserChip`, w
 #### Yêu cầu: Tin nhắn — mặc định lọc theo công ty mình, ô soạn căn giữa (CR-172)
 Vào «Tin nhắn» (Sổ Hợp Tác và Chat AI) chip lọc mặc định = công ty mình; «Tất cả» chọn tay hoặc `?company=all`. Nút Đính kèm và Gửi căn giữa theo chiều dọc với ô soạn.
 - Kịch bản: rỗng/sai ⇒ công ty mình; `all` rõ ràng ⇒ tất cả [test: packages/messages-web/src/lib/partner-web.test.ts » CR-169 · bộ lọc công ty]
-- Kịch bản: mặc định chip công ty mình, «Tất cả» hiện cuộc với đối tác [test: e2e/cr169/tin-nhan-cong-ty.spec.ts » CR169-J3 · Vy: lọc chip công ty (Preschool / công ty mình) và tìm theo tên ngay trong danh sách cuộc]
-- Kịch bản: Gửi và Đính kèm căn giữa với ô soạn [test: e2e/cr169/tin-nhan-cong-ty.spec.ts » CR172-J1 · Tin nhắn: nút Gửi và Đính kèm căn giữa theo chiều dọc với ô soạn, Sổ Hợp Tác và Chat AI cùng gói]
+- Kịch bản: mặc định chip công ty mình, «Tất cả» hiện cuộc với đối tác [test: thủ công — luật đã được cr190-msg-list-ui thay (danh bạ nhóm thay chip lọc công ty, commit aafd63ee4)]
+- Kịch bản: Gửi và Đính kèm căn giữa với ô soạn [test: thủ công — luật đã được CR-178 thay (nút Gửi và Đính kèm cùng một hàng cố định ở đáy ô soạn, e2e/cr169/tin-nhan-cong-ty.spec.ts CR172-J1)]
 
 ## Luật UI đề xuất
 (Điều phối gộp vào `docs/CONVENTIONS.md` cuối đợt.)

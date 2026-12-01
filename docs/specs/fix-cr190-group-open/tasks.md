@@ -22,12 +22,12 @@ unit `lib/collapse.test.ts`; `tsc` messages-web. e2e `j18-tin-nhan`, `cr190/danh
 - Mặc định chốt trong `useRef` của `DirectoryView` (mất khi tải lại trang, đúng «lúc tải đầu»).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 
 ### MODIFIED pack-contracts/tin-nhan-giao-dien.md
 #### Yêu cầu: Màn «Tin nhắn» toàn màn, menu có số chưa đọc
 Nhóm chứa cuộc đang mở luôn mở. Nhóm có chưa đọc mở sẵn chỉ áp lúc tải đầu, không tự thu khi hết chưa đọc.
 - Kịch bản: khi cuộc đang mở thì nhóm chứa nó luôn mở [test: packages/messages-web/src/lib/collapse.test.ts » nhóm chứa cuộc đang mở luôn mở, kể cả đã thu hay hết chưa đọc]
-- Kịch bản: khi hết chưa đọc thì nhóm không tự thu [test: packages/messages-web/src/lib/collapse.test.ts » mặc định chỉ tính một lần: hết chưa đọc không tự thu, nhóm thu vẫn thu khi có chưa đọc mới]
+- Kịch bản: khi hết chưa đọc thì nhóm không tự thu [test: packages/messages-web/src/lib/collapse.test.ts » mặc định chỉ mở thêm, không tự thu: hết chưa đọc vẫn mở]
 
 ## Việc còn lại

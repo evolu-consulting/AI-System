@@ -25,7 +25,7 @@ unit `company.rules.test.ts`; int `apps/admin-api/src/lib/area-guard.int.test.ts
 - Đếm quản trị: người đang làm, nội bộ, không phải platform_admin, có nhóm quyền.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 
 ### ADDED admin/gac-khu-vuc.md
 #### Yêu cầu: Gác theo khu vực đọc mức quyền từ DB ở mỗi request
@@ -33,7 +33,7 @@ Mỗi route gác bằng khu vực và mức tối thiểu; mức lấy từ nhó
 - Kịch bản: khi người được người khác gán nhóm Nhân viên thì vào được Nhân viên: Xem nhưng không vào Nhân viên: Quản trị và Phân quyền [test: apps/admin-api/src/lib/area-guard.int.test.ts » người được người khác gán nhóm]
 - Kịch bản: khi người chưa có nhóm quyền gọi thì bị 403 [test: apps/admin-api/src/lib/area-guard.int.test.ts » người chưa có nhóm quyền bị 403]
 - Kịch bản: khi platform_admin gọi thì qua và gắn cờ support [test: apps/admin-api/src/lib/area-guard.int.test.ts » platform_admin qua và gắn cờ support]
-- Kịch bản: khi người ngoài hoặc người đã nghỉ gọi thì bị 403 [test: apps/admin-api/src/lib/area-guard.int.test.ts » người ngoài và người đã nghỉ]
+- Kịch bản: khi người ngoài hoặc người đã nghỉ gọi thì bị 403 [test: thủ công — luật đã được cr196-a9-staff-api thay (người đã nghỉ/bị khoá ⇒ 401, người ngoài vẫn 403, commit 4d9b82679, apps/admin-api/src/lib/area-guard.int.test.ts)]
 - Kịch bản: khi đổi nhóm của một người thì request kế dùng mức mới, không cần token mới [test: apps/admin-api/src/lib/area-guard.int.test.ts » đổi mức có hiệu lực ở request kế]
 - Kịch bản: khi so mức trong một khu vực thì theo thứ tự cố định của khu vực đó [test: apps/admin-api/src/modules/company/company.rules.test.ts » meetsLevel · đủ mức tối thiểu]
 

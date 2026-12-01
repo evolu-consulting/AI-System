@@ -62,7 +62,7 @@ Lượt LỚN: Cường đề xuất **600 triệu** ⇒ A → B → C, lượt 
 - e2e hành trình (UI) không viết trong lát này (không UI); chạy trình duyệt UAT theo mục H.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 
 ### ADDED tools/demo-purchase.md
 #### Yêu cầu: Quy trình mua hàng mẫu cho công ty demo
@@ -71,13 +71,13 @@ Trạng thái gộp: chưa gộp
 - Kịch bản: nhóm chỉ lấy từ phòng ban demo và nhóm vai, không nhóm trùng [test: tools/scripts/src/seed-purchase-flow.data.test.ts » mã nhóm chỉ lấy từ phòng ban của demo.yaml + nhóm vai (không nhóm trùng phòng ban)]
 - Kịch bản: cha rẽ nhánh theo dự toán, tệp HĐ lấy từ bước soạn của chính lượt B [test: tools/scripts/src/seed-purchase-flow.data.test.ts » cha: phiếu → A → Nếu ≥ 20 triệu (B, không thì bỏ) → C → Đã xong / Không mua]
 
-### MODIFIED processes/approve-parallel (lát cr140-parallel-head)
+### MODIFIED engine/duyet-cung-luc.md
 #### Yêu cầu: Nhánh «cùng duyệt» chỉ trưởng phòng
 Mỗi nhóm của bước «Duyệt cùng lúc nhiều nhóm» có tuỳ chọn «Chỉ trưởng phòng duyệt» (`parallel.groups[].head_only`, cùng cờ `head_only` của bước Duyệt một nhóm). Bật ⇒ thẻ của nhóm đó chỉ trưởng phòng nhóm quyết (việc «Cần: Trưởng phòng», không Nhận việc); nhóm không có trưởng ⇒ cả nhóm (luật cũ của `head_only`). Không bật ⇒ như cũ. Bước song song dùng cờ theo từng nhánh, bỏ qua `head_only` cấp bước. Seed mua hàng bật cho nhánh Mua hàng, Kế toán, Giám đốc (Pháp chế, Tài chính giữ cả nhóm).
 - Kịch bản: luật cửa theo nhánh [test: apps/hub-api/src/modules/processes/domain/tasks/head-only.rules.test.ts » CR-140 · headGate nhánh «cùng duyệt» (`parallel.groups[].head_only`)]
-- Kịch bản: trưởng phòng duyệt được; thành viên thường và người tenant khác bị chặn ở máy chủ [test: apps/hub-api/src/modules/processes/gates/parallel-approve.int.test.ts » head_only: trưởng phòng quyết được; thành viên thường bị chặn ở máy chủ; tenant khác bị chặn]
+- Kịch bản: trưởng phòng duyệt được; thành viên thường và người tenant khác bị chặn ở máy chủ [test: apps/hub-api/src/modules/processes/gates/parallel-approve.int.test.ts » head_only: trưởng phòng quyết được; apps/hub-api/src/modules/processes/gates/parallel-approve.int.test.ts » thành viên thường bị chặn ở máy chủ; apps/hub-api/src/modules/processes/gates/parallel-approve.int.test.ts » tenant khác bị chặn]
 - Kịch bản: mặc định không cờ giữ hành vi cũ [test: apps/hub-api/src/modules/processes/gates/parallel-approve.int.test.ts » mặc định (không cờ): thành viên thường của nhóm vẫn quyết được thẻ nhóm]
-- Kịch bản: editor giữ cờ khi lưu [test: apps/admin-web/src/features/processes/lib/parallel-form.test.ts » CR-140 · «Chỉ trưởng phòng duyệt» từng nhóm đi về `head_only`; không tick ⇒ không ghi cờ]
+- Kịch bản: editor giữ cờ khi lưu [test: apps/admin-web/src/features/processes/lib/parallel-form.test.ts » CR-140 · «Chỉ trưởng phòng duyệt» từng nhóm đi về `head_only`; apps/admin-web/src/features/processes/lib/parallel-form.test.ts » không tick ⇒ không ghi cờ]
 - Kịch bản: seed bật cờ đúng nhánh [test: tools/scripts/src/seed-purchase-flow.data.test.ts » CR-140 · nhánh song song Mua hàng / Kế toán / Giám đốc chỉ trưởng phòng duyệt (`head_only`)]
 
 Quyết định trong lúc làm (lát cr140-parallel-head):

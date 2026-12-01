@@ -97,7 +97,7 @@ Người đang có lượt ký (không cần là người tạo hợp đồng) b
 - Kịch bản: khi chưa có chữ ký thì báo thiếu chữ ký, trang ngoài tệp thì báo lỗi, đều không sinh bản [test: apps/hub-api/src/modules/packs/contracts/adapters/sign-save.int.test.ts » K5: chưa có chữ ký ⇒ signature_missing, không bản mới, trang ngoài tệp ⇒ 422 SIGN_PAGE_NOT_FOUND]
 - Kịch bản: khi công ty khác gọi thì thấy không có hợp đồng [test: apps/hub-api/src/modules/packs/contracts/adapters/sign-save.int.test.ts » khác công ty ⇒ not_found]
 - Kịch bản: khi lấy chữ ký để in thì đúng bản đang dùng của đúng người, và nhật ký document_signed được ghi [test: apps/hub-api/src/modules/packs/contracts/adapters/sign-save.int.test.ts » signature_for_stamp trả chữ ký ĐANG DÙNG của đúng người, audit document_signed ghi vào hub.audit_log]
-- Kịch bản: khi xét dấu vào ô và dòng dưới chữ ký thì luật thuần cho đúng kết quả [test: apps/hub-api/src/modules/packs/contracts/domain/sign.rules.test.ts » marksIssue (BR-C1)] [test: apps/hub-api/src/modules/packs/contracts/domain/sign.rules.test.ts » captionText] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi xét dấu vào ô và dòng dưới chữ ký thì luật thuần cho đúng kết quả [test: apps/hub-api/src/modules/packs/contracts/domain/sign.rules.test.ts » marksIssue (BR-C1)] [test: apps/hub-api/src/modules/packs/contracts/domain/sign.rules.test.ts » marksIssue (BR-C1); apps/hub-api/src/modules/packs/contracts/domain/sign.rules.test.ts » signedOnLine (BR-188-2)]
 - Kịch bản: khi Lưu tệp 50 trang thì dưới 3 giây và số câu SQL không đổi theo số dấu [test: apps/hub-api/src/modules/packs/contracts/adapters/sign-save.int.test.ts » Lưu tệp 50 trang: thời gian + số câu SQL mỗi lần Lưu (cố định)]
 
 #### Yêu cầu: Xem mọi bản đã ký (nguồn: s8-sign-api)
@@ -136,7 +136,7 @@ Chỉ người được giao / đã nhận / thuộc Group của bước duyệt
 #### Yêu cầu: Bước Ký trên tài liệu (BR-D3, BR-C4, Q6, Q8) (nguồn: s9-sign-flow)
 Bước Ký `ondoc` không gửi phong bì; xong khi mọi chỗ ký Bên A của người ký công ty đã ký; Bên B không chặn; đã ký đủ từ bước duyệt ⇒ xong ngay.
 - Kịch bản: khi người ký mở phiên ký lúc ô đã đủ thì bước Ký tự xong [test: thủ công — đường GET phiên gọi lại `onDocSigned` (cùng hàm của ca D3/C4)]
-- Kịch bản: khi đủ ô Bên A thì bước Ký xong dù ô Bên B chưa ký [test: apps/hub-api/src/modules/packs/sign-flow.int.test.ts » D3/C4 · bước Ký ondoc xong khi đủ ô Bên A, ô Bên B không chặn] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi đủ ô Bên A thì bước Ký xong dù ô Bên B chưa ký [test: thủ công — luật đã được CR-182 thay (bước Ký xong khi đủ ô Bên A VÀ ô Bên B đã ký, sign-flow.int.test.ts:177)] ⚠ Đã đổi tiếp (CR-182)
 - Kịch bản: khi người duyệt kiêm người ký đã ký ở bước duyệt thì bước Ký tự xong [test: apps/hub-api/src/modules/packs/sign-flow.int.test.ts » Q8 · người duyệt kiêm người ký đã ký ô ở bước duyệt thì bước Ký tự xong]
 - Kịch bản: khi còn ô Bên A chưa ký thì bước chưa xong [test: apps/hub-api/src/modules/packs/contracts/domain/sign-turn.rules.test.ts » BR-D3/C4 · xong khi có ô Bên A và tất cả đã ký]
 
@@ -222,13 +222,13 @@ HĐ đã duyệt có nút «Thêm phụ lục cần ký»: tải PDF ⇒ tạo p
 #### Yêu cầu: Kiểm tra tệp (nguồn: cr182-annex-verify)
 Người dùng tải một tệp lên màn «Kiểm tra tệp»; máy chủ băm sha256 (không lưu tệp) và so với bản đã ký, tệp gốc cần ký của công ty mình, chỉ trong HĐ người đó thấy.
 ⚠ Đã đổi tiếp (cr188-verify-file-all, đã gộp): tệp được so với MỌI giấy tờ đã ký (HĐ, phụ lục, giấy tờ khác, mọi phiên bản đã ký); tệp gốc chưa ký KHÔNG tính (`verify-file.rules.ts:2`); xem [kiem-tra-tep.md](kiem-tra-tep.md).
-- Kịch bản: khi tệp trùng bản đã ký thì báo khớp kèm mã kiểm tra và người ký [test: apps/hub-api/src/modules/packs/contracts/adapters/verify-file.int.test.ts » khớp bản đã ký ⇒ HĐ, mã kiểm tra, người ký, bản để mở] ⚠ Test: tiêu đề không còn trong file
-- Kịch bản: khi tệp trùng tệp gốc thì báo «Bản gốc» [test: apps/hub-api/src/modules/packs/contracts/adapters/verify-file.int.test.ts » khớp tệp gốc cần ký ⇒ «Bản gốc»] ⚠ Test: tiêu đề không còn trong file ⚠ Đã đổi tiếp (cr188-verify-file-all): tệp gốc chưa ký không khớp, không còn «Bản gốc»
+- Kịch bản: khi tệp trùng bản đã ký thì báo khớp kèm mã kiểm tra và người ký [test: apps/hub-api/src/modules/packs/contracts/adapters/verify-file.int.test.ts » khớp bản đã ký ⇒ HĐ, loại, mã kiểm tra, người ký, bản để mở]
+- Kịch bản: khi tệp trùng tệp gốc thì báo «Bản gốc» [test: thủ công — luật đã được cr188-verify-file-all thay (tệp gốc chưa ký ⇒ không khớp, Q3)]
 - Kịch bản: khi tệp bị sửa một byte thì không khớp [test: apps/hub-api/src/modules/packs/contracts/adapters/verify-file.int.test.ts » tệp sửa 1 byte ⇒ không khớp]
-- Kịch bản: khi người gọi không thấy HĐ thì không khớp và không lộ [test: apps/hub-api/src/modules/packs/contracts/adapters/verify-file.int.test.ts » người không có quyền xem HĐ ⇒ không khớp, không lộ] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi người gọi không thấy HĐ thì không khớp và không lộ [test: thủ công — luật đã được cr188-verify-file-all thay (không quyền xem ⇒ chỉ «khớp», che chi tiết)] ⚠ Đã đổi tiếp (cr188-verify-file-all)
 - Kịch bản: khi tệp thuộc công ty khác thì không khớp [test: apps/hub-api/src/modules/packs/contracts/adapters/verify-file.int.test.ts » khác công ty ⇒ không khớp (cả hai chiều)]
-- Kịch bản: khi chọn mã kiểm tra thì lấy 8 ký tự đầu viết hoa [test: apps/hub-api/src/modules/packs/contracts/domain/verify-file.rules.test.ts » bản đã ký ⇒ mã kiểm tra = 8 ký tự đầu viết hoa] ⚠ Test: tiêu đề không còn trong file
-- Kịch bản: khi khớp thì màn hiện nút Xem bản đã ký [test: e2e/contracts-web/cr182-annex-verify.cw.ts » kiểm tra tệp: khớp bản đã ký ⇒ có mã kiểm tra và nút Xem bản đã ký] ⚠ Test: file không tồn tại
+- Kịch bản: khi chọn mã kiểm tra thì lấy 8 ký tự đầu viết hoa [test: apps/hub-api/src/modules/packs/contracts/domain/approval-record.sign.test.ts » mã kiểm tra = 8 ký tự đầu của sha256, viết hoa]
+- Kịch bản: khi khớp thì màn hiện nút Xem bản đã ký [test: thủ công — luật đã được cr188-verify-file-all thay (màn kiểm tra tệp hiện nút «Mở hợp đồng», e2e/contracts-web/cr188-verify.cw.ts)] ⚠ Đã đổi tiếp (cr188-verify-file-all)
 
 #### Yêu cầu: Mời đối tác ký bằng link riêng khi công ty ký xong (nguồn: cr182-partner-api, fix-cr182-invite)
 Khi bên A đã ký đủ và hợp đồng còn chỗ ký của Bên B, hệ thống tạo link riêng có hạn (mặc định 7 ngày) và gửi email «Mời ký» tới liên hệ đầu tiên của đối tác có email: tên công ty bên A, tên hợp đồng, số tệp, số chỗ ký, hạn, link `<APP_URL>/ky/<token>`. Link chỉ lưu dạng băm. Gọi lại không gửi trùng. Khi thông báo tắt (`HUB_NOTIFY_MODE=off`) link được ghi ra log để kiểm.

@@ -27,7 +27,7 @@ Không đổi contract. Chạm `ww/features/company/staff/*`, `packages/i18n/loc
 2. Người Evolu (platform) không dùng workspace-web; ô lý do hỗ trợ chỉ là phòng hờ khi `me.role = platform_admin`.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 
 ### ADDED sht/cong-ty-nhan-vien.md
 #### Yêu cầu: Tab Nhân viên
@@ -38,7 +38,7 @@ Công ty xem danh sách nhân viên theo chip trạng thái, lọc theo phòng b
 - Kịch bản: quản trị chuyển phòng ban cho một người [test: e2e/cr196/staff.spec.ts » chuyển phòng ban]
 - Kịch bản: cấp lại mật khẩu tạm hiện một lần kèm nút Chép [test: e2e/cr196/staff.spec.ts » cấp lại mật khẩu tạm]
 - Kịch bản: chip Đã nghỉ chỉ có Mở lại tài khoản [test: e2e/cr196/staff.spec.ts » chip Đã nghỉ]
-- Kịch bản: menu theo quyền, trạng thái và dòng của mình [test: apps/workspace-web/src/features/company/staff/staff.lib.test.ts » quyền: cột email và menu]
+- Kịch bản: menu theo quyền, trạng thái và dòng của mình [test: apps/workspace-web/src/features/company/staff/staff.lib.test.ts » quyền: cột email chỉ cho Nhân viên: Quản trị; apps/workspace-web/src/features/company/staff/staff.lib.test.ts » menu ⋯ theo cờ × trạng thái]
 
 ### ADDED sht/cong-ty-them-nhan-vien.md
 #### Yêu cầu: Thêm nhân viên

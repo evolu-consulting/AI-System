@@ -26,7 +26,7 @@ Không đổi API/contract, 2FA, Composer, ApprovalRecord, sơ đồ tổ chức
 - `missing` dùng `{{what}}`/`{{who}}` (bản cũ `{count}` một ngoặc không nội suy được).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 
 ### MODIFIED community/nghiep-vu.md
 
@@ -41,7 +41,7 @@ Trạng thái gộp: chưa gộp
 ### MODIFIED sht/cai-dat-va-quyen.md
 
 #### Yêu cầu: Mô tả Cài đặt «Ký & đối tác» nói đúng tác động
-- Kịch bản: khi quản trị đọc Ký số, Nhóm Người ký HĐ, ngưỡng Quan trọng, Người phụ trách thì mỗi mục có đúng một câu mô tả đã chốt [test: packages/i18n/src/cr143-copy.test.ts » Mô tả cài đặt Ký & đối tác đúng lời đã chốt]
+- Kịch bản: khi quản trị đọc Ký số, Nhóm Người ký HĐ, ngưỡng Quan trọng, Người phụ trách thì mỗi mục có đúng một câu mô tả đã chốt [test: packages/i18n/src/cr143-copy.test.ts » Mô tả cài đặt tab Kết nối đúng lời đã chốt]
 
 ### MODIFIED sht/duyet-ky-so.md
 

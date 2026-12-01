@@ -15,8 +15,8 @@ Khi `tenant-purge` xoá một công ty, hộp thư/liên kết/nhật ký email 
 
 #### Yêu cầu: Xoá công ty giữ trò chuyện của công ty còn lại, ẩn danh bên bị xoá (nguồn: fix-int-batch)
 Công cụ xoá công ty không xoá luồng trò chuyện hai công ty (CR-161) của công ty còn lại: tin của bên bị xoá ở lại với tên «Công ty đã xoá», không còn id người/công ty, không còn tệp đính kèm; đã-đọc và tệp (cả ở FileBox) của bên bị xoá bị xoá; chuông của bên kia nhắc tên bên bị xoá đổi thành «Công ty đã xoá». Bên kia đã có luồng (tombstone, bên kia) từ lần xoá trước thì luồng được gộp vào đó, không mất tin. Bên kia cũng đã xoá thì luồng bị xoá hẳn.
-- Kịch bản: khi xoá công ty A đang có luồng với B thì luồng còn cho B, tin của A ẩn danh, tin của B và đã-đọc của B y nguyên [test: tools/scripts/src/tenant-purge.partner.int.test.ts » CR-161 · trò chuyện] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi xoá công ty A đang có luồng với B thì luồng còn cho B, tin của A ẩn danh, tin của B và đã-đọc của B y nguyên [test: tools/scripts/src/tenant-purge.partner.int.test.ts » CR-169 · nhắn tin: thread A–B còn cho B]
 - Kịch bản: khi xoá nốt B (A đã xoá) thì không còn luồng, tin, đã-đọc [test: tools/scripts/src/tenant-purge.partner.int.test.ts » xoá nốt B]
-- Kịch bản: khi bên kia đã có luồng với công ty đã xoá khác thì luồng mới gộp vào đó, tin/tệp/đã-đọc của bên kia còn đủ, seq nối tiếp [test: tools/scripts/src/tenant-purge.partner.int.test.ts » GỘP luồng] ⚠ Test: tiêu đề không còn trong file
-- Kịch bản: khi xoá công ty thì id FileBox của tệp trò chuyện của nó bị xoá ở kho, tệp của công ty khác không [test: tools/scripts/src/tenant-purge.partner.int.test.ts » tệp trò chuyện của A] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi bên kia đã có luồng với công ty đã xoá khác thì luồng mới gộp vào đó, tin/tệp/đã-đọc của bên kia còn đủ, seq nối tiếp [test: tools/scripts/src/tenant-purge.partner.int.test.ts » CR-169 · nhắn tin: đã có thread (tombstone, C)]
+- Kịch bản: khi xoá công ty thì id FileBox của tệp trò chuyện của nó bị xoá ở kho, tệp của công ty khác không [test: tools/scripts/src/tenant-purge.partner.int.test.ts » CR-169 · tệp nhắn tin của A]
 - Kịch bản: khi xoá công ty thì chuông cc.* của bên kia nhắc tên nó thành «Công ty đã xoá» [test: tools/scripts/src/tenant-purge.partner.int.test.ts » chuông cc.*]

@@ -50,7 +50,7 @@ Web màn ký, Hồ sơ duyệt PDF (s10), đối tác ký qua link. Chạm lõi 
 - Blob mồ côi khi rollback ghi ở `docs/TECH-DEBT.md` #283.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 
 ### ADDED pack-contracts/ky-tren-tai-lieu.md
 #### Yêu cầu: Lượt ký theo bước đang mở (BR-D1)
@@ -61,7 +61,7 @@ Chỉ người được giao / đã nhận / thuộc Group của bước duyệt
 #### Yêu cầu: Bước Ký trên tài liệu (BR-D3, BR-C4, Q6, Q8)
 Bước Ký `ondoc` không gửi phong bì; xong khi mọi chỗ ký Bên A của người ký công ty đã ký; Bên B không chặn; đã ký đủ từ bước duyệt ⇒ xong ngay.
 - Kịch bản: khi người ký mở phiên ký lúc ô đã đủ thì bước Ký tự xong [test: thủ công — đường GET phiên gọi lại `onDocSigned` (cùng hàm của ca D3/C4)]
-- Kịch bản: khi đủ ô Bên A thì bước Ký xong dù ô Bên B chưa ký [test: apps/hub-api/src/modules/packs/sign-flow.int.test.ts » D3/C4 · bước Ký ondoc xong khi đủ ô Bên A, ô Bên B không chặn]
+- Kịch bản: khi đủ ô Bên A thì bước Ký xong dù ô Bên B chưa ký [test: thủ công — luật đã được CR-182 thay (bước Ký xong khi đủ ô Bên A VÀ ô Bên B đã ký, sign-flow.int.test.ts:177)]
 - Kịch bản: khi người duyệt kiêm người ký đã ký ở bước duyệt thì bước Ký tự xong [test: apps/hub-api/src/modules/packs/sign-flow.int.test.ts » Q8 · người duyệt kiêm người ký đã ký ô ở bước duyệt thì bước Ký tự xong]
 - Kịch bản: khi còn ô Bên A chưa ký thì bước chưa xong [test: apps/hub-api/src/modules/packs/contracts/domain/sign-turn.rules.test.ts » BR-D3/C4 · xong khi có ô Bên A và tất cả đã ký]
 #### Yêu cầu: Chặn Gửi duyệt khi thiếu tệp hoặc chỗ ký (BR-T2, BR-C3)

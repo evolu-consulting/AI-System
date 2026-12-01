@@ -40,11 +40,11 @@ Tổng: 10 hộp tự dựng gom về shadcn (5 div + 4 `<dialog>` + ReasonDialo
 - Không có. evotest `-Ref 65e184a87 -Wave`: chat 75 · community-web-stack 25 · community-web 47 · cr127 44 · contracts-web 254 — xanh ngay lượt 1, không lệch baseline.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 
 ### MODIFIED web/web-hop-nhat.md
 #### Yêu cầu: Hộp thoại có thanh cuộn riêng (CR-175)
 Mọi hộp thoại modal dùng MỘT dialog chung (shadcn/Radix). Hộp cao tối đa khoảng 90% khung nhìn (màn nhỏ gần như đầy màn); tiêu đề và hàng nút luôn nằm trong khung nhìn, chỉ phần thân có thanh cuộn riêng; trang nền bị khoá cuộn khi hộp mở. Popover (chuông) và sheet bên không thuộc quy tắc này.
 - Kịch bản: khi hộp thoại dài hơn khung nhìn thì thân có thanh cuộn riêng, tiêu đề và nút Lưu vẫn trong khung nhìn, nền khoá cuộn [test: e2e/contracts-web/cr175-dialog-scroll.cw.ts » CR175 · hộp dài: thân cuộn riêng, tiêu đề + nút Lưu vẫn trong khung nhìn, nền khoá cuộn]
 - Kịch bản: khi dùng DialogHeader, DialogBody, DialogFooter thì header và footer không co lại, chỉ body cuộn [test: apps/workspace-web/src/components/ui/dialog.test.tsx » Header + Footer không co lại, Body là phần duy nhất overflow-y-auto]
-- Kịch bản: khi bốn app có bản chép dialog thì cùng khung cao tối đa và có DialogBody [test: apps/workspace-web/src/components/ui/dialog.test.tsx » bốn bản chép dialog cùng khung: cao tối đa 90vh, cột flex, có DialogBody]
+- Kịch bản: khi bốn app có bản chép dialog thì cùng khung cao tối đa và có DialogBody [test: apps/workspace-web/src/components/ui/dialog.test.tsx » bản chép dialog còn lại cùng khung: cao tối đa 90vh, cột flex, có DialogBody]
