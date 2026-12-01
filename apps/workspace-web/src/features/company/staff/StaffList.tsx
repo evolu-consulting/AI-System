@@ -15,8 +15,8 @@ type Props = {
 };
 // CR-197 mục 3–4: tiêu đề dính (nền đục + viền dưới, dùng border-separate để viền dính theo), ô căn giữa dọc, chữ trái.
 const th =
-  "sticky top-0 z-10 whitespace-nowrap border-b border-rule bg-panel px-3 py-2 text-left align-middle text-sm font-medium text-dim";
-const td = "border-b border-rule px-3 py-2 align-middle";
+  "sticky top-0 z-10 whitespace-nowrap border-b border-rule bg-panel px-2 py-2 text-left align-middle text-sm font-medium text-dim";
+const td = "border-b border-rule px-2 py-2 align-middle";
 // Cột thao tác ghim mép phải: bảng rộng hơn khung thì nút ⋯ vẫn thấy.
 const pin = "sticky right-0 bg-panel";
 const dash = "—";
