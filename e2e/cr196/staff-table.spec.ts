@@ -26,10 +26,10 @@ const fakeRow = (i: number, role: Role) => ({
 /** Nhóm quyền THẬT của công ty (GET /admin/company/roles) để dòng giả có tên nhóm thật. */
 async function realRole(): Promise<{ id: string; name: string }> {
   const r = (await api(CO.slice, WHO.an, "GET", "/admin/company/roles")).json as {
-    items: { id: string; name: string }[];
+    items: { id: string; name: { vi: string } }[]; // tên nhóm theo ngôn ngữ (LocalizedText)
   };
   expect(r.items.length).toBeGreaterThan(0);
-  return { id: r.items[0].id, name: r.items[0].name };
+  return { id: r.items[0].id, name: r.items[0].name.vi };
 }
 
 /** Giả danh sách (chỉ GET, không PUT); trả đúng lát theo limit/offset và kiểm schema. */
