@@ -54,7 +54,8 @@ test("xem trước tệp: hộp nền đen giữ nguyên kích thước trước
       document
         .getAnimations()
         .filter((a) => a.effect?.getComputedTiming().iterations !== Number.POSITIVE_INFINITY)
-        .map((a) => a.finished),
+        // hoạt ảnh bị HUỶ (vd phần tử bị gỡ) cũng là đã dừng: `finished` ném AbortError, không phải lỗi của hộp
+        .map((a) => a.finished.catch(() => undefined)),
     ),
   );
   // hộp thoại có hoạt ảnh mở (phóng 0.95 → 1): đo khi đã ổn định (hai lần đo liên tiếp bằng nhau), vẫn còn trong 1,5 s chặn tải

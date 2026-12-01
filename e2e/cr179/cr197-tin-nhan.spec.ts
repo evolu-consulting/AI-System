@@ -269,6 +269,13 @@ test("Tin nhắn CR-197: đổi nhanh A rồi B rồi A không lẫn nội dung 
   const gotB = b.waitForResponse((r) => isB(r.url())).catch(() => undefined);
   const failedB = b.waitForEvent("requestfailed", (r) => isB(r.url())).catch(() => undefined);
   const lateB = Promise.race([gotB, failedB]);
+  // Bằng chứng cuộc B thật sự đã được mở trong lúc đổi nhanh: có lượt tải tin của B.
+  const askedB = b
+    .waitForRequest((r) => isB(r.url()))
+    .then(
+      () => true,
+      () => false,
+    );
   // Bấm ngay trong trình duyệt (Playwright chờ ổn định trước mỗi cú bấm, mất > 2 s): A, 100 ms, B, 100 ms, A.
   const took = await b.evaluate(
     async ([a, bb]) => {
@@ -301,9 +308,10 @@ test("Tin nhắn CR-197: đổi nhanh A rồi B rồi A không lẫn nội dung 
   const snaps = await b.evaluate(
     () => (window as unknown as { __snap: Array<{ title: string; text: string }> }).__snap,
   );
+  expect(await askedB, "cuộc B phải được mở (có lượt tải tin của B)").toBe(true);
   expect(
-    snaps.some((x) => x.title.includes(PEER_B)),
-    "observer phải ghi được ít nhất một khung hình có tiêu đề B",
+    snaps.some((x) => x.text.includes(MSG_A)),
+    "observer phải ghi được tin A",
   ).toBe(true);
   for (const s of snaps) {
     if (s.text.includes(MSG_B)) expect(s.title).toContain(PEER_B);
