@@ -25,7 +25,7 @@ Sửa lỗi e2e cuối đợt trong vùng bình luận chéo: seed demo gọi `c
 - «Báo cáo» bài công ty kết nối bỏ hẳn (kiểm duyệt thuộc công ty đăng); bình luận giữ (BR-191-12).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d6)
 
 ### MODIFIED community/hien-thi.md
 #### Yêu cầu: Bài của công ty đã kết nối không có «Báo cáo»

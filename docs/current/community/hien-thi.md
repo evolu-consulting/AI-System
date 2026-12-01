@@ -3,6 +3,7 @@
 Nguồn: PDF 28/10/2026 bảng "Quy tắc hiển thị" + "Các case và ngoại lệ", D1–D5, `nghiep-vu.md`. Mỗi dòng = **một ca test** (HT-nn); C3/C4 viết **một int RLS mỗi ô** theo bảng này (nhẹ nhất: một int có tham số theo dòng). "Chưa làm" tới khi C3 merge.
 
 ## 0. Bố cục bảng tin (Phase A redesign — chỉ hiển thị, không đổi quy tắc)
+⚠ Đã đổi tiếp (cr191-feed-ui, đã gộp): bảng tin nay MỘT cột (ô «Viết bài…», nút «Lọc», bài gộp công ty mình + đối tác); không còn cột phải «Bộ lọc/Đối tác trong chợ» và hàng tab; bảng dưới chỉ còn đúng cho thẻ bài. Code: `apps/workspace-web/src/modules/community/ui/FeedFilterSheet.tsx`.
 Nguồn: `apps/community-web/src/ui/Feed.tsx` (FeedPage, FeedFilters, FeedList), `FeedRail.tsx`, `PostCard.tsx`, `Composer.tsx`, `useFeed.ts`, `src/lib/format.ts` (dealStrip), `src/styles/feed.css`. Quyền, che, lưu báo giá vẫn do server quyết; mục 1–7 là chuẩn.
 
 | Vùng | Chủ quản (Admin / Thành viên) | Đối tác (NCC / người mua) |
@@ -203,7 +204,7 @@ Các mục dưới thắng nội dung cũ cùng chủ đề ở trên. Chi tiế
 #### Yêu cầu: Thanh tab bảng tin không che bài đầu (nguồn: cr120-handson-fixes)
 Thanh tab sticky dính sát mép vùng cuộn, không đè thẻ bài đầu (dòng tác giả bài đầu luôn thấy) và không để khoảng trống lớn trên composer.
 CR-186 (nguồn: cr186-composer): Ô đăng bài + thanh tab dính đầu vùng cuộn khi ô thu gọn, nền đặc, có bóng nhẹ dưới khi đang dính (bài cuộn bên dưới không lộ phía trên). Trên điện thoại (≤ 640px) loại bài trong ô đăng mở là MỘT hàng nút cuộn ngang, cao ≥ 44px, không tràn; khi cuộn xuống (và chưa có nháp) ô thu thành một dòng «Viết bài…», bấm ⇒ cuộn về đầu và mở đầy đủ.
-⚠ Chờ gộp: cr191-composer-audience (ô soạn bài đổi tiếp; đã ghi ở mục «Chủ quản mặc định đăng loại «Thông báo»» của nghiep-vu.md).
+⚠ Đã đổi tiếp (cr191-composer-audience, cr191-feed-ui, đã gộp): ô đăng là dòng «Viết bài…» mở hộp thoại, không còn nút «Nhắc tên» riêng ở ô đăng (nhắc bằng «@» trong thân bài); bảng tin một cột, không còn hàng tab sticky. Xem các mục cuối file.
 - Kịch bản: khi mở ô đăng ở 390px thì ba nút loại bài cùng một hàng, cao ≥ 44px, trang không cuộn ngang [test: e2e/community-web/cr186-composer.cm.ts » ô đăng mở: loại bài là một hàng nút ≥ 44px, không tràn ngang] ⚠ Test: tiêu đề không còn trong file
 - Kịch bản: khi cuộn xuống ở 390px thì ô đăng thành «Viết bài…» dính dưới thanh trên; bấm thì mở đầy đủ [test: e2e/community-web/cr186-composer.cm.ts » cuộn xuống: ô đăng dính dưới thanh trên, thu thành «Viết bài…», bấm ⇒ mở đầy đủ] ⚠ Test: tiêu đề không còn trong file
 - Kịch bản: khi mở Nhắc tên ở 390px thì dòng người cao ≥ 44px và ô lọc không tràn [test: e2e/community-web/cr186-composer.cm.ts » hộp Nhắc tên: dòng cao ≥ 44px, bộ lọc nhóm không tràn] ⚠ Test: tiêu đề không còn trong file
@@ -274,3 +275,47 @@ Khối ảnh/tệp của bài nằm giữa thẻ, lề hai bên cùng chữ củ
 #### Yêu cầu: Xoá bài đăng (nguồn: fix-community-delete)
 - Kịch bản: khi xoá bài ở trang đã tải dần thì bài mất ngay, không cần tải lại [test: apps/workspace-web/src/modules/community/domain/feed-merge.test.ts » withoutGone]
 - Kịch bản: khi bấm Xoá bài thì hiện hộp thoại xác nhận, Huỷ giữ bài, Xoá làm bài mất ngay [test: e2e/community-web/feed.cm.ts » chủ quản: đăng Cần bán, sửa (đã sửa), lưu trữ, xoá có xác nhận]
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d6) — lát: cr191-feed-ui, cr191-composer-audience, cr191-cross-comment, fix-cr191-community-e2e, fix-cr191-feed-mobile
+
+#### Yêu cầu: Bảng tin một cột có nút Lọc, tải dần và icon thao tác (nguồn: cr191-feed-ui)
+Bảng tin là MỘT cột: ô đăng bài, thanh dính có nút «Lọc», rồi các bài gộp (không còn cột phải «Bộ lọc/Đối tác» và hàng chip loại bài). Đầu bài: avatar, tên, chức vụ, công ty + nhãn «Công ty mình»/«Đối tác», thời gian, ai thấy. Tải 20 bài mỗi lần khi cuộn. «Lọc» mở sheet (từ phải ở máy tính; từ dưới ở điện thoại, nút nổi đáy): loại bài, nguồn (Tất cả / Công ty mình / Đối tác / từng công ty đã kết nối), nhóm hàng, khu vực, «Xoá lọc»; nút «Lọc» hiện số lọc đang bật; số đếm chỉ hiện khi nguồn là «Công ty mình». Sửa/Xoá/Ẩn... là icon nhỏ sát nhau ở thẻ bài (28px cách 2px; điện thoại 44px). Bài «Đối tác» chỉ xem: không có ô bình luận, không có thao tác.
+- Kịch bản: khi cuộn bảng tin thì tải 20 bài mỗi lần và dừng khi hết [test: e2e/community-web/cr191-feed-ui.cm.ts » cuộn tải 20 bài mỗi lần, hết bài thì dừng]
+- Kịch bản: khi xem đầu bài thì có nhãn Công ty mình / Đối tác, chức vụ; bài Đối tác chỉ xem [test: e2e/community-web/cr191-feed-ui.cm.ts » đầu bài: tên, chức vụ, công ty, nhãn Công ty mình / Đối tác, bài Đối tác chỉ xem, không có ô bình luận]
+- Kịch bản: khi lọc loại và nguồn thì danh sách đúng, nút Lọc hiện số, «Xoá lọc» trả về ban đầu [test: e2e/community-web/cr191-feed-ui.cm.ts » lọc loại + nguồn, số lọc đang bật, «Xoá lọc»]
+- Kịch bản: khi lọc theo một công ty đã kết nối thì chỉ bài công ty đó [test: e2e/community-web/cr191-feed-ui.cm.ts » lọc theo một công ty đã kết nối]
+- Kịch bản: khi đổi lọc thì cột bài và nút Lọc không nhảy [test: e2e/community-web/cr191-feed-ui.cm.ts » đổi lọc: cột bài và nút Lọc không nhảy (đo bounding box)]
+- Kịch bản: khi xem thẻ bài ở máy tính thì icon thao tác 28px cách 2px, có tên đọc được [test: e2e/community-web/cr191-feed-ui.cm.ts » icon Sửa/Xoá/Ẩn ở thẻ bài: 28px cách 2px trên máy tính, có tên đọc được]
+- Kịch bản: khi xem ở điện thoại thì icon 44px sát nhau và nút Lọc nổi đáy mở sheet từ dưới [test: e2e/community-web/cr191-feed-ui.cm.ts » điện thoại: icon thẻ bài 44px sát nhau, nút Lọc nổi đáy mở sheet từ dưới] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi chọn nguồn thì gửi đúng tham số lọc, đếm và nhãn nguồn đúng [test: apps/workspace-web/src/modules/community/domain/feed-source.test.ts » nguồn ⇒ query: tất cả không gửi gì, mình/đối tác gửi source, một công ty gửi authorOrgId]
+- Kịch bản: khi nguồn là Đối tác thì ẩn số đếm (máy chủ chỉ đếm bài công ty mình) [test: apps/workspace-web/src/modules/community/domain/feed-source.test.ts » đếm: chỉ «Công ty mình» có số theo tab, nguồn đối tác và «Tất cả» ẩn số]
+- Kịch bản: khi đếm bộ lọc đang bật thì không tính «Tất cả» [test: apps/workspace-web/src/modules/community/domain/feed-source.test.ts » đếm số lọc đang bật: loại ≠ Tất cả, nhóm hàng, khu vực, nguồn]
+- Kịch bản: khi bài thiếu nguồn thì coi là Công ty mình [test: apps/workspace-web/src/modules/community/domain/feed-source.test.ts » nhãn nguồn: bài kết nối = Đối tác, còn lại (kể cả vắng source) = Công ty mình]
+- Kịch bản: khi lọc nguồn «Công ty mình» thì máy chủ không kèm bài công ty kết nối [test: apps/hub-api/src/modules/packs/community/adapters/post.service.test.ts » lọc nguồn «Công ty mình» không kèm bài công ty kết nối, «Đối tác» vẫn gọi]
+
+#### Yêu cầu: Hộp «Viết bài…», hàng hoá và «Ai thấy bài» (nguồn: cr191-composer-audience)
+Đầu bảng tin chỉ có dòng «Viết bài…» (avatar + ô giả); bấm mở hộp thoại (điện thoại toàn màn) với loại bài Thông báo / Cần bán / Cần mua. Thông báo không có phần hàng hoá. Cần bán/Cần mua: ô Hàng hoá gõ được có gợi ý thả xuống (Sản phẩm & Giá của công ty + hàng công ty đã đăng), chọn gợi ý điền sẵn đơn vị và đơn giá; số lượng, đơn vị, đơn giá không bắt buộc; không còn nhãn «Gợi ý mẫu». Ô «Ai thấy bài»: Tất cả đối tác (mặc định) · Chỉ nội bộ · Nhà cung cấp · Khách hàng · Chọn công ty…; dưới ô «n/N công ty đối tác thấy bài». Không còn nút «Nhắc tên» riêng và ô chọn khách.
+- Kịch bản: khi xem đầu bảng tin thì chỉ có dòng «Viết bài…», bấm mở hộp có 3 loại bài và Thông báo không có hàng hoá [test: e2e/community-web/cr191-composer-audience.cm.ts » đầu bảng tin chỉ dòng «Viết bài…», bấm ⇒ hộp thoại có 3 loại bài, Thông báo không có hàng hoá]
+- Kịch bản: khi gõ hàng hoá thì có gợi ý và chọn gợi ý điền sẵn đơn vị + đơn giá [test: e2e/community-web/cr191-composer-audience.cm.ts » Cần bán: gõ hàng hoá có gợi ý thả xuống, chọn gợi ý ⇒ điền sẵn đơn vị + đơn giá, số lượng/đơn vị/đơn giá không bắt buộc]
+- Kịch bản: khi mở «Ai thấy bài» thì mặc định Tất cả đối tác và có «n/N công ty đối tác thấy bài» [test: e2e/community-web/cr191-composer-audience.cm.ts » «Ai thấy bài»: mặc định Tất cả đối tác, dưới ô có «n/N công ty đối tác thấy bài», Chỉ nội bộ ⇒ 0]
+- Kịch bản: khi xem ở điện thoại thì hộp soạn bài toàn màn [test: e2e/community-web/cr191-composer-audience.cm.ts » điện thoại: hộp soạn bài toàn màn]
+- Kịch bản: khi bài chỉ có tên hàng thì đăng được (số lượng, đơn vị, đơn giá gộp, không bắt buộc) [test: apps/workspace-web/src/modules/community/domain/composer-audience.test.ts » hàng hoá: chỉ bắt buộc tên hàng, số lượng + đơn vị gộp «100 cuộn», Thông báo không gửi hàng]
+- Kịch bản: khi đếm công ty thấy bài thì tính đối tác chưa rời + công ty kết nối [test: apps/workspace-web/src/modules/community/domain/composer-audience.test.ts » n/N: đối tác chưa rời + công ty kết nối, chỉ nội bộ ⇒ 0/N]
+- Kịch bản: khi chọn gợi ý hàng thì đơn vị lấy từ số lượng đã đăng, Sản phẩm & Giá trước, khử trùng, tối đa 8 [test: apps/hub-api/src/modules/packs/community/adapters/goods-suggest.service.test.ts » Sản phẩm & Giá trước, hàng đã đăng sau, khử trùng theo tên không phân biệt hoa/thường, ≤ 8]
+- Kịch bản: khi cổng Sản phẩm & Giá lỗi thì vẫn gợi ý hàng đã đăng, đối tác ngoài không có gợi ý [test: apps/hub-api/src/modules/packs/community/adapters/goods-suggest.service.test.ts » cổng Sản phẩm & Giá lỗi ⇒ vẫn trả hàng đã đăng, đối tác ngoài ⇒ rỗng]
+- Kịch bản: khi gợi ý hàng đã đăng thì kèm đơn vị và đơn giá, một dòng mỗi tên, gõ để lọc [test: apps/hub-api/src/modules/packs/community/adapters/post-mention-connected.int.test.ts » gợi ý hàng hoá: hàng công ty đã đăng kèm đơn vị + đơn giá, khử trùng, gõ để lọc, đối tác ngoài ⇒ rỗng]
+- Kịch bản: khi xem n/N thì máy chủ trả công ty kết nối và cờ thấy bài theo chế độ [test: apps/hub-api/src/modules/packs/community/adapters/post-mention-connected.int.test.ts » «n/N công ty đối tác»: audience-connected trả công ty kết nối + cờ thấy theo chế độ, đối tác ngoài ⇒ rỗng]
+
+#### Yêu cầu: Ẩn và xoá bình luận trên bài công ty mình (nguồn: cr191-cross-comment)
+Trên bài của công ty mình, người đăng bài và quản trị Sổ Hợp Tác ẩn/hiện và xoá được mọi bình luận (của đồng nghiệp hoặc người công ty đã kết nối); nút Ẩn chỉ hiện với họ. Người khác chỉ sửa/xoá bình luận của chính mình.
+- Kịch bản: khi người đăng hoặc quản trị (không phải người viết) ẩn/xoá bình luận trên bài nội bộ thì được [test: apps/hub-api/src/modules/packs/community/adapters/cross-comment.int.test.ts » bài nội bộ: người đăng (hM) ẩn + xoá bình luận của người khác, quản trị (hA, không phải người đăng) ẩn + xoá bình luận của nhân viên]
+- Kịch bản: khi người xem không phải người đăng/quản trị thì không có nút Ẩn [test: apps/workspace-web/src/modules/community/domain/thread.test.ts » người viết sửa/xoá — chỉ chủ quản ẩn và chỉ trên bài chủ quản]
+
+#### Yêu cầu: Bài của công ty đã kết nối không có «Báo cáo» (nguồn: fix-cr191-community-e2e)
+Bài «Đối tác» (công ty đã kết nối) chỉ có bình luận; không có Báo cáo, Sửa, Xoá.
+- Kịch bản: khi xem bài công ty đã kết nối thì không có «Báo cáo» [test: apps/workspace-web/src/modules/community/domain/feed-source.test.ts » bài công ty đã kết nối ⇒ không «Báo cáo» (kiểm duyệt thuộc công ty đăng), bài đối tác cộng đồng ⇒ có, bài công ty mình ⇒ không]
+- Kịch bản: khi mã bài không hợp lệ thì không chạy câu SQL vỡ [test: apps/hub-api/src/modules/packs/community/adapters/post-write.repo.test.ts » id không phải UUID (undefined / chuỗi rỗng / chữ) ⇒ null, không gọi SQL]
+
+#### Yêu cầu: Bảng tin điện thoại không che thao tác và nhãn Chỉ nội bộ (nguồn: fix-cr191-feed-mobile)
+Trên điện thoại nút nổi «Lọc» nằm trên thanh điều hướng đáy, cuối danh sách chừa chỗ cho nút nổi; không có thanh trống dưới ô đăng bài. Nhãn «Ai thấy bài» của bài chủ quản dành cho đối tác ghi «Chỉ nội bộ».
+- Kịch bản: khi xem bảng tin ở điện thoại thì không có thanh trống và nút Lọc nằm trên thanh đáy [test: e2e/community-web/cr191-feed-ui.cm.ts » điện thoại: không còn thanh bo tròn trống dưới ô đăng bài, nút Lọc nằm trên thanh đáy]

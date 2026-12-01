@@ -27,7 +27,7 @@ Không làm thẻ phòng sơ đồ. Chạm: `packages/web-kit/src/ui/kit/{person
 - e2e để `fixme` tới khi lát thẻ phòng gắn component.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d6)
 
 ### MODIFIED web/giao-dien-chung.md
 #### Yêu cầu: Nhãn trạng thái và avatar (nguồn: cr177-u2-kit-a)

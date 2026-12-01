@@ -4,14 +4,33 @@ Thắng các mục §5 của [tin-nhan.md](tin-nhan.md) khi mâu thuẫn. Nguồ
 
 ## Danh sách
 #### Yêu cầu: Màn «Tin nhắn» toàn màn, menu có số chưa đọc
-«Tin nhắn» (sau «Yêu cầu») có số đỏ tổng chưa đọc. Danh sách MỘT kiểu: cuộc gần đây, mới nhất trước, tải dần. Mỗi dòng có 3 dòng chữ (CR-179): (1) tên người/nhóm + giờ; (2) «công ty · chức vụ» (công ty chỉ cuộc `partner`, chức vụ của người kia ở 1-1; thiếu cả hai ⇒ không vẽ dòng) chữ phụ không nền; (3) xem trước tin cuối (có icon tệp nếu là tệp). Avatar luôn theo tên người/nhóm (không theo tên công ty), cuộc partner avatar vuông; chưa đọc in đậm kèm số (đến 99, «99+»). Mỗi phần tự cắt «…» có tooltip đủ chữ ([../web/chu-cat-tooltip.md](../web/chu-cat-tooltip.md)). Thanh lọc 3 tab «Tất cả · Chưa đọc (n) · Đối tác ▾»: «Chưa đọc» gọi `unread=true`; «Đối tác» mở menu công ty đã kết nối, chọn xong chỉ hiện cuộc với công ty đó. Ô tìm lọc người/nhóm theo tên không dấu. Danh bạ theo phòng ban và «Bảng tin» không còn ở danh sách.
-- Kịch bản: tab Tất cả/Chưa đọc/Đối tác ⇒ bộ lọc gửi lên API đúng [test: packages/messages-web/src/lib/cr178.test.ts » CR-178 · tab danh sách]
-- Kịch bản: `?company=` đối tác ⇒ tab Đối tác; own/rỗng ⇒ Tất cả [test: packages/messages-web/src/lib/cr178.test.ts » ?company= đối tác ⇒ tab Đối tác]
+«Tin nhắn» (sau «Yêu cầu») có số đỏ tổng chưa đọc. Danh sách là danh bạ nhóm (CR-190, xem các dòng «CR-190» bên dưới). Mỗi dòng có 3 dòng chữ (CR-179): (1) tên người/nhóm + giờ; (2) «công ty · chức vụ» (công ty chỉ cuộc `partner`, chức vụ của người kia ở 1-1; thiếu cả hai ⇒ không vẽ dòng) chữ phụ không nền; (3) xem trước tin cuối (có icon tệp nếu là tệp). Avatar luôn theo tên người/nhóm (không theo tên công ty), cuộc partner avatar vuông; chưa đọc in đậm kèm số (đến 99, «99+»). Mỗi phần tự cắt «…» có tooltip đủ chữ ([../web/chu-cat-tooltip.md](../web/chu-cat-tooltip.md)). Ô tìm lọc người/nhóm theo tên không dấu. Danh bạ theo phòng ban và «Bảng tin» không còn ở danh sách.
+CR-190 (nguồn: cr190-msg-list-ui): Cột trái là danh bạ nhóm, không còn danh sách «cuộc gần đây» một kiểu và tab «Đối tác ▾». Ô tìm (người, nhóm, công ty; không dấu) · «Tất cả» / «Chưa đọc (n)». Nhóm theo thứ tự cố định: từng công ty đối tác A→Z, «Nhóm chat», «Nội bộ»; đầu nhóm có tên (cắt «…» + tooltip), tổng người, số chưa đọc. Nhóm có chưa đọc mở sẵn, còn lại thu; mở/thu nhớ trên máy (localStorage). Mỗi nhóm 15 dòng + «Xem thêm (n)». Dòng: avatar, tên, chức vụ, tin cuối hoặc «Chưa có tin nhắn» (người chưa từng nhắn, không giờ), số chưa đọc, biểu tượng ghim; sắp ghim → tin mới nhất → chưa nhắn A→Z. «⋯» trên dòng (máy tính khi rê chuột; điện thoại giữ lâu): Ghim/Bỏ ghim, Đánh dấu chưa đọc/đã đọc. Bấm người chưa nhắn ⇒ mở cuộc, khung chat hiện màn chào. Tin gửi/nhận ⇒ dòng lên đầu nhóm, chỉ dòng đó chuyển động (không chuyển động khi người dùng chọn giảm chuyển động). Đổi sang «Chưa đọc» mà dữ liệu mới chưa về ⇒ giữ dữ liệu cũ, làm mờ. Cột trái tự cuộn; trang toàn màn không cuộn.
+CR-190 (nguồn: fix-cr190-group-open): Nhóm chứa cuộc đang mở luôn mở. Nhóm có chưa đọc mở sẵn chỉ áp lúc tải đầu, không tự thu khi hết chưa đọc.
+CR-190 (nguồn: fix-cr190-recipient): Nhóm chưa chọn mở/thu: có chưa đọc (lúc tải đầu hoặc tin tới sau đó) ⇒ mở, hết chưa đọc không tự thu.
 - Kịch bản: dòng 2 là «công ty · chức vụ»; avatar theo tên người [test: packages/messages-web/src/lib/row-view.test.ts]
 - Kịch bản: người được giao (không phải người tạo) thấy cuộc ở «Chưa đọc», mở thì hết [test: e2e/cr127/j18-tin-nhan.spec.ts » A nhắn B: B thấy chưa đọc, mở thì hết, A thấy «Đã xem»]
 - Kịch bản: cuộc đối tác ⇒ nhãn công ty ở hàng riêng, KHÔNG có nút «Bảng tin <Công ty>» [test: e2e/cr169/tin-nhan-cong-ty.spec.ts » CR169-J1]
 - Kịch bản: công ty (+ chức vụ) hiện ở dòng danh sách và đầu khung chat [test: e2e/cr169/tin-nhan-cong-ty.spec.ts » CR169-J2]
-- Kịch bản: lọc đối tác + tìm theo tên không dấu [test: e2e/cr169/tin-nhan-cong-ty.spec.ts » CR169-J3]
+- Kịch bản: lọc đối tác + tìm theo tên không dấu [test: e2e/cr169/tin-nhan-cong-ty.spec.ts » CR169-J3] ⚠ Đã đổi tiếp (cr190-msg-list-ui): không còn tab «Đối tác»; e2e còn dùng `tab-partner` cần viết lại theo nhóm đối tác
+- Kịch bản: khi sắp xếp dòng thì ghim, tin mới nhất, chưa nhắn theo tên [test: packages/messages-web/src/lib/directory.test.ts » ghim → tin mới nhất → chưa từng nhắn theo tên A→Z, ghim vẫn theo tin mới nhất]
+- Kịch bản: khi người khác gửi tin thì dòng lên đầu nhóm và chỉ nhóm đó đổi [test: packages/messages-web/src/lib/directory.test.ts » người khác gửi: lên đầu, chưa đọc +1, xem trước mới, tổng nhóm +1]
+- Kịch bản: khi ghim hoặc bỏ ghim thì dòng lên đầu nhóm hoặc về chỗ theo tin [test: packages/messages-web/src/lib/directory.test.ts » ghim ⇒ lên đầu nhóm, bỏ ghim ⇒ về chỗ theo tin]
+- Kịch bản: khi đánh dấu chưa đọc cuộc đã đọc thì hiện 1 và nhóm cộng 1 [test: packages/messages-web/src/lib/directory.test.ts » đánh dấu chưa đọc cuộc đã đọc ⇒ hiện 1 và nhóm +1 (max(thật, cờ))]
+- Kịch bản: khi bấm «Xem thêm (n)» thì n là số còn lại và trang kế nối vào đúng nhóm [test: packages/messages-web/src/lib/directory.test.ts » nối trang kế vào cuối nhóm, bỏ dòng trùng, đổi con trỏ, nhóm khác giữ nguyên]
+- Kịch bản: khi đổi tab mà dữ liệu mới chưa về thì giữ dữ liệu cũ [test: packages/messages-web/src/lib/directory.test.ts » chưa có danh bạ: chờ hoặc lỗi, có danh bạ cũ ⇒ vẫn hiện (làm mờ), lỗi chỉ khi tab Chưa đọc lỗi]
+- Kịch bản: khi chưa chọn mở/thu thì nhóm có chưa đọc mở sẵn, còn lại thu [test: packages/messages-web/src/lib/collapse.test.ts » chưa chọn: có chưa đọc ⇒ mở, không ⇒ thu] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi người dùng mở/thu thì nhớ trên máy, không nhớ được cũng không lỗi [test: packages/messages-web/src/lib/collapse.test.ts » ghi rồi đọc lại, setOpen không sửa bản cũ]
+- Kịch bản: khi bộ nhớ trình duyệt bị chặn thì không ném lỗi [test: packages/messages-web/src/lib/collapse.test.ts » không truy cập được (chế độ riêng tư) ⇒ không ném lỗi]
+- Kịch bản: khi người chưa từng nhắn thì dòng không giờ, không chưa đọc, không «⋯» [test: packages/messages-web/src/lib/rows.test.ts » người chưa từng nhắn: không giờ, không chưa đọc, không «⋯»]
+- Kịch bản: khi đã nhắn thì dòng có giờ, ghim, chưa đọc «99+» [test: packages/messages-web/src/lib/rows.test.ts » đã nhắn: giờ, ghim, chưa đọc kẹp «99+», công ty chỉ hiện khi được yêu cầu]
+- Kịch bản: khi người được giao (không phải người tạo) nhận tin thì dòng người gửi đứng đầu nhóm «Nội bộ» có số chưa đọc, «⋯» đánh dấu và ghim [test: e2e/cr190/danh-sach-trai.spec.ts » tin tới ⇒ dòng của người gửi lên đầu nhóm, «Chưa đọc» có số, «⋯» đánh dấu đã đọc/chưa đọc và Ghim]
+- Kịch bản: khi tải lại trang thì nhóm mở/thu giữ nguyên, tìm lọc đúng, người chưa nhắn bấm là mở cuộc có màn chào [test: e2e/cr190/danh-sach-trai.spec.ts » nhóm mở/thu nhớ sau khi tải lại, tìm lọc đúng, người chưa nhắn bấm là mở cuộc có màn chào]
+- Kịch bản: khi người được giao nhận tin thì thấy chưa đọc ở nhóm, mở thì hết, nhóm «Nội bộ» cuối [test: e2e/cr127/j18-tin-nhan.spec.ts » A nhắn B: B thấy chưa đọc, mở thì hết, A thấy «Đã xem»]
+- Kịch bản: khi nhân viên mở trang thì «Nội bộ» là nhóm cuối, không còn tab «Đối tác» [test: e2e/cr127/j20-tin-nhan-danh-ba.spec.ts » Danh sách một kiểu]
+- Kịch bản: khi cuộc đang mở thì nhóm chứa nó luôn mở [test: packages/messages-web/src/lib/collapse.test.ts » nhóm chứa cuộc đang mở luôn mở, kể cả đã thu hay hết chưa đọc]
+- Kịch bản: khi hết chưa đọc thì nhóm không tự thu [test: packages/messages-web/src/lib/collapse.test.ts » mặc định chỉ tính một lần: hết chưa đọc không tự thu, nhóm thu vẫn thu khi có chưa đọc mới] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi nhóm đang thu nhận tin mới thì mở ra, hết chưa đọc không tự thu [test: packages/messages-web/src/lib/collapse.test.ts » mặc định chỉ mở thêm, không tự thu: hết chưa đọc vẫn mở, nhóm thu có chưa đọc mới thì mở]
 
 #### Yêu cầu: «Nhắn tin mới» tạo 1-1 hoặc nhóm
 Hộp 2 tab. «Công ty mình»: danh bạ theo phòng ban («Chưa có phòng» cuối), 1 người ⇒ nhắn riêng, từ 2 ⇒ «Tên nhóm» bắt buộc + «Tạo nhóm», tối đa 50 người (quá ⇒ báo nhóm đầy). «Đối tác»: chọn công ty đã kết nối rồi 1 người ⇒ nhắn riêng; nhóm chỉ nội bộ. Người chọn hiện chip ở ô «Tới:» (× để bỏ); đổi tab ⇒ bỏ chọn. Lỗi API hiện câu theo mã.
@@ -66,3 +85,13 @@ Hộp lớn nền đen kín, cách mép màn hình 5px (không lộ giao diện 
 - Kịch bản: B bấm «Xem trước» PDF ⇒ hộp nền đen giữ nguyên kích thước trước và sau khi tải xong [test: e2e/cr179/khung-tep-co-dinh.spec.ts » xem trước tệp: hộp nền đen giữ nguyên kích thước trước và sau khi tải xong]
 
 Nợ: tin realtime tới khi đang xem vùng cũ (còn `has_newer`) hiện ngay sau khoảng trống, tải tiếp khi cuộn tới đáy; code chết `lib/directory.ts`, `lib/collapse.ts`, `lib/company-filter.ts`; kit thiếu ô chọn riêng (dùng `<select>` thường trong «Nhắn tin mới») và Sheet cho «⋯» trên cảm ứng.
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d6) — lát: cr190-msg-chat-ui, cr190-msg-list-ui, fix-cr190-group-open, fix-cr190-recipient
+
+#### Yêu cầu: Khung chat trống và nhãn ngày (nguồn: cr190-msg-chat-ui)
+Chưa chọn cuộc thì giữa khung chat có hình minh hoạ và câu mời chọn người; mở người chưa từng nhắn thì thấy avatar to, tên, chức vụ, công ty và 3 câu chào gợi ý bấm là gửi; nhãn ngày dính đầu khung khi cuộn.
+- Kịch bản: khi cuộc chưa có tin và đã tải xong thì hiện màn «Gửi lời chào đầu tiên», có tin đang gửi thì không [test: packages/messages-web/src/lib/first-hello.test.ts » chỉ hiện khi đã tải xong và chưa có tin nào, kể cả tin đang gửi]
+- Kịch bản: khi cuộn thì nhãn ngày là Hôm nay / Hôm qua / ngày đầy đủ [test: packages/messages-web/src/lib/first-hello.test.ts » hôm nay / hôm qua / ngày đầy đủ]
+- Kịch bản: khi đang đọc tin cũ mà có tin mới thì nút «↓ n tin mới» đếm đúng tin người khác [test: packages/messages-web/src/lib/first-hello.test.ts » đếm tin người khác sau mốc đã thấy và bỏ tin mình và tin thu hồi]
+- Kịch bản: khi người nhận (khác người tạo) mở cuộc mới thì thấy câu chào, bấm là gửi, ô nhập dính đáy, trang không cuộn [test: e2e/cr190/khung-chat.spec.ts » chưa chọn cuộc có hình và câu mời, mở người chưa nhắn thì câu chào bấm là gửi, ô nhập dính đáy và trang không cuộn]
+- Kịch bản: khi người nhận đang đọc tin cũ và người gửi thêm tin thì thấy «↓ 1 tin mới» [test: e2e/cr190/khung-chat.spec.ts » B đang đọc tin cũ, A gửi thêm ⇒ B thấy «↓ 1 tin mới», bấm thì về cuối]

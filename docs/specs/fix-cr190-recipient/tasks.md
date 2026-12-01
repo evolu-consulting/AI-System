@@ -23,7 +23,7 @@ unit `lib/collapse.test.ts`; e2e do điều phối chạy.
 - Người dùng tự thu thì lựa chọn đã nhớ vẫn thắng; nhóm chứa cuộc đang mở vẫn luôn mở.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d6)
 
 ### MODIFIED pack-contracts/tin-nhan-giao-dien.md
 #### Yêu cầu: Màn «Tin nhắn» toàn màn, menu có số chưa đọc

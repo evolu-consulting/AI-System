@@ -11,7 +11,7 @@ Mọi nhân viên có quyền đọc Sổ Hợp Tác xem được cây phòng ba
 
 #### Yêu cầu: Sơ đồ tổ chức dạng cây (nguồn: org-tree, cr142-org-chart)
 Sổ Hợp Tác vẽ sơ đồ cây (organization chart) Công ty → phòng → phòng con nối bằng cạnh; thẻ phòng có tên, trưởng phòng («Chưa có trưởng phòng» nếu trống), số người; chỉ xem, có zoom/kéo khung nhìn.
-⚠ Chờ gộp: cr189-org-chart-cards (đổi thẻ phòng).
+⚠ Đã đổi tiếp (cr189-org-chart-cards, đã gộp): thẻ phòng có avatar trưởng phòng, «N người · tổng M», hàng avatar nhân viên; xem «Thẻ phòng trên Sơ đồ tổ chức» cuối file.
 - Kịch bản: khi quản trị công ty bấm «Chỉnh sơ đồ» thì sang màn Cơ cấu ở admin [test: apps/workspace-web/src/features/org-chart/lib/org-editor-link.test.ts]
 - Kịch bản: khi nhân viên mở Sơ đồ tổ chức thì thấy cây phòng ban, bấm thẻ phòng mở được danh sách thành viên và không có nút «Chỉnh sơ đồ» [test: e2e/journey-approval/cr139d-org-tree.spec.ts » nhân viên xem cây]
 - Kịch bản: khi phòng có phòng cha không tồn tại hoặc nằm trong vòng cha–con thì thẻ phòng treo dưới Công ty và vẫn hiện đúng một lần [test: packages/flow-canvas/src/org-chart/org-graph.test.ts » phòng mồ côi]
@@ -27,3 +27,13 @@ Quản trị công ty thêm/đổi tên/xoá phòng, chọn «Thuộc phòng», 
 Màn «Cơ cấu» ở admin hiện cùng sơ đồ phía trên form; bấm thẻ phòng thì chọn phòng đó ở form (đổi phòng cha, trưởng phòng, thành viên vẫn bằng form).
 - Kịch bản: khi quản trị bấm thẻ phòng trên sơ đồ xem trước thì phòng đó được chọn ở form [test: e2e/journey-approval/cr139d-org-tree.spec.ts » quản trị chỉnh sơ đồ]
 - Kịch bản: khi dữ liệu admin có người không nằm trong danh sách thành viên thì sơ đồ bỏ qua người đó [test: apps/admin-web/src/features/org/lib/org-chart-data.test.ts » trưởng phòng]
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d6) — lát: cr189-org-chart-cards
+
+#### Yêu cầu: Thẻ phòng trên Sơ đồ tổ chức (nguồn: cr189-org-chart-cards)
+Mỗi phòng là một thẻ: tên phòng, avatar và họ tên trưởng phòng, «N người» (trực tiếp, gồm trưởng phòng), thêm «· tổng M» khi có phòng con, và hàng avatar nhân viên (không gồm trưởng phòng; tối đa 5 và «+n», bấm mở danh sách họ tên, chức vụ). Người ngoài công ty không hiện.
+- Kịch bản: khi phòng có phòng con thì thẻ hiện «N người · tổng M», phòng lá chỉ hiện «N người» [test: packages/flow-canvas/src/org-chart/org-graph.test.ts » số người trực tiếp (gồm trưởng phòng) + tổng cả nhánh, công ty có tên truyền vào]
+- Kịch bản: khi trưởng phòng không nằm trong danh sách thành viên thì vẫn được đếm, và không có trong hàng avatar nhân viên [test: packages/flow-canvas/src/org-chart/org-graph.test.ts » hàng avatar nhân viên không gồm trưởng phòng, trưởng phòng ngoài members vẫn được đếm]
+- Kịch bản: khi đếm trực tiếp thì không tính phòng con [test: apps/workspace-web/src/features/org-chart/lib/org-tree.test.ts » directCount = trực tiếp gồm trưởng phòng, không đếm phòng con, tổng ≥ trực tiếp]
+- Kịch bản: khi xem sơ đồ thì có chức vụ và không lộ người ngoài [test: apps/hub-api/src/modules/packs/kit/adapters/org.route.int.test.ts » CR-189 · thẻ phòng: đủ dữ liệu đếm (trưởng phòng ∪ thành viên), chức vụ, người ngoài không lộ]
+- Kịch bản: khi bấm nhóm avatar thì mở danh sách họ tên + chức vụ, Esc đóng [test: e2e/contracts-web/cr189-avatar-list.cw.ts » thẻ phòng hiện trưởng phòng và số người, bấm nhóm avatar mở danh sách họ tên chức vụ]

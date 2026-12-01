@@ -20,6 +20,7 @@
 | `current/ui/khoang-cach-nut.md` · `sht/trang-doi-tac.md` · `sht/duyet-ky-so-the-duyet.md` | Hành vi hiện hành (gộp đợt 3, 2026-12-01): khoảng cách nút, trang đối tác + tin nhắn công ty kết nối, thẻ duyệt/đính tệp |
 | `current/pack-contracts/ky-tren-tai-lieu.md` · `ky-tren-tai-lieu-loi.md` · `hub/chu-ky.md` · `sht/duyet-ky-so-ky-tren-tai-lieu.md` · `sht/cai-dat-chu-ky-bat-tren-tai-lieu.md` · `web/cai-dat-chu-ky.md` · `contracts/chi-tiet-hop-dong.md` | Hành vi hiện hành (gộp đợt 4, 2026-12-01): ký trên tài liệu, chữ ký nội bộ, Cài đặt › Chữ ký |
 | `current/web/person-avatar.md` · `person-avatar-phu-trach.md` · `person-avatar-nguoi-ky.md` · `person-avatar-cham.md` · `current/sht/uy-quyen-ky-theo-vai.md` | Hành vi hiện hành (gộp đợt 5, 2026-12-01): avatar người dùng chung, người ký theo vai; ký đối tác bằng link riêng nằm cuối `ky-tren-tai-lieu.md` |
+| `current/community/ai-thay-bai-ket-noi.md` · `pack-contracts/kiem-tra-tep.md` · `pack-contracts/dau-ky-dong-duoi.md` · `sht/ket-noi-doi-tac.md` · `admin/to-chuc-*.md` · …(17 file mới, danh sách ở `current/README.md`) | Hành vi hiện hành (gộp đợt 6, 2026-12-01): bảng tin gộp công ty kết nối, kiểm tra tệp, dòng dưới chữ ký, kết nối đối tác, cơ cấu tổ chức |
 | `current/sht/chung-tu.md` | Sổ Hợp Tác: HĐ / HĐ nguyên tắc / Giao dịch, phiên bản, mở lại, phụ lục chỉ đọc, xoá, danh sách |
 | `current/sht/mot-moc-kho-cong-no.md` | Sổ Hợp Tác: mốc, giao theo %, vượt tồn, xác nhận + xem trước tác động |
 | `current/sht/duyet-ky-so.md` | Sổ Hợp Tác: duyệt (máy 2 bước / engine), khoá, ký số |

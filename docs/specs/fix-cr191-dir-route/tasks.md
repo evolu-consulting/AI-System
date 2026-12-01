@@ -24,7 +24,7 @@ Không gỡ `setDirectoryListed` (service/repo): `tenant-onboard.run.ts` (CLI v�
 - Giữ hàm service `setDirectoryListed` cho onboarding CLI (ngoài phạm vi route); ghi cho điều phối quyết có đưa onboarding sang đường Sổ Hợp Tác không.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d6)
 
 ### MODIFIED platform/company-directory.md
 #### Yêu cầu: Danh bạ công ty tự nguyện (CR-124 FLOW4-FR-03/04/05, NFR-03/04)

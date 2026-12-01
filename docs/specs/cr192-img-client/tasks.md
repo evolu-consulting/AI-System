@@ -28,7 +28,7 @@ Không ảnh nhỏ cho bài, cache, endpoint ảnh riêng (BR-192-5 hoãn). Ch�
 - Điều phối thêm: `CoverField.tsx` (Cài đặt › Công ty) dùng chung hộp cắt qua `~/shared/image-crop` (nhãn truyền qua `labels`); bìa mặc định `accentGradient`. Chưa có e2e riêng cho trang này (ghi chú C3 trong cr192-crop).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d6)
 
 ### ADDED web/anh-ho-so-cat-anh.md
 #### Yêu cầu: Cắt và thu nhỏ ảnh đại diện, ảnh bìa

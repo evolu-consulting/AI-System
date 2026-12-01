@@ -38,7 +38,7 @@ unit `domain/messages.directory.test.ts`; int `messages-directory-cr190.int.test
 - pack-contracts `0128` (đổi từ 0127 vì 0127 giao cho cr191-partner-connect); `when` hub 1806904200000 (0163 của CR-191 đã dùng 1806904100000), pack-contracts 1807000800000.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d6)
 
 ### MODIFIED pack-contracts/tin-nhan.md
 #### Yêu cầu: Danh bạ nhóm trang Tin nhắn

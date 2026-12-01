@@ -27,7 +27,7 @@ Không đổi quyền/máy chủ/hợp đồng API. Không đổi CSS Community.
 - Khối nhúng tự kiểm quyền bằng `flows/nav.joinReview` và cờ gói `community`; không đủ ⇒ không vẽ gì.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d6)
 
 ### ADDED sht/ket-noi-doi-tac.md
 #### Yêu cầu: «Yêu cầu tham gia» nằm ở Sổ Hợp Tác › Đối tác

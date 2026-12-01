@@ -32,7 +32,7 @@ Nền dữ liệu «Ai thấy bài» cho bảng tin gộp (BR-191-1/7/12): thêm
 - Hàm web đặt file riêng không i18n (`audience-sees.ts`) để unit chạy được không cần i18next.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d6)
 
 ### MODIFIED community/nghiep-vu.md
 #### Yêu cầu: Ai thấy bài

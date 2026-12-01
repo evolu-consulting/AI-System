@@ -41,7 +41,7 @@ Bảng tin GỘP (BR-191-1/2/3): `GET /pack/community/feed` trả một dòng = 
 - Viết lại `connected-posts.int.test.ts` (test của CR-161 cho `cc_posts`): spec CR-191 đổi nghĩa (bỏ bảng tin riêng từng công ty, G1).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d6)
 
 ### MODIFIED community/nghiep-vu.md
 #### Yêu cầu: Bảng tin gộp công ty mình và công ty đã kết nối

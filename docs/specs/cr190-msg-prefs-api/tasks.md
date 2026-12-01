@@ -36,7 +36,7 @@ int `messages-prefs-cr190.int.test.ts` (route + RLS, evotest `-Dirty`); chạy l
 - Bỏ khỏi nhóm / người cuối rời nhóm: hàng ghim cũ của cuộc `internal` còn lại nhưng vô hại (đọc luôn đi qua thành viên); ghi nhận, không dọn trong lát.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d6)
 
 ### MODIFIED pack-contracts/tin-nhan.md
 #### Yêu cầu: Ghim và đánh dấu chưa đọc theo từng người

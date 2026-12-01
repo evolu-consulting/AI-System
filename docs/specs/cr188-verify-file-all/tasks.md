@@ -32,7 +32,7 @@ unit `verify-file.rules.test.ts`; int `verify-file.int.test.ts` (evotest -Dirty:
 - Test cũ `verify-file.int.test.ts` «không quyền ⇒ không khớp» và `journey-dot2.spec.ts` (câu «Không khớp bản nào đã lưu», nút «Xem bản đã ký») đổi nghĩa theo spec mới — sửa trong lát này (spec mới thắng).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d6)
 
 ### ADDED pack-contracts/kiem-tra-tep.md
 #### Yêu cầu: Kiểm tra tệp

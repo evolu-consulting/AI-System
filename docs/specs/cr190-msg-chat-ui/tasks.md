@@ -30,7 +30,7 @@ unit `packages/messages-web/src/lib/first-hello.test.ts`; e2e `e2e/cr190/khung-c
 - Cuộc đối tác chỉ đọc / ô khoá ⇒ FirstHello không hiện câu chào bấm (tránh bấm mà không gửi được).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d6)
 
 ### MODIFIED pack-contracts/tin-nhan-giao-dien.md
 #### Yêu cầu: Khung chat trống và nhãn ngày

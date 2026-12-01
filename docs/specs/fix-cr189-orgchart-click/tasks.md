@@ -25,7 +25,7 @@ unit `bun test packages/flow-canvas/src/org-chart apps/admin-web/src/features/or
 - Nội suy đúng một ngoặc theo `apps/admin-web/src/app/i18n.ts`.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d6)
 
 ### ADDED docs/current/admin/to-chuc-so-do-bam-duoc.md
 #### Yêu cầu: Phần tử trong thẻ phòng nhận chuột

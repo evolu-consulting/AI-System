@@ -1,0 +1,31 @@
+# Sổ Hợp Tác · Kết nối đối tác: tìm, mời, yêu cầu, công tắc (CR-191)
+
+Cập nhật: 2026-12-01 · Nguồn: cr191-partner-connect, cr191-join-requests (đợt gop-2026-12-01-d6).
+
+#### Yêu cầu: Ai được tìm và mời đối tác mới (nguồn: cr191-partner-connect)
+Cài đặt công ty (người Toàn quyền Sổ Hợp Tác đổi được) có hai mức: «Chỉ quản trị công ty» (mặc định) và «Mọi nhân viên». Người có quyền tìm được cả công ty chưa kết nối đã bật «cho tìm thấy», mở trang công ty (bìa, tên, MST, nơi; không có bài) và «Mời kết nối» kèm lời nhắn; người khác chỉ tìm đối tác đã kết nối. Chỉ quản trị đổi cài đặt.
+- Kịch bản: khi cài đặt là «Chỉ quản trị công ty» thì nhân viên chỉ tìm thấy đối tác đã kết nối và mời bị 403 [test: apps/hub-api/src/modules/packs/contracts/connect/connect.routes.int.test.ts » mặc định «Chỉ quản trị công ty»: Vy (nhân viên) xem được cài đặt + đối tác đã kết nối, KHÔNG tìm thấy công ty chưa kết nối, KHÔNG mời được (403 + 0 dòng đổi)]
+- Kịch bản: khi quản trị chọn «Mọi nhân viên» thì nhân viên tìm và mời được, nhưng thu hồi và đổi cài đặt vẫn chỉ quản trị [test: apps/hub-api/src/modules/packs/contracts/connect/connect.routes.int.test.ts » «Mọi nhân viên» cho Vy tìm + mời, thu hồi và đổi cài đặt vẫn chỉ quản trị, Tiên thu hồi ⇒ dòng mất, đổi lại «Chỉ quản trị» ⇒ Vy lại 403]
+- Kịch bản: khi một công ty đổi cài đặt thì công ty khác không bị ảnh hưởng [test: apps/hub-api/src/modules/packs/contracts/connect/connect.routes.int.test.ts » cài đặt của công ty này không đổi công ty khác (A «Mọi nhân viên» không cho nhân viên B mời)]
+- Kịch bản: khi mở trang công ty thì chỉ công ty đã kết nối hoặc đã bật «cho tìm thấy» (người được phép) mở được [test: apps/hub-api/src/modules/packs/contracts/connect/connect.routes.int.test.ts » trang công ty: Vy chỉ mở công ty đã kết nối, Tiên mở cả công ty bật «cho tìm thấy», công ty tắt «cho tìm thấy» ⇒ 404 với cả hai]
+- Kịch bản: khi quản trị đổi cài đặt thì nhân viên thấy hộp tìm đổi theo [test: e2e/cr161/ket-noi-cong-ty.spec.ts » CR191-J1 · Tiên (quản trị) đổi «Ai được tìm và mời đối tác mới» sang «Mọi nhân viên» ⇒ Vy (nhân viên) được tìm và mời, đổi lại ⇒ Vy hết được]
+
+#### Yêu cầu: Yêu cầu kết nối và lời mời đã gửi (nguồn: cr191-partner-connect)
+Trang Đối tác có «Yêu cầu kết nối» (Đồng ý / Từ chối kèm lý do ≤ 300) và «Lời mời đã gửi» (Thu hồi). Chỉ quản trị công ty bấm được; vai khác thấy nút khoá kèm lý do và máy chủ trả 403. Đồng ý ⇒ bài họ vào bảng tin ngay (đã có qua `cc_connected_ids`).
+- Kịch bản: khi quản trị công ty nhận từ chối kèm lý do thì lý do được lưu, quá 300 ký tự bị 400 [test: apps/hub-api/src/modules/packs/contracts/connect/connect.routes.int.test.ts » từ chối kèm lý do (Hùng, quản trị H, không phải người mời): lưu lý do, lý do > 300 ⇒ 400]
+- Kịch bản: khi nhân viên bấm mời, đồng ý, từ chối, thu hồi, ngắt hoặc đổi cài đặt thì 403 và không đổi dữ liệu [test: apps/hub-api/src/modules/packs/contracts/connect/connect.routes.int.test.ts » nhân viên (Vy) mời, đồng ý, từ chối, thu hồi, ngắt, đổi cài đặt ⇒ 403 PACK_FORBIDDEN, không đổi dòng nào]
+- Kịch bản: khi nhân viên mở trang Đối tác thì thấy đối tác đã kết nối, cài đặt và nút ghi bị khoá kèm lý do [test: e2e/cr161/ket-noi-cong-ty.spec.ts » CR161-J6 · CR-191: Vy (nhân viên NitiGroup) xem được đối tác đã kết nối nhưng mọi nút ghi bị khoá kèm lý do, 403 ở máy chủ]
+- Kịch bản: khi người Toàn quyền khác người mời nhận lời mời thì thấy trong «Yêu cầu kết nối» và Đồng ý được [test: e2e/cr161/ket-noi-cong-ty.spec.ts » CR161-J2 · Dung (Preschool, Toàn quyền, không phải người mời) thấy chuông + băng lời mời kèm lời nhắn, bấm Đồng ý]
+
+#### Yêu cầu: Công tắc «Cho công ty khác tìm thấy công ty mình» do quản trị Sổ Hợp Tác đổi (nguồn: cr191-partner-connect)
+Người có quyền quản trị Sổ Hợp Tác của chính công ty bật/tắt công tắc (cần tên pháp lý + MST khi bật); vai khác thấy công tắc khoá kèm lý do; người chỉ có vai quản trị công ty nhưng không thuộc nhóm Toàn quyền Sổ Hợp Tác bị 403. Sửa nghĩa so với BR-187-5 (trước đây `tenant_admin`).
+- Kịch bản: khi quản trị Sổ Hợp Tác tắt rồi bật thì cờ đổi, có audit, nhân viên bị 403 và cờ không đổi [test: apps/hub-api/src/modules/packs/contracts/connect/connect.routes.int.test.ts » Tiên (quản trị SHT) tắt/bật được, version tăng, có audit, Vy (nhân viên) xem được nhưng PUT ⇒ 403 + không đổi]
+- Kịch bản: khi người không thuộc nhóm Toàn quyền Sổ Hợp Tác hoặc công ty thiếu MST thì không bật được [test: apps/hub-api/src/modules/packs/contracts/connect/connect.routes.int.test.ts » người chỉ có vai quản trị công ty (tenant_admin) mà không thuộc nhóm Toàn quyền Sổ Hợp Tác ⇒ 403, không bật được khi thiếu MST (422)]
+- Kịch bản: khi đủ hồ sơ thì công tắc bật được, thiếu MST thì khoá kèm lý do, vai khác thì khoá kèm lý do [test: apps/workspace-web/src/features/partners/lib/discoverable.test.ts » quản trị Sổ Hợp Tác + đủ tên pháp lý + MST ⇒ bật được]
+- Kịch bản: khi nhân viên mở trang Đối tác thì thấy công tắc khoá [test: e2e/contracts-web/cr187-discover.cw.ts » vai khác (nhân viên) thấy công tắc khoá kèm lý do]
+
+#### Yêu cầu: «Yêu cầu tham gia» nằm ở Sổ Hợp Tác › Đối tác (nguồn: cr191-join-requests)
+Người quản trị Sổ Hợp Tác thấy khối «Yêu cầu tham gia» trên trang Đối tác (cạnh «Yêu cầu kết nối»), duyệt hoặc từ chối như trước; Community chỉ còn mục này cho đối tác (người duyệt không thấy) và link cũ `/community/join` chuyển sang trang Đối tác. Người không có quyền duyệt không thấy khối.
+- Kịch bản: khi người duyệt mở trang Đối tác thì duyệt được từ đó (CR130-J2 sửa theo chỗ mới), và khi mở link cũ thì sang trang Đối tác, menu Community ẩn mục này với người duyệt [test: e2e/community-web/cr130-journey.cs.ts » CR191-J8 · người duyệt mở link cũ /community/join ⇒ chuyển sang Sổ Hợp Tác › Đối tác, thấy khối «Yêu cầu tham gia», menu Community ẩn mục này với người duyệt]
+- Kịch bản: khi xem manifest Community thì mục /join ẩn với người duyệt và khối nhúng nạp lười [test: apps/workspace-web/src/modules/community/manifest.test.ts » menu Community: mục Yêu cầu tham gia ẩn với người duyệt, route /join giữ để chuyển hướng]
+- Kịch bản: khi người dùng là đối tác thì thấy mục, người duyệt thì không [test: apps/workspace-web/src/shell/use-flow-caps.test.ts » CR-191 · «Yêu cầu tham gia» chỉ còn cho đối tác, người duyệt không thấy (đã chuyển sang Sổ Hợp Tác › Đối tác)]

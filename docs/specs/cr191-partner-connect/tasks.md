@@ -33,7 +33,7 @@ Không đụng `posts_visible`/`feed_connected`; không đổi ảnh bìa CR-192
 - `InviteBanner` còn dùng ở Hộp thư đối tác (từ chối không lý do); trang Đối tác dùng khối mới.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d6)
 
 ### ADDED sht/ket-noi-doi-tac.md
 #### Yêu cầu: Ai được tìm và mời đối tác mới

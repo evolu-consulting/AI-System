@@ -36,7 +36,7 @@ BR-191-12: người công ty đã kết nối bình luận bài đối tác họ
 - Lỗi đỏ đợt trước: `cross_comments` dùng biến `record` chưa gán khi không có `before` (55000) ⇒ đổi sang 2 biến vô hướng (lỗi code). Test đọc `feed.json.posts` ⇒ đúng là `items` (lỗi test).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d6)
 
 ### MODIFIED community/nghiep-vu.md
 #### Yêu cầu: Bình luận bài của công ty đã kết nối

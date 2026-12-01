@@ -24,7 +24,7 @@ Sửa 3 lỗi soát UI (CR-187/uat-ui-review.md) ở bảng tin điện thoại 
 - Ghi chú «Chỉ chủ quản thấy bài này» (partnerNote) và chữ trong Cài đặt thông báo không phải nhãn «Ai thấy bài» ⇒ giữ nguyên.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d6)
 
 ### MODIFIED community/hien-thi.md
 #### Yêu cầu: Bảng tin điện thoại không che thao tác và nhãn Chỉ nội bộ

@@ -270,7 +270,7 @@ CR-186 (nguồn: cr186-mention-store): Bình luận lưu danh sách NGƯỜI đ�
 - Kịch bản: khi quản trị mở hai màn này thì chỉ thấy tiêu đề, còn đối tác vẫn thấy hướng dẫn gửi yêu cầu [test: packages/i18n/src/cr143-copy.test.ts » Bảng tin quản trị bỏ mô tả đầu trang, giữ hướng dẫn cho đối tác]
 
 #### Yêu cầu: Chủ quản mặc định đăng loại «Thông báo» (nguồn: cr145-post-mention)
-⚠ Chờ gộp: cr191-composer-audience (ô soạn bài). cr186-composer đã gộp: loại bài một hàng, ô đăng thu gọn «Viết bài…» ở điện thoại (hien-thi.md).
+⚠ Đã đổi tiếp (cr191-composer-audience, đã gộp): ô soạn bài là hộp «Viết bài…» (loại mặc định vẫn theo vai); xem `ai-thay-bai-ket-noi.md`. cr186-composer đã gộp (hien-thi.md).
 - Kịch bản: khi chủ quản mở ô soạn bài thì loại bài mặc định là «Thông báo», còn đối tác thì là loại đầu tiên công ty được phép đăng [test: apps/workspace-web/src/modules/community/domain/post-mention.test.ts » chủ quản (được đăng «Thông báo») ⇒ note]
 
 #### Yêu cầu: Nhắc tên người trong bài đăng, chỉ người xem được bài (nguồn: cr145-post-mention)
@@ -334,6 +334,7 @@ Như CR-161 nhưng mọi nhân viên nội bộ có quyền Sổ Hợp Tác (kh�
 
 #### Yêu cầu: Hộp «Nhắc tên» lọc theo nhóm, tải dần (CR-186) (nguồn: cr186-composer)
 Ngoài ô tìm tên, chủ quản có ô lọc nhóm «Tất cả · Nội bộ · Đối tác · Khách hàng» (`group` ở `GET /pack/community/mentionable-people`). Nội bộ = chủ quản; Đối tác = công ty có vai nhà cung cấp (hoặc chưa có vai); Khách hàng = công ty có vai mua. Lọc chỉ thu hẹp tập người xem được bài. Mỗi dòng: avatar, họ tên, công ty (nội bộ: «Nội bộ»), cao ≥ 44px; danh sách tải dần.
+⚠ Đã đổi tiếp (cr191-composer-audience, đã gộp): ô đăng bài không còn nút «Nhắc tên» riêng; hộp này còn dùng cho «@» trong bình luận.
 - Kịch bản: khi lọc nhóm thì chỉ người đúng nhóm, vẫn trong phạm vi người xem bài; group sai thì 400 [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » CR-186 · lọc nhóm: Nội bộ = chủ quản, Đối tác = công ty NCC, Khách hàng = công ty có vai mua, chỉ thu hẹp (không mở thêm quyền), group sai ⇒ 400]
 - Kịch bản: khi chọn «Khách hàng» ở hộp Nhắc tên thì chỉ hiện người công ty khách hàng [test: e2e/community-web/cr186-composer.cm.ts » Nhắc tên: lọc nhóm Tất cả · Nội bộ · Đối tác · Khách hàng + tìm tên] ⚠ Test: tiêu đề không còn trong file
 
@@ -345,3 +346,7 @@ Bổ sung (fix-cr186-ui): Thẻ bài có ≥ 1 bình luận hiển thị sẵn k
 - Kịch bản: khi bài có 4 bình luận thì hiện 3 + «Xem thêm 1 bình luận» [test: e2e/community-web/cr186-composer.cm.ts » 3 bình luận mới nhất: bài 4 bình luận hiện 3 + «Xem thêm 1 bình luận»]
 - Kịch bản: khi mở Bảng tin thì bài p1 hiện sẵn 3 bình luận, bấm «Bình luận» thì gập [test: e2e/community-web/fix-cr186-ui.cm.ts » bài p1 (3 bình luận) hiện sẵn cả 3, nút «Bình luận» đang mở, bấm thì gập]
 - Kịch bản: khi bài chưa có bình luận thì gập, bấm «Bình luận» mới hiện ô viết [test: e2e/community-web/fix-cr186-ui.cm.ts » bài chưa có bình luận vẫn gập, bấm «Bình luận» mới mở ô viết]
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d6)
+
+«Ai thấy bài» (mức «Chỉ nội bộ», chọn công ty), bảng tin gộp công ty đã kết nối, «@» trong thân bài, bình luận chéo công ty (cr191-audience-schema, cr191-feed-merge-rls, cr191-composer-audience, cr191-cross-comment): xem [ai-thay-bai-ket-noi.md](ai-thay-bai-ket-noi.md) (file này gần 400 dòng).

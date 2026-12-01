@@ -26,9 +26,11 @@ Chú giải hiện sau 250 ms; ô nhập cao theo token, viền đỏ khi sai, n
 - Kịch bản: khi ô sai thì có aria-invalid và lỗi được đọc qua aria-describedby [test: packages/web-kit/src/ui/kit/kit-a.test.tsx » Field gắn id, aria-describedby (mô tả + lỗi) và aria-invalid vào control; packages/web-kit/src/ui/kit/kit-a.test.tsx » Input cao control-md, có viền danger khi aria-invalid, nền muted khi disabled]
 
 #### Yêu cầu: Nhãn trạng thái và avatar (nguồn: cr177-u2-kit-a)
-Nhãn trạng thái 5 màu cố định, luôn có icon; avatar người tròn, công ty vuông bo (28%), cỡ 24/32/40; nhóm avatar tối đa 3 rồi «+N».
+Nhãn trạng thái 5 màu cố định, luôn có icon; avatar người tròn, công ty vuông bo (28%), cỡ 24/32/40; nhóm avatar tối đa 5 rồi «+N»; bấm nhóm người mở danh sách (avatar, họ tên, chức vụ), cuộn khi hơn 8 người. (cr189-avatar-list: nhóm tối đa 5 rồi «+N», trước đó 3.)
 - Kịch bản: khi hiện nhãn thì đúng màu theo trạng thái và có icon [test: packages/web-kit/src/ui/kit/kit-a.test.tsx » mỗi trạng thái một màu và luôn có icon]
-- Kịch bản: khi nhóm có 5 người thì hiện 3 avatar và «+2» [test: packages/web-kit/src/ui/kit/kit-a.test.tsx » AvatarGroup 5 người ⇒ 3 avatar + «+2»; packages/web-kit/src/ui/kit/kit-a.test.tsx » người tròn, công ty vuông bo 28%, cỡ 24/32/40]
+- Kịch bản: khi vẽ avatar thì người tròn, công ty vuông bo 28%, cỡ 24/32/40 [test: packages/web-kit/src/ui/kit/kit-a.test.tsx » người tròn, công ty vuông bo 28%, cỡ 24/32/40]
+- Kịch bản: khi nhóm có 7 người thì hiện 5 avatar và «+2» [test: packages/web-kit/src/ui/kit/kit-a.test.tsx » AvatarGroup 7 người ⇒ 5 avatar + «+2»]
+- Kịch bản: khi danh sách có 9 người thì cuộn, 8 người thì không [test: apps/workspace-web/src/shared/ui/person-avatar.test.tsx » danh sách: họ tên + chức vụ, tới 8 không cuộn, trên 8 cuộn]
 
 #### Yêu cầu: Một avatar người dùng ở header, sidebar, menu điện thoại (nguồn: cr179-community-avatar)
 Cùng component `UserAvatar`, cùng chữ cái đầu, ảnh, màu nền (màu chính nhạt), cỡ 24/32/40.

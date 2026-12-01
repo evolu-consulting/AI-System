@@ -29,7 +29,7 @@ Không đổi tab/route Thành viên, không sửa cơ cấu. Chạm: `packages/
 - Trưởng phòng không lọc kind trong SQL (trigger 0029 chặn đối tác làm trưởng phòng); thành viên vẫn lọc `internal` ⇒ người ngoài không lộ.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d6)
 
 ### ADDED sht/so-do-to-chuc.md
 #### Yêu cầu: Thẻ phòng trên Sơ đồ tổ chức (nguồn: cr189-org-chart-cards)

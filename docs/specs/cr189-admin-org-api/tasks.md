@@ -42,7 +42,7 @@ Chạm: `apps/admin-api/src/modules/org/*`, `apps/admin-api/src/lib/errors.ts`, 
 - `DELETE …/:id` giữ đường dẫn cũ nhưng ĐỔI NGHĨA theo spec (trước: gỡ đánh dấu, con lên cha). UI cũ `DeptCard` (admin-web) sẽ nhận 409 khi phòng còn người — lát #5 thay UI.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d6)
 
 ### ADDED docs/current/admin/to-chuc-sua-so-do.md
 #### Yêu cầu: Tạo phòng con trong một lời gọi, tên không trùng cùng cấp

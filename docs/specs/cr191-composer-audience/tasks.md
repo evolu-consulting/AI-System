@@ -38,7 +38,7 @@ BR-191-5/6/7/8: đầu bảng tin chỉ dòng «Viết bài…» ⇒ hộp tho�
 - `composer-pref.ts` (nhớ mở/thu gọn) không còn dùng, để nguyên (nợ nhỏ).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d6)
 
 ### MODIFIED community/hien-thi.md
 #### Yêu cầu: Hộp «Viết bài…», hàng hoá và «Ai thấy bài»

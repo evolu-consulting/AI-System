@@ -32,7 +32,7 @@ unit `sig-docs.rules.test.ts`, `sig-docs.test.tsx`; int `sig-docs.int.test.ts` (
 - Journal: `idx` 118 trùng với 0126-cr190 ở nhánh của nó ⇒ điều phối đổi idx của 0126 thành 119 khi gộp.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d6)
 
 ### ADDED pack-contracts/giay-to-da-ky-bang-chu-ky.md
 #### Yêu cầu: Giấy tờ đã ký bằng chữ ký này

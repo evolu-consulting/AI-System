@@ -34,7 +34,7 @@ Thẻ người CHÉO công ty (BR-191-13): hàm DEFINER `hub.cc_person_cards(uui
 - Sơ đồ tổ chức: thẻ người tối đa 50/lần ⇒ ưu tiên trưởng phòng, rồi 5 nhân viên đầu mỗi phòng.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d6)
 
 ### ADDED hub/the-nguoi-cheo-cong-ty.md
 #### Yêu cầu: Thẻ người công ty đã kết nối chỉ gồm tên, chức vụ, ảnh, công ty

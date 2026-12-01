@@ -25,7 +25,7 @@ BR-187-2: danh sách Thành viên và cơ cấu (`/admin/org`, `/admin/org/membe
 - Web (workspace OrgPage/PersonPick, admin-web org api) không đổi: chúng chỉ đọc hai API trên.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d6)
 
 ### ADDED admin/co-cau-to-chuc.md
 #### Yêu cầu: Thành viên và phòng ban chỉ người nội bộ (CR-187)

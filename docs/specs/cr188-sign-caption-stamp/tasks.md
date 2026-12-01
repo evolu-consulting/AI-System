@@ -34,7 +34,7 @@ unit `sign.rules.test.ts` (signedOnLine), `sign-stamp.pdf.test.ts`, `signature.r
 - Dòng dưới của «chữ ký tắt» (initials) không có ô nhập; dùng hồ sơ lúc ký khi in.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d6)
 
 ### ADDED pack-contracts/dau-ky-dong-duoi.md
 #### Yêu cầu: Dấu ký trên tài liệu
