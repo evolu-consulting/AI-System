@@ -288,7 +288,14 @@ test("CR-197 mục 1 · BR-NV-8 · dòng của mình không có mục «Cấp l�
   const dim = item(op, resetItem);
   await expect(dim).toHaveAttribute("aria-disabled", "true");
   await expect(dim).toContainText("Nhờ đội Evolu");
-  await dim.click({ force: true }); // bấm không làm gì: không mở hộp xác nhận
+  // Bấm, rồi Enter, rồi Space: menu vẫn mở (không đóng) và không có hộp xác nhận.
+  await dim.click({ force: true });
+  await expect(item(op, "Chuyển phòng ban")).toBeVisible();
+  await dim.focus();
+  for (const key of ["Enter", "Space"]) {
+    await op.keyboard.press(key);
+    await expect(item(op, "Chuyển phòng ban")).toBeVisible();
+  }
   await expect(op.getByTestId("account-confirm")).toHaveCount(0);
   await op.keyboard.press("Escape");
 });

@@ -77,3 +77,12 @@ describe("needsAdminConfirm (CR-197 mục 2, R7)", () => {
     expect(needsAdminConfirm(roles, "b", "c")).toBe(false);
   });
 });
+
+describe("EMAIL_REQUIRED có số người (CR-197)", () => {
+  test("RoleDialog: có count ⇒ khoá «còn N người chưa có email», một người (không count) ⇒ câu về một người", () => {
+    const r = roleErrorKey(err(422, "EMAIL_REQUIRED", { count: 3 }));
+    expect(r.key).toBe("company.errors.EMAIL_REQUIRED_COUNT");
+    expect(r.values).toMatchObject({ count: 3 });
+    expect(roleErrorKey(err(422, "EMAIL_REQUIRED")).key).toBe("company.errors.EMAIL_REQUIRED");
+  });
+});

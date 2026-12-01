@@ -11,13 +11,13 @@ import {
 } from "@ai/web-kit/ui/kit/dialog";
 import { Field } from "@ai/web-kit/ui/kit/field";
 import { toast } from "@ai/web-kit/ui/toast";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { fetchOrgPeoplePage } from "~/features/org/api";
 import { OptionSelect } from "~/shared/ui/OptionSelect";
 import { PersonPick } from "~/shared/ui/PersonPick";
 import { updateStaff } from "./api";
+import { headsSource } from "./heads";
 import { staffErrorKey } from "./staff.lib";
 import { useDepartments } from "./use-staff";
 
@@ -28,6 +28,7 @@ export function MoveDialog(p: {
 }) {
   const { t } = useTranslation();
   const depts = useDepartments();
+  const qc = useQueryClient();
   const { row } = p;
   const [dept, setDept] = useState("");
   const [mgr, setMgr] = useState<{ id: string; name: string }>({ id: "", name: "" });
@@ -77,8 +78,8 @@ export function MoveDialog(p: {
           </Field>
           <Field id="move-manager" label={t("company.staff.move.manager")} error={err}>
             <PersonPick
-              source="company-staff-manager"
-              fetchPage={(q, off, s) => fetchOrgPeoplePage(q, off, s)}
+              source="company-staff-heads"
+              fetchPage={headsSource(qc)}
               value={mgr.id}
               valueName={mgr.name}
               onChange={(id, name) => setMgr({ id, name })}

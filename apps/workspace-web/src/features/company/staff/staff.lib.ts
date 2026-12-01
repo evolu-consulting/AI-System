@@ -95,7 +95,7 @@ export function autoRoleId(
 }
 
 export type StaffErr = { key: string; field?: "username" | "email"; leftUserId?: string };
-const REJECTS = /^(member_is_head|staff_not_left|staff_left|manager_cycle)$/;
+const REJECTS = /^(member_is_head|staff_not_left|staff_left|manager_cycle|manager_not_head)$/;
 const DIRECT = [
   "SELF_OFFBOARD",
   "RECEIVER_INVALID",
@@ -151,6 +151,7 @@ const ISSUE_FIELD: Record<string, FormField> = {
 };
 const REASON_FIELD: Record<string, FormField> = {
   manager_cycle: "manager",
+  manager_not_head: "manager",
   member_is_head: "dept",
 };
 const ISSUE_KEY: Record<FormField, (code: string) => string> = {

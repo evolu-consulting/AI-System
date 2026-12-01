@@ -188,7 +188,8 @@
           "was_admin": "This person is or was a company admin. Ask the Evolu team."
         },
         "staff_not_left": "This account has not left.",
-        "manager_cycle": "That manager would create a loop: they report to this person."
+        "manager_cycle": "That manager would create a loop: they report to this person.",
+        "manager_not_head": "A manager must be a department head. Pick a department head or leave it empty."
       },
       "levelsLine": "Contracts {{contracts}} · Staff {{staff}} · Permissions {{perm}} · Tasks {{task}}"
     },
@@ -363,7 +364,8 @@
       "VERSION_CONFLICT": "Someone else just changed this. Reload and try again.",
       "FORBIDDEN": "You do not have permission to do this.",
       "UNKNOWN": "Something went wrong. Try again later.",
-      "EMAIL_REQUIRED": "This person has no email yet, so they cannot join this role. Add an email first."
+      "EMAIL_REQUIRED": "This person has no email yet, so they cannot join this role. Add an email first.",
+      "EMAIL_REQUIRED_COUNT": "{{count}} people in this role have no email yet. Add their email first."
     }
   }
 }

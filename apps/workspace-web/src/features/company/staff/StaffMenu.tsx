@@ -52,14 +52,14 @@ export function StaffMenu(p: {
               aria-disabled="true"
               aria-describedby={`reset-denied-${p.row.user_id}`}
               data-testid={`staff-reset-denied-${p.row.username}`}
-              className="h-auto flex-col items-start gap-0.5 opacity-60"
+              className="h-auto flex-col items-start gap-0.5"
               onSelect={(e) => e.preventDefault()}
             >
-              <span>{t(LABEL[a])}</span>
+              <span className="opacity-60">{t(LABEL[a])}</span>
               <span
                 aria-hidden="true"
                 id={`reset-denied-${p.row.user_id}`}
-                className="whitespace-normal text-xs text-dim"
+                className="max-w-64 whitespace-normal text-xs text-dim"
               >
                 {t("company.staff.menu.resetDenied")}
               </span>

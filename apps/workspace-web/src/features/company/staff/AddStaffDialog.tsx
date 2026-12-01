@@ -30,6 +30,7 @@ import {
   staffErrorKey,
   staffFormErrors,
 } from "./staff.lib";
+import { FormAlert, type FormErrs, useFormErrs } from "./use-form-errs";
 
 type Props = {
   open: boolean;
@@ -49,7 +50,7 @@ const FOCUS_ID: [string, string][] = [
   ["manager", "st-manager"],
   ["reason", "st-reason"],
 ];
-type Errs = Partial<Record<FormField | "reason", string>>;
+type Errs = FormErrs;
 const BLANK = { name: "", typed: "", touched: false, email: "", dept: "", title: "", role: "" };
 
 export function AddStaffDialog(p: Props) {
@@ -59,9 +60,8 @@ export function AddStaffDialog(p: Props) {
   const [f, setF] = useState(BLANK);
   const [mgr, setMgr] = useState({ id: "", name: "" });
   const [reason, setReason] = useState("");
-  const [errs, setErrs] = useState<Errs>({});
-  const [alertText, setAlertText] = useState<string | null>(null);
-  const [focusTick, setFocusTick] = useState(0);
+  const fx = useFormErrs(FOCUS_ID);
+  const { errs, alert, clearErr, clearAll } = fx;
   const [left, setLeft] = useState<string | null>(null);
   const [name, setName] = useState("");
   useEffect(() => {
@@ -69,11 +69,10 @@ export function AddStaffDialog(p: Props) {
     setF(BLANK);
     setMgr({ id: "", name: "" });
     setReason("");
-    setErrs({});
-    setAlertText(null);
+    clearAll();
     setLeft(null);
     setName("");
-  }, [p.open]);
+  }, [p.open, clearAll]);
   useEffect(() => {
     const h = setTimeout(() => setName(f.name.trim()), 350);
     return () => clearTimeout(h);
@@ -88,12 +87,6 @@ export function AddStaffDialog(p: Props) {
   const username = pickUsername(f.touched, f.typed, sug.data?.username);
   const picked = titles.find((x) => x.id === f.title);
   const roleId = f.role || autoRoleId(picked?.suggested_role_id, roles);
-  const clearErr = (...k: (FormField | "reason")[]) =>
-    setErrs((e) =>
-      k.some((x) => e[x])
-        ? Object.fromEntries(Object.entries(e).filter(([x]) => !k.includes(x as FormField)))
-        : e,
-    );
   const set = (o: Partial<typeof BLANK>) => {
     setF((x) => ({ ...x, ...o }));
     const m: Record<string, FormField> = {
@@ -106,18 +99,18 @@ export function AddStaffDialog(p: Props) {
     };
     clearErr(...Object.keys(o).flatMap((k) => (m[k] ? [m[k]] : [])));
   };
-  const fail = (e: Errs, alert: string | null = null) => {
-    setErrs(e);
-    setAlertText(alert);
-    if (Object.keys(e).length > 0) setFocusTick((n) => n + 1);
+  const fail = (e: Errs, text: string | null = null) => {
+    setLeft(null);
+    fx.fail(e, text);
   };
-  // Focus ô sai đầu tiên (theo thứ tự trên form) sau mỗi lần báo lỗi.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: chỉ chạy khi focusTick đổi
+  // Tên đăng nhập gợi ý đổi theo họ tên (chưa tự sửa) ⇒ lỗi cũ của ô đó hết giá trị; lời hỏi mở lại cũng hết nếu tên/email đổi.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: chỉ chạy khi tên đăng nhập hoặc email đổi
   useEffect(() => {
-    if (focusTick === 0) return;
-    const hit = FOCUS_ID.find(([k]) => errs[k as FormField]);
-    if (hit) document.getElementById(hit[1])?.focus();
-  }, [focusTick]);
+    clearErr("username");
+    setLeft(null);
+  }, [username]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: chỉ chạy khi email đổi
+  useEffect(() => setLeft(null), [f.email]);
   const roleObj = roles.find((r) => r.id === roleId);
   const adminWarn = p.canPerm && isAdminRole(roleObj);
 
@@ -144,7 +137,10 @@ export function AddStaffDialog(p: Props) {
     onSuccess: done,
     onError: (e) => {
       const r = staffFormErrors(e);
-      if (r.leftUserId) return setLeft(r.leftUserId);
+      if (r.leftUserId) {
+        clearAll();
+        return setLeft(r.leftUserId);
+      }
       const out: Errs = {};
       for (const [k, key] of Object.entries(r.fields))
         out[k as FormField] = t(key, { max: STAFF_NAME_MAX });
@@ -157,8 +153,7 @@ export function AddStaffDialog(p: Props) {
       bad[c.field] = t(c.key, { max: c.max });
     if (p.needReason && !reason.trim()) bad.reason = t("company.errors.REASON_REQUIRED");
     if (Object.keys(bad).length > 0) return fail(bad);
-    setAlertText(null);
-    setLeft(null);
+    clearAll();
     create.mutate();
   };
   const reopen = useMutation({
@@ -210,15 +205,7 @@ export function AddStaffDialog(p: Props) {
               />
             </Field>
           )}
-          {alertText && (
-            <div
-              role="alert"
-              data-testid="add-staff-alert"
-              className="rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger"
-            >
-              {alertText}
-            </div>
-          )}
+          {alert && <FormAlert text={alert.text} n={alert.n} />}
           {left && (
             <ReopenAsk
               canPerm={p.canPerm}

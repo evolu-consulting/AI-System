@@ -70,7 +70,9 @@ const KNOWN = [
 export function roleErrorKey(e: unknown): { key: string; values?: Record<string, unknown> } {
   if (!(e instanceof ApiError)) return { key: "company.errors.UNKNOWN" };
   const code = String(e.code);
-  const d = (e.details ?? {}) as { member_count?: number; area?: string };
+  const d = (e.details ?? {}) as { member_count?: number; area?: string; count?: number };
+  if (code === "EMAIL_REQUIRED" && typeof d.count === "number")
+    return { key: "company.errors.EMAIL_REQUIRED_COUNT", values: { count: d.count } };
   if ((KNOWN as readonly string[]).includes(code))
     return {
       key: `company.errors.${code}`,

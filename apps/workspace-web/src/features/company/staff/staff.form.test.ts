@@ -2,7 +2,13 @@
 import { describe, expect, test } from "bun:test";
 import type { StaffRow } from "@ai/contracts/company";
 import { ApiError } from "@ai/web-kit/http";
-import { checkCreateAll, isAdminRole, menuActions, staffFormErrors } from "./staff.lib";
+import {
+  checkCreateAll,
+  isAdminRole,
+  menuActions,
+  staffErrorKey,
+  staffFormErrors,
+} from "./staff.lib";
 
 const err = (status: number, code: string, details?: unknown) =>
   new ApiError(status, code as never, "x", { details });
@@ -121,5 +127,13 @@ describe("isAdminRole", () => {
     expect(isAdminRole({ levels: { perm: "admin" } })).toBe(true);
     expect(isAdminRole({ levels: { perm: "none" } })).toBe(false);
     expect(isAdminRole(undefined)).toBe(false);
+  });
+});
+
+describe("manager_not_head (CR-197)", () => {
+  test("form Thêm ⇒ ô Cấp quản lý, hộp Chuyển phòng ⇒ câu lỗi rõ", () => {
+    const e = err(400, "VALIDATION_ERROR", { reason: "manager_not_head" });
+    expect(staffFormErrors(e).fields).toEqual({ manager: "company.staff.err.manager_not_head" });
+    expect(staffErrorKey(e).key).toBe("company.staff.err.manager_not_head");
   });
 });

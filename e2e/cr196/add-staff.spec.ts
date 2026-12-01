@@ -74,6 +74,10 @@ test("CR-197 mục 7 · email trùng người đang làm: báo dưới ô Email,
   await dlg.getByRole("textbox", { name: "Tên đăng nhập" }).fill("mot.nguoi.moi");
   await dlg.getByRole("textbox", { name: /^Email/ }).fill(`${WHO.moiVao}@e2e-cr196.test`);
   await dlg.getByRole("button", { name: "Tạo tài khoản" }).click();
-  await expect(dlg.getByText("Người này đã có trong công ty.")).toBeVisible();
+  // Lỗi nằm đúng dưới ô Email (id do Field tạo), email đã nhập còn nguyên.
+  await expect(dlg.locator("#st-email-err")).toHaveText("Người này đã có trong công ty.");
+  await expect(dlg.getByRole("textbox", { name: /^Email/ })).toHaveValue(
+    `${WHO.moiVao}@e2e-cr196.test`,
+  );
   await expect(dlg.getByRole("textbox", { name: "Họ và tên" })).toHaveValue("Một Người");
 });

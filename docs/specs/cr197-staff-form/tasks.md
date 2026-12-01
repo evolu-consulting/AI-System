@@ -19,7 +19,7 @@ Mục 1, 2, 7 và Q1 của `docs/specs/CR-197/plan.md` (R2, R5, R6, R7, R14): em
 
 ## Không làm / Chạm
 Không: mục 3, 4, 5, 8; ô chọn người; migration; luật cấp lại mật khẩu; `/admin/users`; CLI; mở lại tài khoản.
-Chạm: `features/company/{staff,roles}`, `packages/contracts/src/company*`, `admin-api/src/modules/company/staff.service*`, locale `company`, `e2e/cr196/{_cr196-stack,add-staff,account-help,reopen}`.
+Chạm: `features/company/{staff,roles}`, `packages/contracts/src/company*`, `admin-api/src/modules/company/staff.service*`, locale `company`, `e2e/cr196/{_cr196-stack,add-staff,account-help,reopen,staff-form}`, `staff/{heads,use-form-errs,MoveDialog}`.
 
 ## Test tối thiểu
 - Lượt 1 (ĐỎ, trước khi sửa, unit local): `bun test` workspace-web company → `roleErrorKey EMAIL_REQUIRED` đỏ, `checkCreate` (email trống) đỏ, `staff.form.test.ts` lỗi import (hàm chưa có); contracts `company.test.ts` đỏ (email chưa bắt buộc).
@@ -64,6 +64,29 @@ Hộp Thêm nhân viên cảnh báo khi nhóm đang chọn là nhóm quản tr�
 - Kịch bản: khi nhóm là quản trị thì nhận ra đúng [test: apps/workspace-web/src/features/company/staff/staff.form.test.ts » nhóm có Phân quyền: Quản trị]
 - Kịch bản: khi API trả EMAIL_REQUIRED lúc đổi nhóm thì báo thiếu email [test: apps/workspace-web/src/features/company/roles/roles-logic.test.ts » CR-197: thiếu email ⇒ nói thiếu email, chưa vào được nhóm này]
 
+#### Yêu cầu: Cấp quản lý chỉ gồm trưởng phòng (BR-189-5)
+Ô «Cấp quản lý» ở hộp Thêm nhân viên và hộp Chuyển phòng chỉ liệt kê trưởng phòng, lấy từ dữ liệu sơ đồ đã tải (không thêm API), mỗi người một lần, tìm được khi gõ không dấu, loại người đang chuyển. Người đang có quản lý cũ không phải trưởng phòng vẫn giữ nếu không đổi. Máy chủ từ chối `manager_not_head` ⇒ dưới ô (hộp Thêm) hoặc câu lỗi rõ (hộp Chuyển phòng).
+- Kịch bản: khi lấy ứng viên thì chỉ trưởng phòng, không lặp [test: apps/workspace-web/src/features/company/staff/heads.test.ts » chỉ trưởng phòng, mỗi người một lần (trưởng nhiều phòng không lặp)]
+- Kịch bản: khi gõ không dấu thì vẫn tìm được [test: apps/workspace-web/src/features/company/staff/heads.test.ts » tìm được khi gõ không dấu (tên và tên đăng nhập)]
+- Kịch bản: khi chuyển phòng thì loại chính người đó [test: apps/workspace-web/src/features/company/staff/heads.test.ts » loại chính người đang được chuyển phòng]
+- Kịch bản: khi máy chủ trả manager_not_head thì lỗi ở ô Cấp quản lý hoặc câu lỗi rõ [test: apps/workspace-web/src/features/company/staff/staff.form.test.ts » form Thêm ⇒ ô Cấp quản lý, hộp Chuyển phòng ⇒ câu lỗi rõ]
+- Kịch bản: khi mở ô Cấp quản lý trong hộp Thêm thì chỉ thấy trưởng phòng [test: e2e/cr196/staff-form.spec.ts » CR-197 BR-189-5 · Cấp quản lý trong hộp Thêm chỉ có trưởng phòng]
+
+#### Yêu cầu: Lỗi cũ được xoá, lỗi chung luôn nhìn thấy
+Bấm Tạo lại xoá lỗi và khối alert cũ; gợi ý tên đăng nhập đổi theo họ tên xoá lỗi ô tên đăng nhập; lời hỏi mở lại chỉ hết khi tên đăng nhập hoặc email đổi, hoặc form sai. Khối alert chung tự cuộn vào vùng nhìn thấy mỗi lần báo lỗi, kể cả cùng một câu; lỗi ở ô thì focus ô đó trước.
+- Kịch bản: khi nhập họ tên sau khi báo lỗi thì lỗi tên đăng nhập biến mất [test: e2e/cr196/staff-form.spec.ts » CR-197 mục 7 · bấm Tạo để trống rồi nhập họ tên: lỗi tên đăng nhập tự biến mất khi gợi ý về]
+- Kịch bản: khi máy chủ trả lỗi lạ thì alert nằm trong vùng nhìn thấy ở 1440px [test: e2e/cr196/staff-form.spec.ts » CR-197 mục 7 · lỗi lạ của máy chủ: khối alert nằm trong vùng nhìn thấy ở 1440px, dữ liệu giữ nguyên]
+- Kịch bản: khi máy chủ trả lỗi lạ thì alert nằm trong vùng nhìn thấy ở 390px [test: e2e/cr196/staff-form.spec.ts » CR-197 mục 7 · lỗi lạ của máy chủ: khối alert nằm trong vùng nhìn thấy ở 390px, dữ liệu giữ nguyên]
+
+#### Yêu cầu: Cảnh báo nhóm quản trị trong hộp Thêm và Huỷ khi đổi nhóm trong bảng
+- Kịch bản: khi tự chọn nhóm quản trị thì có cảnh báo, chọn lại nhóm thường thì hết [test: e2e/cr196/staff-form.spec.ts » CR-197 mục 2 · hộp Thêm: tự chọn nhóm quản trị ⇒ có cảnh báo, chọn lại nhóm thường ⇒ hết]
+- Kịch bản: khi nhóm tự điền theo chức danh là nhóm quản trị thì cũng có cảnh báo [test: e2e/cr196/staff-form.spec.ts » CR-197 mục 2 · hộp Thêm: nhóm được điền tự động theo chức danh là nhóm quản trị ⇒ cũng có cảnh báo]
+- Kịch bản: khi đổi nhóm trong bảng thì Huỷ không gọi PUT và Xác nhận gọi đúng một PUT [test: e2e/cr196/staff-form.spec.ts » CR-197 mục 2 · đổi nhóm trong bảng sang nhóm quản trị: Huỷ ⇒ 0 PUT và ô về nhóm cũ, Xác nhận ⇒ đúng 1 PUT]
+
+#### Yêu cầu: Thiếu email khi đổi nhóm của cả nhóm
+- Kịch bản: khi EMAIL_REQUIRED có count thì báo còn N người chưa có email, không có count thì câu về một người [test: apps/workspace-web/src/features/company/roles/roles-logic.test.ts » RoleDialog: có count ⇒ khoá «còn N người chưa có email», một người (không count) ⇒ câu về một người]
+
 ## Việc còn lại
+- Lượt sửa theo điều phối (commit thứ hai): nguồn Cấp quản lý = `staff/heads.ts` (dùng chung cache `/admin/org`, `ensureQueryData` nên không trống sai); lỗi cũ xoá và alert tự cuộn nằm ở `staff/use-form-errs.tsx`.
 - e2e chưa chạy (điều phối chạy cuối đợt); chưa có e2e cho cảnh báo nhóm quản trị trong hộp và hộp xác nhận đổi nhóm trong bảng (đã có unit cho phần logic).
 - Cột nhóm quyền trong bảng chỉ gọi `needsAdminConfirm` với danh sách nhóm đã tải (không thêm API theo dòng).

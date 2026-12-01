@@ -1,13 +1,14 @@
 // CR-196 A14b · các ô của hộp «Thêm nhân viên» (tách khỏi AddStaffDialog cho gọn): họ tên → cấp quản lý.
 import { Field } from "@ai/web-kit/ui/kit/field";
 import { Input } from "@ai/web-kit/ui/kit/input";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { fetchOrgPeoplePage } from "~/features/org/api";
 import { OptionSelect } from "~/shared/ui/OptionSelect";
 import { PersonPick } from "~/shared/ui/PersonPick";
 import { useRoles } from "../roles/use-roles";
 import { useTitles } from "../titles";
 import { localName } from "../titles/titles-logic";
+import { headsSource } from "./heads";
 import { useDepartments } from "./use-staff";
 
 export type AddForm = {
@@ -45,6 +46,7 @@ export function AddStaffFields({
 }: Props) {
   const { t, i18n } = useTranslation();
   const depts = useDepartments();
+  const qc = useQueryClient();
   const titles = useTitles().data?.items ?? [];
   const roles = useRoles().data?.items ?? [];
   return (
@@ -118,8 +120,8 @@ export function AddStaffFields({
       )}
       <Field id="st-manager" label={t("company.staff.create.manager")} error={fe("manager")}>
         <PersonPick
-          source="company-staff-manager"
-          fetchPage={(q, off, s) => fetchOrgPeoplePage(q, off, s)}
+          source="company-staff-heads"
+          fetchPage={headsSource(qc)}
           value={mgr.id}
           valueName={mgr.name}
           onChange={(id, n) => setMgr({ id, name: n })}
