@@ -121,6 +121,8 @@ test.describe("không đổi nhầm người khi Enter", () => {
     await page.getByTestId(`staff-menu-${WHO.quan}`).click();
     await page.getByRole("menuitem", { name: "Chuyển phòng ban" }).click();
     const dlg = page.getByRole("dialog", { name: "Chuyển phòng ban" });
+    // Menu ⋯ còn hoạt ảnh đóng thì trả focus về ⋯ và có thể đóng ô vừa mở (TECH-DEBT #323): chờ menu gỡ hẳn.
+    await expect(page.locator('[role="menu"]')).toHaveCount(0);
     return { dlg, box: dlg.getByRole("combobox", { name: "Cấp quản lý mới" }) };
   }
 

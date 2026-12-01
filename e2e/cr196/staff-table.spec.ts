@@ -193,6 +193,7 @@ for (const [width, height] of [
     const longName = "Nguyễn Hoàng Thảo Nguyên Phương Linh";
     await fakeList(page, role, 3, {
       display_name: longName, // tên dài không được đẩy các cột khác (CR-199)
+      status: "locked", // nhãn dài nhất: «Chưa đăng nhập»
       email: "ten-dang-nhap-rat-dai@cong-ty-mau.example.com",
       department: { group_id: crypto.randomUUID(), name: "Phòng Kế toán – Tài chính" },
       manager: { user_id: crypto.randomUUID(), display_name: "Hoàng Văn Em" },
@@ -200,6 +201,7 @@ for (const [width, height] of [
     await openStaff(page);
     const row = page.getByTestId("staff-row-bang.1");
     await expect(row).toContainText(role.name);
+    await expect(row).toContainText("Chưa đăng nhập");
     const region = page.getByRole("region", { name: "Bảng nhân viên" });
     const over = await region.evaluate((el) => el.scrollWidth - el.clientWidth);
     expect(over).toBeLessThanOrEqual(1);
