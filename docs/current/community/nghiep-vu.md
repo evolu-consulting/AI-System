@@ -267,7 +267,7 @@ Chủ bài và đối tác bình luận trực tiếp; @ chọn đối tác; ai 
 - Kịch bản: khi chủ quản mở ô soạn bài thì loại bài mặc định là «Thông báo», còn đối tác thì là loại đầu tiên công ty được phép đăng [test: apps/workspace-web/src/modules/community/domain/post-mention.test.ts » chủ quản (được đăng «Thông báo») ⇒ note]
 
 #### Yêu cầu: Nhắc tên người trong bài đăng, chỉ người xem được bài (nguồn: cr145-post-mention)
-⚠ Chờ gộp: cr186-mention-store, cr186-comment-mention, cr147c-mention-comments.
+⚠ Chờ gộp: cr186-mention-store, cr186-comment-mention.
 - Kịch bản: khi chủ quản đăng bài và nhắc người thuộc nhóm xem bài thì bài đăng được và người được nhắc nhận chuông, người đăng không nhận [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » chủ quản nhắc người thấy được bài ⇒ 201]
 - Kịch bản: khi nhắc người của công ty không thuộc nhóm xem bài thì bị từ chối 422 và bài không được tạo [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » nhắc người của công ty KHÔNG thuộc nhóm người xem bài ⇒ 422 MENTION_USER_NOT_ALLOWED]
 - Kịch bản: khi đối tác nhắc người thì chỉ nhắc được đồng nghiệp công ty mình [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » đối tác chỉ nhắc đồng nghiệp công ty mình: nhắc chủ quản]
@@ -279,3 +279,38 @@ Chủ bài và đối tác bình luận trực tiếp; @ chọn đối tác; ai 
 - Kịch bản: khi sửa bài thêm người mới thì chỉ người mới nhận chuông [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » sửa bài thêm người mới ⇒ chỉ người MỚI nhận chuông]
 - Kịch bản: khi bài chờ duyệt thì chưa báo, được duyệt mới báo và người đăng không nhận [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » bài chờ duyệt: chưa báo]
 - Kịch bản: khi chuông được gửi thì chữ là «X nhắc bạn trong một bài» và bấm mở đúng bài [test: apps/hub-api/src/modules/packs/community/domain/post-mention.rules.test.ts » không tiêu đề ⇒ «X nhắc bạn trong một bài»]
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d2) — lát: cr147a-feed-ux, cr147c-mention-comments, fix-review-r1, fix-269-community-partners
+
+#### Yêu cầu: Sửa bài thêm / bớt / thay tệp đính kèm (CR-147; mở rộng «Đính kèm tệp vào bài») (nguồn: cr147a-feed-ux)
+Người đăng sửa bài được thêm tệp (cùng luật tải lên) và bỏ tệp; lưu thay toàn bộ danh sách. Tệp bị bỏ vào cơ chế dọn tệp không dùng.
+- Kịch bản: khi sửa bài, bỏ một tệp, thêm một tệp, lưu thì thẻ tệp đổi theo [test: e2e/community-web/cr147-feed.cm.ts » sửa bài: bớt một tệp, thêm một tệp, lưu ⇒ thẻ tệp đổi theo]
+- Kịch bản: khi PATCH có `media` thì thay toàn bộ, vắng `media` thì giữ nguyên [test: apps/workspace-web/src/modules/community/adapters/mock.test.ts » PATCH media thay toàn bộ]
+
+#### Yêu cầu: Bảng tin trả kèm 2 bình luận mới nhất và tổng số (nguồn: cr147c-mention-comments)
+- Kịch bản: khi lấy bảng tin thì mỗi bài có 2 bình luận mới nhất người xem được và tổng số, không lộ bình luận riêng tư [test: apps/hub-api/src/modules/packs/community/adapters/comments.routes.int.test.ts » recentComments = 2 cuối của danh sách người xem được] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi bấm Xem thêm thì tải bình luận cũ hơn theo trang [test: apps/hub-api/src/modules/packs/community/adapters/comments.routes.int.test.ts » GET /comments?dir=desc&before=<id>]
+
+#### Yêu cầu: Gợi ý người Nhắc tên tải dần (nguồn: cr147c-mention-comments)
+- Kịch bản: khi tải theo cursor thì ghép lại đủ danh sách, không lọt người ngoài phạm vi [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » CR-147c · tải dần theo cursor]
+
+#### Yêu cầu: Thẻ người theo lô không lộ nhân viên chủ quản cho đối tác (nguồn: fix-review-r1)
+`GET /people?ids=`: nhân viên thấy mọi người cùng công ty; đối tác chỉ thấy người cùng tổ chức đối tác của mình (cờ đối tác lấy từ DB, không tin token); công ty khác không bao giờ lọt vào.
+- Kịch bản: khi đối tác xin thẻ của nhân viên chủ quản thì không lộ tên, chức vụ, phòng ban, avatar, chỉ thấy người cùng tổ chức [test: apps/hub-api/src/modules/people/people.int.test.ts » đối tác chỉ thấy thẻ người cùng tổ chức đối tác]
+
+#### Yêu cầu: Ảnh đại diện tối đa 150 KB ở server (nguồn: fix-review-r1)
+Client cắt vuông ≤ 256 px WebP trước khi gửi; server (zod và CHECK 0144) từ chối ảnh lớn hơn 150 KB.
+- Kịch bản: khi gửi avatar 200 KB thì bị từ chối ở biên (422) [test: packages/contracts/src/people.test.ts » avatar 200 KB bị từ chối]
+- Kịch bản: khi ghi thẳng avatar 200 KB vào DB thì CHECK chặn, 100 KB vẫn được [test: apps/hub-api/src/modules/people/people.int.test.ts » avatar 200 KB bị CHECK 0144 chặn]
+
+#### Yêu cầu: Bình luận mốc `before` sai thì báo lỗi rõ (nguồn: fix-review-r1)
+`GET /posts/:id/comments?dir=desc&before=<id>`: id không tồn tại hoặc không thấy được trên bài này ⇒ 400 `COMMENT_BEFORE_NOT_FOUND`, không trả danh sách rỗng.
+- Kịch bản: khi `before` không có hoặc thuộc bài khác thì 400 đúng mã [test: apps/hub-api/src/modules/packs/community/adapters/comments.routes.int.test.ts » before không tồn tại]
+
+#### Yêu cầu: Đổi ảnh bìa công ty ghi người đổi (nguồn: fix-review-r1)
+`PUT /brand/cover` ghi `company_settings.updated_by` = chủ sở hữu vừa đổi.
+- Kịch bản: khi chủ sở hữu đổi ảnh bìa thì người cập nhật là chính họ [test: apps/hub-api/src/modules/packs/contracts/company-cover.int.test.ts » ghi người đổi]
+
+#### Yêu cầu: Danh sách đối tác cộng đồng chỉ đọc hồ sơ của công ty trong trang (nguồn: fix-269-community-partners)
+- Kịch bản: khi xem trang 2 đối tác thì giống đoạn tương ứng của danh sách đầy đủ, tìm không khớp thì rỗng, tenant khác bị chặn [test: apps/hub-api/src/modules/packs/community/adapters/community.routes.int.test.ts » #269 · trang chỉ mang hồ sơ của công ty trong trang, q không khớp thì rỗng, tenant khác bị chặn]
+- Kịch bản: khi lọc và cắt trang thì đối tác chỉ thấy công ty mình, tìm không phân biệt hoa thường [test: apps/hub-api/src/modules/packs/community/adapters/views.page.test.ts » đối tác chỉ thấy công ty mình]

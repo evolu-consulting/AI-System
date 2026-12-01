@@ -132,10 +132,20 @@ theo form trong snapshot run, bỏ trường lạ, ghi field vào output stage v
 - Kịch bản: khi bước sau là If trên field form thì rẽ theo giá trị đã gửi [test: tests/acceptance/CR118/form-node.int.test.ts » If bước sau đọc field form: so_tien > 100 ⇒ nhảy bước 3 (bước 2 skipped), run done]
 - Kịch bản: khi def đổi trường sau khi run bắt đầu thì run cũ vẫn kiểm theo snapshot [test: tests/acceptance/CR118/form-node.int.test.ts » snapshot: def sửa sau khi run bắt đầu (đổi trường) ⇒ run cũ vẫn kiểm theo form lúc bắt đầu]
 
-#### Yêu cầu: Node Nếu đọc dữ kiện bản ghi
+#### Yêu cầu: Node Nếu đọc dữ kiện bản ghi (nguồn: cr160-starter-top-fact)
 Điều kiện Nếu có nguồn `fact` đọc giá trị HIỆN TẠI qua `FactsReader` của app; trống ⇒ Sai; lần rẽ ghi giá trị đã đọc.
+Thêm: dữ kiện LÕI `starter_is_top` («Người gửi là cấp cao nhất») do engine đọc từ chính lượt, có cả ở lượt bắt đầu bằng phiếu. Đúng ⇔ người bắt đầu lượt là trưởng của phòng gốc của tenant.
 - Kịch bản: giá trị 150 > 100 ⇒ Đúng, audit ghi giá trị đã đọc [test: apps/hub-api/src/modules/processes/adapters/runs/flow-step.repo.int.test.ts » Nếu đọc giá trị hiện tại (150 > 100 ⇒ Đúng), ghi giá trị đã đọc vào lịch sử, Sai-nhánh skipped]
 - Kịch bản: trường trống ⇒ nhánh Sai [test: apps/hub-api/src/modules/processes/adapters/runs/flow-step.repo.int.test.ts » trường trống ⇒ nhánh Sai, lịch sử ghi null]
+- Kịch bản: trưởng phòng gốc gửi thì dữ kiện Đúng [test: apps/hub-api/src/modules/processes/adapters/runs/core-facts.repo.int.test.ts » trưởng phòng gốc gửi ⇒ Đúng]
+- Kịch bản: trưởng phòng con gửi thì dữ kiện Sai [test: apps/hub-api/src/modules/processes/adapters/runs/core-facts.repo.int.test.ts » trưởng phòng con gửi ⇒ Sai]
+- Kịch bản: thành viên phòng gốc không phải trưởng gửi thì dữ kiện Sai [test: apps/hub-api/src/modules/processes/adapters/runs/core-facts.repo.int.test.ts » thành viên phòng gốc không phải trưởng (Ngân) ⇒ Sai]
+- Kịch bản: không có người bắt đầu thì dữ kiện Sai [test: apps/hub-api/src/modules/processes/domain/if/core-facts.rules.test.ts » không người gửi (hệ thống) ⇒ Sai, kể cả khi phòng gốc chưa có trưởng]
+- Kịch bản: công ty khác không đọc được và không bị rò [test: apps/hub-api/src/modules/processes/adapters/runs/core-facts.repo.int.test.ts » tenant khác không rò: không đọc lượt của tenant khác, mỗi tenant chỉ so với cây phòng của mình]
+- Kịch bản: trưởng gốc bị khoá vẫn là trưởng gốc, người khác vẫn Sai [test: apps/hub-api/src/modules/processes/adapters/runs/core-facts.repo.int.test.ts » trưởng gốc bị khoá vẫn là trưởng gốc, người khác vẫn Sai (Quyết định: hỏi ai đứng đầu sơ đồ, không xét còn dùng được)]
+- Kịch bản: lượt bắt đầu bằng phiếu do trưởng gốc gửi thì node Nếu bỏ bước duyệt [test: apps/hub-api/src/modules/processes/adapters/runs/core-facts.repo.int.test.ts » trưởng gốc bắt đầu ⇒ Nếu Đúng ⇒ bỏ bước Duyệt, tới Ghi đã chi, lịch sử ghi giá trị đã đọc]
+- Kịch bản: lượt bắt đầu bằng phiếu do người khác gửi thì vào bước duyệt [test: apps/hub-api/src/modules/processes/adapters/runs/core-facts.repo.int.test.ts » Ngân (không phải trưởng) bắt đầu ⇒ Nếu Sai ⇒ vào bước Duyệt]
+- Kịch bản: luật tính thuần [test: apps/hub-api/src/modules/processes/domain/if/core-facts.rules.test.ts » người gửi là trưởng phòng gốc ⇒ Đúng]
 
 #### Yêu cầu: Bước gộp next_step
 Cuối nhánh có `next_step` ⇒ đi tới bước gộp, nhánh kia bị bỏ qua.
@@ -291,3 +301,12 @@ Số stage tối đa của một quy trình = cài đặt nền tảng, mặc đ
 
 #### Yêu cầu: Duyệt bước DLC trong chat (nguồn: dlc-chat-review)
 Run của quy trình gói DLC (key `dlc-*`) đang chờ kiểm có nút "Xem và duyệt" trên thẻ run ở chat; modal hiện kết quả đầy đủ của bước; Duyệt cho quy trình đi tiếp; Từ chối (kèm lý do) quay lại bước gần nhất trong `back_to_steps` của điểm duyệt, không cấu hình ⇒ làm lại chính bước đó. Người bắt đầu run, người quyết task mở hoặc admin đọc được nội dung bước; thành viên khác ⇒ 404. Run không phải `dlc-*` không có điểm duyệt này. Code: `apps/chat-web/.../run-block/lib/dlc-review`, `packs/dlc/adapters/dlc.routes`.
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d2) — lát: cr160-starter-top-fact
+
+#### Yêu cầu: Dữ kiện lõi không dùng được ở «Bắt đầu khi» (nguồn: cr160-starter-top-fact)
+Khoá lõi không có trong danh sách chọn của «Bắt đầu khi»; lưu quy trình có vế đó trả 422 mã TRIGGER_FACT_CORE kèm đường lỗi.
+- Kịch bản: danh sách chọn bỏ khoá lõi, node Nếu vẫn chọn được [test: packages/contracts/src/app-manifest/core-facts.test.ts » danh sách chọn của contract.submitted bỏ starter_is_top, giữ các dữ kiện khác]
+- Kịch bản: luật tính đường lỗi của vế dùng khoá lõi [test: apps/hub-api/src/modules/processes/domain/if/core-facts.rules.test.ts » vế đơn và vế trong nhóm dùng starter_is_top ⇒ đường lỗi, dữ kiện khác ⇒ hợp lệ]
+- Kịch bản: lưu quy trình có vế khoá lõi ở Bắt đầu khi thì bị chặn 422 [test: apps/hub-api/src/modules/processes/defs/flow-check.int.test.ts » vế starter_is_top ở Bắt đầu khi ⇒ 422 TRIGGER_FACT_CORE kèm đường lỗi]
+- Kịch bản: vế trong nhóm cũng bị chặn [test: apps/hub-api/src/modules/processes/defs/flow-check.int.test.ts » vế trong nhóm cũng bị chặn]

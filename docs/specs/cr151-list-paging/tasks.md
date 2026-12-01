@@ -24,7 +24,7 @@ Bảng rà soát `audit.md`. Lát này làm mục Cao 2, 3, 5, 6. Mục 1 (Bản
 - (fix-review-r3) `pack-community` dùng `nextOffset` (camelCase) vì các schema của gói đó viết camelCase toàn bộ (`flows.ts`); các gói khác dùng `next_offset` (snake_case theo quy ước API chung). Hai tên cùng nghĩa (null ⇒ hết); KHÔNG đổi tên API để khỏi vỡ client đã dùng.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d2)
 
 ### MODIFIED sht/cai-dat-va-quyen.md
 

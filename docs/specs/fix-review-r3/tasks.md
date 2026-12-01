@@ -26,7 +26,7 @@ Không đổi tên `nextOffset`; không sửa e2e. Chạm: contracts/review, con
 - e2e khoá: chưa soát được e2e hành trình nào bấm «Lưu» để gửi duyệt bằng người không phải người tạo/phụ trách — QC rà `e2e/**` (mục 1 đổi hành vi: người đó giờ chỉ còn «Lưu nháp»).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d2)
 
 ### MODIFIED sht/duyet-ky-so.md
 

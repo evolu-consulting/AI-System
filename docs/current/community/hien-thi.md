@@ -221,3 +221,27 @@ Tối đa 3 ô (1 ảnh rộng, 2 đôi, ≥ 4 thì ô cuối phủ «+N»); b�
 "320.0000" ⇒ «320»; "1250.5000 kg" ⇒ «1.250,5 kg» (vi); chuỗi người dùng gõ giữ nguyên.
 - Kịch bản: gợi ý chủ quản «đang có 320 cuộn» [test: apps/workspace-web/src/modules/community/domain/quote.test.ts » gợi ý: Cần mua có hàng]
 - Kịch bản: formatQty [test: apps/workspace-web/src/modules/community/domain/format.test.ts » formatQty]
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d2) — lát: cr147a-feed-ux, fix-e2e-community
+
+#### Yêu cầu: Màn quản trị «Yêu cầu tham gia» và «Báo cáo vi phạm» không lặp tên tab bằng tiêu đề (nguồn: cr147a-feed-ux)
+- Kịch bản: khi quản trị mở hai màn này thì không có dòng tiêu đề lặp tên tab [test: thủ công — chưa viết]
+
+#### Yêu cầu: Nút thu gọn ô đăng thẳng hàng với nút loại bài (nguồn: cr147a-feed-ux)
+- Kịch bản: khi ô đăng mở thì nút thu gọn cùng hàng, cùng cao, căn giữa dọc [test: e2e/community-web/cr147-feed.cm.ts » ô đăng mở: nút thu gọn cùng hàng, cùng chiều cao và căn giữa dọc với nút loại bài] ⚠ Test: tiêu đề không còn trong file
+
+#### Yêu cầu: Bình luận mặc định hiện 2 mới nhất (nguồn: cr147a-feed-ux)
+- Kịch bản: khi bài có > 2 bình luận thì hiện 2 mới nhất và nút «Xem thêm N bình luận» mở phần còn lại [test: e2e/community-web/cr147-feed.cm.ts » bài có 3 bình luận: mặc định 2 mới nhất, «Xem thêm 1 bình luận» mở phần cũ] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi cắt danh sách thì giữ 2 cuối, ≤ 2 hiện hết [test: apps/workspace-web/src/modules/community/domain/thread-recent.test.ts » visibleComments (CR-147)] ⚠ Test: file không tồn tại
+
+#### Yêu cầu: Bảng tin tải lại từ đầu khi đổi người xem (nguồn: fix-e2e-community)
+Đổi người xem, vai hoặc bộ lọc thì danh sách bị bỏ và nạp lại từ trang đầu; chỉ khi cùng phạm vi (đăng, thích…) mới gộp để giữ phần đã tải dần.
+- Kịch bản: khi người xem đổi sang vai không được thấy bài «chỉ dành cho người mua» thì danh sách không còn bài đó [test: apps/workspace-web/src/modules/community/domain/feed-merge.test.ts » đổi người xem/bộ lọc]; [test: e2e/community-web/feed.cm.ts]
+
+#### Yêu cầu: Ảnh đại diện nén tới ≤ 150 KB (nguồn: fix-e2e-community)
+Ảnh đại diện cắt vuông ≤ 256 px, xuất WebP rồi JPEG nhẹ dần tới ≤ 150 KB; không đạt thì báo «Chưa lưu được ảnh», không gửi tệp gốc.
+- Kịch bản: khi trình duyệt chỉ trả PNG to thì chọn bản JPEG ≤ 150 KB, không có thì không lưu [test: apps/workspace-web/src/modules/community/domain/avatar-encode.test.ts » encodeAvatar]; [test: apps/workspace-web/src/modules/community/domain/image.test.ts » pickAvatarBlob] ⚠ Test: file không tồn tại
+
+#### Yêu cầu: Nút thu gọn ô đăng luôn ở hàng đầu (nguồn: fix-e2e-community)
+Nút thu gọn đứng ở góc phải hàng đầu của ô đăng, cùng cao với nút loại bài, với mọi vai.
+- Kịch bản: khi chủ quản mở ô đăng thì nút thu gọn cùng hàng với nút loại bài [test: e2e/community-web/cr147-feed.cm.ts » ô đăng mở: nút thu gọn cùng hàng] ⚠ Test: tiêu đề không còn trong file

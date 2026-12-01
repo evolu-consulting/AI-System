@@ -48,3 +48,9 @@ Migration hub 0126 bật cờ cho mọi công ty có `company_flows` đang bật
 `templateNeeds` tính `start_form.starters.group_keys` của stage là nhóm cần (như nhóm duyệt), để gán/sao chép mẫu báo thiếu nhóm.
 - Kịch bản: khi mẫu có phiếu yêu cầu chỉ cho nhóm «mua-hang» thì nhóm cần của mẫu có «mua-hang» [test: packages/contracts/src/modules/core/start-form/config.test.ts » nhóm «ai được bắt đầu» là nhóm cần của mẫu, node có trong sổ module]
 
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d2) — lát: fix-review-r1
+
+#### Yêu cầu: «Bắt đầu khi» không đọc được thì báo rõ (nguồn: fix-review-r1)
+Điều kiện lưu sai dạng ⇒ API trả `start_when` null + `start_when_unreadable`; trang Quy trình hiện «Không đọc được điều kiện», không hiện «Mọi hợp đồng còn lại».
+- Kịch bản: khi điều kiện lưu sai dạng thì trả null kèm cờ không đọc được [test: apps/hub-api/src/modules/packs/contracts/application/approval-flow-start-when.test.ts » sai dạng ⇒ null + cờ start_when_unreadable]
+- Kịch bản: khi API báo không đọc được thì giao diện đánh dấu điều kiện hỏng [test: apps/workspace-web/src/features/settings/lib/current-flow.test.ts » start_when_unreadable ⇒ startWhenBad]

@@ -3,7 +3,7 @@
 Nguồn chốt: `docs/specs/cr146-flow-settings/decisions.md` mục 6, 7, 9.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d2)
 
 ### MODIFIED sht/duyet-ky-so.md
 #### Yêu cầu: Bước Ký trong quy trình bắt buộc «Ký qua» và người ký phía công ty

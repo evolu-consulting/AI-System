@@ -1,7 +1,7 @@
 # CR-155 · AI đọc HĐ quá lâu ⇒ hết giờ ⇒ người dùng tự nhập
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d2)
 
 ### MODIFIED sht/chung-tu.md
 

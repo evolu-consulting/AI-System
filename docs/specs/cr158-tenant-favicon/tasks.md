@@ -17,7 +17,7 @@
 - admin-web và chat-web chưa theo logo công ty.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d2)
 
 ### ADDED sht/ten-cong-ty-mot-nguon.md
 

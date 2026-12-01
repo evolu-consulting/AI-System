@@ -18,7 +18,7 @@ Bảng rà soát `docs/specs/cr151-list-paging/audit.md`. Lát này làm phần 
 - Mục 24 đã có cờ `truncated` + dòng báo «contracts.work.truncated» (không còn cắt im lặng); chưa tải dần vì gom 8 nguồn.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d2)
 
 ### MODIFIED sht/chung-tu.md
 

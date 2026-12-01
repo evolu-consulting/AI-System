@@ -90,9 +90,30 @@ Tải lên được nhiều ảnh JPG/PNG cho MỘT hợp đồng; máy chủ gh
 - Kịch bản: khi tải xlsx/pptx/odt thì lấy chữ trong các XML [test: apps/hub-api/src/modules/packs/contracts/adapters/ingest-fallback.test.ts » nhận ra theo tên phần và lấy chữ]
 - Kịch bản: khi tải HEIC/TIFF/BMP thì báo chưa đọc được kèm tên định dạng [test: apps/hub-api/src/modules/packs/contracts/adapters/ingest-fallback.test.ts » HEIC/TIFF/BMP/doc cũ ⇒ có tên định dạng để báo 'chưa đọc được — hãy lưu sang PDF hoặc JPG']
 
-#### Yêu cầu: Lý do không đọc được hợp đồng
+#### Yêu cầu: Lý do không đọc được hợp đồng (nguồn: cr157-manual-fallback)
 Khối "Không đọc được hợp đồng này" nêu lý do nghiệp vụ (tệp hỏng / quá lớn / định dạng chưa hỗ trợ / hết lượt AI) kèm gợi ý "Nhập tay".
 - Kịch bản: khi lượt đọc lỗi PDF_TOO_LARGE thì trang rà soát nói tệp quá lớn và gợi ý Nhập tay [test: thủ công — chỉ đổi câu chữ hiển thị theo mã lỗi (ReviewParts.tsx FAIL_REASON)]
+- Kịch bản: khi AI đọc lỗi hoặc hết giờ thì bấm Nhập tay chuyển chính hợp đồng đó sang nhập tay với ô trống, tệp gốc giữ để đối chiếu [test: apps/hub-api/src/modules/packs/contracts/adapters/manual-entry.int.test.ts » DRAFT + failed, người được giao (không phải người tạo) ⇒ manual + ready]
+- Kịch bản: khi AI đang đọc thì không chuyển nhập tay được [test: apps/hub-api/src/modules/packs/contracts/adapters/manual-entry.int.test.ts » AI đang đọc ⇒ busy, không đổi gì]
+- Kịch bản: khi AI đã đọc xong hoặc hợp đồng không còn nháp thì không chuyển nhập tay được [test: apps/hub-api/src/modules/packs/contracts/adapters/manual-entry.int.test.ts » AI đọc xong (ready) hoặc HĐ không còn DRAFT ⇒ MANUAL_NOT_ALLOWED]
+- Kịch bản: khi người ngoài hoặc công ty khác gọi thì bị từ chối hoặc không thấy hợp đồng [test: apps/hub-api/src/modules/packs/contracts/adapters/manual-entry.int.test.ts » người ngoài ⇒ forbidden, tenant khác không thấy ⇒ not_found]
+- Kịch bản: khi hợp đồng nhập tay chưa tích đã đối chiếu thì Gửi duyệt bị chặn RECONCILE_REQUIRED [test: apps/hub-api/src/modules/packs/contracts/adapters/manual-entry.int.test.ts » chưa đối chiếu ⇒ Gửi bị chặn RECONCILE_REQUIRED, HĐ giữ DRAFT]
+- Kịch bản: khi người được giao tích đã đối chiếu thì lưu người đối chiếu và Gửi duyệt được [test: apps/hub-api/src/modules/packs/contracts/adapters/manual-entry.int.test.ts » đã đối chiếu ⇒ lưu reconciled_by = người gọi (người được giao) và Gửi được, bỏ tích ⇒ lại bị chặn]
+- Kịch bản: khi hợp đồng do AI đọc thì không có đối chiếu, người ngoài không đối chiếu được [test: apps/hub-api/src/modules/packs/contracts/adapters/manual-entry.int.test.ts » reconcile: HĐ do AI đọc ⇒ NOT_MANUAL, người ngoài ⇒ forbidden, tenant khác ⇒ not_found]
+- Kịch bản: khi hợp đồng nhập tay chưa đối chiếu thì luật chặn Lưu và Gửi duyệt [test: apps/hub-api/src/modules/packs/contracts/domain/manual-entry.rules.test.ts » manual chưa đối chiếu ⇒ chặn]
+- Kịch bản: khi đọc lỗi thì Nhập tay là nút trên chính hợp đồng và hiện nhãn Nhập tay cần đối chiếu [test: e2e/contracts-web/cr157-manual-fallback.cw.ts » Đọc lỗi: Nhập tay là nút trên chính HĐ]
+- Kịch bản: khi tích ô đã đối chiếu với tệp gốc thì ghi xác nhận [test: e2e/contracts-web/cr157-manual-fallback.cw.ts » Nhập tay chưa đối chiếu: tích ô]
+- Kịch bản: khi đã đối chiếu thì nhãn nêu người đối chiếu và người duyệt chỉ thấy nhãn [test: e2e/contracts-web/cr157-manual-fallback.cw.ts » Nhập tay đã đối chiếu: nhãn có tên người đối chiếu]
+- Kịch bản: khi hợp đồng đã đối chiếu thì nhãn nêu tên người đối chiếu, chưa đối chiếu thì nêu cần đối chiếu [test: apps/workspace-web/src/features/contract-review/lib/manual-entry.test.ts » đã đối chiếu có tên ⇒ bởi X]
+- Kịch bản: khi HĐ nhập tay đã đối chiếu mà người dùng sửa trường rồi lưu thì xoá đối chiếu, phải tích lại [test: apps/hub-api/src/modules/packs/contracts/adapters/manual-entry-b.int.test.ts » sửa trường HĐ manual đã đối chiếu ⇒ xoá đối chiếu]
+- Kịch bản: khi bấm Trích lại lúc HĐ đang ở lượt duyệt thì xoá đối chiếu [test: apps/hub-api/src/modules/packs/contracts/adapters/manual-entry-b.int.test.ts » Trích lại khi HĐ đang ở lượt duyệt ⇒ xoá reconciled_by và reconciled_at]
+- Kịch bản: khi AI đang đọc hoặc đọc lỗi thì không đối chiếu được [test: apps/hub-api/src/modules/packs/contracts/adapters/manual-entry-b.int.test.ts » extract_state khác ready (đang đọc hoặc lỗi) ⇒ MANUAL_NOT_ALLOWED]
+- Kịch bản: khi HĐ nháp đọc lỗi thì người tạo hoặc người được giao tải tệp khác, AI đọc lại và bỏ đối chiếu [test: apps/hub-api/src/modules/packs/contracts/adapters/manual-entry-b.int.test.ts » DRAFT + failed, người được giao (không phải người tạo) ⇒ thay tệp]
+- Kịch bản: khi người ngoài hoặc công ty khác gọi thay tệp thì bị từ chối hoặc không thấy hợp đồng [test: apps/hub-api/src/modules/packs/contracts/adapters/manual-entry-b.int.test.ts » người ngoài ⇒ FORBIDDEN, tenant khác ⇒ NOT_FOUND]
+- Kịch bản: khi hợp đồng đang đọc, đã đọc xong hoặc không còn nháp thì không thay tệp được [test: apps/hub-api/src/modules/packs/contracts/adapters/manual-entry-b.int.test.ts » sai trạng thái (đang đọc, đã đọc xong, không còn nháp) ⇒ REPLACE_NOT_ALLOWED]
+- Kịch bản: khi nhập tay chưa tích đối chiếu thì nút Xác nhận và lưu tắt, tích xong thì bật [test: e2e/contracts-web/cr157-manual-fallback.cw.ts » Nhập tay chưa đối chiếu: nút Xác nhận và lưu tắt]
+- Kịch bản: khi nhập tay trên màn rộng thì tệp gốc hiện cạnh form [test: e2e/contracts-web/cr157-manual-fallback.cw.ts » Nhập tay trên màn rộng: tệp gốc hiện cạnh form]
+- Kịch bản: khi đọc lỗi thì bấm Tải tệp khác gửi tệp để thay [test: e2e/contracts-web/cr157-manual-fallback.cw.ts » Đọc lỗi: Tải tệp khác gửi tệp tới replace-file]
 
 #### Yêu cầu: Mở lại quy trình duyệt khi công ty dùng flow theo sự kiện
 Lượt chờ flow chưa có run hoặc có run đã kết thúc bất thường ⇒ "Mở lại" phát lại sự kiện gửi duyệt và nói đúng lý do; run đang chạy ⇒ báo bước duyệt đã đổi, không đụng. Thẻ báo đúng lý do (kể cả lỗi mở quy trình / thiếu phòng ban) bằng câu nghiệp vụ.
@@ -192,3 +213,39 @@ Bước «Ký hợp đồng» chỉ qua khi người được giao bước ký s
 - Kịch bản: khi tệp không phải PDF/JPG/PNG hoặc bước không còn chờ thì không tải được [test: apps/hub-api/src/modules/packs/contracts/adapters/sign-upload.int.test.ts » định dạng lạ ⇒ file_type, bước chưa mở chờ ⇒ not_awaiting]
 - Kịch bản: khi công ty khác tải vào HĐ này thì không thấy HĐ và không ghi gì [test: apps/hub-api/src/modules/packs/contracts/adapters/sign-upload.int.test.ts » chéo công ty ⇒ không thấy HĐ (not_found), không ghi gì]
 - Kịch bản: khi chưa ký số và chưa có tệp thì bước chưa qua [test: apps/hub-api/src/modules/packs/contracts/domain/sign-upload.rules.test.ts » qua bước khi đã ký số hoặc đã tải bản ký, không có cái nào thì chưa qua]
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d2) — lát: cr152a-kinds-api, cr151d-list-paging, cr151f-list-paging, cr155-extract-timeout, cr157-manual-fallback, cr162-manual-ui
+
+#### Yêu cầu: Loại hợp đồng gồm Nhượng quyền và Thỏa thuận hợp tác (nguồn: cr152a-kinds-api)
+`deal` ∈ buy · sell · referral · franchise · cooperation, chỉ cho HĐ kinh tế (giao dịch vẫn 3 loại cơ bản). Dùng được trong «Bắt đầu khi». Hai loại không kho, không bảng sản phẩm.
+- Kịch bản: khi chọn loại Nhượng quyền hoặc Hợp tác cho HĐ kinh tế thì lưu được, giao dịch thì không [test: packages/contracts/src/pack-contracts/pack-contracts.test.ts » CONTRACT_DEALS có 5 loại, giao dịch chỉ nhận 3 loại cơ bản]
+
+#### Yêu cầu: Lịch sử thay đổi của hợp đồng tải dần ở máy chủ (nguồn: cr151d-list-paging)
+- Kịch bản: khi xem trang 2 lịch sử thì mới nhất trước, không trùng, không sót, công ty khác không thấy [test: apps/hub-api/src/modules/packs/contracts/partner-contracts-paging.int.test.ts » trang 2 mới nhất trước, không trùng, limit+1 báo còn trang, hết trang < limit]
+
+#### Yêu cầu: Chuỗi phiên bản dài hơn trần vẫn hiện bản mới nhất và báo còn bản cũ (nguồn: cr151f-list-paging)
+- Kịch bản: khi chuỗi có hơn 100 phiên bản thì chi tiết trả 100 bản mới nhất theo thứ tự tăng dần, tổng số bản là `versions_count`, công ty khác không thấy [test: apps/hub-api/src/modules/packs/contracts/versions-newest.int.test.ts » chuỗi > trần: trả 100 bản mới nhất tăng dần, versions_count là tổng]
+- Kịch bản: khi người dùng công ty khác mở chi tiết thì không thấy hợp đồng [test: apps/hub-api/src/modules/packs/contracts/versions-newest.int.test.ts » công ty khác không thấy HĐ]
+
+#### Yêu cầu: AI đọc quá lâu thì hết giờ và người dùng tự nhập (nguồn: cr155-extract-timeout)
+HĐ đang để AI đọc (`reading`) quá hạn đọc (mặc định 330 giây = max(180, trần AI 300 + 30); env `CONTRACTS_EXTRACT_READ_TIMEOUT_S`, tính từ lúc yêu cầu đọc hoặc lúc worker nhận) thì máy chủ coi như đọc lỗi mã `TIMEOUT`, giữ tệp; kết quả AI về muộn bị bỏ. Màn chi tiết nói «AI đọc quá lâu» kèm «Nhập tay» và «Thử lại».
+- Kịch bản: khi HĐ đang đọc quá hạn thì vòng quét chuyển đọc lỗi mã TIMEOUT [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-sweep.repo.int.test.ts » đọc quá 3 phút (xếp hàng hoặc đang chạy) ⇒ TIMEOUT, lượt failed, event code TIMEOUT, đọc 1 phút ⇒ giữ]
+- Kịch bản: khi kết quả AI về sau hết giờ thì bị bỏ, HĐ vẫn đọc lỗi [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-sweep.repo.int.test.ts » kết quả AI về sau hết giờ ⇒ BỎ (CAS extract_state = reading): HĐ vẫn failed, mã TIMEOUT]
+- Kịch bản: khi mở HĐ đọc hết giờ thì thấy «AI đọc quá lâu», Nhập tay và Thử lại [test: e2e/contracts-web/gapa1-manage.cw.ts » editor: đọc hết giờ (TIMEOUT) ⇒ nêu «AI đọc quá lâu», có Nhập tay và Thử lại]
+- Kịch bản: khi mã lỗi đọc là TIMEOUT hoặc STALE thì màn dùng câu lý do hết giờ [test: apps/workspace-web/src/features/contract-review/lib/fail-reason.test.ts » TIMEOUT và STALE ⇒ timeout (AI đọc quá lâu)]
+
+#### Yêu cầu: Màn nhập tay 2 cột full chiều rộng (CR-162) (nguồn: cr162-manual-ui)
+Màn rộng: form | tệp gốc, hai cột ngang nhau, không chừa khoảng trống; màn hẹp xếp dọc.
+- Kịch bản: khi mở màn nhập tay ở màn rộng thì form và tệp gốc nằm 2 cột chiếm hết chiều rộng [test: e2e/contracts-web/cr157-manual-fallback.cw.ts » CR-162 · màn nhập tay: form và tệp gốc 2 cột full chiều rộng]
+
+#### Yêu cầu: Thẻ «Không đọc được hợp đồng này» gom lựa chọn (CR-162) (nguồn: cr162-manual-ui)
+Nút chính «Nhập tay»; nút menu «⋯» chứa «Thử lại» và «Tải tệp khác».
+- Kịch bản: khi AI đọc lỗi thì thẻ có một nút chính Nhập tay và một menu chứa Thử lại, Tải tệp khác [test: apps/workspace-web/src/features/contract-review/components/FailedActions.test.tsx » FailedActions; e2e/contracts-web/cr157-manual-fallback.cw.ts » CR-162 · thẻ Không đọc được]
+
+#### Yêu cầu: Menu không có vạch kẻ thừa (CR-162) (nguồn: cr162-manual-ui)
+Mục có vạch mà đứng đầu menu thì không vẽ vạch (sửa chung ở menu dùng chung).
+- Kịch bản: khi menu Thao tác chỉ có một mục thì không có vạch kẻ phía trên [test: apps/workspace-web/src/components/shared/pop-menu.test.tsx » showDivider; e2e/contracts-web/cr157-manual-fallback.cw.ts » CR-162 · menu Thao tác chỉ một mục thì không có vạch kẻ]
+
+#### Yêu cầu: «Xem hợp đồng gốc» là nút icon (CR-162) (nguồn: cr162-manual-ui)
+Chỉ icon, chú thích khi rê chuột hoặc focus, có nhãn đọc màn hình; chữ không còn emoji.
+- Kịch bản: khi rê chuột lên icon thì hiện chú thích Xem hợp đồng gốc [test: apps/workspace-web/src/features/contract-review/components/FileLink.test.tsx » FileLink; e2e/contracts-web/cr157-manual-fallback.cw.ts » CR-162 · Xem hợp đồng gốc là nút icon có chú thích khi rê chuột]

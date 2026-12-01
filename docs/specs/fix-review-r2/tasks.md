@@ -36,7 +36,7 @@ Không đụng contract-new / contract-review / contract-detail (cr152b), partne
 - (1) Int cho kiểm lúc lưu gọi thẳng `receiveOwnerCheck` (scope user của hub, DB thật) thay vì qua HTTP `PUT /process-defs`: dựng FlowDef `contract.received` hợp lệ cần đủ 3 kết quả + nhóm; `defs-flow.int.test.ts` hiện đỏ sẵn (tenant_admin ghi bị 403 `FORBIDDEN_TENANT_ADMIN_WRITE` do `tenantAdminReadOnly`, từ commit 4b88899b4 — NGOÀI phạm vi, báo QC).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d2)
 
 ### MODIFIED sht/gui-doi-tac-q4.md
 

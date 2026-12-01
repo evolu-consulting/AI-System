@@ -25,7 +25,7 @@ Form / chi tiết / mẫu HĐ hai loại (cr152b). Bên nhượng quyền (mình
 - `rep_cell` dựng lại bằng DROP/ADD COLUMN (PG16 chưa có `SET EXPRESSION`), không backfill dữ liệu cũ.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d2)
 
 ### MODIFIED sht/doi-tac-uy-tin.md
 

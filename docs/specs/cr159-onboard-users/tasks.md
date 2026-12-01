@@ -30,7 +30,7 @@ CLI `tenant-onboard` thêm `users:` (email, tên, chức vụ, vai `admin|member
 - Đổi mật khẩu lần đầu: ĐÃ có (`must_change_password=true` mọi user tạo qua users.service).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d2)
 
 ### ADDED sht/cai-dat-va-quyen.md
 

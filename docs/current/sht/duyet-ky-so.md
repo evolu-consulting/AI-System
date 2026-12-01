@@ -332,9 +332,9 @@ Mỗi việc trên bước duyệt của HĐ (nhận việc, trả về nhóm, g
 - Kịch bản: khi bấm mở app khác thì tab mới mở ngay lúc bấm và được điều hướng sau khi có mã SSO [test: packages/web-kit/src/auth/open-tab.test.ts » mở tab ngay lúc bấm rồi gán URL cho tab đó]
 - Kịch bản: khi trình duyệt chặn tab mới thì chuyển trong tab hiện tại [test: packages/web-kit/src/auth/open-tab.test.ts » popup bị chặn (null) ⇒ điều hướng tab hiện tại]
 
-#### Yêu cầu: Hồ sơ duyệt cho xem chữ ký và tệp ngay trên trang (nguồn: cr144-evidence-dialog)
+#### Yêu cầu: Hồ sơ duyệt cho xem chữ ký và tệp ngay trên trang (nguồn: cr144-evidence-dialog, cr149-file-preview)
 Mỗi dòng hồ sơ có chữ ký/tệp hiện nút «Xem» mở hộp: người duyệt (kèm «thay …» / «duyệt thay»), bước, thời điểm, quyết định, ý kiến; chữ ký hiện ngay; ảnh hiện ảnh, PDF hiện khung PDF, loại khác (docx, xlsx…) hiện tên tệp kèm link nhỏ «Tải về» (chỉ loại này; ảnh và PDF không có nút tải). Ngày giờ theo ngôn ngữ đang chọn. Tên và loại tệp lấy cùng câu lấy bằng chứng theo lô (không truy vấn theo từng tệp).
-⚠ Chờ gộp: cr149-file-preview (đổi cách xem tệp bằng chứng).
+CR-149 thay phần khung PDF ở trên: Hộp «Xem» hồ sơ duyệt: PDF dựng bằng pdf.js (không còn khung iframe), thêm Word .docx; giữ `?inline=1` + CSP sandbox của CR-144 (bytes vẫn lấy qua route có kiểm quyền, Bearer, không route mới).
 - Kịch bản: khi người đọc được hồ sơ thì hồ sơ trả kèm tên + loại của chữ ký và tệp, người được giao (không phải người tạo) cũng thấy, người chỉ xem không thấy [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-evidence-file.int.test.ts » người được giao duyệt không phải người tạo cũng thấy files]
 - Kịch bản: khi mở hộp «Xem» thì chữ ký hiện bằng ảnh, PDF bằng khung, loại khác chỉ hiện tên [test: apps/workspace-web/src/features/contract-approval/components/EvidenceView.test.tsx » hộp Xem hiện người duyệt và chữ ký ngay, ảnh, PDF và tệp lạ]
 - Kịch bản: khi phân loại tệp thì chỉ ảnh raster và PDF xem được, SVG/HTML là loại khác [test: apps/workspace-web/src/features/contract-approval/lib/evidence-kind.test.ts » chỉ ảnh raster và PDF xem được] ⚠ Test: file không tồn tại
@@ -344,3 +344,23 @@ Tải tệp bằng chứng giữ quyền cũ (ai xem được hồ sơ mới l�
 - Kịch bản: khi xin inline thì ảnh raster và PDF trả inline, SVG/HTML/khác vẫn là attachment [test: apps/hub-api/src/modules/packs/contracts/adapters/evidence-disposition.test.ts » SVG và HTML luôn attachment dù inline]
 - Kịch bản: khi gọi route thật thì PDF inline là inline, không inline là attachment, SVG vẫn attachment, người được giao lấy được, người ngoài 403 [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-evidence-route.int.test.ts » PDF inline là inline và không inline là attachment]
 - Kịch bản: khi người chỉ xem hoặc công ty khác xin tệp thì không có gì [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-evidence-file.int.test.ts » người chỉ xem không có files và công ty khác không thấy]
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d2) — lát: cr149-file-preview, cr146b-sign-per-flow, fix-purchase-timer, fix-review-r3
+
+#### Yêu cầu: Bước Ký trong quy trình bắt buộc «Ký qua» và người ký phía công ty (nguồn: cr146b-sign-per-flow)
+Node Ký BẮT BUỘC «Ký qua» (khoá nhà cung cấp đang bật của công ty hoặc `upload` = «Tải lên bản đã ký (không ký số)») và «Người ký phía công ty»; thiếu ⇒ lỗi theo trường lúc LƯU quy trình (`NO_PROVIDER_SELECTED`, `NO_SIGNER_SELECTED`), nhà cung cấp chưa bật ⇒ `PROVIDER_NOT_ENABLED`. Không còn nhóm «Người ký HĐ» cấp công ty hay nhà cung cấp mặc định công ty làm fallback.
+- Kịch bản: khi lưu quy trình thiếu «Ký qua» hoặc người ký dù công ty có nhóm Người ký HĐ thì báo lỗi theo trường [test: apps/hub-api/src/modules/packs/contracts/adapters/esign-node.validator.test.ts » CR-146b · «Ký qua» + người ký bắt buộc trong node]
+- Kịch bản: khi mã hoá/giải mã cấu hình node Ký thì `provider` được giữ và luật `esignConfigIssues` áp dụng [test: packages/contracts/src/pack-contracts/esign-node.test.ts » CR-146b]
+- Kịch bản: khi lưu quy trình với người ký khác người tạo HĐ hoặc người ký thuộc công ty khác thì chỉ người đúng công ty được nhận [test: apps/hub-api/src/modules/packs/contracts/adapters/esign-node.int.test.ts » CR-146b · lưu def: thiếu «Ký qua»/người ký ⇒ lỗi theo trường]
+- Kịch bản: khi chạy bước Ký với «Ký qua» của node thì dùng đúng nhà cung cấp hoặc chờ tải lên [test: apps/hub-api/src/modules/packs/contracts/adapters/intake.tools.esign-node.test.ts » CR-146b · «Ký qua» của node]
+
+#### Yêu cầu: Seed «Quy trình mua hàng» điền «Ký qua» = nhà cung cấp mà seed bật cho công ty (nguồn: fix-purchase-timer)
+Bước Ký của Phần 2 «Hợp đồng» trong bản công ty do seed tạo có «Ký qua» = «Ký thử» (`selfsign`, cùng nhà cung cấp `writeCr125Config` bật cho công ty) và người ký = nhóm Giám đốc; không dùng «Tải lên bản đã ký» (chờ người tải lên, hẹn hạn 7 ngày). Giá trị đã có trong mẫu được giữ nguyên.
+- Kịch bản: khi seed điền «Ký qua» cho bước gửi ký còn trống thì dùng «Ký thử», giữ giá trị đã có, không đụng bước khác [test: apps/hub-api/src/modules/seed/seed.cr125-config.test.ts » withEsignSigner]
+- Kịch bản: khi seed công ty thì bước Ký số của Phần 2 có «Ký qua» = Ký thử + người ký nhóm Giám đốc, hợp lệ theo `esignConfigIssues` [test: apps/hub-api/src/modules/seed/seed.cr125-esign-signer.int.test.ts » seed công ty: bước Ký số của Phần 2 có người ký nhóm Giám đốc]
+
+#### Yêu cầu: Gửi duyệt qua «Xác nhận và lưu» chỉ người tạo hoặc người phụ trách (nguồn: fix-review-r3)
+Người có quyền ghi nhưng không phải người tạo hợp đồng hay người phụ trách chỉ «Lưu nháp» được; nút «Xác nhận và lưu» / «Gửi lại» không hiện với họ, và gửi qua API bị từ chối 403, hợp đồng giữ Nháp.
+- Kịch bản: khi người có quyền ghi nhưng không phải người tạo hay phụ trách gửi duyệt thì bị từ chối và hợp đồng giữ Nháp [test: apps/hub-api/src/modules/packs/contracts/adapters/review-role.int.test.ts » người KHÔNG phải người tạo/phụ trách ⇒ forbidden, HĐ giữ Nháp, version không đổi]
+- Kịch bản: khi người tạo hoặc người phụ trách gửi duyệt thì hợp đồng sang Đang duyệt [test: apps/hub-api/src/modules/packs/contracts/adapters/review-role.int.test.ts » người phụ trách (không phải người tạo) ⇒ gửi được]
+- Kịch bản: khi người có quyền ghi nhưng không phải người tạo/phụ trách mở hợp đồng nháp thì chỉ thấy «Lưu nháp» [test: apps/workspace-web/src/features/contract-review/lib/head-rule.test.ts » vai write nhưng không phải người tạo/phụ trách ⇒ có Lưu nháp, KHÔNG có Xác nhận và lưu]

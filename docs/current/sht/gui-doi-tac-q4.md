@@ -45,3 +45,22 @@ Lý do Trả lại/Từ chối gửi ra ngoài chỉ là góp ý của bước D
 - Kịch bản: khi đặt người phụ trách không thuộc công ty thì không lưu [test: apps/hub-api/src/modules/packs/contracts/partner-q4.int.test.ts » người phụ trách không thuộc công ty ⇒ không lưu]
 - Kịch bản: khi gọi nhận/chặn lời mời thì route đòi quyền admin của gói [test: thủ công — route khai `packGuard(view, "contracts", "admin")`, bộ guard dùng chung đã có test riêng]
 - Kịch bản: khi gửi tới công ty chưa có dòng nối hoặc đã chặn trước thì lần gửi cùng được giữ, bên gửi không phân biệt được [test: apps/hub-api/src/modules/partners/mailbox.int.test.ts » kênh nền tảng chỉ khi bên nhận đã chấp nhận nối]
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d2) — lát: fix-review-r2
+
+#### Yêu cầu: Người phụ trách hợp đồng nhận phải là người dùng được (nguồn: fix-review-r2)
+Khi LƯU quy trình «Nhận HĐ từ đối tác», người phụ trách phải là người nội bộ của công ty, đang hoạt động, không bị khoá; sai ⇒ 422 theo trường `trigger.params.owner_user_id`. Lúc nhận hợp đồng mà người phụ trách đã không còn dùng được thì hợp đồng vẫn vào, chưa có người phụ trách (quản trị thấy «chưa có người phụ trách»).
+- Kịch bản: khi lưu quy trình với người phụ trách là người công ty khác, bên ngoài, đã vô hiệu, bị khoá hoặc không tồn tại thì bị từ chối theo trường [test: apps/hub-api/src/modules/processes/defs/flow-check.int.test.ts » người công ty khác / bên ngoài / vô hiệu / bị khoá / không tồn tại ⇒ 422 PROCESS_DEF_INVALID, đường trigger.params.owner_user_id]
+- Kịch bản: khi người phụ trách đã nghỉ lúc nhận hợp đồng thì hợp đồng vào với người phụ trách trống, không đổi sang quản trị [test: apps/hub-api/src/modules/packs/contracts/adapters/sign-session-respond.int.test.ts » người phụ trách đã nghỉ ⇒ owner_user_id = null (HĐ vẫn vào), KHÔNG đổi sang quản trị]
+- Kịch bản: khi người phụ trách đã đặt nhưng không còn dùng được thì chỉ ghi trống, chưa đặt thì dùng quản trị công ty [test: apps/hub-api/src/modules/packs/contracts/adapters/receive-flow.repo.test.ts » người đã đặt KHÔNG còn dùng được ⇒ null (kể cả khi có quản trị làm actor): HĐ vẫn vào, quản trị thấy «chưa có người phụ trách»]
+
+#### Yêu cầu: Ngưỡng Rất quan trọng luôn lớn hơn Quan trọng, kể cả khi dùng mặc định (nguồn: fix-review-r2)
+Ngưỡng bỏ trống dùng mặc định 500 triệu (Quan trọng) và 2 tỷ (Rất quan trọng); lưu ngưỡng làm «Rất quan trọng» không lớn hơn «Quan trọng» (kể cả so với mặc định) bị từ chối ở ngưỡng «Rất quan trọng».
+- Kịch bản: khi chỉ nhập Rất quan trọng = 400 triệu (thấp hơn mặc định 500) thì bị từ chối, nhập 600 triệu thì được [test: apps/hub-api/src/modules/processes/triggers/schedule.rules.test.ts » fix-review-r2 · một bên dùng mặc định (500 triệu / 2 tỷ) vẫn phải giữ Rất quan trọng > Quan trọng]
+
+#### Yêu cầu: Trả lời đề nghị ký cùng lúc đúng người, đúng người ký (nguồn: fix-review-r2)
+Bên nhận chọn người ký trong bước Ký của quy trình Nhận HĐ; chỉ người phụ trách hợp đồng hoặc quản trị trả lời được.
+- Kịch bản: khi chọn người ngoài bước Ký thì 422 SIGNER_NOT_IN_GROUP [test: apps/hub-api/src/modules/packs/contracts/adapters/sign-session-respond.int.test.ts » người ký không nằm trong bước Ký của quy trình Nhận HĐ ⇒ 422 SIGNER_NOT_IN_GROUP]
+- Kịch bản: khi quy trình Nhận HĐ không có bước Ký thì 422 NO_SIGN_NODE [test: apps/hub-api/src/modules/packs/contracts/adapters/sign-session-respond.int.test.ts » quy trình Nhận HĐ không có bước Ký ⇒ 422 NO_SIGN_NODE]
+- Kịch bản: khi người không phải phụ trách hợp đồng hoặc quản trị trả lời thì 403 và phiên không đổi [test: apps/hub-api/src/modules/packs/contracts/adapters/sign-session-respond.int.test.ts » người không phải phụ trách HĐ / quản trị ⇒ 403 FORBIDDEN, phiên không đổi]
+- Kịch bản: khi người ký được giao khác người tạo hợp đồng và khác người bấm trả lời thì Đồng ý được [test: apps/hub-api/src/modules/packs/contracts/adapters/sign-session-respond.int.test.ts » N2 · người ký được giao (khác người tạo HĐ, khác người bấm trả lời) ⇒ Đồng ý được]

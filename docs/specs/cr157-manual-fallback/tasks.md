@@ -46,7 +46,7 @@ Người nhập tích «Tôi đã đối chiếu với tệp gốc» ⇒ `PUT /c
 - Test `/review` đổi trường xoá đối chiếu chưa có int riêng (chỉ PATCH trường); logic cùng mẫu SQL.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d2)
 
 ### MODIFIED sht/chung-tu.md
 #### Yêu cầu: Lý do không đọc được hợp đồng

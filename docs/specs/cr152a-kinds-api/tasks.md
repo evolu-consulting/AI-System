@@ -42,7 +42,7 @@ Prefix `/pack/contracts`. Đọc quyền `read`, ghi quyền `write` (như sửa
 - q1/q2 mặc định: kế toán bên mình nhập doanh thu kỳ theo số đối tác báo; Thỏa thuận hợp tác chưa có bảng chi phí chung.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d2)
 
 ### MODIFIED sht/chung-tu.md
 

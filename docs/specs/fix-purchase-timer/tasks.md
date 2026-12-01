@@ -3,7 +3,7 @@
 Nguyên nhân: commit `0bfbec51f` (CR-146b) cho `withEsignSigner` (seed bản công ty của Phần 2) điền `provider: upload`. Bước «Ký số» = 2 stage (gửi + `wait_event esign.completed`, `timeout_h` 168 ⇒ hẹn `wait_until` +7 ngày). «Tải lên bản đã ký» không tạo phong bì, chờ người tải lên ⇒ e2e (Giám đốc «Ký thử») không thấy «Ký ngay», lượt kẹt `waiting_timer`. Không phải hồi quy của fix-wait-until-warning / CR-152a.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d2)
 
 ### MODIFIED sht/duyet-ky-so.md
 #### Yêu cầu: Seed «Quy trình mua hàng» điền «Ký qua» = nhà cung cấp mà seed bật cho công ty

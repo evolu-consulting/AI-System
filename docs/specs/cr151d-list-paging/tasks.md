@@ -17,7 +17,7 @@ Bảng rà soát `docs/specs/cr151-list-paging/audit.md`. Lát này làm mục 1
 - Bộ lọc giai đoạn ở tab «Hợp đồng» áp trên các dòng đã tải; số đếm theo giai đoạn cũng là của các dòng đã tải (còn «Xem thêm» thì chưa đủ).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d2)
 
 ### MODIFIED sht/doi-tac-uy-tin.md
 

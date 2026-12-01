@@ -20,7 +20,7 @@ Form riêng theo loại (ở bước xác nhận sau AI đọc và khi sửa HĐ
 - Danh sách HĐ: không có bộ lọc theo loại sẵn; nhãn loại ở cột Loại tự hiện 2 loại mới (thêm khoá i18n).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d2)
 
 ### ADDED sht/loai-hd-nhuong-quyen-hop-tac-ui.md
 

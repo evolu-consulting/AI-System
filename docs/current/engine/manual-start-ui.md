@@ -33,3 +33,7 @@ Dưới danh sách loại yêu cầu có khối «Đã gửi của tôi» (`GET 
 - Kịch bản: khi người dùng đã gửi yêu cầu thì `GET /processes/requests/mine` chỉ trả yêu cầu phiếu của chính họ, người khác và công ty khác không thấy [test: apps/hub-api/src/modules/processes/triggers/my-requests.int.test.ts » chặn đọc chéo: người khác cùng công ty và công ty khác không thấy yêu cầu của A]
 - Kịch bản: khi lượt đang chạy / xong / bị trả lại / bị từ chối thì hiện đúng một nhóm trạng thái [test: apps/hub-api/src/modules/processes/triggers/my-requests.test.ts » kết thúc không xong: Trả lại ⇒ returned, còn lại ⇒ rejected]
 
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d2) — lát: cr151b-list-paging
+
+#### Yêu cầu: Đã gửi của tôi tải dần (nguồn: cr151b-list-paging)
+- Kịch bản: khi xem trang 2 thì không trùng trang 1, hết trang thì next_offset rỗng, quá trần 50 bị từ chối, người khác không thấy [test: apps/hub-api/src/modules/processes/triggers/my-requests.int.test.ts » CR-151 · phân trang limit/offset: trang 2 đúng, không trùng, hết trang ⇒ next_offset null, trần 50, người khác không thấy]

@@ -24,7 +24,7 @@ Bảng rà soát `docs/specs/cr151-list-paging/audit.md` (mục Vừa). Lát nà
 - Bộ lọc trạng thái của bảng Yêu cầu tham gia / Báo cáo chạy trên các dòng đã tải (như trước); «Xem thêm» nạp tiếp.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d2)
 
 ### MODIFIED community/hang-cho-duyet-bai.md
 

@@ -25,3 +25,11 @@ Người duyệt thấy bảng (công ty/bài, ngày, trạng thái, tóm tắt)
 - Kịch bản: khi lọc «Chờ duyệt» thì chỉ còn dòng chờ, và chờ xử lý luôn lên đầu, mới nhất trước [test: apps/workspace-web/src/modules/community/domain/admin-list.test.ts » chờ xử lý lên đầu]
 - Kịch bản: khi lọc theo trạng thái thì chỉ còn đúng dòng đó [test: apps/workspace-web/src/modules/community/domain/admin-list.test.ts » lọc theo trạng thái]
 - Kịch bản: khi bấm dòng yêu cầu thì khung chi tiết có nút Duyệt, Từ chối [test: e2e/community-web/cr130-journey.cs.ts » CR130-J2 · duyệt đơn tham gia]
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d2) — lát: cr151b-list-paging
+
+#### Yêu cầu: Hàng đợi duyệt bài, bài của tôi, yêu cầu tham gia và báo cáo vi phạm phân trang ở máy chủ (nguồn: cr151b-list-paging)
+- Kịch bản: khi xem trang 2 hàng đợi duyệt và bài của tôi thì đúng thứ tự, không trùng, quá trần 100 bị từ chối [test: apps/hub-api/src/modules/packs/community/adapters/community.flows-paging.int.test.ts » hàng đợi duyệt + bài của tôi: trang 2 đúng thứ tự, không trùng, trần 100, người đăng ≠ người duyệt]
+- Kịch bản: khi xem trang 2 yêu cầu tham gia thì đúng, đối tác chỉ thấy của công ty mình [test: apps/hub-api/src/modules/packs/community/adapters/community.flows-paging.int.test.ts » yêu cầu tham gia: trang 2 đúng, đối tác chỉ thấy của công ty mình, trần 100]
+- Kịch bản: khi xem trang 2 báo cáo vi phạm thì đúng, đối tác chỉ thấy báo cáo của mình [test: apps/hub-api/src/modules/packs/community/adapters/community.flows-paging.int.test.ts » báo cáo vi phạm: trang 2 đúng, đối tác chỉ thấy báo cáo của mình, trần 100]
+- Kịch bản: khi hồ sơ gom các trang bài của tôi thì đi hết theo nextOffset, mỗi trang một lời gọi [test: apps/workspace-web/src/modules/community/domain/flows.test.ts » gom mọi trang theo nextOffset, mỗi trang một lời gọi, dừng khi nextOffset rỗng]

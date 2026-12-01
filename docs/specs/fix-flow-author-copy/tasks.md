@@ -3,7 +3,7 @@
 Người dùng chốt 2026-11-14: quy trình do **quản trị nền tảng** soạn ở admin platform rồi gán cho từng công ty; quản trị công ty chỉ xem (đúng `docs/current/engine/quy-trinh-cr127.md:9`). Thay câu cũ từ CR-125 («Quản trị công ty thêm và bật quy trình ở trang Quy trình»), bỏ luật CR-125 «không đẩy sang quản trị nền tảng».
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d2)
 
 ### MODIFIED sht/cai-dat-va-quyen.md
 

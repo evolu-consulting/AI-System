@@ -16,7 +16,7 @@
 - Xem trước người nhận ở Composer không đếm đủ khi có > 50 công ty (chỉ có trang đầu) ⇒ hiện câu «xem trước theo danh sách đang tải» thay vì số sai.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d2)
 
 ### MODIFIED community/nghiep-vu.md
 

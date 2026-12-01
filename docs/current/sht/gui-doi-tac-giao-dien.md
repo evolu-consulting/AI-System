@@ -53,3 +53,9 @@ Khi còn vòng gửi đang chờ, khối tự làm mới (5 giây/lần) để b
 - Kịch bản: khi còn vòng «open» thì làm mới theo chu kỳ, đóng hết hoặc chưa có vòng thì dừng [test: apps/workspace-web/src/features/partner-inbox/lib/partner-view.test.ts » roundsRefetchMs]
 - Kịch bản: khi B Trả lại có lý do thì A (nhân viên) thấy trả lại + lý do mà không tải lại [test: e2e/journey-approval/cr150-two-companies.spec.ts » B Trả lại có lý do ⇒ A (nhân viên) thấy trả lại + lý do]
 
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d2) — lát: fix-review-r2
+
+#### Yêu cầu: Seed UAT chạy được trên bản test chưa có công ty evolu (nguồn: fix-review-r2)
+Bản test chỉ có demo và platform: seed tạo công ty «Evolu» (mã `evolu`) + gói Hợp đồng + quản trị `uat-nhan-admin` (mật khẩu ở file `UAT_EVOLU.pw`, không in); có sẵn thì chỉ thêm. Seed bật «cho phép tìm thấy» và chạy quy trình theo sự kiện ở evolu; quy trình trùng tên mà sơ đồ trống được dựng lại.
+- Kịch bản: khi công ty evolu chưa có thì kế hoạch có bước tạo, có sẵn thì không [test: tools/scripts/src/seed-demo-partner.data.test.ts » thiếu công ty ⇒ có bước tạo + đặt mật khẩu quản trị + bật gói Hợp đồng]
+- Kịch bản: khi quy trình trùng tên có sơ đồ trống thì dựng lại [test: tools/scripts/src/seed-demo-partner.data.test.ts » sơ đồ quy trình trống ⇒ dựng lại]

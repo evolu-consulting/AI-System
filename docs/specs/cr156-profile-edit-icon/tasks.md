@@ -9,7 +9,7 @@
 - Sửa đỏ `no-hardcoded-vi`: `avatar-encode.ts`, `ImagePick.tsx` ⇒ log kỹ thuật tiếng Anh (không phải chuỗi người dùng thấy).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d2)
 
 ### ADDED web/ho-so-anh.md
 

@@ -47,7 +47,7 @@ Hành trình thật: `e2e/cr127/j01–j14` (soạn → áp dụng, uỷ quyền,
 
 #### Yêu cầu: Bước Duyệt có kiểu người duyệt «Trưởng phòng của người đề xuất» (nguồn: cr139a-starter-head)
 Bước Duyệt `approver_mode='starter_head'` giao cho trưởng phòng của người gửi, phân giải một lần khi mở việc: phòng không có trưởng hoặc trưởng là người gửi ⇒ lên phòng cha; không ai ⇒ giao quản trị công ty (không treo); uỷ quyền của người được chọn vẫn áp; không bao giờ lấy người của công ty khác; bước kiểu cũ chạy như cũ.
-⚠ Chờ gộp: cr160-starter-top-fact, cr159-flows-chain (có nhắc `starter_head`; đợt sau đối chiếu).
+⚠ Chờ gộp: cr159-flows-chain (có nhắc `starter_head`; đợt sau đối chiếu).
 - Kịch bản: nhân viên phòng A gửi ⇒ chỉ trưởng phòng A quyết được [test: apps/hub-api/src/modules/processes/core/starter-head.int.test.ts » NV phòng A gửi]
 - Kịch bản: phòng không có trưởng ⇒ trưởng phòng cha [test: apps/hub-api/src/modules/processes/core/starter-head.int.test.ts » phòng không có trưởng]
 - Kịch bản: trưởng phòng tự gửi ⇒ trưởng phòng cấp trên [test: apps/hub-api/src/modules/processes/core/starter-head.int.test.ts » trưởng phòng tự gửi]

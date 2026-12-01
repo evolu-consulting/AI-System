@@ -42,3 +42,10 @@ Giao dịch lưu với `settled_now` tự xác nhận mốc giao rồi mốc ti�
 2. Migration 0053 trên DB có dữ liệu thật: chưa kiểm.
 3. HD8 vẫn đọc sổ/HĐ/giá cả tenant theo vai khi xem trước tác động (không lọc đối tác): nợ hiệu năng đã ghi, chưa xử lý.
 4. Baseline ảnh `v2f-detail-confirm-box` chưa chụp lại sau khi thêm dòng tác động (chờ e2e cuối đợt).
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d2) — lát: cr151c-list-paging
+
+#### Yêu cầu: Đợt mở của sổ đối tác, mốc mở khi tạo giao dịch và nhật ký sửa phân trang ở máy chủ (nguồn: cr151c-list-paging)
+- Kịch bản: khi xem trang 2 đợt mở thì đúng thứ tự, không trùng, hết trang thì ít hơn limit, công ty khác không thấy [test: apps/hub-api/src/modules/packs/contracts/list-paging.int.test.ts » mục 11 đợt mở: trang 2 đúng thứ tự, không trùng, limit+1 báo còn trang, công ty khác không thấy]
+- Kịch bản: khi xem trang 2 mốc mở thì không trùng trang 1, công ty khác không thấy [test: apps/hub-api/src/modules/packs/contracts/list-paging.int.test.ts » mục 16 mốc mở: trang 2 không trùng trang 1, công ty khác không thấy]
+- Kịch bản: khi xem trang 2 nhật ký sửa thì mới nhất trước, không trùng, công ty khác nhận không tìm thấy [test: apps/hub-api/src/modules/packs/contracts/list-paging.int.test.ts » mục 20 nhật ký sửa: limit+1 + offset, mới nhất trước, không trùng, công ty khác ⇒ null]

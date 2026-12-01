@@ -12,7 +12,7 @@ Mục 4 của `docs/specs/cr151-list-paging/audit.md` (người dùng 2026-11-14
 | 4 | int 1.000 đối tác × cả hai engine (trang 2, điểm = điểm toàn bộ, sắp theo điểm, trần, N2, chéo tenant, số câu SQL) | `apps/hub-api/src/modules/packs/contracts/partners-page.int.test.ts` | [x] |
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d2)
 
 ### MODIFIED sht/doi-tac-uy-tin.md
 

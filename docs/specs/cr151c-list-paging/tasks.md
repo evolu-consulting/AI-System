@@ -21,7 +21,7 @@ Bảng rà soát `docs/specs/cr151-list-paging/audit.md`. Lát này làm mục 1
 - Mục 16: form không đổi; hàm fetch gom trang tối đa 20 trang × 500.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d2)
 
 ### MODIFIED sht/mot-moc-kho-cong-no.md
 

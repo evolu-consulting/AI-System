@@ -18,7 +18,7 @@ id: cr152d-manual-kinds · cr: CR-152 · làn: backend (+ lớp thân form) · p
 - Gắn `KindTermsFields` + `DealTiles kinds` vào trang nhập tay khi CR-097 cho bật lại; điểm uy tín: cr152c.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d2)
 
 ### ADDED sht/loai-hd-nhuong-quyen-hop-tac-nhap-tay.md
 

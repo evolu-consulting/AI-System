@@ -2,7 +2,7 @@
 
 Nền: `docs/specs/cr157-manual-fallback/`. Chỉ web (`workspace-web` `features/contract-review`, `components/shared/pop-menu.tsx`); không đổi API/luật.
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d2)
 
 ### MODIFIED sht/chung-tu.md
 #### Yêu cầu: Màn nhập tay 2 cột full chiều rộng (CR-162)

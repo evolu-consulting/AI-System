@@ -6,7 +6,7 @@ lane: Sonnet (khoá thêm/gỡ «Tài liệu kèm» khi HĐ không còn Nháp; k
 # CR-154 · HĐ không còn Nháp thì không thêm/gỡ tệp đính kèm
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d2)
 
 ### MODIFIED pack-contracts/tai-lieu-kem.md
 #### Yêu cầu: Tệp kèm chỉ thêm/gỡ được khi HĐ còn Nháp

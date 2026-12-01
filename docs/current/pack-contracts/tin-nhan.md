@@ -108,3 +108,34 @@ Cột trái có hai mục: «Nhóm» (nhóm mình là thành viên) và «Thành
 - Kịch bản: khi mở Tin nhắn thì nhóm riêng, thành viên có 1-1 lên trước, lọc không dấu [test: apps/workspace-web/src/features/messages/lib/directory.test.ts » buildDirectory] ⚠ Test: file không tồn tại
 - Kịch bản: khi tải danh bạ thì đúng công ty, không lộ công ty khác/đối tác [test: apps/hub-api/src/modules/packs/contracts/messages/messages.int.test.ts » danh bạ «Thành viên»]
 - Kịch bản: khi bấm thành viên thì nhắn ngay [test: e2e/cr127/j20-tin-nhan-danh-ba.spec.ts » Bấm thành viên] ⚠ Test: tiêu đề không còn trong file (nay «Danh sách một kiểu; «Nhắn tin mới» …»)
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d2) — lát: cr148-messages, fix-review-r1
+
+#### Yêu cầu: Mọi danh sách tải dần 30 dòng mỗi lần (nguồn: cr148-messages)
+Danh bạ (`GET /messages/people`: `cursor`, `q`, `limit` ≤ 50, mặc định 30), danh sách hội thoại và tin trong hội thoại đều tải 30 dòng/lần; cuộn tới cuối (hoặc bấm «Xem thêm») tải trang kế, cuộn lên gần đầu hội thoại tải tin cũ hơn và giữ nguyên vị trí đang đọc. Mỗi trang đúng MỘT câu SQL (danh bạ: lấy limit+1 dòng để biết còn trang sau). Con trỏ hỏng ⇒ 400; đối tác (external) ⇒ rỗng; không thấy người công ty khác.
+⚠ Chờ gộp: cr190-msg-directory-api (danh bạ).
+- Kịch bản: khi danh bạ có nhiều người thì mỗi trang trả đúng số dòng xin, con trỏ nối tiếp không trùng không sót, trang cuối hết con trỏ [test: apps/hub-api/src/modules/packs/contracts/messages/messages.int.test.ts » tải dần: trang 1 người, con trỏ nối tiếp không trùng không sót, trang cuối hết con trỏ]
+- Kịch bản: khi con trỏ hỏng thì bị từ chối, ô tìm lọc tên không dấu [test: apps/hub-api/src/modules/packs/contracts/messages/messages.int.test.ts » con trỏ hỏng ⇒ BAD_CURSOR, q lọc tên không dấu]
+- Kịch bản: khi người dùng công ty khác hoặc đối tác xin danh bạ thì không thấy người công ty này [test: apps/hub-api/src/modules/packs/contracts/messages/messages.int.test.ts » chặn chéo công ty và đối tác: không lộ người công ty khác, external ⇒ rỗng]
+- Kịch bản: khi thẻ người cần đọc cho cả trang thì chia lô tối đa 50 id, bỏ trùng và người đã có [test: apps/workspace-web/src/features/messages/lib/directory.test.ts » chia lô ≤ 50, bỏ trùng và id đã có] ⚠ Test: file không tồn tại
+
+#### Yêu cầu: Danh bạ chia nhóm theo phòng ban, thu gọn hoặc mở (nguồn: cr148-messages)
+«Thành viên» chia nhóm theo phòng ban (sắp theo tên), người không thuộc phòng nào vào nhóm «Chưa có phòng» ở cuối. Bấm tiêu đề nhóm để thu gọn/mở; trạng thái nhớ trong phiên (đóng tab thì quên). Đang tìm thì mọi nhóm mở.
+⚠ Chờ gộp: cr190-msg-directory-api, cr190-msg-list-ui.
+- Kịch bản: khi có nhiều phòng thì nhóm theo tên phòng, «Chưa có phòng» cuối [test: apps/workspace-web/src/features/messages/lib/directory.test.ts » nhóm theo phòng (tên phòng), «Chưa có phòng» cuối, trong phòng theo tên] ⚠ Test: file không tồn tại
+- Kịch bản: khi lọc tên thì nhóm rỗng biến mất [test: apps/workspace-web/src/features/messages/lib/directory.test.ts » lọc tên làm nhóm rỗng biến mất] ⚠ Test: file không tồn tại
+- Kịch bản: khi thu gọn nhóm thì nhớ trong phiên [test: apps/workspace-web/src/features/messages/lib/directory.test.ts » bật/tắt rồi đọc lại, dữ liệu hỏng ⇒ rỗng] ⚠ Test: file không tồn tại
+- Kịch bản: khi nhân viên mở Tin nhắn thì thấy danh bạ chia nhóm, thu gọn được, rê chuột lên tên hiện thẻ phòng ban + chức vụ [test: e2e/cr127/j20-tin-nhan-danh-ba.spec.ts » Danh bạ theo phòng ban: thu gọn, thẻ người] ⚠ Test: tiêu đề không còn trong file
+
+#### Yêu cầu: Thẻ người khi rê chuột hoặc focus (nguồn: cr148-messages)
+Rê chuột (hoặc focus bàn phím) lên ảnh đại diện hoặc tên ⇒ thẻ nhỏ gồm ảnh đại diện, tên, phòng ban, chức vụ; Esc đóng. Dữ liệu đọc theo lô cho cả trang (hub `GET /people?ids=`, ≤ 50 id mỗi lời gọi), không gọi từng người. Mọi avatar trong Tin nhắn dùng `PersonAvatar`.
+- Kịch bản: khi người của 1-1 chưa tải ở trang danh bạ thì phòng lấy từ thẻ, thiếu thẻ ⇒ «Chưa có phòng» [test: apps/workspace-web/src/features/messages/lib/directory.test.ts » 1-1 với người chưa tải trang danh bạ: lấy phòng từ thẻ, thiếu thẻ ⇒ Chưa có phòng] ⚠ Test: file không tồn tại
+
+#### Yêu cầu: Con trỏ danh bạ vừa tên phòng và tên người dài nhất (nguồn: fix-review-r1)
+Con trỏ trang danh bạ chứa tên phòng + tên người nên trần 1024 ký tự (không còn 300).
+- Kịch bản: khi tên phòng và tên người dài nhất (tiếng Việt 3 byte) thì con trỏ vẫn qua schema và giải mã đúng [test: apps/hub-api/src/modules/packs/kit/adapters/directory-page.test.ts » tên phòng + tên người dài nhất]
+
+#### Yêu cầu: Thẻ người được lưu theo phiên (nguồn: fix-review-r1)
+Cache thẻ người (avatar, phòng, chức vụ) gắn với tenant + người dùng; đổi phiên ⇒ xoá sạch, kết quả đang bay của phiên cũ bị bỏ; thẻ làm mới thì giao diện cập nhật.
+- Kịch bản: khi đổi người dùng hoặc công ty thì thẻ của phiên trước không còn [test: apps/workspace-web/src/features/messages/lib/person-card-store.test.ts » đổi phiên (user/tenant)] ⚠ Test: file không tồn tại
+- Kịch bản: khi thẻ hết hạn rồi tải lại thì phiên bản tăng để giao diện cập nhật [test: apps/workspace-web/src/features/messages/lib/person-card-store.test.ts » thẻ hết hạn rồi tải lại] ⚠ Test: file không tồn tại

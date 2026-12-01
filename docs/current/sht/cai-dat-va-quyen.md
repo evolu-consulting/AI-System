@@ -86,14 +86,17 @@ Mức dùng và ô trần "token" ở Cài đặt › Dò giá chỉ hiện cho 
 
 ## CR-125 · Delta gộp 2026-11-08 (đợt cr125-docs-sync)
 
-#### Yêu cầu: Quy trình duyệt chỉ chọn ở một nơi (nguồn: cr125-ux-s2-current-flow)
-Cài đặt chỉ có MỘT mục quy trình ("Quy trình duyệt") và đọc cùng nguồn với trang Quy trình của công ty (flow Bật cho hợp đồng); không còn mục "Ứng dụng & quy trình" hay quy trình mặc định của khe; câu chưa có quy trình nói rõ quản trị nền tảng soạn và gán quy trình, liên hệ quản trị nền tảng (người dùng chốt 2026-11-14, fix-flow-author-copy).
+#### Yêu cầu: Cài đặt › Quy trình duyệt liệt kê MỌI quy trình đang bật (thay «một quy trình đang chạy») (nguồn: cr125-ux-s2-current-flow, cr146a-flow-list)
+Cài đặt liệt kê mọi quy trình Bật cho hợp đồng theo thứ tự xét (`company_flows.position`), mỗi dòng có «Bắt đầu khi» bằng chữ nghiệp vụ (không điều kiện ⇒ «Mọi hợp đồng còn lại») và số bước; hợp đồng đi theo quy trình ĐẦU TIÊN khớp (luật `match.rules.ts`). Bấm một dòng ⇒ sơ đồ (công tắc Sơ đồ | Danh sách) + khối chỉ xem «Ký và đối tác của quy trình này». Mọi nhân viên xem được; «Mở trang Quy trình» chỉ quản trị. Chưa có quy trình Bật ⇒ `GET` trả `{items: []}` (200, không còn 404); đường một-flow `other_flows` đã gỡ.
+Giữ nguyên (CR-125): Cài đặt chỉ có MỘT mục «Quy trình duyệt», không còn «Ứng dụng & quy trình» hay quy trình mặc định của khe; chưa có quy trình Bật ⇒ câu nói quản trị nền tảng soạn và gán (mục «Chưa có quy trình thì Cài đặt nói…» bên dưới).
 - Kịch bản: khi công ty chưa có quy trình Bật thì Cài đặt nói liên hệ quản trị nền tảng và chỉ có một mục quy trình [test: e2e/journey-approval/cr125-s2-settings-flow.spec.ts » 1 · chưa có quy trình Bật: Cài đặt nói rõ ai làm gì (quản trị nền tảng soạn và gán), chỉ MỘT mục quy trình]
-- Kịch bản: khi quản trị gán flow thì Cài đặt hiện cùng tên với tab Quy trình [test: e2e/journey-approval/cr125-s2-settings-flow.spec.ts » 2 · platform admin gán flow ⇒ Cài đặt hiện CÙNG tên với tab Quy trình, không còn 'Quy trình HĐ mặc định']
-- Kịch bản: khi hỏi flow đang chạy thì lấy flow Bật của company_flows, flow Tắt không tính [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-flow-current.int.test.ts » GET = flow Bật của company_flows: tên, bản, bước theo thứ tự, phòng ban theo tên công ty]
-- Kịch bản: khi chỉ có flow Tắt thì trả 404, không có mặc định của khe [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-flow-current.int.test.ts » công ty chỉ có flow Tắt ⇒ 404 (không có 'mặc định của khe'), PUT không còn route]
 - Kịch bản: khi stage flow có bước duyệt/ký số/thông báo thì hiện đúng thứ tự, bỏ bước kỹ thuật [test: apps/hub-api/src/modules/packs/contracts/domain/event-flow-steps.rules.test.ts » Duyệt 2 cấp: hai bước duyệt + ký số + thông báo, bỏ Chờ ký xong / Kết thúc, theo thứ tự step]
 - Kịch bản: khi mở khoá cũ ?sec=apps thì vào mục Quy trình duyệt [test: apps/workspace-web/src/features/settings/lib/section-key.test.ts » CR-125 · khoá cũ apps ⇒ mục Quy trình duyệt (đã gộp một cửa)]
+- Kịch bản: khi có 3 flow Bật và 1 Tắt thì trả đúng 3 theo `position` kèm đúng «Bắt đầu khi», tenant khác không thấy [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-flow-current.int.test.ts » CR-146 · 3 flow Bật + 1 Tắt ⇒ đúng 3, đúng thứ tự `position`, đúng «Bắt đầu khi», tenant khác không thấy, số câu SQL cố định]
+- Kịch bản: khi chỉ có flow Tắt thì trả danh sách rỗng [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-flow-current.int.test.ts » công ty chỉ có flow Tắt ⇒ 200 `items: []`, PUT không còn route]
+- Kịch bản: khi đọc args stage Ký / Gửi đối tác thì dựng khối ký, đối tác của chính flow [test: apps/hub-api/src/modules/packs/contracts/domain/event-flow-steps.rules.test.ts » CR-146 · signPartnerOf (khối ký / đối tác chỉ xem)]
+- Kịch bản: khi hiển thị «Bắt đầu khi» thì dùng chữ nghiệp vụ, phòng theo tên [test: apps/workspace-web/src/features/settings/lib/start-when.test.ts » start-when · chữ nghiệp vụ]
+- Kịch bản: khi quản trị dựng quy trình thì Cài đặt hiện danh sách + «Mọi hợp đồng còn lại» + khối ký [test: e2e/journey-approval/cr125-s2-settings-flow.spec.ts » 2 · platform admin dựng quy trình từ sơ đồ trống + áp dụng ⇒ Cài đặt hiện CÙNG tên với tab Quy trình, không còn 'Quy trình HĐ mặc định']
 
 
 ## CR-108/110/113/118/121 · Delta gộp 2026-11-09 (đợt cr125-wave)
@@ -127,7 +130,7 @@ Menu tài khoản đặt tên theo nơi mở (Cài đặt Sổ Hợp Tác / Cài
 
 #### Yêu cầu: Tab «Ký & đối tác» tách khỏi «Quy trình duyệt» (nguồn: settings-split)
 «Quy trình duyệt» chỉ còn quy trình đang áp dụng (chỉ xem) và «Uỷ quyền khi vắng». Ký số, Người ký HĐ + thời gian tự trả việc, Đối tác xác nhận nằm ở tab «Ký & đối tác» (`?sec=sign`, chỉ chủ sở hữu thấy); mỗi khối có một câu nói nó dùng cho bước nào của quy trình. Link cũ trỏ tới các khối này trỏ tab mới.
-⚠ Chờ gộp: cr185-settings, cr184-connect, cr146a-flow-list, s5-sig-settings (đổi/bỏ tab «Ký & đối tác», ký số chuyển sang «Chữ ký»; code hiện còn 5 mục, không còn khoá `sign`).
+⚠ Chờ gộp: cr185-settings, cr184-connect, s5-sig-settings (bỏ tab, ký số chuyển sang «Chữ ký»; code hiện còn 5 mục, không còn khoá `sign`). Tên tab đã đổi thành «Kết nối» ở mục «Tab «Ký & đối tác» đổi thành «Kết nối»» (cr146a-flow-list).
 - Kịch bản: khi mở khoá sec=sign thì vào tab Ký & đối tác và tab nằm trong 6 mục của chủ sở hữu [test: apps/workspace-web/src/features/settings/lib/section-key.test.ts » chủ sở hữu thấy đủ 6 mục] ⚠ Test: tiêu đề đổi thành «đủ 5 mục» (CR-185) — Chờ gộp: cr185-settings
 - Kịch bản: khi người không phải chủ sở hữu mở Cài đặt thì chỉ thấy Quy trình duyệt, không thấy Ký & đối tác [test: apps/workspace-web/src/features/settings/components/SettingsNav.test.ts » CR-138 Q6]
 - Kịch bản: khi câu hướng dẫn nhắc ký số thì đường dẫn là Cài đặt › Ký & đối tác [test: packages/i18n/src/settings-paths.test.ts » CR-138b · tab Ký & đối tác] ⚠ Test: tiêu đề không còn (CR-185 bỏ tab) — Chờ gộp: cr185-settings
@@ -135,3 +138,44 @@ Menu tài khoản đặt tên theo nơi mở (Cài đặt Sổ Hợp Tác / Cài
 
 #### Yêu cầu: Mô tả Cài đặt «Ký & đối tác» nói đúng tác động (nguồn: cr143-ux-fixes)
 - Kịch bản: khi quản trị đọc Ký số, Nhóm Người ký HĐ, ngưỡng Quan trọng, Người phụ trách thì mỗi mục có đúng một câu mô tả đã chốt [test: packages/i18n/src/cr143-copy.test.ts » Mô tả cài đặt Ký & đối tác đúng lời đã chốt] ⚠ Test: tiêu đề nay «Mô tả cài đặt tab Kết nối…» — Chờ gộp: cr185-settings
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d2) — lát: cr146a-flow-list, cr146b-sign-per-flow, cr151-list-paging, fix-flow-author-copy, cr159-onboard-users
+
+#### Yêu cầu: Tab «Ký & đối tác» đổi thành «Kết nối» (chỉ kết nối cấp công ty) (nguồn: cr146a-flow-list)
+Tab chỉ còn kết nối/công tắc ký số và trạng thái «Đối tác xác nhận». Khối «Người ký HĐ» và ngưỡng/người phụ trách hợp đồng nhận gỡ khỏi UI (backend gỡ ở cr146b).
+⚠ Chờ gộp: cr185-settings, cr184-connect, s5-sig-settings (bỏ/đổi tiếp mục «Kết nối»; code hiện còn 5 mục).
+- Kịch bản: khi mở tab thì nhãn là «Kết nối» [test: packages/i18n/src/settings-paths.test.ts » CR-138b · tab Kết nối] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi bật công tắc ký số trong tab Kết nối thì lưu được [test: e2e/journey-approval/cr125-s2-settings-flow.spec.ts » 3 · công tắc ký số trong Cài đặt bật được thật (lưu, tải lại vẫn bật)]
+
+#### Yêu cầu: Cài đặt công ty không còn ngưỡng, người phụ trách hợp đồng nhận và nhóm Người ký HĐ (nguồn: cr146b-sign-per-flow)
+Ba mục này đặt trong panel quy trình Nhận HĐ (ô «Quan trọng từ», «Rất quan trọng từ» theo triệu đồng, «Người phụ trách hợp đồng nhận»); Cài đặt chỉ còn «Thời gian tự trả việc đã nhận» và trạng thái kết nối.
+- Kịch bản: khi lưu quy trình Nhận HĐ với ngưỡng Rất quan trọng không lớn hơn Quan trọng thì báo lỗi khoảng giá trị [test: apps/hub-api/src/modules/processes/triggers/schedule.rules.test.ts » CR-146b · triggerParamIssue của quy trình Nhận HĐ]
+
+#### Yêu cầu: Danh sách thành viên theo cơ cấu phân trang ở máy chủ (nguồn: cr151-list-paging)
+- Kịch bản: khi xem trang 2 thì ra đúng người kế tiếp, tìm theo tên lọc ở máy chủ, không lộ người tenant khác [test: apps/admin-api/src/modules/org/org.service.int.test.ts » trang 2 đúng, tổng đúng, tìm theo tên, chéo tenant không lộ, kèm tên quản lý]
+- Kịch bản: khi xin quá trần limit thì bị từ chối [test: apps/admin-api/src/modules/org/org.service.int.test.ts » limit quá trần bị chặn ở schema (200)]
+
+#### Yêu cầu: Hộp chọn người tìm ở máy chủ và tải dần (nguồn: cr151-list-paging)
+- Kịch bản: khi lấy trang 1 rồi trang 2 thì không trùng nhau và hết trang thì next_offset rỗng [test: apps/hub-api/src/modules/packs/kit/adapters/external-deny.int.test.ts » trang 1 + trang 2 không trùng, next_offset đúng, hết trang thì null, không limit thì không có next_offset]
+- Kịch bản: khi tìm theo tên thì chỉ ra người khớp, không có người tenant khác, limit trên 50 bị từ chối [test: apps/hub-api/src/modules/packs/kit/adapters/external-deny.int.test.ts » tìm theo tên + chéo tenant (user tenant beta không bao giờ có) + trần limit 50]
+
+#### Yêu cầu: Danh sách Sản phẩm và Đối tác cộng đồng phân trang ở máy chủ (nguồn: cr151-list-paging)
+- Kịch bản: khi xem trang 2 sản phẩm thì không trùng trang 1, tổng theo nhóm đúng, quá trần 100 bị từ chối [test: tests/acceptance/V2-J1/business.int.test.ts » CR-151 · GET /business/products?limit= trả trang: trang 2 đúng, total theo nhóm, đếm nhóm giữ nguyên, quá trần 100 bị từ chối]
+- Kịch bản: khi xem trang 2 đối tác cộng đồng thì không trùng trang 1, đối tác chỉ thấy công ty mình, quá trần 50 bị từ chối [test: apps/hub-api/src/modules/packs/community/adapters/community.routes.int.test.ts » CR-151 · GET /partners?limit= trả trang: trang 2 không trùng trang 1, tìm theo tên, trần 50, đối tác chỉ thấy công ty mình]
+
+#### Yêu cầu: Chưa có quy trình thì Cài đặt nói quản trị nền tảng soạn và gán (nguồn: fix-flow-author-copy)
+Công ty chưa có quy trình duyệt bật ⇒ Cài đặt › Quy trình duyệt nói «Quản trị nền tảng soạn và gán quy trình cho công ty — liên hệ quản trị nền tảng»; thiếu quy trình Nhận HĐ ⇒ «Quản trị nền tảng tạo và gán quy trình Nhận HĐ cho công ty».
+- Kịch bản: khi công ty chưa có quy trình bật thì câu nói quản trị nền tảng soạn và gán [test: thủ công — chưa viết]
+
+#### Yêu cầu: yaml onboarding khai người dùng, chức vụ, vai quản trị và add-on Bảng tin (nguồn: cr159-onboard-users)
+Mục `users:` (email, tên, chức vụ, vai `admin` hoặc `member`) tạo người dùng đúng đường của quản trị (bắt đổi mật khẩu lần đầu); mục `addons:` bật tính năng thêm như Bảng tin. Mật khẩu tạm chỉ ghi vào file do `--pw-out` chỉ định (quyền 600), không in ra.
+- Kịch bản: khi yaml có `users:` và `addons:` thì tạo đủ người dùng kèm chức vụ, vai, bật Bảng tin, trưởng phòng và thành viên gán ngay không còn chờ [test: apps/admin-api/src/modules/tenant-onboard/tenant-onboard.int.test.ts » tạo mới: user qua users.service (must_change_password), chức vụ, vai, add-on, trưởng và thành viên gán ngay (không pending), mật khẩu chỉ trong file]
+- Kịch bản: khi chạy lại lần hai thì không đổi gì và không sinh mật khẩu mới [test: apps/admin-api/src/modules/tenant-onboard/tenant-onboard.int.test.ts » chạy lại lần 2: không đổi gì (version, audit, config_version, mật khẩu), không sinh mật khẩu mới]
+- Kịch bản: khi người đã có đổi tên, chức vụ hoặc vai thì chỉ cập nhật các trường đó và giữ mật khẩu [test: apps/admin-api/src/modules/tenant-onboard/tenant-onboard.int.test.ts » đổi tên và chức vụ (boss) và vai (head.kd lên quản trị) ⇒ chỉ cập nhật các trường đó, giữ mật khẩu, không thêm dòng mật khẩu]
+- Kịch bản: khi dùng một mật khẩu chung thì mọi người mới đăng nhập được bằng nó, vẫn bị ép đổi, chạy lại không đổi mật khẩu và mật khẩu không có trong báo cáo hay file [test: apps/admin-api/src/modules/tenant-onboard/tenant-onboard.int.test.ts » mật khẩu chung: user mới đăng nhập được bằng nó, mặc định vẫn ép đổi, chạy lại không đổi mật khẩu, không ghi mật khẩu ra báo cáo hay file]
+- Kịch bản: khi chạy CLI với `--password-env` và `--no-force-change` thì đầu ra không chứa mật khẩu, người mới không bị ép đổi và biến rỗng thì báo lỗi [test: apps/admin-api/src/modules/tenant-onboard/tenant-onboard.int.test.ts » CLI --password-env --no-force-change: stdout và stderr không chứa mật khẩu, user mới must_change_password=false, đăng nhập được và biến rỗng báo lỗi]
+- Kịch bản: khi mật khẩu chung sai độ dài thì báo lỗi trước khi ghi DB [test: apps/admin-api/src/modules/tenant-onboard/tenant-onboard.int.test.ts » mật khẩu chung sai độ dài ⇒ lỗi trước khi ghi DB, thông báo không chứa mật khẩu]
+- Kịch bản: khi có người mới mà thiếu `--pw-out` thì báo lỗi và không ghi gì vào DB [test: apps/admin-api/src/modules/tenant-onboard/tenant-onboard.int.test.ts » có user mới mà không có nơi ghi mật khẩu ⇒ lỗi PW_OUT_REQUIRED, không ghi gì vào DB]
+- Kịch bản: khi add-on chưa đăng ký thì báo lỗi rõ [test: apps/admin-api/src/modules/tenant-onboard/tenant-onboard.int.test.ts » add-on chưa đăng ký ⇒ lỗi rõ, không im lặng]
+- Kịch bản: khi đọc yaml thì email trùng, tên đăng nhập trùng, thiếu chức vụ hay vai lạ đều bị từ chối [test: apps/admin-api/src/modules/tenant-onboard/domain/onboard.rules.test.ts » CR-159 · users: parse + validate]
+- Kịch bản: ba file evolu, nitigroup, preschool hợp lệ và mọi trưởng phòng, thành viên đều có trong người dùng [test: apps/admin-api/src/modules/tenant-onboard/domain/onboard.rules.test.ts » ba file CR-159 evolu nitigroup preschool hợp lệ và mọi người trong phòng ban đều có trong users]

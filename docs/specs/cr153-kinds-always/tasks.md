@@ -15,7 +15,7 @@ Bỏ nhánh 3 loại trong `DealTiles` (G1): luôn 5 loại. «Thêm giao dịch
 - Thiếu trường bắt buộc của loại mới ⇒ máy chủ trả lỗi, hiện ở `form.err` (không thêm kiểm tra client).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d2)
 
 ### ADDED sht/hop-dong-loai-kinh-te.md
 
