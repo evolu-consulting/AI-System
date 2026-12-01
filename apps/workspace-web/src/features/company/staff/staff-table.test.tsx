@@ -61,6 +61,7 @@ describe("Bảng nhân viên", () => {
   test("một vùng cuộn có tiêu đề dính, nhãn và tabIndex", async () => {
     const panel = await src("StaffPanel.tsx");
     expect(panel).toContain("overflow-auto");
+    expect(panel).not.toMatch(/min-h-/); // ít dòng, trống, lỗi: khung vừa nội dung, không thừa khoảng trắng
     expect(panel).toContain('role: "region"');
     expect(panel).toContain("tabIndex: 0");
     const list = await src("StaffList.tsx");

@@ -6,13 +6,14 @@ import { expect, type Page, test } from "@playwright/test";
 import { api, CO, goCompany, loginAs, WHO } from "./_cr196-kit";
 
 const TOTAL = 45;
-const fakeRow = (i: number) => ({
+type Role = { id: string; name: string } | null;
+const fakeRow = (i: number, role: Role) => ({
   user_id: crypto.randomUUID(),
   username: `bang.${i}`,
   display_name: `Nhân viên bảng ${i}`,
   email: `bang.${i}@example.com`,
   status: "active" as const,
-  role: null,
+  role,
   department: null,
   manager: null,
   title_primary: null,
@@ -21,10 +22,19 @@ const fakeRow = (i: number) => ({
   can_reset_password: false,
   can_reopen: false,
 });
-const ALL = Array.from({ length: TOTAL }, (_, i) => fakeRow(i + 1));
 
-/** Giả danh sách dài; trả đúng lát theo limit/offset và kiểm schema. */
-async function fakeList(page: Page) {
+/** Nhóm quyền THẬT của công ty (GET /admin/company/roles) để dòng giả có tên nhóm thật. */
+async function realRole(): Promise<{ id: string; name: string }> {
+  const r = (await api(CO.slice, WHO.an, "GET", "/admin/company/roles")).json as {
+    items: { id: string; name: string }[];
+  };
+  expect(r.items.length).toBeGreaterThan(0);
+  return { id: r.items[0].id, name: r.items[0].name };
+}
+
+/** Giả danh sách (chỉ GET, không PUT); trả đúng lát theo limit/offset và kiểm schema. */
+async function fakeList(page: Page, role: Role = null, total = TOTAL) {
+  const all = Array.from({ length: total }, (_, i) => fakeRow(i + 1, role));
   await page.route(
     (u) => u.pathname.endsWith("/admin/company/staff"),
     async (route) => {
@@ -33,9 +43,9 @@ async function fakeList(page: Page) {
       const limit = Number(q.get("limit") ?? 20);
       const offset = Number(q.get("offset") ?? 0);
       const body: StaffListResponse = StaffListResponseSchema.parse({
-        items: ALL.slice(offset, offset + limit),
-        total: TOTAL,
-        counts: { all: TOTAL, active: TOTAL, locked: 0, left: 0 },
+        items: all.slice(offset, offset + limit),
+        total,
+        counts: { all: total, active: total, locked: 0, left: 0 },
       });
       await route.fulfill({ json: body });
     },
@@ -108,8 +118,30 @@ test.describe("máy tính 1280×720", () => {
     expect(add.x).toBeGreaterThan(chip.x);
   });
 
-  test("không còn dòng mức quyền dưới Nhóm quyền", async ({ page }) => {
+  test("ít dòng thì vùng cuộn cao vừa nội dung, không thừa khoảng trắng", async ({ page }) => {
+    await fakeList(page, null, 2);
     await openStaff(page);
+    const region = page.getByRole("region", { name: "Bảng nhân viên" });
+    await expect(page.getByTestId("staff-row-bang.2")).toBeVisible();
+    const m = await region.evaluate((el) => ({
+      sh: el.scrollHeight,
+      ch: el.clientHeight,
+      table: el.querySelector("table")?.getBoundingClientRect().height ?? 0,
+    }));
+    expect(m.table).toBeGreaterThan(0);
+    expect(m.sh).toBeLessThanOrEqual(m.ch + 1);
+    expect(m.ch).toBeLessThanOrEqual(m.table + 2);
+  });
+
+  test("không còn dòng mức quyền dưới Nhóm quyền (người có nhóm thật)", async ({ page }) => {
+    const role = await realRole();
+    await fakeList(page, role, 3);
+    const roles = page.waitForResponse(
+      (r) => r.url().includes("/admin/company/roles") && r.request().method() === "GET",
+    );
+    await openStaff(page);
+    await roles;
+    await expect(page.getByTestId("staff-row-bang.1")).toContainText(role.name); // nhóm đã hiện
     await expect(page.getByText(/Hợp đồng .+ · Nhân viên .+ · Phân quyền/)).toHaveCount(0);
   });
 });
@@ -118,8 +150,14 @@ test.describe("điện thoại 390", () => {
   test.use({ viewport: { width: 390, height: 800 } });
 
   test("thẻ cuộn cả trang: không vùng cuộn riêng, chip không tràn ngang", async ({ page }) => {
-    await fakeList(page);
+    const role = await realRole();
+    await fakeList(page, role);
+    const roles = page.waitForResponse(
+      (r) => r.url().includes("/admin/company/roles") && r.request().method() === "GET",
+    );
     await openStaff(page);
+    await roles;
+    await expect(page.getByTestId("staff-row-bang.1")).toContainText(role.name);
     await expect(page.getByTestId("staff-cards")).toBeVisible();
     await expect(page.getByRole("region", { name: "Bảng nhân viên" })).toHaveCount(0);
     const over = await main(page).evaluate((el) => el.scrollWidth - el.clientWidth);
@@ -131,9 +169,22 @@ test.describe("điện thoại 390", () => {
   test("nút Sửa/Xoá chức danh: icon có tên đọc được, ≥ 44px, hộp Sửa tách đầu/thân/chân", async ({
     page,
   }) => {
-    const name = "Chức danh bảng CR197";
+    const name = `Chức danh bảng ${Date.now()}`;
     const made = await api(CO.slice, WHO.an, "POST", "/admin/company/titles", { name });
-    expect([201, 409]).toContain(made.status);
+    expect(made.status).toBe(201);
+    const id = String((made.json as { id?: string }).id);
+    expect(id).not.toBe("undefined");
+    try {
+      await titleChecks(page, name);
+    } finally {
+      const del = await api(CO.slice, WHO.an, "DELETE", `/admin/company/titles/${id}`);
+      expect([200, 204]).toContain(del.status);
+    }
+  });
+});
+
+async function titleChecks(page: Page, name: string) {
+  {
     await loginAs(page, CO.slice, WHO.an);
     await goCompany(page, "/company/staff?tab=titles");
     const card = page.getByTestId("titles-cards").getByRole("listitem").filter({ hasText: name });
@@ -159,5 +210,5 @@ test.describe("điện thoại 390", () => {
     expect(f.y - (b.y + b.height)).toBeGreaterThanOrEqual(12);
     await expect(dlg.getByRole("button", { name: "Lưu" })).toBeInViewport();
     await page.keyboard.press("Escape");
-  });
-});
+  }
+}

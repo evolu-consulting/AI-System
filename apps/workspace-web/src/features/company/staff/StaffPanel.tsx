@@ -23,9 +23,9 @@ type Props = {
   onAction: (a: MenuAction, row: StaffRow) => void;
 };
 
-// Cao tối đa = màn hình trừ phần đầu trang (thanh trên, tab, chip, bộ lọc, phân trang, lề đáy); sàn 15rem để cửa sổ thấp vẫn dùng được.
+// Cao tối đa = màn hình trừ phần đầu trang (thanh trên, tab, chip, bộ lọc, phân trang, lề đáy); sàn 15rem (max-h) để cửa sổ thấp vẫn dùng được; KHÔNG đặt min-h: ít dòng, trống hay lỗi thì khung vừa nội dung.
 const SCROLL =
-  "min-h-60 max-h-[max(15rem,calc(100dvh-27rem))] overflow-auto overscroll-contain [scrollbar-gutter:stable] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring";
+  "max-h-[max(15rem,calc(100dvh-27rem))] overflow-auto overscroll-contain [scrollbar-gutter:stable] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring";
 
 export function StaffPanel(p: Props) {
   const { t } = useTranslation();

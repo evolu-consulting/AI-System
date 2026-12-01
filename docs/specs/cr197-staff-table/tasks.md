@@ -27,7 +27,7 @@ Chạm: `features/company/{staff,titles}`, locale `company`, `e2e/cr196/staff-ta
 - e2e viết sẵn, điều phối chạy cuối đợt.
 
 ## Quyết định trong lúc làm
-- Shell chưa có bố cục cho trang này (`layoutOf` chỉ `board` cho hợp đồng) và nằm ngoài phạm vi ⇒ dùng `max-h-[max(15rem,calc(100dvh-27rem))]` + `min-h-60` trên vùng cuộn. 27rem là phần ước tính cho thanh trên, tab, chip, bộ lọc, phân trang và lề đáy; điều phối chỉnh nếu e2e 1280×720 báo trang còn cuộn dọc.
+- Shell chưa có bố cục cho trang này (`layoutOf` chỉ `board` cho hợp đồng) và nằm ngoài phạm vi ⇒ dùng `max-h-[max(15rem,calc(100dvh-27rem))]` trên vùng cuộn, KHÔNG có `min-h` (ít dòng, trống, lỗi thì khung vừa nội dung). 27rem là phần ước tính cho thanh trên, tab, chip, bộ lọc, phân trang và lề đáy; điều phối chỉnh nếu e2e 1280×720 báo trang còn cuộn dọc.
 - Cuộn về đầu bằng `key` của vùng cuộn thay cho effect (không cần ngoại lệ lint).
 - Vùng cuộn luôn có `tabIndex=0` trên máy tính (không đo tràn từng lần).
 - Hộp xoá chức danh (`AlertDialog`) và kiêm nhiệm (`Dialog`) không bọc `<form>` ⇒ không có lỗi mất `gap`; chỉ `TitleDialog` sửa.
@@ -40,13 +40,15 @@ Trạng thái gộp: chưa gộp
 #### Yêu cầu: Bảng nhân viên cuộn riêng
 Máy tính: bảng nhân viên cao tối đa theo màn hình, cuộn riêng một vùng (dọc và ngang), tiêu đề cột dính, phân trang ngoài vùng cuộn, vùng cuộn vào được bằng bàn phím. Đổi trang, bộ lọc, từ khoá ⇒ về đầu bảng. Điện thoại: thẻ, cuộn cả trang.
 - Kịch bản: khi bảng dài ở 1280×720 thì chỉ bảng cuộn, tiêu đề vẫn thấy, phân trang nằm dưới vùng cuộn, trang không cuộn dọc [test: e2e/cr196/staff-table.spec.ts » bảng cuộn riêng, tiêu đề dính, trang không cuộn dọc, phân trang ngoài vùng cuộn]
+- Kịch bản: khi chỉ có 1–2 dòng thì vùng cuộn cao vừa nội dung, không thừa khoảng trắng [test: e2e/cr196/staff-table.spec.ts » ít dòng thì vùng cuộn cao vừa nội dung, không thừa khoảng trắng]
+- Kịch bản: khi dựng khung bảng thì không có min-h [test: apps/workspace-web/src/features/company/staff/staff-table.test.tsx » một vùng cuộn có tiêu đề dính, nhãn và tabIndex]
 - Kịch bản: khi đổi trang thì cuộn về đầu bảng [test: e2e/cr196/staff-table.spec.ts » đổi trang thì cuộn về đầu bảng]
 - Kịch bản: khi xem trên điện thoại thì không có vùng cuộn riêng và không tràn ngang [test: e2e/cr196/staff-table.spec.ts » thẻ cuộn cả trang: không vùng cuộn riêng, chip không tràn ngang]
 - Kịch bản: khi dựng khung bảng thì có vùng cuộn, tiêu đề dính, nhãn và tabIndex [test: apps/workspace-web/src/features/company/staff/staff-table.test.tsx » một vùng cuộn có tiêu đề dính, nhãn và tabIndex]
 
 #### Yêu cầu: Dòng nhân viên căn giữa, không còn dòng mức quyền
 Mọi ô căn giữa theo chiều dọc, chữ căn trái. Dưới Nhóm quyền không còn dòng «Hợp đồng … · Nhân viên …» (bảng và thẻ).
-- Kịch bản: khi xem bảng thì không có dòng mức quyền [test: e2e/cr196/staff-table.spec.ts » không còn dòng mức quyền dưới Nhóm quyền]
+- Kịch bản: khi xem bảng thì không có dòng mức quyền [test: e2e/cr196/staff-table.spec.ts » không còn dòng mức quyền dưới Nhóm quyền (người có nhóm thật)]
 - Kịch bản: khi kiểm mã nguồn và locale thì khoá levelsLine đã gỡ, màn Nhóm quyền vẫn có khoá levels [test: apps/workspace-web/src/features/company/staff/staff-table.test.tsx » không còn dòng mức quyền (mã nguồn và khoá i18n)]
 
 #### Yêu cầu: Chip cùng hàng nút Thêm nhân viên
@@ -59,6 +61,8 @@ Nút chỉ icon, có tooltip và `aria-label` «Sửa/Xoá <tên>», Xoá màu c
 - Kịch bản: khi dựng nút thì aria-label gồm hành động và tên, không chữ hiển thị [test: apps/workspace-web/src/features/company/staff/staff-table.test.tsx » aria-label gồm hành động và tên chức danh, không có chữ hiển thị]
 - Kịch bản: khi xem trên điện thoại thì nút ≥ 44px và hộp Sửa có khoảng cách đúng [test: e2e/cr196/staff-table.spec.ts » nút Sửa/Xoá chức danh: icon có tên đọc được, ≥ 44px, hộp Sửa tách đầu/thân/chân]
 - Kịch bản: khi form bọc hộp thì giữ flex gap của hộp [test: apps/workspace-web/src/features/company/staff/staff-table.test.tsx » form bọc Header/Body/Footer vẫn giữ flex gap của hộp]
+
+- Sửa sau soát: ca «không còn dòng mức quyền» dùng nhóm quyền thật (GET roles, dòng giả chỉ GET), chờ API nhóm quyền và tên nhóm hiện; ca chức danh dùng tên riêng mỗi lượt, đòi 201, xoá trong `finally` và kiểm status.
 
 ## Việc còn lại
 - Chạy e2e `staff-table.spec.ts` trên evotest; chỉnh `27rem` nếu 1280×720 còn hai thanh cuộn.
