@@ -10,7 +10,7 @@ phụ thuộc:
 Sửa liên kết `[test: …]` hỏng của 47 lát đã áp vào `docs/current` ở đợt d1–d8 nhưng chưa archive. Không áp Delta lần hai. Không đụng `cr195-postcard-e2e`, `fix-cr181-signstep`, `docs-gop-*`. Vòng 2 (sau soát điều phối): màn hình, route hay file test bị gỡ không có nghĩa luật bị thay; chỉ (b) khi có câu mới nói ngược.
 
 ## Làm
-101 dòng Kịch bản: **a 63** (gồm a+Lệch, a+c), **b thuần 23**, **tách b+a / b+c 4**, **c 11** , d 0. 47/47 lát `openspec:check` xanh và đã `archive`. Vòng 2 chuyển: b→a 16 dòng (CR-161:138, cr134 không tính vì vốn là a), b→c 4 dòng, b→a+Lệch code 1 dòng, b→tách 4 dòng. `⚠ Test:` trong `docs/current`: 0.
+101 dòng Kịch bản sửa trong 47 lát. **70 dòng nay trỏ test thật, đã đọc thân: Đủ 51, Một phần 19, Không 0, Chưa đọc 0** (bảng C; «Một phần» đều có `⚠ Thiếu test` ngoài ô). **27 dòng «thủ công» vì luật bị lát mới thay** (23 thuần + 4 tách một phần sang test thật), mỗi dòng có `file:dòng` câu nói ngược (bảng (b)) và `⚠ Đã đổi tiếp` ngoài ô. Còn lại là «thủ công» vì hết test mà luật còn áp, có `⚠ Thiếu test` ngoài ô (mục Thiếu test). Các nhóm giao nhau ở dòng tách. 47/47 lát `openspec:check` xanh và đã `archive`. `⚠ Test:` trong `docs/current`: 0. Ghi chú `⚠` của `staging` bị mất: 0.
 Lỗi cấu trúc `cr140-purchase`: tiêu đề khối đổi thành `engine/duyet-cung-luc.md`, tiêu đề test chứa dấu chấm phẩy tách thành mục `path » đoạn` riêng.
 
 ## Không làm / Chạm
@@ -28,22 +28,30 @@ Chỉ `docs/current/**` (phần `[test: …]`, dấu, và đúng các câu đư�
 - **Đã đọc thân test cho các ca (a) từng bị coi là nới lỏng:** cr134-ui:40 (TruncText không còn title trần, tooltip do kit khi tràn: thêm 2 test), s2-sig-api:63 (413/415/422/400/201 đủ, đọc :220-246), cr182-annex-verify:43 (`checkCode(SHA)` = «ABCDEF12»), fix-cr190-group-open:31 (đọc :26-38), s8-sign-api:87 (marksIssue và signedOnLine có; nội dung dòng dưới chữ ký thiếu).
 - **Chưa kiểm sâu:** các ca (a) chỉ đổi đường dẫn (cr136, cr147b, cr149, cr194, fix-review-r1, fix-int-batch, cr184-*, cr187-avatar-rules, cr190-msg-list-ui, cr175, cr182-annex-verify:38, fix-cr182-ui) mới dừng ở tiêu đề test, chưa đọc thân.
 
-## Thiếu test (loại c và phần c của ca tách)
+## Thiếu test (danh sách cuối)
 | Luật | `docs/current` file:dòng | Quyền / RLS / dữ liệu khách? |
 |---|---|---|
-| Sơ đồ tổ chức admin: thêm phòng, đổi tên, ⋯ 4 thao tác, kéo thả, điện thoại, xoá phòng + Hoàn tác (7 Kịch bản; e2e gốc gỡ ở cfc62111a) | `admin/to-chuc-so-do-giao-dien.md:7,12,16,17,22,23,27` | Ghi cấu trúc phòng ban của công ty khách; quyền ở máy chủ có test khác |
-| Menu «⋯» lật lên khi gần mép dưới (`pop-menu.test.ts` gỡ ở 3adff737b) | `contracts/partner-pick.md:14` | Không |
-| Hồ sơ duyệt hiện ảnh chữ ký thẳng trong dòng (test SSR đổi ở 7af593b1e) | `sht/duyet-ky-so-ky-tren-tai-lieu.md:21` | CÓ dữ liệu khách (ảnh chữ ký người ký) |
-| Tin gửi lỗi giữ nguyên nội dung để gửi lại (stateOf chỉ kiểm trạng thái; cr136-msg-ux:36) | `pack-contracts/tin-nhan-gui-muot.md:9` | Không |
-| Xem .txt > 1 MB: giao diện báo đã cắt (hàm readTextHead có test; cr194-txt-view:34) | `sht/xem-tep.md:8` | Không |
-| Lọc tên làm nhóm rỗng biến mất (không rõ còn áp) | `pack-contracts/tin-nhan.md:126` | Không |
-| Danh bạ: lọc không dấu (phần của Kịch bản thứ tự) | `pack-contracts/tin-nhan.md:108` | Ai thấy ai trong danh bạ do API (có test riêng), phần UI thiếu |
-| Bấm thành viên ở danh bạ thì nhắn ngay (không rõ còn áp) | `pack-contracts/tin-nhan.md:110` | Quyền nhắn do API `pmsg-partner-api.int.test.ts`, phần UI thiếu |
-| Ô lọc nhóm Nhắc tên: giao diện và 390px (API có test) | `community/hien-thi.md:216; community/nghiep-vu.md:345` | Ai được nhắc do API có test `post-mention.int.test.ts`, UI thiếu |
-| Route bảng tin gộp: external ⇒ HTTP 403 (DB đã trả 42501, có test) | `community/nghiep-vu.md:337` | CÓ quyền và dữ liệu khách (chặn user external) |
-| Nội dung dòng dưới chữ ký (họ tên, chức danh) ở luật thuần; chỉ có test giao diện | `pack-contracts/ky-tren-tai-lieu.md:100` | CÓ dữ liệu khách (chữ ký) |
+| Sơ đồ tổ chức admin (7 Kịch bản): giao diện thêm/đổi tên/⋯/kéo thả/điện thoại/xoá + Hoàn tác. Giao diện `OrgEditorPage.tsx` CÒN ở HEAD, chưa chuyển màn; e2e `e2e/cr196/*` không có ca nào cho sơ đồ admin | `admin/to-chuc-so-do-giao-dien.md:7,12,16,17,22,23,27` | Dữ liệu khách (ghi phòng ban); quyền ở máy chủ có test khác |
+| Menu «⋯» lật lên gần mép dưới | `contracts/partner-pick.md:14` | Không |
+| Hồ sơ duyệt hiện ảnh chữ ký trong dòng | `sht/duyet-ky-so-ky-tren-tai-lieu.md:21` | CÓ dữ liệu khách (ảnh chữ ký) |
+| Lọc tên làm nhóm rỗng biến mất | `pack-contracts/tin-nhan.md:126` | Không |
+| Danh bạ: lọc không dấu | `pack-contracts/tin-nhan.md:108` | Không (ai thấy ai do API) |
+| Bấm thành viên ở danh bạ thì nhắn ngay | `pack-contracts/tin-nhan.md:110` | Quyền nhắn do API có test |
+| Nội dung thẻ phòng ban + chức vụ ở danh bạ | `pack-contracts/tin-nhan.md:128` | Hiển thị thông tin người (nội bộ) |
+| Giao diện ô lọc nhóm Nhắc tên (API có test) | `community/nghiep-vu.md:345` | Ai được nhắc: API có test; UI thiếu |
+| Lọc nhóm trong hộp ở ô bình luận | `community/nghiep-vu.md:269` | Ai được nhắc: API có test; UI thiếu |
+| Route bảng tin gộp: external ⇒ HTTP 403 (DB đã trả 42501) | `community/nghiep-vu.md:337` | CÓ quyền và dữ liệu khách |
+| Xem bài công ty đã kết nối bị 404 khi chưa/đã ngắt (route trực tiếp đã gỡ) | `community/nghiep-vu.md:335` | CÓ quyền riêng tư giữa công ty |
+| Bài giới hạn người xem, ẩn, hết hạn không lộ cho công ty kết nối | `(chỉ trong Delta của lát)` | CÓ quyền và dữ liệu khách |
+| Chuông cho người nhận ở luồng partner; «một chuông» khi gửi lặp | `(chỉ trong Delta của lát); (chỉ trong Delta của lát)` | Không (thông báo) |
+| Ngưỡng p95 ≤ 20/40 ms của trang tin partner (test chỉ đếm câu SQL) | `(chỉ trong Delta của lát)` | Không (perf) |
+| Nhãn «Chưa kết nối» ở cả hai bên sau ngắt | `platform/partner-links.md:27` | Không |
+| Nội dung dòng dưới chữ ký ở luật thuần | `pack-contracts/ky-tren-tai-lieu.md:100` | CÓ dữ liệu khách (chữ ký) |
+| Giữ nguyên nội dung tin lỗi để gửi lại | `pack-contracts/tin-nhan-gui-muot.md:9` | Không |
+| Giao diện báo «đã cắt» khi tệp > 1 MB | `sht/xem-tep.md:8` | Không |
+| Thứ tự tab: Sơ đồ tổ chức đứng đầu, Thành viên thứ hai | `sht/to-chuc-thanh-vien.md:7` | Không |
 
-**Luật về quyền hoặc dữ liệu khách đang Thiếu test:** `community/nghiep-vu.md:337` (external ⇒ 403 ở route), `pack-contracts/ky-tren-tai-lieu.md:100` (dòng dưới chữ ký), `sht/duyet-ky-so-ky-tren-tai-lieu.md:21` (ảnh chữ ký trong hồ sơ duyệt), `admin/to-chuc-so-do-giao-dien.md:7-27` (ghi sơ đồ tổ chức).
+Tổng: **19 mục** (mục 1 gồm 7 dòng). **Về quyền hoặc dữ liệu khách:** `community/nghiep-vu.md:337` (external ⇒ 403 ở route), `community/nghiep-vu.md:335` (404 công ty chưa kết nối), `(chỉ trong Delta của lát)` (bài không lộ cho công ty kết nối), `pack-contracts/ky-tren-tai-lieu.md:100` (dòng dưới chữ ký), `sht/duyet-ky-so-ky-tren-tai-lieu.md:21` (ảnh chữ ký), `admin/to-chuc-so-do-giao-dien.md:7-27` (ghi phòng ban).
 
 ## Lệch code (không tự sửa)
 - `docs/current/README.md`/`hien-thi.md:113`, `engine/thu-vien-quy-trinh.md:147,159`: các `⚠ Lệch code` có sẵn từ trước, CR-199 không giải quyết, giữ nguyên.
@@ -85,140 +93,158 @@ Chỉ các dòng loại b hoặc có phần b (tách).
 | settings-split | 21 | tab Ký & đối tác trong 6 mục → mục «Kết nối» đã bỏ, chủ sở hữu 5 mục | sht/cai-dat-va-quyen.md:151 |
 | settings-split | 23 | đường dẫn Cài đặt › Ký & đối tác → ký số ở «Chữ ký» | sht/cai-dat-va-quyen.md:151 |
 
-## Bảng liên kết (tất cả)
-| Lát | Dòng | Loại | Cũ → mới | Bằng chứng |
-|---|---|---|---|---|
-| CR-161 | 123 | a | apps/hub-api/src/modules/partners/cc-chat-db.… → apps/hub-api/src/modules/packs/contracts/messages/pmsg-…; e2e/cr161/ket-noi-cong-ty.spec.ts » CR161-J7 … → e2e/cr169/tin-nhan-cong-ty.spec.ts » CR169-J8 · Tiên (n… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| CR-161 | 128 | a | CR161-J6 · Vy (nhân viên NitiGroup): không nú… → CR161-J6 · CR-191: Vy (nhân viên NitiGroup)… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| CR-161 | 129 | a | CR161-J5 · N2: Thanh (Toàn quyền khác của Nit… → CR161-J5 · N2: Thanh (Toàn quyền khác của NitiGroup, kh… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| CR-161 | 134 | a | đổi tiêu đề/đường dẫn (xem diff) | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| CR-161 | 135 | a | đổi tiêu đề/đường dẫn (xem diff) | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| CR-161 | 136 | a | đổi tiêu đề/đường dẫn (xem diff) | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| CR-161 | 137 | a | đổi tiêu đề/đường dẫn (xem diff) | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| CR-161 | 138 | a | perf trang 50 tin/gửi tin của cuộc partner | pmsg.perf.int.test.ts:96,109 |
-| CR-161 | 143 | a | đổi tiêu đề/đường dẫn (xem diff) | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| CR-161 | 144 | a | apps/hub-api/src/modules/packs/contracts/conn… → apps/hub-api/src/modules/packs/community/adapters/conne… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| CR-161 | 145 | a | apps/hub-api/src/modules/packs/contracts/conn… → apps/hub-api/src/modules/packs/community/adapters/conne… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| CR-169 | 131 | b | Vy bấm «Bảng tin Preschool» thấy bài → KHÔNG có nút «Bảng tin <Công ty>» | pack-contracts/tin-nhan-giao-dien.md:15 |
-| CR-169 | 146 | a | /connect/posts gỡ; bản đã che + external bị chặn ở bảng tin gộp | connected-posts.int.test.ts:245 và :295; HTTP 403 chưa có test |
-| chat-directory | 9 | b+c | thứ tự 1-1 lên trước → ghim/tin mới nhất (b); lọc không dấu (c) | b: pack-contracts/tin-nhan-giao-dien.md:18 |
-| chat-directory | 11 | c | bấm thành viên nhắn ngay: test gốc đổi, chưa rõ luật còn | j20-tin-nhan-danh-ba.spec.ts:17-34 (đọc) |
-| cr134-ui | 40 | a | tooltip nay chỉ khi chữ bị cắt | TruncText.test.tsx:10 (đọc), trunc-text.test.tsx, cr179-trunc-tooltip.cw.ts; web/chu-cat-tooltip.md:8 |
-| cr136-msg-ux | 34 | a | apps/workspace-web/src/features/messages/lib/… → packages/messages-web/src/lib/… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| cr136-msg-ux | 35 | a | apps/workspace-web/src/features/messages/lib/… → packages/messages-web/src/lib/… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| cr136-msg-ux | 36 | a | apps/workspace-web/src/features/messages/lib/… → packages/messages-web/src/lib/… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| cr140-purchase | 78 | a | đổi tiêu đề/đường dẫn (xem diff) | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| cr140-purchase | 80 | a | đổi tiêu đề/đường dẫn (xem diff) | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| cr143-ux-fixes | 44 | a | Mô tả cài đặt Ký & đối tác đúng lời đã chốt… → Mô tả cài đặt tab Kết nối đúng lời đã chốt… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| cr144-evidence-dialog | 16 | b | chỉ raster + PDF xem được → raster, PDF, .docx xem được | pack-contracts/tai-lieu-kem.md:14 |
-| cr146a-flow-list | 24 | b | tab nhãn «Kết nối» → mục «Kết nối» đã bỏ | sht/cai-dat-va-quyen.md:151 |
-| cr147a-feed-ux | 34 | b | nút thu gọn cùng hàng → ô đăng là dòng «Viết bài…» mở hộp thoại | community/hien-thi.md:213 |
-| cr147a-feed-ux | 37 | b+a | 2 → 3 bình luận (b); «Xem thêm N» (a) | b: community/nghiep-vu.md:303; a: cr186-composer.cm.ts:76 |
-| cr147a-feed-ux | 38 | b | giữ 2 bình luận cuối → số bình luận kèm bài là 3 | community/nghiep-vu.md:303 |
-| cr147b-people-profile | 13 | a | apps/workspace-web/src/modules/community/doma… → apps/workspace-web/src/shared/image-crop/image.test.ts… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| cr147c-mention-comments | 27 | b+a | 2 → 3 bình luận (b); chỉ người xem được (a) | b: community/nghiep-vu.md:303; a: comments.routes.int.test.ts:263 |
-| cr148-messages | 13 | a | apps/workspace-web/src/features/messages/lib/… → packages/messages-web/src/lib/… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| cr148-messages | 17 | a | gom phòng nay ở hộp «Nhắn tin mới» | cr178.test.ts:158; e2e/cr127/j20-tin-nhan-danh-ba.spec.ts:30 |
-| cr148-messages | 18 | c | lọc tên nhóm rỗng: không thấy test | directory.test.ts gỡ ở b1eea7e02 |
-| cr148-messages | 19 | a | nhớ trong phiên → nhớ trên máy | collapse.test.ts:41-48 |
-| cr148-messages | 20 | b+a | danh bạ theo phòng (b); thẻ khi rê chuột (a) | b: pack-contracts/tin-nhan-giao-dien.md:7; a: timing.test.ts:29 |
-| cr148-messages | 24 | b | phòng của người 1-1 lấy từ thẻ → danh bạ theo phòng ban không còn ở danh sách | pack-contracts/tin-nhan-giao-dien.md:7 |
-| cr149-file-preview | 14 | a | apps/workspace-web/src/components/shared/file… → packages/web-kit/src/viewer-kind.test.ts… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| cr160-starter-top-fact | 63 | b | bước Ghi đã chi của phiếu do Phương làm → không còn phiếu «Đề nghị mua hàng / thanh toán» | tools/scripts/src/tenant-flows.int.test.ts:218 |
-| cr160-starter-top-fact | 65 | b | Tiên gửi không duyệt, phiếu còn Phương kiểm → không còn phiếu | tools/scripts/src/tenant-flows.int.test.ts:218 |
-| cr160-starter-top-fact | 66 | a | preschool: không bước Duyệt nào, Dung ký, có … → preschool: không bước Duyệt nào, Dung ký, có Gửi đối tá… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| cr166-ui-fix | 38 | a+Lệch | nhãn «đối tác này» → «các đối tác» (quyết định mới nhất) | 02-contracts-pages.deployed.ts:182-184; commit 5b9c25328 (i18n: tổng hợp mọi đối tác), 7af946066 |
-| cr166-ui-fix | 43 | c | - | test gốc apps/workspace-web/src/components/shared/pop-menu.test.ts đã bị gỡ ở 3adff737b, chưa có test tự động |
-| cr167-drop-requests | 27 | a | 7 → 8 mục (nhóm CÔNG TY); vẫn không «Yêu cầu» | nav.test.ts:26 |
-| cr167-drop-requests | 28 | a | 7 → 8 mục (nhóm CÔNG TY); vẫn không «Yêu cầu» | e2e/N1/shell.n1.ts:13 |
-| cr172-ui-align | 10 | a | thanh tab gỡ; ô đăng thẳng mép thẻ bài đầu | composer.cm.ts:48; community/hien-thi.md:288 |
-| cr172-ui-align | 31 | b | mặc định chip công ty mình → không còn tab «Đối tác ▾», danh bạ nhóm | pack-contracts/tin-nhan-giao-dien.md:8 |
-| cr172-ui-align | 32 | b | Gửi/Đính kèm căn giữa ô soạn → cùng một hàng ở đáy ô soạn | pack-contracts/tin-nhan-giao-dien.md:65 |
-| cr175-dialog-scroll | 50 | a | bốn bản chép dialog cùng khung: cao tối đa 90… → bản chép dialog còn lại cùng khung: cao tối đa 90vh, cộ… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| cr182-annex-verify | 38 | a | khớp bản đã ký ⇒ HĐ, mã kiểm tra, người ký, b… → khớp bản đã ký ⇒ HĐ, loại, mã kiểm tra, người ký, bản đ… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| cr182-annex-verify | 39 | b | tệp gốc ⇒ «Bản gốc» → bản gốc chưa ký ⇒ không khớp | pack-contracts/kiem-tra-tep.md:10 |
-| cr182-annex-verify | 41 | b | không quyền xem ⇒ không khớp → chỉ báo khớp, không chi tiết | pack-contracts/kiem-tra-tep.md:12 |
-| cr182-annex-verify | 43 | a | apps/hub-api/src/modules/packs/contracts/doma… → apps/hub-api/src/modules/packs/contracts/domain/approva… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| cr182-annex-verify | 44 | b | nút «Xem bản đã ký» → nút «Mở hợp đồng» | pack-contracts/kiem-tra-tep.md:17 |
-| cr184-avatar | 34 | a | có quyền ghi: nút mở danh sách mang nhãn «Phụ… → có quyền ghi: nút mở danh sách mang nhãn đọc màn hình «… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| cr184-avatar | 40 | a | nhóm: một avatar mỗi thành viên, tooltip liệt… → nhóm: một avatar mỗi thành viên… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| cr184-connect | 30 | a | e2e/contracts-web/cr184-settings.cw.ts » CR-1… → e2e/contracts-web/cr184-settings.cw.ts » CR-185 · không… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| cr186-comment-mention | 42 | a | @ ở bình luận: hộp có lọc nhóm → danh sách thả (Chưa rõ) | cr186-comment-mention.cm.ts:5; community/nghiep-vu.md:264 |
-| cr186-composer | 38 | a | ô đăng mở: loại bài là một hàng nút ≥ 44px, k… → hộp «Viết bài…»: loại bài là một hàng nút ≥ 44px, không… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| cr186-composer | 39 | b | ô đăng dính khi cuộn → không còn hàng tab sticky, ô đăng không dính | community/hien-thi.md:213 |
-| cr186-composer | 40 | a | hàng ≥ 44px có test; ô lọc 390px thiếu | cr186-composer.cm.ts:44 |
-| cr186-composer | 46 | a | lọc nhóm kiểm ở API | post-mention.int.test.ts; community/nghiep-vu.md:344 |
-| cr187-avatar-rules | 35 | a | apps/workspace-web/src/shared/ui/person-avata… → packages/web-kit/src/ui/avatar-color.test.ts » ổn định:… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| cr187-avatar-rules | 36 | a | có ảnh ⇒ không dùng màu… → có ảnh ⇒ vẽ ảnh, không chữ cái đầu… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| cr187-community-ui | 41 | a | khung tab → cột bảng tin không nhảy | cr187-ui.cm.ts:4 |
-| cr187-pw-and-discover | 44 | b | vai khác không thấy thẻ → vai khác THẤY công tắc khoá kèm lý do | sht/doi-mat-khau-va-tim-thay.md:13 |
-| cr187-pw-and-discover | 46 | b | quản trị công ty bật công tắc → quản trị Sổ Hợp Tác bật công tắc | sht/doi-mat-khau-va-tim-thay.md:13 |
-| cr189-admin-org-ui | 43 | c | - | test gốc e2e/cr189-admin-org-ui.spec.ts đã bị gỡ ở cfc62111a, chưa có test tự động |
-| cr189-admin-org-ui | 48 | c | - | test gốc e2e/cr189-admin-org-ui.spec.ts đã bị gỡ ở cfc62111a, chưa có test tự động |
-| cr189-admin-org-ui | 52 | c | - | test gốc e2e/cr189-admin-org-ui.spec.ts đã bị gỡ ở cfc62111a, chưa có test tự động |
-| cr189-admin-org-ui | 53 | c | - | test gốc e2e/cr189-admin-org-ui.spec.ts đã bị gỡ ở cfc62111a, chưa có test tự động |
-| cr189-admin-org-ui | 58 | c | - | test gốc e2e/cr189-admin-org-ui.spec.ts đã bị gỡ ở cfc62111a, chưa có test tự động |
-| cr189-admin-org-ui | 59 | c | - | test gốc e2e/cr189-admin-org-ui.spec.ts đã bị gỡ ở cfc62111a, chưa có test tự động |
-| cr189-admin-org-ui | 63 | c | - | test gốc e2e/cr189-admin-org-ui.spec.ts đã bị gỡ ở cfc62111a, chưa có test tự động |
-| cr189-org-members-tab | 42 | a | tuyến /settings, link cũ /settings/members → tới tab Thành viên | legacy-routes.cw.ts:14, tabs.test.ts; web/cong-ty-khung.md:12 |
-| cr189-org-members-tab | 49 | a | BR-189-5 chỉ trưởng phòng; gợi ý đứng đầu đã khôi phục ở CR-199 | heads.test.ts, staff-form.spec.ts:200, heads.cr199.test.ts (đọc thân) |
-| cr189-org-members-tab | 50 | a | cảnh báo quản lý cũ không phải trưởng phòng đã khôi phục ở CR-199 | heads.cr199.test.ts, cr199-staff-head.spec.ts:235 (đọc thân) |
-| cr189-org-members-tab | 51 | a | lưu quản lý, cảnh báo, gợi ý ở hộp Chuyển phòng | cr199-staff-head.spec.ts:235,252 (đọc thân) |
-| cr190-msg-list-ui | 47 | a | chưa chọn: có chưa đọc ⇒ mở, không ⇒ thu… → chưa chọn: mặc định đầu có chưa đọc ⇒ mở, không ⇒ thu… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| cr191-feed-ui | 48 | a | icon rời → nút ⋯; Lọc nổi đáy | cr191-feed-ui.cm.ts:127 |
-| cr194-txt-view | 34 | a | apps/workspace-web/src/components/shared/file… → packages/web-kit/src/text-head.test.ts… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| cr194-txt-view | 35 | a | apps/workspace-web/src/components/shared/file… → packages/web-kit/src/viewer-kind.test.ts… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| cr196-a14-staff-ui | 41 | a | staff.lib.test.ts » quyền: cột email và menu… → staff.lib.test.ts » quyền: cột email chỉ cho Nhân viên:… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| cr196-a5-seed-hooks | 53 | b | PATCH role → nhóm Quản lý → PATCH role người nội bộ ⇒ 422 ROLE_DERIVED | admin/gac-nhan-vien.md:6 |
-| cr196-a6-area-guard | 36 | a | người đã nghỉ: 403 → 401 (đổi có chủ ý, 4d9b82679); người ngoài vẫn 403 | area-guard.int.test.ts:159-162; admin/gac-khu-vuc.md:6,10 đã sửa câu |
-| cr196-account-help | 90 | b | dòng quản trị công ty không có mục → mục hiện mờ kèm lý do | platform/company-staff-form.md:21 |
-| fix-cr182-ui | 40 | a | apps/workspace-web/src/features/doc-sign/lib/… → apps/workspace-web/src/features/doc-sign/components/con… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| fix-cr190-group-open | 31 | a | mặc định chỉ tính một lần: hết chưa đọc không… → mặc định chỉ mở thêm, không tự thu: hết chưa đọc vẫn mở… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| fix-e2e-community | 35 | a | apps/workspace-web/src/modules/community/doma… → apps/workspace-web/src/shared/image-crop/avatar-encode.…; apps/workspace-web/src/modules/community/doma… → apps/workspace-web/src/shared/image-crop/image.test.ts… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| fix-e2e-community | 39 | b | nút thu gọn cùng hàng → ô đăng là dòng «Viết bài…» mở hộp thoại | community/hien-thi.md:213 |
-| fix-int-batch | 39 | a | CR-161 · trò chuyện… → CR-169 · nhắn tin: thread A–B còn cho B… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| fix-int-batch | 41 | a | » GỘP luồng… → » CR-169 · nhắn tin: đã có thread (tombstone, C)… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| fix-int-batch | 42 | a | » tệp trò chuyện của A… → » CR-169 · tệp nhắn tin của A… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| fix-review-r1 | 34 | a | iframe sandbox rỗng… → iframe sandbox chỉ allow-popups (+ escape): không allow… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| fix-review-r1 | 63 | a | apps/workspace-web/src/features/messages/lib/… → packages/messages-web/src/lib/person-card-store.test.ts… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| fix-review-r1 | 64 | a | apps/workspace-web/src/features/messages/lib/… → packages/messages-web/src/lib/person-card-store.test.ts… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| s10-sign-record | 45 | c | - | test gốc ApprovalRecord.sign.test.tsx đã đổi ở 7af593b1e (SSR không còn kiểm ảnh, chưa tìm thấy e2e), chưa có test tự động |
-| s2-sig-api | 63 | a | PNG > 200 KiB ⇒ 413, không phải PNG ⇒ 415, ba… → PNG > 200 KiB ⇒ 413, không phải PNG ⇒ 415… | test mới còn ở đường dẫn/tiêu đề đã trỏ |
-| s3-sig-create | 43 | b | thứ tự Họ tên · Chức danh · Ngày · Giờ → màn tạo không còn ngày/giờ | apps/workspace-web/src/features/my-signature/my-signature.test.tsx:67 |
-| s8-sign-api | 87 | a+c | marksIssue có test; nội dung dòng dưới chữ ký không có test luật thuần | sign.rules.test.ts:152,177 (đọc :177-185) |
-| s9-sign-flow | 64 | b | Ký xong khi đủ ô Bên A, Bên B không chặn → đủ ô Bên A VÀ ô Bên B đã ký | apps/hub-api/src/modules/packs/sign-flow.int.test.ts:177 |
-| settings-split | 21 | b | tab Ký & đối tác trong 6 mục → mục «Kết nối» đã bỏ, chủ sở hữu 5 mục | sht/cai-dat-va-quyen.md:151 |
-| settings-split | 23 | b | đường dẫn Cài đặt › Ký & đối tác → ký số ở «Chữ ký» | sht/cai-dat-va-quyen.md:151 |
 
-## Soát sau rebase lên staging 486e6ff80 (CR-199)
-Rebase sạch, không xung đột. CR-199 đã khôi phục cảnh báo và gợi ý trưởng phòng: `sht/to-chuc-thanh-vien.md:14-16` (và `cr189-org-members-tab:49-51`) bỏ `⚠ Lệch code`, trỏ `heads.cr199.test.ts` («trưởng phòng được gợi ý đứng đầu», «quản lý không phải trưởng phòng thì cảnh báo») và `e2e/cr196/cr199-staff-head.spec.ts` (:235 cảnh báo ở bảng và hộp, đổi phòng vẫn giữ quản lý; :252 ô trống gợi ý, bấm mới gán, lưu kiểm bằng API); đã đọc thân, khớp `platform/company-staff-form.md:45-51` và `company-staff-table.md:36-38`. Các `⚠ Lệch code` còn lại (`community/hien-thi.md:113`, `engine/thu-vien-quy-trinh.md:147,159`) CR-199 không giải quyết, giữ nguyên.
-`openspec:pending`: trước (staging) 47 lát của nhánh này đều «chưa gộp» (kiểm bằng `git show staging:…`); sau: biến mất đúng 47 lát đó. Còn lại không đổi: `cr195-postcard-e2e`, `docs-gop-cr199`, `docs-gop-d10`, `fix-cr181-signstep`, và `docs-link-fix` (mới).
+## Soát sau rebase lên staging 486e6ff80 (CR-199) và vòng 3
+Rebase sạch. CR-199 khôi phục cảnh báo và gợi ý trưởng phòng: `sht/to-chuc-thanh-vien.md:14-16` trỏ `heads.cr199.test.ts` và `e2e/cr196/cr199-staff-head.spec.ts:235,252` (đã đọc thân), khớp `platform/company-staff-form.md:45-51`, `company-staff-table.md:36-38`. `openspec:pending`: trước (staging) 47 lát của nhánh này đều «chưa gộp», sau: biến mất đúng 47 lát đó; còn `cr195-postcard-e2e`, `docs-gop-cr199`, `docs-gop-d10`, `fix-cr181-signstep`, `docs-link-fix`.
 
-### Bảng A: dòng bị xoá hoặc đổi nghĩa trong `docs/current` so với staging
-Diff thật: 95 dòng đổi ở 30 file, 0 dòng bị xoá thuần; 92 dòng chỉ đổi phần `[test: …]` hoặc dấu cuối dòng, **3 dòng đổi nghĩa**.
+Vòng 3 sửa lỗi của báo cáo trước («chỉ 3 dòng đổi nghĩa» là sai): 7 dòng mất ghi chú `⚠ Đã đổi tiếp` của `staging` đã khôi phục NGUYÊN VĂN ngoài ô test: `company/nhan-vien-tai-khoan-ui.md:12`, `hub/chu-ky.md:14`, `pack-contracts/ky-tren-tai-lieu.md:226`, `pack-contracts/tai-lieu-kem.md:14`, `sht/cai-dat-va-quyen.md:193,194` (thêm ý «nay 8 mục»: `nav.test.ts:26-38`, `e2e/N1/shell.n1.ts:13-50` kiểm đủ nhãn, href, không «Sơ đồ tổ chức», không «Yêu cầu»), `sht/doi-mat-khau-va-tim-thay.md:14`. Mục «thủ công» vì luật bị thay đều có `⚠ Đã đổi tiếp (<lát>)` ngoài ô; mục «thủ công» vì hết test mà luật còn áp đều có `⚠ Thiếu test: …` ngoài ô.
+
+**Lệnh quét** (kỳ vọng 0 mất): `python scan.py` (so từng dòng của `git diff -U0 staging -- docs/current`, tách ghi chú ` ⚠ …` trừ `⚠ Test:`, đòi mỗi ghi chú của `staging` còn nguyên văn trong dòng mới). Kết quả: `pairs 95 missing 0`.
+
+### Bảng A: dòng bị xoá, đổi nghĩa hoặc đổi ghi chú trong `docs/current` so với staging
+- Diff thật so với `staging`: **95 dòng** đổi ở 30 file `docs/current`, **0 dòng xoá thuần**; **3 dòng đổi nghĩa** (bảng A1); **52 dòng chỉ thêm ghi chú** `⚠` ngoài ô test (bảng A2); **40 dòng chỉ đổi `[test: …]`** (bỏ `⚠ Test:`). Ghi chú `⚠` (trừ `⚠ Test:`) của `staging` bị mất: **0** (quét bằng `scan.py`, xem «Lệnh quét»).
+
+**A1. Dòng đổi nghĩa**
 | file:dòng | Câu cũ → câu mới | Căn cứ |
 |---|---|---|
-| `admin/gac-khu-vuc.md:6` | «Người ngoài, người đã nghỉ, người chưa có nhóm bị từ chối» → «Người ngoài và người chưa có nhóm bị 403, người đã nghỉ hoặc bị khoá (token còn hạn) bị 401 như middleware đăng nhập» | commit 4d9b82679 (sửa lỗi A9 có chủ ý), `apps/admin-api/src/lib/area-guard.int.test.ts:159-162` |
-| `admin/gac-khu-vuc.md:10` | «người ngoài hoặc người đã nghỉ gọi thì bị 403» → «người ngoài hoặc người chưa có nhóm gọi thì bị 403, người đã nghỉ hoặc bị khoá thì bị 401 …» | như trên; điều phối chốt ở vòng 2 |
-| `community/nghiep-vu.md:337` | «nhân viên thường gọi xem bài công ty đã kết nối thì 200 bản đã che, user external thì 403» → «… thấy bản đã che, user external bị chặn (42501 ở feed_connected)» | đường `/connect/posts` đã gỡ (`sht/trang-doi-tac.md:22`); `connected-posts.int.test.ts:245,295`; điều phối chốt ở vòng 2 |
-Chú: ca (b) (luật bị lát mới thay) KHÔNG đổi câu luật trong `docs/current`, chỉ gắn `⚠ Đã đổi tiếp`; không câu luật nào bị gỡ.
+| `admin/gac-khu-vuc.md:6` | «Người ngoài, người đã nghỉ, người chưa có nhóm bị từ chối» → «Người ngoài và người chưa có nhóm bị 403, người đã nghỉ hoặc bị khoá (token còn hạn) bị 401 như middleware đăng nhập» | 4d9b82679 (sửa lỗi A9 có chủ ý), `apps/admin-api/src/lib/area-guard.int.test.ts:159-162` |
+| `admin/gac-khu-vuc.md:10` | «- Kịch bản: khi người ngoài hoặc người đã nghỉ gọi thì bị 403» → «- Kịch bản: khi người ngoài hoặc người chưa có nhóm gọi thì bị 403, người đã nghỉ hoặc bị khoá thì bị 401 như middleware» | như trên |
+| `community/nghiep-vu.md:337` | «- Kịch bản: khi nhân viên thường gọi xem bài công ty đã kết nối thì 200 bản đã che; user external thì 403» → «- Kịch bản: khi nhân viên thường xem bài công ty đã kết nối thì thấy bản đã che, user external bị chặn (42501 ở feed_con» | đường `/connect/posts` đã gỡ (`sht/trang-doi-tac.md:22`), `connected-posts.int.test.ts:245,295` |
 
-### Bảng B: liên kết chỉ đổi đường dẫn (tên ca giữ nguyên): 11 dòng
-Thân test đọc ở vòng 3. «có» = thân khẳng định đúng Kịch bản.
-| Lát:dòng | Cũ → mới (file, ca) | Thân test kiểm đúng Kịch bản? |
-|---|---|---|
-| cr136-msg-ux:34 | `apps/workspace-web/src/features/messages/lib/rows.test.ts` → `packages/messages-web/src/lib/rows.test.ts`, «khoá tin tạm» | Một phần: khoá giữ nguyên có; «cùng nhóm ngày» ở ca liền trước chưa trỏ |
-| cr136-msg-ux:35 | như trên, «tin tạm đã có bản thật» | Có |
-| cr136-msg-ux:36 | như trên, «stateOf» | Một phần: kiểm trạng thái sent/sending/failed, không kiểm «giữ nguyên nội dung» ⇒ Thiếu test |
-| cr148-messages:13 | `…/features/messages/lib/directory.test.ts` → `packages/messages-web/src/lib/directory.test.ts`, «chia lô ≤ 50, bỏ trùng và id đã có» | Có (lô 50/50/19, bỏ trùng, bỏ id đã có) |
-| cr147b-people-profile:13 | `…/modules/community/domain/image.test.ts` → `apps/workspace-web/src/shared/image-crop/image.test.ts` | Có (checkImage theo loại ảnh, squareCrop) |
-| cr149-file-preview:14 | `…/file-viewer/viewer-kind.test.ts` → `packages/web-kit/src/viewer-kind.test.ts` | Có (raster, PDF, docx; svg/html/doc/xlsx là other; mime chung dựa đuôi) |
-| cr194-txt-view:34 | `…/file-viewer/text-head.test.ts` → `packages/web-kit/src/text-head.test.ts` | Một phần: đọc 1 MB đầu + cờ truncated có; giao diện «báo cắt» không ⇒ Thiếu test |
-| cr194-txt-view:35 | `…/file-viewer/viewer-kind.test.ts` → `packages/web-kit/src/viewer-kind.test.ts` | Có |
-| fix-e2e-community:35 | `…/community/domain/image.test.ts`, `avatar-encode.test.ts` → `…/shared/image-crop/` | Có (pickAvatarBlob bỏ PNG to lấy JPEG, không bản nào đạt ⇒ null; encodeAvatar WebP→JPEG) |
-| fix-review-r1:63 | `…/features/messages/lib/person-card-store.test.ts` → `packages/messages-web/src/lib/person-card-store.test.ts` | Có (đổi phiên, kết quả bay của phiên cũ) |
-| fix-review-r1:64 | như trên | Có (hết hạn rồi tải lại ⇒ version tăng) |
-Tổng: có 8, một phần 3 (cr136:34 có thể bổ sung; cr136:36 và cr194:34 đã ghi vào «Thiếu test»).
+**A2. Dòng chỉ thêm ghi chú `⚠` (luật cũ giữ nguyên văn)**
+| file:dòng | Ghi chú thêm |
+|---|---|
+| `admin/nhom-quyen-gieo-tao.md:15` | ⚠ Đã đổi tiếp (cr196-a9-staff-api) |
+| `admin/to-chuc-so-do-giao-dien.md:7` | ⚠ Thiếu test: thẻ mới hiện sau khi gõ tên, lỗi tên trùng hiện tại ô, Hoàn tác xoá phòng vừa thêm (chỉ có ánh xạ mã NAME_TAKEN; giao diện `apps/admin-w |
+| `admin/to-chuc-so-do-giao-dien.md:12` | ⚠ Thiếu test: đổi tên tại chỗ và Hoàn tác trả tên cũ |
+| `admin/to-chuc-so-do-giao-dien.md:16` | ⚠ Thiếu test: menu «⋯» 4 thao tác, đổi trưởng phòng, chuyển thành viên, Hoàn tác |
+| `admin/to-chuc-so-do-giao-dien.md:17` | ⚠ Thiếu test: chuyển phòng cha bằng menu và Hoàn tác trả phòng cha cũ (chỉ có luật loại chính nó và con cháu khỏi danh sách chọn) |
+| `admin/to-chuc-so-do-giao-dien.md:22` | ⚠ Thiếu test: thao tác kéo thả thật và Hoàn tác (chỉ có luật canMoveDept) |
+| `admin/to-chuc-so-do-giao-dien.md:23` | ⚠ Thiếu test: giao diện điện thoại: không gợi ý kéo thả, thẻ không kéo được, vẫn có «⋯» |
+| `admin/to-chuc-so-do-giao-dien.md:27` | ⚠ Thiếu test: xoá phòng trống thật và Hoàn tác tạo lại (chỉ có đếm trước khi xoá và câu lỗi DEPT_NOT_EMPTY) |
+| `community/hien-thi.md:215` | ⚠ Đã đổi tiếp (CR-193) |
+| `community/hien-thi.md:216` | ⚠ Thiếu test: ô lọc nhóm ở 390px không có e2e (code còn: usePeople.ts:14) |
+| `community/hien-thi.md:248` | ⚠ Đã đổi tiếp (cr186-composer) |
+| `community/hien-thi.md:251` | ⚠ Đã đổi tiếp (cr186-composer): 3 bình luận |
+| `community/hien-thi.md:252` | ⚠ Đã đổi tiếp (cr186-composer) |
+| `community/hien-thi.md:264` | ⚠ Đã đổi tiếp (cr186-composer) |
+| `community/hien-thi.md:274` | ⚠ Đã đổi tiếp (cr191-feed-ui): không còn thanh tab, ô đăng thẳng mép với thẻ bài đầu (community/hien-thi.md:288) |
+| `community/hien-thi.md:296` | ⚠ Đã đổi tiếp (CR-195): icon rời thay bằng một nút ⋯ 44px |
+| `community/nghiep-vu.md:269` | ⚠ Chưa rõ: hộp «Nhắc tên» (community/nghiep-vu.md:264) hay danh sách thả tại chỗ (e2e cr186-comment-mention.cm.ts:5) ⚠ Thiếu test: lọc nhóm trong hộp  |
+| `community/nghiep-vu.md:335` | ⚠ Thiếu test: «xem bài bị 404»: route trực tiếp đã gỡ ở CR-191, test chỉ khẳng định bảng tin gộp trả rỗng |
+| `community/nghiep-vu.md:345` | ⚠ Thiếu test: e2e giao diện ô lọc nhóm (e2e gốc đã gỡ) |
+| `company/nhan-vien-tai-khoan-ui.md:12` | ⚠ Đã đổi tiếp (cr197-staff-form): người có Phân quyền: Quản trị thấy mục «Cấp lại mật khẩu tạm» hiện mờ kèm lý do ở dòng quản trị khác (không ẩn); dòn |
+| `contracts/partner-pick.md:14` | ⚠ Thiếu test: menu lật lên khi gần mép dưới: hành vi nay do `collisionPadding` của Radix (`pop-menu.tsx:68`), test gốc `pop-menu.test.ts` đã gỡ ở 3adf |
+| `engine/quy-trinh-3-cong-ty.md:9` | ⚠ Đã đổi tiếp (cr167-drop-requests) |
+| `engine/quy-trinh-3-cong-ty.md:11` | ⚠ Đã đổi tiếp (cr167-drop-requests) |
+| `pack-contracts/ky-tren-tai-lieu.md:100` | ⚠ Thiếu test: nội dung dòng dưới chữ ký (họ tên, chức danh) chỉ có test giao diện my-signature.test.tsx, không có test luật thuần |
+| `pack-contracts/ky-tren-tai-lieu.md:139` | ⚠ Đã đổi tiếp (CR-182) |
+| `pack-contracts/ky-tren-tai-lieu.md:228` | ⚠ Đã đổi tiếp (cr188-verify-file-all) |
+| `pack-contracts/ky-tren-tai-lieu.md:231` | ⚠ Đã đổi tiếp (cr188-verify-file-all) |
+| `pack-contracts/tin-nhan-gui-muot.md:9` | ⚠ Thiếu test: giữ nguyên nội dung tin lỗi để gửi lại (`rows.test.ts` chỉ kiểm trạng thái sent/sending/failed) |
+| `pack-contracts/tin-nhan.md:108` | ⚠ Đã đổi tiếp (cr190-msg-list-ui) ⚠ Thiếu test: lọc không dấu của danh bạ, chưa có test tự động |
+| `pack-contracts/tin-nhan.md:110` | ⚠ Chưa rõ: luật «bấm thành viên thì nhắn ngay» còn áp ở danh bạ nhóm không ⚠ Thiếu test: bấm thành viên ở danh bạ thì nhắn ngay, chưa có test tự động |
+| `pack-contracts/tin-nhan.md:125` | ⚠ Đã đổi tiếp (cr190-msg-list-ui): gom theo phòng nay nằm ở hộp «Nhắn tin mới», danh sách bên trái không còn danh bạ phòng ban (pack-contracts/tin-nha |
+| `pack-contracts/tin-nhan.md:126` | ⚠ Chưa rõ: luật còn áp cho hộp «Nhắn tin mới» hay đã bỏ ⚠ Thiếu test: lọc tên làm nhóm rỗng biến mất, chưa có test tự động |
+| `pack-contracts/tin-nhan.md:127` | ⚠ Đã đổi tiếp (cr190-msg-list-ui): nhớ trên máy (localStorage), không chỉ trong phiên |
+| `pack-contracts/tin-nhan.md:128` | ⚠ Đã đổi tiếp (cr190-msg-list-ui) ⚠ Thiếu test: nội dung thẻ phòng ban + chức vụ và danh bạ chia nhóm (`timing.test.ts` chỉ kiểm trễ 600 ms) |
+| `pack-contracts/tin-nhan.md:132` | ⚠ Đã đổi tiếp (cr190-msg-list-ui) |
+| `pack-contracts/tin-nhan.md:147` | ⚠ Lệch: nhãn hiện hành «Mình giữ hẹn với các đối tác» (commit 5b9c25328, 7af946066), Kịch bản ghi nhãn cũ |
+| `pack-contracts/tin-nhan.md:174` | ⚠ Đã đổi tiếp (CR-178/179) |
+| `platform/partner-links.md:27` | ⚠ Thiếu test: nhãn «Chưa kết nối» ở cả hai bên chưa có khẳng định (e2e kiểm tin cũ, không ô soạn, chỉ đọc) |
+| `sht/cai-dat-va-quyen.md:139` | ⚠ Đã đổi tiếp (CR-185) |
+| `sht/cai-dat-va-quyen.md:141` | ⚠ Đã đổi tiếp (CR-185) |
+| `sht/cai-dat-va-quyen.md:153` | ⚠ Đã đổi tiếp (CR-185) |
+| `sht/cai-dat-va-quyen.md:193` |  |
+| `sht/cai-dat-va-quyen.md:194` |  |
+| `sht/doi-mat-khau-va-tim-thay.md:16` | ⚠ Đã đổi tiếp (CR-191) |
+| `sht/duyet-ky-so-ky-tren-tai-lieu.md:21` | ⚠ Thiếu test: ảnh chữ ký hiện thẳng trong dòng hồ sơ duyệt: test SSR đổi ở 7af593b1e không còn kiểm `<img>`, chưa tìm thấy e2e |
+| `sht/duyet-ky-so.md:346` | ⚠ Đã đổi tiếp (cr149-file-preview) |
+| `sht/to-chuc-thanh-vien.md:7` | ⚠ Đã đổi tiếp (cr196-a13-company-shell): tuyến nay là /company/staff?tab=chart/members/titles (web/cong-ty-khung.md:12) ⚠ Thiếu test: thứ tự tab (Sơ đ |
+| `sht/xem-tep.md:8` | ⚠ Thiếu test: giao diện báo «đã cắt» khi tệp > 1 MB (`text-head.test.ts` chỉ kiểm hàm đọc và cờ truncated) |
+| `web/giao-dien-on-dinh.md:11` | ⚠ Đã đổi tiếp (cr191-feed-ui): lọc loại bài nằm trong sheet, không còn hàng tab |
+| `web/luong-thoi-gian-thuc.md:14` | ⚠ Đã đổi tiếp (cr190-msg-list-ui) |
+| `web/luong-thoi-gian-thuc.md:15` | ⚠ Đã đổi tiếp (CR-178) |
+| `web/web-hop-nhat.md:88` | ⚠ Đã đổi tiếp (CR-179): tooltip chỉ hiện khi chữ bị cắt (web/chu-cat-tooltip.md:8) |
+
+### Bảng C: 70 dòng Kịch bản nay trỏ test thật (đã ĐỌC THÂN)
+Đủ **51**, Một phần **19**, Không **0**, Chưa đọc **0**. «Một phần» đều có `⚠ Thiếu test` ngoài ô test (mục Thiếu test). Không có «Không» vì chưa gắn test nào mà thân không liên quan; các Kịch bản đó là «thủ công».
+| Kịch bản (lát:dòng) | `docs/current` | Ca (`file:dòng`) | Mức | Khẳng định chính |
+|---|---|---|---|---|
+| CR-161:123 | `platform/partner-links.md:27` | `apps/hub-api/src/modules/partners/connect-links.int.test.ts:1`; `apps/hub-api/src/modules/packs/contracts/messages/pmsg-partner-api.int.test.ts:424`; `apps/hub-api/src/modules/packs/contracts/connect/connect.routes.int.test.ts:340` … | Một phần | ngắt ⇒ 409 + chỉ đọc + không ô soạn có; nhãn «Chưa kết nối» chưa assert |
+| CR-161:128 | `platform/partner-links.md:33` | `apps/hub-api/src/modules/partners/connect-links.int.test.ts:1`; `apps/hub-api/src/modules/packs/contracts/connect/connect.routes.int.test.ts:167`; `e2e/cr161/ket-noi-cong-ty.spec.ts:147` | Đủ | nhân viên gọi mời/đồng ý/ngắt ⇒ 403 PACK_FORBIDDEN, số dòng link không đổi |
+| CR-161:129 | `platform/partner-links.md:34` | `apps/hub-api/src/modules/partners/connect-links.int.test.ts:1`; `apps/hub-api/src/modules/packs/contracts/connect/connect.routes.int.test.ts:183`; `e2e/cr161/ket-noi-cong-ty.spec.ts:138` | Đủ | Toàn quyền khác người mời đồng ý ⇒ 200, cả hai thấy connected |
+| CR-161:134 | `-` | `apps/hub-api/src/modules/packs/contracts/messages/pmsg-partner-api.int.test.ts:292`; `e2e/cr169/tin-nhan-cong-ty.spec.ts:109`; `e2e/cr169/tin-nhan-cong-ty.spec.ts:141` | Một phần | gửi kèm PDF, người nhận lấy link có; «một chuông» chưa assert |
+| CR-161:135 | `-` | `apps/hub-api/src/modules/packs/contracts/messages/pmsg-partner-api.int.test.ts:226` | Một phần | gửi lặp ⇒ 200 cùng seq, một khung msg.new; «một chuông» chưa assert |
+| CR-161:136 | `-` | `apps/hub-api/src/modules/packs/contracts/messages/pmsg-partner-api.int.test.ts:364`; `apps/hub-api/src/modules/packs/contracts/messages/pmsg-partner-api.int.test.ts:392` | Đủ | ngoài cuộc/công ty thứ ba ⇒ 404 mọi route; external/không quyền SHT ⇒ 403 (nhân viên có quyền SHT nay được nhắn: CR-169) |
+| CR-161:137 | `-` | `apps/hub-api/src/modules/packs/contracts/messages/pmsg-partner-api.int.test.ts:424`; `e2e/cr169/tin-nhan-cong-ty.spec.ts:345` | Đủ | sau ngắt đọc được, gửi/tải ⇒ 409 MSG_NOT_CONNECTED, J8 không ô soạn |
+| CR-161:138 | `-` | `apps/hub-api/src/modules/packs/contracts/messages/pmsg.perf.int.test.ts:1`; `apps/hub-api/src/modules/packs/contracts/messages/pmsg.perf.int.test.ts:109` | Một phần | 1 câu SQL ở trang 50 tin/100.000 tin; ngưỡng ms không assert |
+| CR-161:143 | `-` | `apps/hub-api/src/modules/packs/community/adapters/connected-posts.int.test.ts:194` | Một phần | B thấy bài «Tất cả đối tác» + đích danh; ẩn/hết hạn không đọc rõ |
+| CR-161:144 | `community/nghiep-vu.md:335` | `apps/hub-api/src/modules/packs/community/adapters/connected-posts.int.test.ts:1`; `apps/hub-api/src/modules/packs/community/adapters/connected-posts.int.test.ts:276`; `apps/hub-api/src/modules/packs/community/adapters/connected-posts.int.test.ts:270` | Một phần | công ty thứ ba/một chiều/ngắt ⇒ feed rỗng; «404» trực tiếp: route đã gỡ |
+| CR-161:145 | `community/nghiep-vu.md:336` | `apps/hub-api/src/modules/packs/community/adapters/connected-posts.int.test.ts:1`; `apps/hub-api/src/modules/packs/community/adapters/connected-posts.int.test.ts:245` | Đủ | *_raw bị loại, số điện thoại gốc không có trong kết quả |
+| CR-169:146 | `community/nghiep-vu.md:337` | `apps/hub-api/src/modules/packs/community/adapters/connected-posts.int.test.ts:245`; `apps/hub-api/src/modules/packs/community/adapters/connected-posts.int.test.ts:295` | Một phần | bản che + external ⇒ 42501 ở DB; ánh xạ 403 ở route chưa có |
+| cr134-ui:40 | `web/web-hop-nhat.md:88` | `apps/workspace-web/src/components/shared/TruncText.test.tsx:10`; `packages/web-kit/src/ui/kit/trunc-text.test.tsx:3`; `e2e/contracts-web/cr179-trunc-tooltip.cw.ts:33` | Đủ | TruncText có truncate, tooltip khi tràn (kit isOverflowing + e2e rê chuột) |
+| cr136-msg-ux:34 | `pack-contracts/tin-nhan-gui-muot.md:7` | `packages/messages-web/src/lib/rows.test.ts:27`; `packages/messages-web/src/lib/rows.test.ts:35` | Đủ | khoá tin tạm = client_id giữ nguyên khi xác nhận; cùng nhóm ngày hôm nay |
+| cr136-msg-ux:35 | `pack-contracts/tin-nhan-gui-muot.md:8` | `packages/messages-web/src/lib/rows.test.ts:42` | Đủ | tin thật tới trước POST ⇒ một dòng |
+| cr136-msg-ux:36 | `pack-contracts/tin-nhan-gui-muot.md:9` | `packages/messages-web/src/lib/rows.test.ts:5` | Một phần | trạng thái failed có; «giữ nguyên nội dung» chưa assert |
+| cr140-purchase:78 | `engine/duyet-cung-luc.md:32` | `apps/hub-api/src/modules/processes/gates/parallel-approve.int.test.ts:345`; `apps/hub-api/src/modules/processes/gates/parallel-approve.int.test.ts:345`; `apps/hub-api/src/modules/processes/gates/parallel-approve.int.test.ts:345` | Đủ | trưởng phòng quyết được; thành viên thường và tenant khác bị chặn |
+| cr140-purchase:80 | `engine/duyet-cung-luc.md:34` | `apps/admin-web/src/features/processes/lib/parallel-form.test.ts:40`; `apps/admin-web/src/features/processes/lib/parallel-form.test.ts:40` | Đủ | head_only đi về def, không tick ⇒ không ghi cờ |
+| cr143-ux-fixes:44 | `sht/cai-dat-va-quyen.md:145` | `packages/i18n/src/cr143-copy.test.ts:31` | Đủ | bốn câu mô tả đúng chữ (esign, signers, important, owner) |
+| cr147b-people-profile:13 | `community/ho-so-nguoi.md:10` | `apps/workspace-web/src/shared/image-crop/image.test.ts:5`; `apps/workspace-web/src/shared/image-crop/image.test.ts:12` | Đủ | checkImage theo loại ảnh/dung lượng, squareCrop |
+| cr148-messages:13 | `pack-contracts/tin-nhan.md:120` | `packages/messages-web/src/lib/directory.test.ts:201` | Đủ | lô 50/50/19, bỏ trùng, bỏ id đã có |
+| cr148-messages:17 | `pack-contracts/tin-nhan.md:125` | `packages/messages-web/src/lib/cr178.test.ts:158` | Đủ | groupByDept: A→Z, «Chưa có phòng» cuối (hộp «Nhắn tin mới») |
+| cr148-messages:19 | `pack-contracts/tin-nhan.md:127` | `packages/messages-web/src/lib/collapse.test.ts:42` | Đủ | ghi/đọc trạng thái mở-thu trên máy |
+| cr148-messages:20 | `pack-contracts/tin-nhan.md:128` | `packages/messages-web/src/lib/timing.test.ts:29` | Một phần | trễ 600 ms của thẻ có; nội dung thẻ và danh bạ chia nhóm chưa assert |
+| cr149-file-preview:14 | `pack-contracts/tai-lieu-kem.md:14` | `packages/web-kit/src/viewer-kind.test.ts:6` | Đủ | raster/PDF/docx xem được; svg/html/doc/xlsx là other; mime chung dựa đuôi |
+| cr160-starter-top-fact:66 | `engine/quy-trinh-3-cong-ty.md:12` | `tools/scripts/src/tenant-flows.int.test.ts:284` | Đủ | preschool: không bước Duyệt, Dung ký, có Gửi đối tác, Nhận HĐ |
+| cr166-ui-fix:38 | `pack-contracts/tin-nhan.md:147` | `e2e/deployed/02-contracts-pages.deployed.ts:182` | Đủ | vùng «Mình giữ hẹn…» hiện, có chữ «mốc» (nhãn code: «các đối tác», Kịch bản ghi nhãn cũ) |
+| cr167-drop-requests:27 | `sht/cai-dat-va-quyen.md:193` | `apps/workspace-web/src/shell/nav.test.ts:26` | Đủ | nhóm company, contracts, community; 6 mục Sổ Hợp Tác không «Yêu cầu» |
+| cr167-drop-requests:28 | `sht/cai-dat-va-quyen.md:194` | `e2e/N1/shell.n1.ts:13` | Đủ | đúng 8 nhãn theo thứ tự, đúng href, không «Sơ đồ tổ chức», không «Yêu cầu» |
+| cr172-ui-align:10 | `community/hien-thi.md:274` | `e2e/community-web/composer.cm.ts:48` | Đủ | ô đăng thẳng mép trái/phải với thẻ bài đầu (≤ 1px) |
+| cr175-dialog-scroll:50 | `web/web-hop-nhat.md:124` | `apps/workspace-web/src/components/ui/dialog.test.tsx:42` | Đủ | ba bản chép + bộ chung có max-h-90vh, flex-col, DialogBody |
+| cr182-annex-verify:38 | `pack-contracts/ky-tren-tai-lieu.md:225` | `apps/hub-api/src/modules/packs/contracts/adapters/verify-file.int.test.ts:119` | Đủ | khớp bản đã ký ⇒ HĐ, loại, mã kiểm tra, người ký, bản để mở |
+| cr182-annex-verify:43 | `pack-contracts/ky-tren-tai-lieu.md:230` | `apps/hub-api/src/modules/packs/contracts/domain/approval-record.sign.test.ts:43` | Đủ | checkCode = 8 ký tự đầu sha256 viết hoa |
+| cr184-avatar:34 | `contracts/chi-tiet-hop-dong.md:9` | `apps/workspace-web/src/features/contract-review/components/OwnerRow.test.tsx:34` | Đủ | aria-label «Phụ trách: tên», max-sm:min-h-11 |
+| cr184-avatar:40 | `contracts/chi-tiet-hop-dong.md:15` | `apps/workspace-web/src/features/doc-sign/components/contract/SignersStrip.test.tsx:60` | Đủ | nhóm: một avatar mỗi thành viên, tooltip chỉ là tên người đó |
+| cr184-connect:30 | `sht/cai-dat-va-quyen.md:209` | `e2e/contracts-web/cr184-settings.cw.ts:167` | Đủ | không còn mục «Kết nối»; esign-enabled ở Chữ ký |
+| cr186-comment-mention:42 | `community/nghiep-vu.md:269` | `e2e/community-web/cr186-comment-mention.cm.ts:5` | Một phần | gõ @, chọn, «@Tên» vào chữ, gửi hiện; lọc nhóm ở bình luận chưa assert |
+| cr186-composer:38 | `community/hien-thi.md:214` | `e2e/community-web/cr186-composer.cm.ts:20` | Đủ | 3 nút loại bài cùng hàng, ≥ 44px, không tràn ngang |
+| cr186-composer:40 | `community/hien-thi.md:216` | `e2e/community-web/cr186-composer.cm.ts:44` | Một phần | dòng ≥ 44px, không tràn; ô lọc nhóm chưa assert |
+| cr186-composer:46 | `community/nghiep-vu.md:345` | `apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts:229` | Một phần | API lọc nhóm Nội bộ/Đối tác/Khách hàng, chỉ thu hẹp; giao diện ô lọc chưa assert |
+| cr187-avatar-rules:35 | `web/bang-tin-giao-dien.md:15` | `packages/web-kit/src/ui/avatar-color.test.ts:41` | Đủ | avatarColorIndex ổn định theo id, trong 0..9 |
+| cr187-avatar-rules:36 | `web/bang-tin-giao-dien.md:16` | `apps/workspace-web/src/shared/ui/person-avatar.test.tsx:19` | Đủ | có ảnh ⇒ vẽ ảnh, không chữ cái đầu |
+| cr187-community-ui:41 | `web/giao-dien-on-dinh.md:11` | `e2e/community-web/cr187-ui.cm.ts:4` | Đủ | đổi lọc loại bài: x/width cột không đổi, số lọc hiện |
+| cr189-org-members-tab:42 | `sht/to-chuc-thanh-vien.md:7` | `e2e/contracts-web/legacy-routes.cw.ts:20`; `apps/workspace-web/src/features/company/lib/tabs.test.ts:5` | Một phần | link cũ /settings/members ⇒ /company/staff?tab=members; tab mặc định chart; thứ tự tab chưa assert |
+| cr189-org-members-tab:49 | `sht/to-chuc-thanh-vien.md:14` | `apps/workspace-web/src/features/company/staff/heads.test.ts:25`; `e2e/cr196/staff-form.spec.ts:200`; `apps/workspace-web/src/features/company/staff/heads.cr199.test.ts:38` | Đủ | chỉ trưởng phòng, mỗi người một lần; gợi ý đứng đầu (heads.cr199) |
+| cr189-org-members-tab:50 | `sht/to-chuc-thanh-vien.md:15` | `apps/workspace-web/src/features/company/staff/heads.cr199.test.ts:68`; `e2e/cr196/cr199-staff-head.spec.ts:235` | Đủ | cảnh báo ở bảng và hộp, đổi phòng vẫn giữ quản lý |
+| cr189-org-members-tab:51 | `sht/to-chuc-thanh-vien.md:16` | `e2e/cr196/cr199-staff-head.spec.ts:252`; `e2e/cr196/cr199-staff-head.spec.ts:235` | Đủ | ô trống gợi ý, bấm mới gán, lưu kiểm bằng API; quản lý cũ giữ |
+| cr189-admin-org-ui:43 | `admin/to-chuc-so-do-giao-dien.md:7` | `apps/admin-web/src/features/org/lib/org-edit.test.ts:83` | Một phần | ánh xạ NAME_TAKEN; giao diện + Hoàn tác chưa có |
+| cr189-admin-org-ui:53 | `admin/to-chuc-so-do-giao-dien.md:17` | `apps/admin-web/src/features/org/lib/org-edit.test.ts:44` | Một phần | loại chính nó và con cháu khỏi danh sách chọn; Hoàn tác chưa có |
+| cr189-admin-org-ui:58 | `admin/to-chuc-so-do-giao-dien.md:22` | `apps/admin-web/src/features/org/lib/org-edit.test.ts:54` | Một phần | canMoveDept chặn vào chính nó/con cháu; kéo thả + Hoàn tác chưa có |
+| cr189-admin-org-ui:63 | `admin/to-chuc-so-do-giao-dien.md:27` | `apps/admin-web/src/features/org/lib/org-edit.test.ts:67`; `apps/admin-web/src/features/org/lib/org-edit.test.ts:83` | Một phần | đếm người/phòng con + câu lỗi DEPT_NOT_EMPTY; xoá thật + Hoàn tác chưa có |
+| cr190-msg-list-ui:47 | `pack-contracts/tin-nhan-giao-dien.md:24` | `packages/messages-web/src/lib/collapse.test.ts:14` | Đủ | chưa chọn: có chưa đọc ⇒ mở, không ⇒ thu |
+| cr191-feed-ui:48 | `community/hien-thi.md:296` | `e2e/community-web/cr191-feed-ui.cm.ts:127` | Đủ | nút ⋯ ≥ 44px, không icon rời, Lọc nổi sát đáy, sheet từ dưới |
+| cr194-txt-view:34 | `sht/xem-tep.md:8` | `packages/web-kit/src/text-head.test.ts:10` | Một phần | đọc 1 MB đầu + cờ truncated; giao diện báo «đã cắt» chưa assert |
+| cr194-txt-view:35 | `sht/xem-tep.md:9` | `packages/web-kit/src/viewer-kind.test.ts:32` | Đủ | text/plain, csv, md, .txt/.csv/.md/.log ⇒ text; HTML vẫn other |
+| cr196-a14-staff-ui:41 | `sht/cong-ty-nhan-vien.md:13` | `apps/workspace-web/src/features/company/staff/staff.lib.test.ts:47`; `apps/workspace-web/src/features/company/staff/staff.lib.test.ts:58` | Đủ | cột email theo quyền; menu ⋯ theo cờ, trạng thái, dòng của mình |
+| cr196-a6-area-guard:36 | `-` | `apps/admin-api/src/lib/area-guard.int.test.ts:162`; `apps/admin-api/src/lib/area-guard.int.test.ts:162` | Đủ | người ngoài ⇒ 403; đã nghỉ/bị khoá ⇒ 401 |
+| fix-cr182-ui:40 | `sht/cai-dat-va-quyen.md:74` | `apps/workspace-web/src/features/doc-sign/components/contract/SignersStrip.test.tsx:60` | Đủ | avatar nhóm tooltip chỉ là tên người đó |
+| fix-cr190-group-open:31 | `pack-contracts/tin-nhan-giao-dien.md:34` | `packages/messages-web/src/lib/collapse.test.ts:26` | Đủ | hết chưa đọc vẫn mở; nhóm thu có chưa đọc mới thì mở |
+| fix-e2e-community:35 | `community/hien-thi.md:260` | `apps/workspace-web/src/shared/image-crop/avatar-encode.test.ts:34`; `apps/workspace-web/src/shared/image-crop/image.test.ts:21` | Đủ | pickAvatarBlob bỏ PNG to lấy JPEG ≤ 150 KB, không bản nào đạt ⇒ null; encodeAvatar WebP→JPEG |
+| fix-int-batch:39 | `sht/gui-doi-tac-xoa-cong-ty.md:18` | `tools/scripts/src/tenant-purge.partner.int.test.ts:277` | Đủ | thread A–B còn cho B, tin A tombstone, tin B giữ |
+| fix-int-batch:41 | `sht/gui-doi-tac-xoa-cong-ty.md:20` | `tools/scripts/src/tenant-purge.partner.int.test.ts:301` | Đủ | thread tombstone đích ⇒ gộp, tin/tệp/mốc đọc không mất |
+| fix-int-batch:42 | `sht/gui-doi-tac-xoa-cong-ty.md:21` | `tools/scripts/src/tenant-purge.partner.int.test.ts:295` | Đủ | id FileBox của A bị xoá, của công ty khác không |
+| fix-review-r1:34 | `pack-contracts/tai-lieu-kem.md:49` | `apps/workspace-web/src/components/shared/file-viewer/docx-safe.test.tsx:84` | Đủ | iframe sandbox chỉ allow-popups, không allow-scripts/same-origin |
+| fix-review-r1:63 | `pack-contracts/tin-nhan.md:140` | `packages/messages-web/src/lib/person-card-store.test.ts:15` | Đủ | đổi phiên ⇒ thẻ phiên trước mất; kết quả bay của phiên cũ không ghi vào phiên mới |
+| fix-review-r1:64 | `pack-contracts/tin-nhan.md:141` | `packages/messages-web/src/lib/person-card-store.test.ts:34` | Đủ | hết hạn rồi tải lại ⇒ version tăng |
+| s2-sig-api:63 | `hub/chu-ky.md:51` | `apps/hub-api/src/modules/signatures/signatures.routes.int.test.ts:220`; `apps/hub-api/src/modules/signatures/signatures.routes.int.test.ts:247` | Đủ | 413, 415, 422 (kích thước, cách tạo ngoài methods, initials), 400, 201 |
+| s8-sign-api:87 | `pack-contracts/ky-tren-tai-lieu.md:100` | `apps/hub-api/src/modules/packs/contracts/domain/sign.rules.test.ts:152`; `apps/hub-api/src/modules/packs/contracts/domain/sign.rules.test.ts:152`; `apps/hub-api/src/modules/packs/contracts/domain/sign.rules.test.ts:177` | Một phần | marksIssue (dấu vào ô) + signedOnLine (ngày giờ); nội dung dòng dưới chữ ký chưa có test luật thuần |
+| cr147a-feed-ux:37 | `community/hien-thi.md:251` | `e2e/community-web/cr186-composer.cm.ts:76` | Đủ | (phần a) 4 bình luận hiện 3 + «Xem thêm 1 bình luận»; phần 2→3 là (b) |
+| cr147c-mention-comments:27 | `-` | `apps/hub-api/src/modules/packs/community/adapters/comments.routes.int.test.ts:263` | Đủ | (phần a) recentComments = 3 cuối người xem được, không lộ bình luận riêng; 2→3 là (b) |
+
+### Bảng B: liên kết chỉ đổi đường dẫn (tên ca giữ nguyên): 11 dòng, đã gộp vào bảng C
+cr136-msg-ux:34-36, cr148-messages:13, cr147b-people-profile:13, cr149-file-preview:14, cr194-txt-view:34-35, fix-e2e-community:35, fix-review-r1:63-64. Mức Đủ/Một phần ghi ở bảng C (cr136:36 và cr194:34 là Một phần).
+
 
 ## Delta (so với docs/current)
 Trạng thái gộp: chưa gộp

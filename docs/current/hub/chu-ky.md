@@ -11,7 +11,7 @@ Màn tạo chữ ký chỉ hiện các cách công ty cho phép; ảnh lưu là 
 - Kịch bản: khi tải ảnh chụp thì điểm sáng thành trong suốt [test: apps/workspace-web/src/features/my-signature/my-signature.test.tsx » xoá nền: điểm sáng thành trong suốt, điểm tối giữ nét]
 
 #### Yêu cầu: Dòng dưới chữ ký theo định dạng (nguồn: s3-sig-create)
-- Kịch bản: khi bật nhiều dòng thì thứ tự là Họ tên · Chức danh · Ngày · Giờ [test: thủ công — luật đã được cr188-sign-caption-stamp thay (màn tạo không còn ngày/giờ, ngày giờ ký in ở dòng dưới chữ ký)]
+- Kịch bản: khi bật nhiều dòng thì thứ tự là Họ tên · Chức danh · Ngày · Giờ [test: thủ công — luật đã được cr188-sign-caption-stamp thay (màn tạo không còn ngày/giờ, ngày giờ ký in ở dòng dưới chữ ký)] ⚠ Đã đổi tiếp (cr188-sign-caption-stamp, đã gộp): dòng dưới chữ ký là MỘT ô điền sẵn «Họ tên · Chức vụ · Phòng ban», ngày in riêng «Ký ngày …» ở dấu ký; xem hub/chu-ky-dong-duoi-phong.md
 
 #### Yêu cầu: Một chữ ký đang dùng mỗi loại, bản cũ giữ lịch sử (BR-K1) (nguồn: s1-sig-db)
 Mỗi người có tối đa một chữ ký đang dùng cho mỗi loại (`main` chữ ký đầy đủ, `initials` chữ ký tắt). Tạo/đổi = bản cũ được đánh dấu thôi dùng + bản mới thêm vào trong cùng một thao tác; bản cũ không xoá và còn trong lịch sử. Ảnh PNG ≤ 200 KiB (nét đen, nền trong suốt); quá trần, rỗng, loại hoặc cách tạo lạ ⇒ từ chối, không ghi gì.

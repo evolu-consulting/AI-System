@@ -40,4 +40,4 @@ Dải nói rõ là mức công ty mình giữ hẹn (thanh toán, giao hàng…)
 ### MODIFIED contracts/partner-pick.md
 #### Yêu cầu: Menu «⋯» không bị khung che
 Menu nổi trên mọi khung và lật lên khi gần mép dưới màn.
-- Kịch bản: khi nút gần mép dưới thì menu lật lên [test: thủ công — test gốc apps/workspace-web/src/components/shared/pop-menu.test.ts đã bị gỡ ở 3adff737b, chưa có test tự động]
+- Kịch bản: khi nút gần mép dưới thì menu lật lên [test: thủ công — test gốc apps/workspace-web/src/components/shared/pop-menu.test.ts đã bị gỡ ở 3adff737b, chưa có test tự động] ⚠ Thiếu test: menu lật lên khi gần mép dưới: hành vi nay do `collisionPadding` của Radix (`pop-menu.tsx:68`), test gốc `pop-menu.test.ts` đã gỡ ở 3adff737b

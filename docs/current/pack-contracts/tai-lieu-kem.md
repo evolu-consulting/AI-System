@@ -11,7 +11,7 @@ Khi mọi tệp cần ký đã ký đủ (cả Bên B) thì đầu trang HĐ ghi
 - Kịch bản: thêm .docx ⇒ hiện trong khối, có link tải, rồi gỡ [test: apps/hub-api/src/modules/packs/contracts/adapters/contract-files.int.test.ts » thêm → liệt kê hai nhóm → link tải → gỡ]
 - Kịch bản: gom hai nhóm và tính quyền gỡ từng dòng [test: apps/hub-api/src/modules/packs/contracts/domain/contract-files.rules.test.ts » hai nhóm trong một khối]
 - Kịch bản: e2e thêm .docx thấy trong khối và tải được [test: thủ công — e2e/contract-files/contract-files.spec.ts viết sẵn, chạy một lần cuối đợt]
-- Kịch bản: khi chọn kiểu xem thì chỉ ảnh raster, PDF, .docx xem được; SVG/HTML/.doc/Excel là loại khác; mime chung chung thì dựa đuôi tên [test: packages/web-kit/src/viewer-kind.test.ts » chỉ ảnh raster, PDF và docx xem được]
+- Kịch bản: khi chọn kiểu xem thì chỉ ảnh raster, PDF, .docx xem được; SVG/HTML/.doc/Excel là loại khác; mime chung chung thì dựa đuôi tên [test: packages/web-kit/src/viewer-kind.test.ts » chỉ ảnh raster, PDF và docx xem được] ⚠ Đã đổi tiếp (cr194-txt-view, cr195-postcard-mobile): .txt/.csv/.md/.log cũng xem được ở hộp «Xem» (`TextPane.tsx`), HTML vẫn tải về; xem sht/xem-tep.md
 - Kịch bản: khi hồ sơ duyệt hiện tệp thì ảnh/PDF đi qua bộ hiển thị chung, tệp lạ chỉ có «Tải về» [test: apps/workspace-web/src/features/contract-approval/components/EvidenceView.test.tsx » hộp Xem hiện người duyệt và chữ ký ngay, ảnh, PDF và tệp lạ]
 - Kịch bản: chunk viewer-* có trần riêng, bundle đầu không tăng [test: apps/workspace-web/scripts/check-bundle.test.ts » CR-149: chunk viewer-* (pdf.js/docx) được 520 KB]
 - Kịch bản: e2e bấm «Xem» mở PDF (trang + phóng to) và DOCX (chữ trong tệp) [test: thủ công — e2e/cr149/file-preview.spec.ts viết sẵn, chạy một lần cuối đợt]

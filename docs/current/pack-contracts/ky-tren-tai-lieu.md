@@ -223,7 +223,7 @@ HĐ đã duyệt có nút «Thêm phụ lục cần ký»: tải PDF ⇒ tạo p
 Người dùng tải một tệp lên màn «Kiểm tra tệp»; máy chủ băm sha256 (không lưu tệp) và so với bản đã ký, tệp gốc cần ký của công ty mình, chỉ trong HĐ người đó thấy.
 ⚠ Đã đổi tiếp (cr188-verify-file-all, đã gộp): tệp được so với MỌI giấy tờ đã ký (HĐ, phụ lục, giấy tờ khác, mọi phiên bản đã ký); tệp gốc chưa ký KHÔNG tính (`verify-file.rules.ts:2`); xem [kiem-tra-tep.md](kiem-tra-tep.md).
 - Kịch bản: khi tệp trùng bản đã ký thì báo khớp kèm mã kiểm tra và người ký [test: apps/hub-api/src/modules/packs/contracts/adapters/verify-file.int.test.ts » khớp bản đã ký ⇒ HĐ, loại, mã kiểm tra, người ký, bản để mở]
-- Kịch bản: khi tệp trùng tệp gốc thì báo «Bản gốc» [test: thủ công — luật đã được cr188-verify-file-all thay (tệp gốc chưa ký ⇒ không khớp, Q3)]
+- Kịch bản: khi tệp trùng tệp gốc thì báo «Bản gốc» [test: thủ công — luật đã được cr188-verify-file-all thay (tệp gốc chưa ký ⇒ không khớp, Q3)] ⚠ Đã đổi tiếp (cr188-verify-file-all): tệp gốc chưa ký không khớp, không còn «Bản gốc»
 - Kịch bản: khi tệp bị sửa một byte thì không khớp [test: apps/hub-api/src/modules/packs/contracts/adapters/verify-file.int.test.ts » tệp sửa 1 byte ⇒ không khớp]
 - Kịch bản: khi người gọi không thấy HĐ thì không khớp và không lộ [test: thủ công — luật đã được cr188-verify-file-all thay (không quyền xem ⇒ chỉ «khớp», che chi tiết)] ⚠ Đã đổi tiếp (cr188-verify-file-all)
 - Kịch bản: khi tệp thuộc công ty khác thì không khớp [test: apps/hub-api/src/modules/packs/contracts/adapters/verify-file.int.test.ts » khác công ty ⇒ không khớp (cả hai chiều)]

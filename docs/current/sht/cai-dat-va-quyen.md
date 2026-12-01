@@ -190,8 +190,8 @@ Mục `users:` (email, tên, chức vụ, vai `admin` hoặc `member`) tạo ng�
 
 #### Yêu cầu: Menu Sổ Hợp Tác không có mục «Yêu cầu» (CR-167) (nguồn: cr167-drop-requests)
 Mục «Yêu cầu» không hiện ở menu trái và thanh «Thêm» trên mobile; trang `/contracts/requests` vẫn mở được bằng địa chỉ. Bộ quy trình của công ty chỉ gồm «Duyệt hợp đồng gửi đi» và «Nhận hợp đồng từ đối tác».
-- Kịch bản: thành viên có gói Sổ Hợp Tác thấy 7 mục, không có «Yêu cầu» [test: apps/workspace-web/src/shell/nav.test.ts » thành viên/chủ sở hữu có cả hai gói: Sổ Hợp Tác trước, Community sau, đủ 8 + 2 mục] ⚠ Đã đổi tiếp (cr196-a13-company-shell): nay 8 mục vì thêm nhóm CÔNG TY, vẫn không có «Yêu cầu»
-- Kịch bản: menu desktop đúng thứ tự nhãn và đường dẫn, không «Yêu cầu» [test: e2e/N1/shell.n1.ts » PK-FR-10 · nav-v2 · menu chính 8 mục (CR-132 thêm Tin nhắn, CR-167 gỡ Yêu cầu] ⚠ Đã đổi tiếp (cr196-a13-company-shell): nay 8 mục vì thêm nhóm CÔNG TY, vẫn không có «Yêu cầu»
+- Kịch bản: thành viên có gói Sổ Hợp Tác thấy 7 mục, không có «Yêu cầu» [test: apps/workspace-web/src/shell/nav.test.ts » thành viên/chủ sở hữu có cả hai gói: Sổ Hợp Tác trước, Community sau, đủ 8 + 2 mục] ⚠ Đã đổi tiếp (cr196-a13-company-shell): menu có nhóm CÔNG TY đứng trước Sổ Hợp Tác, Sổ Hợp Tác không còn mục Sơ đồ tổ chức (`web/cong-ty-khung.md`) Nay 8 mục (2 mục CÔNG TY + 6 mục Sổ Hợp Tác): `apps/workspace-web/src/shell/nav.test.ts:26-38`, `e2e/N1/shell.n1.ts:13-50`.
+- Kịch bản: menu desktop đúng thứ tự nhãn và đường dẫn, không «Yêu cầu» [test: e2e/N1/shell.n1.ts » PK-FR-10 · nav-v2 · menu chính 8 mục (CR-132 thêm Tin nhắn, CR-167 gỡ Yêu cầu] ⚠ Đã đổi tiếp (cr196-a13-company-shell): nhóm CÔNG TY đứng đầu thanh bên (`web/cong-ty-khung.md`) Nay 8 mục, đúng thứ tự nhãn và đường dẫn: `e2e/N1/shell.n1.ts:13-50` (kiểm đủ nhãn, href, và không có «Sơ đồ tổ chức»).
 - Kịch bản: script không tạo quy trình phiếu cho công ty nào [test: tools/scripts/src/tenant-flows.int.test.ts » lần 1: đủ số quy trình, đang Bật + đã áp dụng, không có phiếu «Đề nghị mua hàng / thanh toán» (CR-167)]
 
 ## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d4) — lát: s5-sig-settings, cr184-connect, cr184-flow

@@ -39,7 +39,7 @@ Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 ### ADDED docs/current/sht/to-chuc-thanh-vien.md
 #### Yêu cầu: Thành viên & phòng ban có hai tab, Sơ đồ tổ chức đứng đầu
 «Thành viên & phòng ban» mở ở tab «Sơ đồ tổ chức»; tab «Thành viên» đứng thứ hai; link cũ tới Thành viên vẫn đúng.
-- Kịch bản: khi mở /settings thì tới tab Sơ đồ tổ chức, tab thứ hai là Thành viên, link cũ /settings/members vẫn tới Thành viên [test: e2e/contracts-web/legacy-routes.cw.ts » URL cũ chuyển hướng; apps/workspace-web/src/features/company/lib/tabs.test.ts » giá trị lạ hoặc vắng] ⚠ Đã đổi tiếp (cr196-a13-company-shell): tuyến nay là /company/staff?tab=chart|members|titles (web/cong-ty-khung.md:12)
+- Kịch bản: khi mở /settings thì tới tab Sơ đồ tổ chức, tab thứ hai là Thành viên, link cũ /settings/members vẫn tới Thành viên [test: e2e/contracts-web/legacy-routes.cw.ts » URL cũ chuyển hướng; apps/workspace-web/src/features/company/lib/tabs.test.ts » giá trị lạ hoặc vắng] ⚠ Đã đổi tiếp (cr196-a13-company-shell): tuyến nay là /company/staff?tab=chart|members|titles (web/cong-ty-khung.md:12) ⚠ Thiếu test: thứ tự tab (Sơ đồ tổ chức đứng đầu, Thành viên thứ hai); `tabs.test.ts` chỉ kiểm tab mặc định
 
 #### Yêu cầu: Cấp quản lý chỉ là trưởng phòng
 Ô cấp quản lý chỉ liệt kê trưởng phòng (avatar + tên), gợi ý trưởng phòng của phòng người đó, được để trống; máy chủ từ chối gán MỚI người không phải trưởng phòng (400 `manager_not_head`).
