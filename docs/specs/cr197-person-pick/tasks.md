@@ -24,6 +24,7 @@ Không đổi `PersonSearchSelect`, 5 màn dùng `PersonPick`, API, migration. C
 - e2e `e2e/cr196/person-pick.spec.ts` (viết, KHÔNG chạy trên máy này)
 
 ## Quyết định trong lúc làm
+- **L11 kết luận (điều phối, 2026-12-01, evotest `99d9ac826`, 88/88): không phải lỗi app.** `Input.synthesizeScrollGesture` không cuộn được cả trang thường (0 px); chuỗi `touchStart/Move/End` cuộn trang 116 px, thân hộp 119 px, danh sách 115 px; thân hộp và trang nền đứng yên. Không sửa code. Các ghi chú L11 cũ (chưa kết luận, điểm nghi ở react-remove-scroll) không còn hiệu lực. Chưa kiểm trên điện thoại thật.
 - Ô tìm giữ `type="search"` (role searchbox) để các e2e cũ dùng `getByRole("searchbox")` vẫn đúng; nút mở mới là combobox, danh sách là listbox.
 - Dòng sáng suy ra từ dữ liệu (`resolveActive`), chỉ lưu dòng người dùng đã tới; bỏ effect «đặt dòng đầu lúc mở»; mở/đóng/đổi chữ tìm ⇒ xoá dòng đã tới; Enter không chọn gì vẫn `preventDefault`; Enter bị chặn khi chữ gõ chưa áp dụng (chống chọn nhầm người của kết quả cũ).
 - Danh sách tải khi mở (`enabled: open`), trễ gõ 250 ms giữ nguyên; đóng danh sách thì xoá chữ tìm.
