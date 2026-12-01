@@ -69,3 +69,38 @@ describe("CR-102a · tài khoản đối tác đã vô hiệu", () => {
     expect(Object.values(a).some(Boolean)).toBe(false);
   });
 });
+
+describe("CR-199 B · rowActions cho đối tượng hỗ trợ", () => {
+  const off = { ...base, active: false };
+  test("đã nghỉ: chỉ Mở lại tài khoản, không Mở khoá, không Cấp lại mật khẩu", () => {
+    const a = rowActions(off, false, now, true);
+    expect(a).toMatchObject({ resetPassword: false, unlock: false, lock: false, logoutAll: true });
+    expect(a.reopen).toEqual({ enabled: true });
+  });
+  test("đã nghỉ và công ty đang khoá: Mở lại bị vô hiệu", () => {
+    expect(rowActions({ ...off, locked_by_tenant: true }, false, now, true).reopen).toEqual({
+      enabled: false,
+    });
+  });
+  test("chỉ khoá theo công ty (còn active): giữ như cũ, không Mở lại", () => {
+    const u = { ...base, locked_by_tenant: true };
+    expect(rowActions(u, false, now, true)).toEqual(rowActions(u, false, now));
+    expect(rowActions(u, false, now, true).reopen).toBeUndefined();
+  });
+  test("tạm khoá sai mật khẩu (active): vẫn Mở khoá và Cấp lại mật khẩu", () => {
+    const u = { ...base, locked_until: "2026-10-01T10:15:00.000Z" };
+    expect(rowActions(u, false, now, true)).toMatchObject({ unlock: true, resetPassword: true });
+    expect(rowActions(u, false, now, true).reopen).toBeUndefined();
+  });
+  test("không phải đối tượng: giữ nguyên Mở khoá cho người active=false", () => {
+    const a = rowActions(off, false, now, false);
+    expect(a).toMatchObject({ unlock: true, unlockEnabled: true, resetPassword: true });
+    expect(a.reopen).toBeUndefined();
+  });
+  test("chính mình và đối tác đã vô hiệu: không hành động nào, kể cả khi target", () => {
+    expect(rowActions(off, true, now, true).reopen).toBeUndefined();
+    const p = rowActions({ ...off, deactivated_at: "2026-09-01T00:00:00.000Z" }, false, now, true);
+    expect(p.reopen).toBeUndefined();
+    expect(p.unlock).toBe(false);
+  });
+});

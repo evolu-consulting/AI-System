@@ -19,7 +19,7 @@ export function UsersPage() {
   const view = useUsersView(me);
   const { list, tenantKey, page, filterState } = view;
   const nav = useUsersNav();
-  const { onAction, dialogs } = useUserActions();
+  const { onAction, isTarget, dialogs } = useUserActions();
 
   if (!me) return null;
 
@@ -74,6 +74,7 @@ export function UsersPage() {
         }
         onEdit={nav.onEdit}
         onAction={onAction}
+        isTarget={isTarget}
       />
       <div className="mt-4">
         <Pagination

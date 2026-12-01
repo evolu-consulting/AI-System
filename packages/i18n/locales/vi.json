@@ -1422,6 +1422,7 @@
       "resetPassword": "Reset mật khẩu",
       "lock": "Khoá",
       "unlock": "Mở khoá",
+      "reopen": "Mở lại tài khoản",
       "logoutAll": "Đăng xuất mọi thiết bị",
       "disable2fa": "Tắt 2FA"
     },
@@ -1462,6 +1463,37 @@
       "title": "Đăng xuất {username} khỏi mọi thiết bị?",
       "body": "Phiên hiện tại hết hạn trong tối đa 15 phút.",
       "submit": "Đăng xuất"
+    },
+    "support": {
+      "who": "{name} ({username}) · công ty {tenant}",
+      "reasonLabel": "Lý do hỗ trợ",
+      "reasonHint": "Công ty xem được lý do này trong nhật ký. Tối đa {max} ký tự.",
+      "lockedByTenantHint": "Công ty đang khoá người này",
+      "reopened": "Đã mở lại tài khoản {username}",
+      "reopen": {
+        "title": "Mở lại tài khoản {username}?",
+        "submit": "Mở lại tài khoản",
+        "point": {
+          "a": "Mật khẩu cũ không dùng được nữa. Hệ thống tạo mật khẩu tạm mới, chỉ hiện một lần.",
+          "b": "Người này về nhóm «Nhân viên». Quản trị công ty gán lại nhóm nếu cần.",
+          "c": "Việc đã chuyển cho người khác không quay về."
+        }
+      },
+      "reset": {
+        "title": "Cấp lại mật khẩu cho {username}?",
+        "submit": "Cấp lại mật khẩu",
+        "point": {
+          "a": "Mật khẩu cũ không dùng được nữa. Hệ thống tạo mật khẩu tạm mới, chỉ hiện một lần."
+        }
+      },
+      "err": {
+        "reasonRequired": "Nhập lý do hỗ trợ.",
+        "reasonTooLong": "Lý do tối đa {max} ký tự.",
+        "useReopen": "Tài khoản này đã nghỉ việc. Hãy dùng «Mở lại tài khoản». Danh sách đã được tải lại.",
+        "denied": "Hệ thống không cho thực hiện thao tác này với người này.",
+        "notFound": "Không tìm thấy người này. Danh sách đã được tải lại.",
+        "conflict": "Trạng thái tài khoản vừa thay đổi. Danh sách đã được tải lại, hãy kiểm tra rồi làm lại."
+      }
     },
     "reset2fa": {
       "title": "Tắt 2FA của {username}?",

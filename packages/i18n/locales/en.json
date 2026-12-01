@@ -1422,6 +1422,7 @@
       "resetPassword": "Reset password",
       "lock": "Lock",
       "unlock": "Unlock",
+      "reopen": "Reopen account",
       "logoutAll": "Sign out everywhere",
       "disable2fa": "Turn off 2FA"
     },
@@ -1462,6 +1463,37 @@
       "title": "Sign {username} out everywhere?",
       "body": "Current sessions expire within 15 minutes.",
       "submit": "Sign out"
+    },
+    "support": {
+      "who": "{name} ({username}) · company {tenant}",
+      "reasonLabel": "Support reason",
+      "reasonHint": "The company can see this reason in its activity log. Up to {max} characters.",
+      "lockedByTenantHint": "The company has locked this person",
+      "reopened": "Reopened account {username}",
+      "reopen": {
+        "title": "Reopen account {username}?",
+        "submit": "Reopen account",
+        "point": {
+          "a": "The old password stops working. A new temporary password is created and shown once.",
+          "b": "This person goes back to the Staff group. The company admin reassigns the group if needed.",
+          "c": "Work already handed to others does not come back."
+        }
+      },
+      "reset": {
+        "title": "Reissue password for {username}?",
+        "submit": "Reissue password",
+        "point": {
+          "a": "The old password stops working. A new temporary password is created and shown once."
+        }
+      },
+      "err": {
+        "reasonRequired": "Enter a support reason.",
+        "reasonTooLong": "The reason can be up to {max} characters.",
+        "useReopen": "This account has left. Use “Reopen account”. The list was reloaded.",
+        "denied": "The system does not allow this action for this person.",
+        "notFound": "Person not found. The list was reloaded.",
+        "conflict": "The account status just changed. The list was reloaded; check and try again."
+      }
     },
     "reset2fa": {
       "title": "Turn off 2FA for {username}?",

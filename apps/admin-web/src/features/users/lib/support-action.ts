@@ -1,0 +1,91 @@
+// CR-199 B · hành động hỗ trợ của đội Evolu trên nhân viên công ty khách (hàm thuần): đối tượng, lý do, yêu cầu gửi đi, ánh xạ lỗi.
+import type { TempPasswordResponse, User } from "@ai/contracts/users";
+
+export const REASON_MAX = 500;
+
+/** API gọi được từ menu: 5 hành động cũ + `reopen` (chỉ đường công ty). */
+export type SupportAction =
+  | "lock"
+  | "unlock"
+  | "logout-all"
+  | "reset-password"
+  | "totp/disable"
+  | "reopen";
+
+export type Actor = { role: string; tenantId: string } | null | undefined;
+
+/** Đối tượng = người đăng nhập là platform_admin, user nội bộ (không phải đối tác) và thuộc công ty khác công ty của người đăng nhập. */
+export function isEvoluTarget(actor: Actor, user: Pick<User, "kind" | "tenant_id">): boolean {
+  return (
+    actor?.role === "platform_admin" &&
+    (user.kind ?? "internal") === "internal" &&
+    user.tenant_id !== actor.tenantId
+  );
+}
+
+export type ReasonCheck =
+  | { ok: true; value: string }
+  | { ok: false; error: "required" | "tooLong" };
+
+/** Lý do hỗ trợ: bỏ khoảng trắng đầu cuối; rỗng hoặc quá 500 ký tự thì không gửi. */
+export function checkReason(raw: string): ReasonCheck {
+  const value = raw.trim();
+  if (!value) return { ok: false, error: "required" };
+  if (value.length > REASON_MAX) return { ok: false, error: "tooLong" };
+  return { ok: true, value };
+}
+
+export type ActionVars = {
+  id: string;
+  action: SupportAction;
+  /** Có `support` ⇒ đi đường công ty (`/admin/company/staff/...`) kèm lý do. */
+  support?: { tenantId: string; reason: string };
+  /** Nhận mật khẩu tạm; mật khẩu không nằm trong `data` của mutation. */
+  onTemp?: (password: string) => void;
+};
+
+export type ActionRequest = {
+  path: string;
+  query?: Record<string, string>;
+  headers?: Record<string, string>;
+};
+
+export function buildActionRequest(
+  v: Pick<ActionVars, "id" | "action" | "support">,
+): ActionRequest {
+  if (!v.support) return { path: `/admin/users/${v.id}/${v.action}` };
+  return {
+    path: `/admin/company/staff/${v.id}/${v.action}`,
+    query: { tenant_id: v.support.tenantId },
+    headers: { "X-Support-Reason": encodeURIComponent(v.support.reason.trim()) },
+  };
+}
+
+const isTemp = (r: unknown): r is TempPasswordResponse =>
+  typeof r === "object" &&
+  r !== null &&
+  typeof (r as { temp_password?: unknown }).temp_password === "string";
+
+/** Chuyển mật khẩu tạm cho `onTemp` và trả `undefined`: kết quả mutation không giữ mật khẩu. */
+export function takeTemp<T>(res: T, onTemp?: (password: string) => void): unknown {
+  if (isTemp(res)) {
+    onTemp?.(res.temp_password);
+    return undefined;
+  }
+  return res;
+}
+
+export type SupportErrorView = { key: string; field?: boolean; reload?: boolean };
+
+type ErrLike = { code?: string; status?: number };
+
+/** Lỗi nghiệp vụ của hai hành động hỗ trợ; `null` ⇒ để nơi gọi dùng cách mô tả chung. */
+export function describeSupportError(err: ErrLike): SupportErrorView | null {
+  if (err.code === "REASON_REQUIRED")
+    return { key: "users.support.err.reasonRequired", field: true };
+  if (err.code === "USE_REOPEN") return { key: "users.support.err.useReopen", reload: true };
+  if (err.code === "ACCOUNT_ACTION_DENIED") return { key: "users.support.err.denied" };
+  if (err.status === 404) return { key: "users.support.err.notFound", reload: true };
+  if (err.status === 409) return { key: "users.support.err.conflict", reload: true };
+  return null;
+}

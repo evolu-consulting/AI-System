@@ -8,7 +8,13 @@ import type {
   UserUpdateRequest,
 } from "@ai/contracts/users";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "@/lib/http";
+import { ApiError, api } from "@/lib/http";
+import {
+  type ActionVars,
+  buildActionRequest,
+  type SupportAction,
+  takeTemp,
+} from "./lib/support-action";
 import { lookupStep } from "./lookup-user";
 
 export const USERS_PAGE_SIZE = 50;
@@ -112,17 +118,29 @@ export function useUpdateUser(id: string | undefined) {
 }
 
 /** `totp/disable` (ADM-FR-08): admin tắt 2FA hộ user → 200 User; phiên của user được giữ (Q10). */
-export type UserAction = "lock" | "unlock" | "logout-all" | "reset-password" | "totp/disable";
+export type UserAction = Exclude<SupportAction, "reopen">;
 
-/** Hành động trên một user. `gcTime: 0` để mật khẩu tạm của `reset-password` không nằm lại trong cache mutation. */
+/**
+ * Hành động trên một user. Mật khẩu tạm (reset / mở lại) đi qua `onTemp`, KHÔNG nằm trong `data` hay cache mutation (#322).
+ * `support` ⇒ đường công ty kèm lý do (CR-199 B). Lỗi 404/409 tải lại danh sách.
+ */
 export function useUserAction() {
   const qc = useQueryClient();
   return useMutation({
     gcTime: 0,
-    mutationFn: ({ id, action }: { id: string; action: UserAction }) =>
-      api<User | TempPasswordResponse | undefined>(`/admin/users/${id}/${action}`, {
+    mutationFn: async (v: ActionVars) => {
+      const req = buildActionRequest(v);
+      const res = await api<User | TempPasswordResponse | undefined>(req.path, {
         method: "POST",
-      }),
+        query: req.query,
+        headers: req.headers,
+      });
+      return takeTemp(res, v.onTemp);
+    },
     onSuccess: () => qc.invalidateQueries({ queryKey: KEYS.all }),
+    onError: (e) => {
+      if (e instanceof ApiError && (e.status === 404 || e.status === 409))
+        void qc.invalidateQueries({ queryKey: KEYS.all });
+    },
   });
 }

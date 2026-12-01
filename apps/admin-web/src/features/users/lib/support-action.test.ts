@@ -1,0 +1,101 @@
+import { describe, expect, test } from "bun:test";
+import { MutationObserver, QueryClient } from "@tanstack/react-query";
+import {
+  buildActionRequest,
+  checkReason,
+  describeSupportError,
+  isEvoluTarget,
+  takeTemp,
+} from "./support-action";
+
+const evolu = { role: "platform_admin", tenantId: "t-evolu" };
+const staff = { kind: "internal" as const, tenant_id: "t-khach" };
+
+describe("CR-199 B · đối tượng hỗ trợ", () => {
+  test("nội bộ khác công ty + người đăng nhập platform_admin ⇒ đối tượng", () => {
+    expect(isEvoluTarget(evolu, staff)).toBe(true);
+    expect(isEvoluTarget(evolu, { tenant_id: "t-khach" })).toBe(true);
+  });
+  test("đối tác, nhân viên Evolu, người đăng nhập không phải Evolu ⇒ không", () => {
+    expect(isEvoluTarget(evolu, { kind: "external", tenant_id: "t-khach" })).toBe(false);
+    expect(isEvoluTarget(evolu, { kind: "internal", tenant_id: "t-evolu" })).toBe(false);
+    expect(isEvoluTarget({ role: "tenant_admin", tenantId: "t-khach" }, staff)).toBe(false);
+    expect(isEvoluTarget({ role: "member", tenantId: "t-evolu" }, staff)).toBe(false);
+    expect(isEvoluTarget(null, staff)).toBe(false);
+  });
+});
+
+describe("CR-199 B · lý do và yêu cầu", () => {
+  test("rỗng, toàn khoảng trắng, quá 500 ký tự ⇒ không gửi", () => {
+    expect(checkReason("")).toEqual({ ok: false, error: "required" });
+    expect(checkReason("  \n ")).toEqual({ ok: false, error: "required" });
+    expect(checkReason("a".repeat(501))).toEqual({ ok: false, error: "tooLong" });
+    expect(checkReason(`  ${"a".repeat(500)}  `)).toEqual({ ok: true, value: "a".repeat(500) });
+  });
+  test("URL và header: đường công ty, tenant_id, lý do có dấu được mã hoá sau khi trim", () => {
+    const r = buildActionRequest({
+      id: "u1",
+      action: "reopen",
+      support: { tenantId: "t-khach", reason: "  Khách gọi: cần mở lại  " },
+    });
+    expect(r.path).toBe("/admin/company/staff/u1/reopen");
+    expect(r.query).toEqual({ tenant_id: "t-khach" });
+    expect(r.headers?.["X-Support-Reason"]).toBe(encodeURIComponent("Khách gọi: cần mở lại"));
+    const reset = buildActionRequest({
+      id: "u1",
+      action: "reset-password",
+      support: { tenantId: "t", reason: "x" },
+    });
+    expect(reset.path).toBe("/admin/company/staff/u1/reset-password");
+  });
+  test("không có support ⇒ API cũ, không header", () => {
+    expect(buildActionRequest({ id: "u1", action: "unlock" })).toEqual({
+      path: "/admin/users/u1/unlock",
+    });
+  });
+});
+
+describe("CR-199 B · ánh xạ lỗi", () => {
+  test("mã nghiệp vụ thành khoá chữ, không lộ mã", () => {
+    expect(describeSupportError({ code: "REASON_REQUIRED", status: 422 })).toEqual({
+      key: "users.support.err.reasonRequired",
+      field: true,
+    });
+    expect(describeSupportError({ code: "USE_REOPEN", status: 409 })?.reload).toBe(true);
+    expect(describeSupportError({ code: "ACCOUNT_ACTION_DENIED", status: 403 })?.key).toBe(
+      "users.support.err.denied",
+    );
+    expect(describeSupportError({ status: 404 })?.key).toBe("users.support.err.notFound");
+    expect(describeSupportError({ code: "HTTP_ERROR", status: 409 })?.key).toBe(
+      "users.support.err.conflict",
+    );
+    expect(describeSupportError({ code: "HTTP_ERROR", status: 500 })).toBeNull();
+  });
+});
+
+describe("CR-199 B · mật khẩu tạm không nằm trong cache mutation (#322)", () => {
+  const FAKE = "Tmp-Pa55word-GIA";
+  const run = async (fn: (res: unknown) => unknown) => {
+    const qc = new QueryClient();
+    const obs = new MutationObserver(qc, { mutationFn: async () => fn({ temp_password: FAKE }) });
+    await obs.mutate();
+    const dump = JSON.stringify(
+      qc
+        .getMutationCache()
+        .getAll()
+        .map((m) => m.state),
+    );
+    return { dump, observer: JSON.stringify(obs.getCurrentResult().data ?? null) };
+  };
+  test("takeTemp: mật khẩu đến onTemp, cache và data không có", async () => {
+    let got = "";
+    const r = await run((res) => takeTemp(res, (p) => (got = p)));
+    expect(got).toBe(FAKE);
+    expect(r.dump).not.toContain(FAKE);
+    expect(r.observer).not.toContain(FAKE);
+  });
+  test("đối chứng: cách cũ (trả nguyên response) thì cache có mật khẩu", async () => {
+    const r = await run((res) => res);
+    expect(r.dump).toContain(FAKE);
+  });
+});

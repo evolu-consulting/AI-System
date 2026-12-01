@@ -99,7 +99,7 @@ test("ADM-FR-63 · M1-AC07 · username trùng → lỗi dưới ô; tenant_admin
   );
 });
 
-test("ADM-FR-05 · M1-R09 · khoá lan → alertdialog 'Khoá lan?' → badge 'Đã khoá'; mở khoá → toast", async ({
+test("ADM-FR-05 · M1-R09 · khoá lan → alertdialog 'Khoá lan?' → badge 'Đã khoá'; CR-199 B: chỉ còn 'Mở lại tài khoản' (có lý do) → mật khẩu tạm", async ({
   page,
 }) => {
   await asBinh(page);
@@ -107,18 +107,28 @@ test("ADM-FR-05 · M1-R09 · khoá lan → alertdialog 'Khoá lan?' → badge '�
   const dialog = page.getByRole("alertdialog", { name: "Khoá lan?" });
   await dialog.getByRole("button", { name: "Khoá", exact: true }).click();
   await expect(rowOf(page, "Users", "lan").getByText("Đã khoá")).toBeVisible();
-  await rowMenu(page, "lan", "Mở khoá");
-  await expect(page.getByRole("status").filter({ hasText: "Đã mở khoá lan" })).toBeVisible();
-  await expect(rowOf(page, "Users", "lan").getByText("Đã khoá")).toHaveCount(0);
+  // CR-199 B (Q14): lan là nhân viên công ty khách, đã khoá (active=false) ⇒ đội Evolu chỉ có «Mở lại tài khoản», bắt lý do, ra mật khẩu tạm.
+  await rowOf(page, "Users", "lan").getByRole("button", { name: "Thao tác khác" }).click();
+  await expect(page.getByRole("menuitem", { name: "Mở khoá", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("menuitem", { name: "Reset mật khẩu", exact: true })).toHaveCount(0);
+  await page.getByRole("menuitem", { name: "Mở lại tài khoản", exact: true }).click();
+  const ask = page.getByRole("dialog", { name: "Mở lại tài khoản lan?" });
+  await ask.getByRole("button", { name: "Mở lại tài khoản", exact: true }).click();
+  await expect(ask.getByText("Nhập lý do hỗ trợ.")).toBeVisible();
+  await ask.getByRole("textbox", { name: "Lý do hỗ trợ" }).fill("Khách báo khoá nhầm");
+  await ask.getByRole("button", { name: "Mở lại tài khoản", exact: true }).click();
+  await expect(page.getByRole("textbox", { name: "Mật khẩu tạm" })).toBeVisible();
 });
 
-test("ADM-FR-04 · M1-R17 · reset mật khẩu lan → alertdialog 'Reset mật khẩu của lan?' → mật khẩu tạm mới", async ({
+test("ADM-FR-04 · M1-R17 · reset mật khẩu lan → hộp 'Cấp lại mật khẩu cho lan?' có lý do hỗ trợ → mật khẩu tạm mới", async ({
   page,
 }) => {
   await asBinh(page);
   await rowMenu(page, "lan", "Reset mật khẩu");
-  const dialog = page.getByRole("alertdialog", { name: "Reset mật khẩu của lan?" });
-  await dialog.getByRole("button", { name: "Reset mật khẩu", exact: true }).click();
+  // CR-199 B (Q14): nhân viên công ty khách ⇒ hộp có ô «Lý do hỗ trợ» bắt buộc (không còn alertdialog xác nhận trơn).
+  const dialog = page.getByRole("dialog", { name: "Cấp lại mật khẩu cho lan?" });
+  await dialog.getByRole("textbox", { name: "Lý do hỗ trợ" }).fill("Khách quên mật khẩu");
+  await dialog.getByRole("button", { name: "Cấp lại mật khẩu", exact: true }).click();
   await expect(page.getByRole("textbox", { name: "Mật khẩu tạm" })).toHaveValue(
     /^[A-Za-z0-9]{16}$/,
   );

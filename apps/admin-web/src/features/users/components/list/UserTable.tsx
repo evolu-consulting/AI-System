@@ -17,7 +17,8 @@ type Props = {
   onRetry: () => void;
   empty: ReactNode;
   onEdit: (u: User) => void;
-  onAction: (kind: UserActionKind, u: User) => void;
+  onAction: (kind: UserActionKind, u: User, returnFocus?: HTMLElement | null) => void;
+  isTarget: (u: User) => boolean;
 };
 
 export function UserTable({
@@ -31,12 +32,13 @@ export function UserTable({
   empty,
   onEdit,
   onAction,
+  isTarget,
 }: Props) {
   const { t } = useTranslation();
   const tr = useTr();
   const columns = useMemo(
-    () => userColumns({ t, tr, selfId, showTenant, onEdit, onAction }),
-    [t, tr, selfId, showTenant, onEdit, onAction],
+    () => userColumns({ t, tr, selfId, showTenant, onEdit, onAction, isTarget }),
+    [t, tr, selfId, showTenant, onEdit, onAction, isTarget],
   );
 
   return (
