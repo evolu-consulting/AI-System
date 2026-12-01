@@ -552,7 +552,7 @@ test("CR-199 B (g4) · tải lại trang khi hộp mật khẩu đang mở: trì
     void d.dismiss();
   });
   // Trình duyệt chỉ hỏi sau khi người dùng đã tương tác với trang.
-  await page.getByRole("heading", { name: /Mở lại tài khoản/ }).click();
+  await pwBoxOf(page).getByRole("heading", { name: "Đã mở lại tài khoản cr199.back4" }).click();
   await page.evaluate(() => location.reload());
   await expect.poll(() => types.includes("beforeunload")).toBe(true);
   await expect(page.getByRole("textbox", { name: "Mật khẩu tạm" })).toBeVisible();
