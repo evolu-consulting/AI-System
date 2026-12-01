@@ -103,9 +103,22 @@ export async function seedRoles(owner: Sql, db: Db): Promise<Seeded> {
   return { rid, pt };
 }
 
-export type Req = { method: string; path: string; body?: unknown; reason?: string };
+export type Req = {
+  method: string;
+  path: string;
+  body?: unknown;
+  reason?: string;
+  /** Giá trị header `X-Support-Reason` gửi NGUYÊN VĂN (không mã hoá; kể cả rỗng hoặc `%` hỏng). */
+  rawReason?: string;
+};
 export type Client = {
-  call: (who: string, method: string, path: string, body?: unknown) => Promise<Res>;
+  call: (
+    who: string,
+    method: string,
+    path: string,
+    body?: unknown,
+    reason?: string,
+  ) => Promise<Res>;
   asEvolu: (r: Req) => Promise<Res>;
 };
 // biome-ignore lint/suspicious/noExplicitAny: thân JSON của test
@@ -128,7 +141,10 @@ export async function makeClient(db: Db, pt: string, mount?: Mount): Promise<Cli
       ? c.json(toErrorBody(e.code, e.message, e.details), e.status)
       : c.text(String(e), 500),
   );
-  app.route("/admin/company", companyRoutes({ db, keys }));
+  app.route(
+    "/admin/company",
+    companyRoutes({ db, keys, limiter: undefined, now: () => new Date() }),
+  );
   mount?.(app, { db, keys });
   const send = async (tok: string, r: Req): Promise<Res> => {
     const res = await app.request(
@@ -138,7 +154,11 @@ export async function makeClient(db: Db, pt: string, mount?: Mount): Promise<Cli
         headers: {
           authorization: `Bearer ${tok}`,
           "content-type": "application/json",
-          ...(r.reason ? { "x-support-reason": encodeURIComponent(r.reason) } : {}),
+          ...(r.rawReason !== undefined
+            ? { "x-support-reason": r.rawReason }
+            : r.reason
+              ? { "x-support-reason": encodeURIComponent(r.reason) }
+              : {}),
         },
         body: r.body === undefined ? undefined : JSON.stringify(r.body),
       },
@@ -151,8 +171,8 @@ export async function makeClient(db: Db, pt: string, mount?: Mount): Promise<Cli
   const tokenOf = (sub: string, tid: string, role: "member" | "platform_admin") =>
     signAccessToken(keys, { sub, tid, role, sid: null });
   return {
-    call: async (who, method, path, body) =>
-      send(await tokenOf(who, U.A, "member"), { method, path, body }),
+    call: async (who, method, path, body, reason) =>
+      send(await tokenOf(who, U.A, "member"), { method, path, body, reason }),
     asEvolu: async (r) => send(await tokenOf(U.PU, pt, "platform_admin"), r),
   };
 }

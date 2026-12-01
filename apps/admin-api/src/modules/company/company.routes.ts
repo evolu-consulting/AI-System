@@ -3,9 +3,12 @@ import { Hono } from "hono";
 import { type AppVars, type AuthDeps, requireAuth } from "../../lib/auth-middleware";
 import { memberRoleRoutes, rolesRoutes } from "./roles.routes";
 import { staffRoutes } from "./staff.routes";
+import type { StaffCall } from "./staff.types";
 import { memberTitlesRoutes, titlesRoutes } from "./titles.routes";
 
-export function companyRoutes(d: AuthDeps): Hono<AppVars> {
+export function companyRoutes(
+  d: AuthDeps & Pick<StaffCall["ctx"], "limiter" | "now">,
+): Hono<AppVars> {
   const r = new Hono<AppVars>();
   r.use("*", requireAuth(d));
   r.route("/roles", rolesRoutes(d));

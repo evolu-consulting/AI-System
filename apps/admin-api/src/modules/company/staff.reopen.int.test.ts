@@ -138,7 +138,11 @@ describe("CR-196 Q12 · lỗ hổng HR (Nhân viên: Quản trị, không Phân 
         sid: null,
       } as const;
       const scope = { kind: "tenant", tenantId: A } as const;
-      const e = await reopenStaff({ ctx: { db }, actor, scope }, undefined, LEFT).catch((x) => x);
+      const e = await reopenStaff(
+        { ctx: { db, limiter: undefined, now: () => new Date() }, actor, scope },
+        undefined,
+        LEFT,
+      ).catch((x) => x);
       expect(isAppError(e) && e.code).toBe("FORBIDDEN");
       expect(await snap(LEFT)).toEqual(before);
     } finally {

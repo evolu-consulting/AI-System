@@ -17,7 +17,7 @@ import * as account from "./staff.account";
 import * as svc from "./staff.service";
 import type { StaffCall } from "./staff.types";
 
-type Deps = AuthDeps & { hooks?: TestHooks };
+type Deps = AuthDeps & { hooks?: TestHooks } & Pick<StaffCall["ctx"], "limiter" | "now">;
 const TenantQuery = StaffListQuerySchema.pick({ tenant_id: true }).extend({
   tenant_id: UuidSchema.optional(),
 });

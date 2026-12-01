@@ -346,14 +346,32 @@ describe("ADM-FR-05 · khoá, mở khoá, đăng xuất mọi thiết bị", () 
 
   it("ADM-FR-05 · M1-R10 · unlock không gỡ locked_by_tenant: lock rồi unlock zed (tenant zeta khoá) → vẫn status locked, đăng nhập 403", async () => {
     expect((await act(admin, USER_ID.zed, "lock")).status).toBe(200);
-    // CR-199 Q14: Evolu qua API cũ không bật lại người đã active=false (409 USE_REOPEN); dựng lại active=true để kiểm M1-R10 như cũ.
-    const reopen = await act(admin, USER_ID.zed, "unlock");
-    expect([reopen.status, reopen.json?.error?.code]).toEqual([409, "USE_REOPEN"]);
-    await env.owner`update admin.users set active = true where id = ${USER_ID.zed}`;
+    // CR-199 Q14: Evolu qua API cũ không bật lại người đã active=false (409 USE_REOPEN); mở lại bằng luồng thật «Mở lại tài khoản» (có lý do).
+    const old = await act(admin, USER_ID.zed, "unlock");
+    expect([old.status, old.json?.error?.code]).toEqual([409, "USE_REOPEN"]);
+    const reopened = await env.post(
+      `/admin/company/staff/${USER_ID.zed}/reopen?tenant_id=${TENANT_ID.zeta}`,
+      {
+        token: admin,
+        headers: { "x-support-reason": encodeURIComponent("Khách nhờ mở lại tài khoản") },
+      },
+    );
+    expect(reopened.status).toBe(200);
+    const [r] =
+      await env.owner`select active, locked_by_tenant l from admin.users where id = ${USER_ID.zed}`;
+    expect([r?.active, r?.l]).toEqual([true, true]); // mở lại không gỡ locked_by_tenant (M1-R10)
+    expectErr(
+      await env.login("zeta", "zed", String(reopened.json.temp_password)),
+      "ACCOUNT_LOCKED",
+    );
     const res = await act(admin, USER_ID.zed, "unlock");
     const u = UserSchema.parse(res.json);
     expect([u.active, u.locked_by_tenant, u.status]).toEqual([true, true, "locked"]);
-    expectErr(await env.login("zeta", "zed", PW), "ACCOUNT_LOCKED");
+    // Mật khẩu cũ đã bị «Mở lại tài khoản» thay bằng mật khẩu tạm: đăng nhập đúng mật khẩu mới vẫn bị chặn vì công ty đang khoá.
+    expectErr(
+      await env.login("zeta", "zed", String(reopened.json.temp_password)),
+      "ACCOUNT_LOCKED",
+    );
   });
 
   it("ADM-FR-05 · M1-R09 · logout-all → 204: mọi refresh token logout_all, active giữ nguyên, access token đã cấp vẫn dùng được", async () => {

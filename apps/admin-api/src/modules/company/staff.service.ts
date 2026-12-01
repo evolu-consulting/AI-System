@@ -15,6 +15,7 @@ import { auditOf } from "../../lib/audit/audit.write";
 import { configWrite } from "../../lib/config/config-write";
 import { appError, companyError } from "../../lib/errors";
 import { generateTempPassword } from "../auth/auth.rules";
+import { clearAccountLock } from "../auth/limit/limit.service";
 import { setManagerIn } from "../org/org.service";
 import { lockOrgTree, tenantOf } from "../org/org.shared";
 import * as users from "../users/public";
@@ -197,6 +198,7 @@ export async function reopenStaff(
     );
     const roleId = await companyRoleIdByKey(tx, t, "staff");
     if (!roleId) throw appError("NOT_FOUND");
+    await clearAccountLock(c.ctx.limiter, seen, c.ctx.now()); // CR-199: sau mọi kiểm tra, trước khi ghi
     await users.updateUser(
       tx,
       seen,

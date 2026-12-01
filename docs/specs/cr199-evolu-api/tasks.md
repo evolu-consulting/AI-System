@@ -20,16 +20,19 @@ Không migration, không đổi contract ngoài mã `USE_REOPEN`. Không đụng
 
 ## Test tối thiểu
 - int: `users.support.int.test.ts` (mới; đỏ trên `5d15245bf`: B3 ×2, B4 ×5), `staff.reopen`, `staff.reset-was-admin`, `users.*`, `staff.*`, `lock-order`, `external-orgs`, M1 `users`/`users-isolation`, M3 `notify-*`/`users-groups`, M4 `audit-*`/`totp-login`.
+- int Redis thật: `limit.reopen.int.test.ts` (mới).
 - unit: `users.rules.test.ts`, `users.unlock.test.ts` (đua đọc/khoá), `support-reason.test.ts`.
 
 ## Quyết định trong lúc làm
+- Khoá Redis theo tên VÀ email: `clearAccountLock` (`limit.service.ts`) nay nhận `email` và xoá cả hai khoá (`accountId(tenantKey, chuẩn hoá(x))`); `unlockUser` hưởng chung. Đăng nhập bằng email dùng khoá Redis riêng nên trước đây gỡ khoá chỉ theo tên để sót khoá email.
+- `StaffCall.ctx` có `limiter: LoginLimiter | undefined` và `now` BẮT BUỘC khai (test truyền `limiter: undefined` tường minh), `companyRoutes` cùng kiểu; `app.ts` đã truyền sẵn lúc chạy.
+- Khoá chỉ gỡ sau mọi kiểm tra, trước ghi DB; Redis lỗi ⇒ 503 như `unlockUser`.
 - Đua active giữa đọc và khoá: phủ bằng unit `users.unlock.test.ts` (bước `find`/`lock` giả), không thêm hook/sleep vào int.
 - % hỏng ở header: phủ ở unit `readSupportReason` (client int mã hoá lại nên không gửi được % hỏng); service nhận `supportReason` đã giải mã.
 - Test khoá sửa (mâu thuẫn trực tiếp với Q14): `staff.reopen.int.test.ts` (Evolu unlock người đã nghỉ: 200 ⇒ 409), `staff.reset-was-admin.int.test.ts` (API cũ không lý do: 200 ⇒ 422, có lý do 200), `M1/users-isolation` ca «binh lock chi…» (Evolu unlock chi: 200 ⇒ 409, dựng lại active bằng SQL), `M1/users` ca M1-R10 zed (như trên). Chỉ thêm header cho dữ liệu chuẩn bị: `M4/audit-secrets`, `M4/totp-login`. Không nới khẳng định nào.
 
 ## Delta (so với docs/current)
 Trạng thái gộp: chưa gộp
-Kiểm `admin/tenant-user.md`: không nêu luật unlock/reset nên không đổi.
 
 ### MODIFIED company/nhan-vien-mo-lai.md
 #### Yêu cầu: «Mở lại tài khoản» chỉ cho quản trị công ty (nguồn: cr196-reopen-admin-only)
@@ -93,6 +96,29 @@ Chỉ người có Phân quyền: Quản trị cấp lại được, không cầ
 - Kịch bản: khi id không tồn tại, chính mình hay người công ty khác thì giữ lỗi cũ dù thiếu lý do [test: apps/admin-api/src/modules/users/users.support.int.test.ts » id không tồn tại ⇒ 404 dù thiếu lý do]
 - Kịch bản: khi đọc header lý do thì chuẩn hoá chung với requireSupportReason, thiếu hay % hỏng ⇒ null [test: apps/admin-api/src/lib/support-reason.test.ts » trả lý do đã trim, thiếu hoặc rỗng hoặc quá dài hoặc % hỏng ⇒ null]
 
+#### Yêu cầu: Mở lại hoặc cấp lại mật khẩu thì gỡ cả khoá tạm đăng nhập (CR-199)
+Ba đường «Mở lại tài khoản» (`/staff/:id/reopen`), cấp lại mật khẩu ở công ty (`/staff/:id/reset-password`) và API cũ `/admin/users/:id/reset-password` gỡ khoá tạm đăng nhập của TÀI KHOẢN đó ở cả DB (`locked_until`, `failed_logins`) lẫn Redis, cho mọi đối tượng (nhân viên công ty, đối tác, nhân viên Evolu): có mật khẩu mới thì đăng nhập được ngay, không còn 423. Redis có hai khoá theo cách gõ (tên đăng nhập và email, BR-NV-5): `clearAccountLock` xoá cả hai. Chỉ gỡ khoá theo tài khoản, không đụng trần theo IP, người khác hay công ty khác. Việc gỡ chạy SAU mọi kiểm tra quyền, lý do, đối tượng và TRƯỚC khi ghi DB (như «mở khoá»); bị từ chối thì khoá còn nguyên; Redis lỗi ⇒ 503 và không ghi gì.
+- Kịch bản: khi người khoá bằng tên đăng nhập hoặc email được quản trị công ty cấp lại ở API công ty thì đăng nhập được bằng cả hai [test: apps/admin-api/src/modules/auth/limit/limit.reopen.int.test.ts » API công ty /staff/:id/reset-password: quản trị công ty cấp cho S1 đang bị khoá]
+- Kịch bản: khi quản trị công ty cấp lại qua API cũ thì đăng nhập được bằng cả tên và email [test: apps/admin-api/src/modules/auth/limit/limit.reopen.int.test.ts » API cũ /admin/users/:id/reset-password: quản trị công ty cấp cho S2 đang bị khoá]
+- Kịch bản: khi Evolu cấp lại cho nhân viên công ty khách, đối tác hay nhân viên Evolu thì đều đăng nhập được [test: apps/admin-api/src/modules/auth/limit/limit.reopen.int.test.ts » API cũ: Evolu (có lý do) cấp cho S1]
+- Kịch bản: khi Evolu mở lại người đã nghỉ từng bị khoá thì đăng nhập được bằng mật khẩu tạm [test: apps/admin-api/src/modules/auth/limit/limit.reopen.int.test.ts » /staff/:id/reopen: Evolu mở lại người đã nghỉ]
+- Kịch bản: khi quản trị công ty mở lại người đã nghỉ từng bị khoá thì đăng nhập được [test: apps/admin-api/src/modules/auth/limit/limit.reopen.int.test.ts » /staff/:id/reopen: quản trị công ty mở lại người đã nghỉ]
+- Kịch bản: khi thao tác bị từ chối (thiếu lý do, thiếu quyền, công ty khác) thì khoá còn nguyên [test: apps/admin-api/src/modules/auth/limit/limit.reopen.int.test.ts » Evolu thiếu lý do, người thiếu quyền, quản trị công ty khác]
+- Kịch bản: khi mở lại bị từ chối vì thiếu lý do thì khoá còn nguyên [test: apps/admin-api/src/modules/auth/limit/limit.reopen.int.test.ts » mở lại bị từ chối (thiếu lý do)]
+- Kịch bản: khi cấp lại cho một người thì khoá của người khác cùng công ty và người cùng tên ở công ty khác còn nguyên [test: apps/admin-api/src/modules/auth/limit/limit.reopen.int.test.ts » cấp lại cho S1 không gỡ khoá của S2]
+- Kịch bản: khi IP đã chạm trần thì sau khi cấp lại vẫn 429 [test: apps/admin-api/src/modules/auth/limit/limit.reopen.int.test.ts » giới hạn theo IP giữ nguyên]
+- Kịch bản: khi người tự cấp lại cho chính mình thì SELF_ACTION_FORBIDDEN và không đổi gì [test: apps/admin-api/src/modules/users/users.support.int.test.ts » tự thao tác: quản trị công ty tự cấp lại cho chính mình]
+- Kịch bản: khi người công ty gửi X-Support-Reason giả thì nhật ký không có support và support_reason [test: apps/admin-api/src/modules/users/users.support.int.test.ts » người công ty gửi X-Support-Reason giả]
+- Kịch bản: khi Evolu gọi reopen sai cặp công ty và người thì 404 và không ghi gì [test: apps/admin-api/src/modules/users/users.support.int.test.ts » Evolu /reopen với tenant_id của công ty B cho người công ty A]
+- Kịch bản: khi quản trị công ty A gửi tenant_id của công ty B thì không thao tác được vào người của B [test: apps/admin-api/src/modules/users/users.support.int.test.ts » quản trị công ty A gửi tenant_id của công ty B]
+- Kịch bản: khi header lý do gửi rỗng thật hoặc mã hoá hỏng thì 422 REASON_REQUIRED và không đổi gì [test: apps/admin-api/src/modules/users/users.support.int.test.ts » mã hoá hỏng (% không hợp lệ)]
+
+### MODIFIED admin/tenant-user.md
+#### Yêu cầu: FR-04/05 · mở khoá, mở lại và cấp lại mật khẩu của người nội bộ công ty khách (CR-199, Q14)
+Ghi chú FR-04/05 (mục «User và vai hệ thống») đổi theo Q14, máy chủ: người Evolu KHÔNG bật lại nhân viên nội bộ của công ty khác đang `active=false` qua API cũ `/admin/users/:id/unlock` (409 `USE_REOPEN`); chỉ mở lại qua «Mở lại tài khoản» (`/admin/company/staff/:id/reopen`) có lý do, về nhóm Nhân viên, mật khẩu tạm bắt đổi. Cấp lại mật khẩu cho nhân viên đó (cả API công ty và `/admin/users/:id/reset-password`) phải kèm lý do (`X-Support-Reason`), lý do vào nhật ký «Thao tác hỗ trợ». Gỡ khoá tạm do nhập sai mật khẩu (`active=true`), đối tác và nhân viên Evolu giữ như cũ. Mở lại hoặc cấp lại mật khẩu gỡ cả khoá tạm đăng nhập (xem `company/nhan-vien-tai-khoan.md`). Phần màn hình do lát giao diện (ADDED riêng).
+- Kịch bản: khi Evolu gọi /unlock người nội bộ công ty khách đã nghỉ thì 409 USE_REOPEN và không ghi gì [test: apps/admin-api/src/modules/users/users.support.int.test.ts » 409, hàng người, phiên, nhóm, nhật ký, config_version và khoá tạm Redis không đổi]
+- Kịch bản: khi Evolu cấp lại mật khẩu cho nhân viên công ty khách thiếu lý do thì 422 REASON_REQUIRED [test: apps/admin-api/src/modules/users/users.support.int.test.ts » 422 REASON_REQUIRED, mật khẩu, phiên, nhật ký không đổi]
+
 ## Bảng các đường bật lại tài khoản / đặt mật khẩu đã rà (CR-199 B3/B4)
 | Đường | Ai gọi được | Kết luận |
 |---|---|---|
@@ -106,10 +132,16 @@ Chỉ người có Phân quyền: Quản trị cấp lại được, không cầ
 | tenants (tạo công ty, mở khoá công ty) | Evolu | Tạo người quản trị đầu tiên (người MỚI, `createFirstAdmin`); mở khoá công ty chỉ gỡ `locked_by_tenant`, không đặt `active` hay mật khẩu |
 | import danh tính (`identity-import`) | Evolu | Chỉ chèn người mới (`import.store.ts`), không ghi đè người có sẵn |
 | SQL `security definer` / migration | máy chủ | Chỉ hàm cho nghỉ đặt `active=false` (`0043`, `0045`); không hàm nào đặt `active=true`/mật khẩu |
+| `tenant-onboard` (`tenant-onboard.run.ts:110-118`) | CLI vận hành | `createUser` người MỚI (mật khẩu theo `opts`), `updateUser` chỉ tên, email, vai (không `active`, không mật khẩu); CLI trên máy chủ, không phải đường HTTP: chỉ báo, không đổi |
 | hub-api | dịch vụ | Chỉ đọc `admin.users`; không ghi `active`/mật khẩu |
 | `/auth/change-password`, đặt lại bằng token đổi | chính chủ | Tự đổi mật khẩu của mình, ngoài phạm vi |
 | CLI/seed (`createUser` có `opts.password`, tool xoá tenant) | vận hành trên máy chủ | Không phải đường HTTP: chỉ báo, không đổi |
 | script `tools/demo/purchase-flow-setup.ts`, `tools/hub-dev/src/fixture.ts` | token Evolu gọi API cũ | Đã thêm `X-Support-Reason` (mã hoá URL, lý do mô tả đúng việc) |
+
+## Chưa phủ / rủi ro
+- Access token đã cấp còn dùng được tối đa 15 phút sau khi mở lại hoặc cấp lại mật khẩu (giới hạn có từ trước, KHÔNG sửa): `apps/admin-api/src/lib/jwt.ts:14` (`ACCESS_TTL_S = 900`). Điều phối ghi TECH-DEBT.
+- DB lùi sau khi đã xoá khoá Redis: chấp nhận như `unlockUser` (khoá chỉ là bộ đếm sai mật khẩu).
+- `users-isolation` ca «binh lock chi»: giữ SQL dựng lại `active=true` vì mở lại bằng luồng thật đưa chi về nhóm Nhân viên (mất vai quản trị, ca LAST_ADMIN đổi ý).
 
 ## Việc còn lại
 Không có phần dở. Ngoài lát: nhãn i18n cho `USE_REOPEN` và nút «Mở lại tài khoản» do lát admin-web; e2e luồng Admin chạy cuối đợt.

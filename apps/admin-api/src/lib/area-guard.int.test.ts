@@ -84,7 +84,10 @@ beforeAll(async () => {
     e instanceof AppError ? c.json(toErrorBody(e.code, e.message), e.status) : c.text("x", 500),
   );
   app.use("/real/*", requireAuth({ db, keys }));
-  app.route("/admin/company", companyRoutes({ db, keys }));
+  app.route(
+    "/admin/company",
+    companyRoutes({ db, keys, limiter: undefined, now: () => new Date() }),
+  );
   app.get("/real/staff-admin", requireArea({ db }, "staff", "admin"), (c) =>
     c.json({ support: c.get("support") ?? false }),
   );

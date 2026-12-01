@@ -72,7 +72,7 @@ describe("CR-196 A9 · staff.perf", () => {
 
   test("cờ cấp lại mật khẩu: withAccountFlags đúng MỘT câu cho 5 và 100 dòng; p95 < 150 ms", async () => {
     const call = {
-      ctx: { db },
+      ctx: { db, limiter: undefined, now: () => new Date() },
       actor: { userId: ADMIN, tenantId: T, tenantKey: "a9perf", role: "tenant_admin", sid: null },
       scope: { kind: "tenant", tenantId: T },
     } as const;

@@ -8,6 +8,7 @@ import { recordAudit } from "../../lib/audit/audit.write";
 import { appError } from "../../lib/errors";
 import { generateTempPassword } from "../auth/auth.rules";
 import { revokeUserSessions } from "../auth/auth.service";
+import { clearAccountLock } from "../auth/limit/limit.service";
 import { tenantOf } from "../org/org.shared";
 import * as users from "../users/public";
 import { toUser, userAudit } from "../users/users.dto";
@@ -65,6 +66,7 @@ export async function resetStaffPassword(
     await guarded(tx, c, t, id);
     const before = await users.findUserRow(tx, t, id);
     if (!before) throw appError("NOT_FOUND");
+    await clearAccountLock(c.ctx.limiter, before, c.ctx.now()); // CR-199: sau mọi kiểm tra, trước khi ghi
     const set = { passwordHash, mustChangePassword: true, failedLogins: 0, lockedUntil: null };
     await users.updateUser(tx, before, { ...set, passwordChanged: true }, { by: c.actor.userId });
     await revokeUserSessions(tx, { tenantId: t, userId: id, reason: "password_reset" });

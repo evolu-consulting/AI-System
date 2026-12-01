@@ -345,18 +345,18 @@ export function logoutAll(c: Call, id: string): Promise<void> {
   });
 }
 
-/** Reset (M1-R17): mật khẩu tạm 16 ký tự trả một lần, bắt đổi, xoá khoá tạm, thu hồi mọi phiên. */
+/** Reset (M1-R17): mật khẩu tạm 16 ký tự trả một lần, bắt đổi, xoá khoá tạm, thu hồi mọi phiên. Không bump config_version → audit tường minh, câu cuối tx (plan M4 §4.1). */
 export async function resetPassword(c: Call, id: string): Promise<{ temp_password: string }> {
   fail(checkSelfAction(c.actor, id, "reset_password"));
   const temp = await newTempPassword();
   return withScope(c.ctx.db, c.scope, async (tx) => {
     const u = await lockTarget(tx, c.actor, await mustFindUser(tx, c.actor, id));
-    await assertReset(tx, c.actor, u, c.supportReason); // CR-199 Q14: Evolu → nhân viên công ty khách cần lý do
+    await assertReset(tx, c.actor, u, c.supportReason);
+    await clearAccountLock(c.ctx.limiter, u, c.ctx.now?.() ?? new Date()); // CR-199: sau mọi kiểm tra, trước khi ghi
     const set = { passwordHash: temp.hash, mustChangePassword: true, failedLogins: 0 };
     const by = { by: c.actor.userId };
     await repo.updateUser(tx, u, { ...set, lockedUntil: null, passwordChanged: true }, by);
     await revokeUserSessions(tx, { tenantId: u.tenantId, userId: u.id, reason: "password_reset" });
-    // Không bump config_version → audit tường minh, câu cuối của transaction (plan M4 §4.1).
     const after = await reread(tx, u);
     const e = userAudit("update", toUser(u), after, { password_reset: true });
     await recordAudit(tx, { ...e, actorId: c.actor.userId, supportReason: c.supportReason });

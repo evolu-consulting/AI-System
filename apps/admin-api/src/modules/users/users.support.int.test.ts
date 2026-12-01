@@ -15,7 +15,7 @@ const OWNER = process.env.TEST_DATABASE_URL;
 const API = process.env.TEST_ADMIN_API_DATABASE_URL;
 if (!OWNER || !API) throw new Error("TEST_DATABASE_URL/TEST_ADMIN_API_DATABASE_URL chưa đặt");
 
-const { A, EXT, FOREIGN, GONE, M1, S1, PU } = U; // M1: người chứa nhóm Hợp đồng của quản lý
+const { A, B, EXT, FOREIGN, GONE, M1, S1, PU } = U; // M1: người chứa nhóm Hợp đồng của quản lý
 const id = (n: number) => `01900000-0000-7000-8000-00000000c9${String(10 + n)}`;
 const OPA = id(0); // quản trị công ty: Phân quyền + Nhân viên: Quản trị (đi được cửa /admin/users)
 const PU2 = id(1); // nhân viên Evolu thứ hai (tenant platform)
@@ -86,6 +86,8 @@ const arm = async (u: string) => {
     from admin.users where id = ${u}`;
 };
 const errCode = (j: { error?: { code?: string } } | null) => j?.error?.code;
+const raw = (path: string, rawReason: string) =>
+  client.asEvolu({ method: "POST", path, rawReason });
 const evolu = (path: string, reason?: string) => client.asEvolu({ method: "POST", path, reason });
 const auditsOf = (u: string) =>
   owner`select to_jsonb(a)::text as j, a.summary from admin.audit_log a where a.entity_id = ${u} and a.seq > ${mark}`;
@@ -203,17 +205,41 @@ describe("CR-199 B1 · Evolu /staff/:id/reopen (API công ty có sẵn) bắt l�
   );
 });
 
+describe("CR-199 B1 · sai cặp tenant_id / người, và quản trị công ty gửi tenant_id công ty khác", () => {
+  test("Evolu /reopen với tenant_id của công ty B cho người công ty A ⇒ 404, không ghi gì", async () => {
+    const before = await snap(GONE);
+    const r = await evolu(`/staff/${GONE}/reopen?tenant_id=${B}`, REASON);
+    expect([r.status, errCode(r.json)]).toEqual([404, "NOT_FOUND"]);
+    expect(await snap(GONE)).toEqual(before);
+  });
+  test("quản trị công ty A gửi tenant_id của công ty B ⇒ không thao tác được vào người của B (reopen và cấp lại)", async () => {
+    await owner`update admin.users set active = false where id = ${FOREIGN}`;
+    const before = await snap(FOREIGN);
+    for (const p of [
+      `/staff/${FOREIGN}/reopen?tenant_id=${B}`,
+      `/staff/${FOREIGN}/reset-password?tenant_id=${B}`,
+    ]) {
+      const r = await client.call(OPA, "POST", p);
+      expect([p, r.status >= 400]).toEqual([p, true]);
+    }
+    expect(await snap(FOREIGN)).toEqual(before);
+  });
+});
+
 describe("CR-199 B4 · /admin/users/:id/reset-password bắt lý do khi Evolu cấp cho nhân viên công ty khách", () => {
   const path = (u: string) => `/admin/users/${u}/reset-password`;
   test.each([
     ["thiếu header", undefined],
-    ["rỗng", ""],
+    ["rỗng (header gửi thật, giá trị rỗng)", "RAW:"],
+    ["mã hoá hỏng (% không hợp lệ)", "RAW:%E0%A4%A"],
     ["toàn khoảng trắng", "   "],
     ["quá 500 ký tự", "x".repeat(501)],
   ])("%s ⇒ 422 REASON_REQUIRED, mật khẩu, phiên, nhật ký không đổi", async (_n, reason) => {
     await arm(S1);
     const before = await snap(S1);
-    const r = await evolu(path(S1), reason);
+    const r = reason?.startsWith("RAW:")
+      ? await raw(path(S1), reason.slice(4))
+      : await evolu(path(S1), reason);
     expect([r.status, errCode(r.json)]).toEqual([422, "REASON_REQUIRED"]);
     expect(await snap(S1)).toEqual(before);
   });
@@ -235,6 +261,21 @@ describe("CR-199 B4 · /admin/users/:id/reset-password bắt lý do khi Evolu c�
     expect((await evolu(path(EXT))).status).toBe(200);
     expect((await evolu(path(PU2))).status).toBe(200);
     expect((await client.call(OPA, "POST", path(S1))).status).toBe(200);
+  });
+  test("tự thao tác: quản trị công ty tự cấp lại cho chính mình ⇒ SELF_ACTION_FORBIDDEN, không đổi gì", async () => {
+    const before = await snap(OPA);
+    const r = await client.call(OPA, "POST", path(OPA));
+    expect([r.status, errCode(r.json)]).toEqual([403, "SELF_ACTION_FORBIDDEN"]);
+    expect(await snap(OPA)).toEqual(before);
+  });
+  test("người công ty gửi X-Support-Reason giả ⇒ vẫn 200 nhưng nhật ký KHÔNG có support / support_reason", async () => {
+    const r = await client.call(OPA, "POST", path(S1), undefined, "Lý do giả của người công ty");
+    expect(r.status).toBe(200);
+    const a = await auditsOf(S1);
+    expect(a.length).toBe(1);
+    expect(a[0]?.summary).not.toHaveProperty("support");
+    expect(a[0]?.summary).not.toHaveProperty("support_reason");
+    expect(a[0]?.j).not.toContain("Lý do giả");
   });
   test("id không tồn tại ⇒ 404 dù thiếu lý do; tự thao tác mình giữ lỗi cũ; quản trị công ty A với người công ty B ⇒ 404", async () => {
     const none = await evolu(path("01900000-0000-7000-8000-00000000ffff"));

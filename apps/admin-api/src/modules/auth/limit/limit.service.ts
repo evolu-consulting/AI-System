@@ -8,6 +8,7 @@ import { AppError, isAppError } from "../../../lib/errors";
 import { logger } from "../../../lib/logger";
 import { type Semaphore, SemaphoreFullError } from "../../../lib/semaphore";
 import { tempLocked } from "../auth.errors";
+import { normalizeLoginId } from "../auth.rules";
 import { accountId } from "./limit.keys";
 import type { LoginLimiter } from "./limit.redis";
 import { ipId, retryAfterS } from "./limit.rules";
@@ -117,14 +118,21 @@ async function recordLoginFail(
   );
 }
 
-/** Admin gỡ khoá: xoá bộ đếm Redis của (tenant_key, username); true khi đang khoá. Không limiter ⇒ false; Redis lỗi ⇒ 503. */
-export function clearAccountLock(
+/**
+ * Admin gỡ khoá: xoá bộ đếm Redis của (tenant_key, tên đăng nhập) VÀ của (tenant_key, email) vì đăng nhập bằng email dùng khoá riêng
+ * (CR-196 BR-NV-5; CR-199). Chỉ theo tài khoản, không đụng trần IP. true khi một trong hai đang khoá. Không limiter ⇒ false; Redis lỗi ⇒ 503.
+ */
+export async function clearAccountLock(
   l: LoginLimiter | undefined,
-  u: { tenantKey: string; username: string },
+  u: { tenantKey: string; username: string; email?: string | null },
   now: Date,
 ): Promise<boolean> {
-  if (!l) return Promise.resolve(false);
-  return store("clear", l.clear(accountId(u.tenantKey, u.username), now.getTime()));
+  if (!l) return false;
+  const ids = [u.username, ...(u.email ? [u.email] : [])].map((x) =>
+    accountId(u.tenantKey, normalizeLoginId(x)),
+  );
+  const hits = await Promise.all(ids.map((id) => store("clear", l.clear(id, now.getTime()))));
+  return hits.some(Boolean);
 }
 
 /** Gỡ khoá tạm bởi admin (DB và/hoặc Redis) ⇒ audit `unlock` `summary.op = login_lockout_clear` (L1, thay Q6 M1). */

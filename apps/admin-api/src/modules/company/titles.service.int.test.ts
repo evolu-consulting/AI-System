@@ -73,7 +73,10 @@ beforeAll(async () => {
       ? c.json(toErrorBody(e.code, e.message, e.details), e.status)
       : c.text("x", 500),
   );
-  app.route("/admin/company", companyRoutes({ db, keys }));
+  app.route(
+    "/admin/company",
+    companyRoutes({ db, keys, limiter: undefined, now: () => new Date() }),
+  );
 });
 afterAll(async () => {
   await db.close();

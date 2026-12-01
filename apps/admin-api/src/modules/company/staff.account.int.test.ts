@@ -216,9 +216,11 @@ describe("CR-196 · từ chối từng ca, dữ liệu không đổi (Q7, Q11)",
         role: "tenant_admin",
         sid: null,
       } as const;
-      const e = await resetStaffPassword({ ctx: { db }, actor, scope }, undefined, LOGGED).catch(
-        (x) => x,
-      );
+      const e = await resetStaffPassword(
+        { ctx: { db, limiter: undefined, now: () => new Date() }, actor, scope },
+        undefined,
+        LOGGED,
+      ).catch((x) => x);
       expect(isAppError(e) && e.code).toBe("FORBIDDEN");
     } finally {
       await owner`update admin.users set active = true where id = ${OP}`;
@@ -236,9 +238,11 @@ describe("CR-196 · từ chối từng ca, dữ liệu không đổi (Q7, Q11)",
       role: "tenant_admin",
       sid: null,
     } as const;
-    const e = await resetStaffPassword({ ctx: { db }, actor, scope }, undefined, LOGGED).catch(
-      (x) => x,
-    );
+    const e = await resetStaffPassword(
+      { ctx: { db, limiter: undefined, now: () => new Date() }, actor, scope },
+      undefined,
+      LOGGED,
+    ).catch((x) => x);
     expect(isAppError(e) && e.code).toBe("FORBIDDEN");
     expect(await snap(LOGGED)).toEqual(before);
   });

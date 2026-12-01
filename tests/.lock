@@ -1094,7 +1094,7 @@ a7aec832a880a19c2cefbdde51021de1f704ad6175e54c39a13f803ec6b99c99  tests/acceptan
 507f9181e95078b9cef4d78da70d9172f82d4fc238d71a982c877a305c6ad24e  tests/acceptance/M1/server.int.test.ts
 b9f34e8bebe2da659cf10289b85dfc2545be9eafb8ee433906b8a1a14e0edf29  tests/acceptance/M1/tenants.int.test.ts
 a530e4a59386f565ab887246f3017b02bea9c1ea38511321a833477736e81ee2  tests/acceptance/M1/users-isolation.int.test.ts
-de3ed1077a8140bb54c09348006063c51edb531f8ab3227e27e0eb609aff248d  tests/acceptance/M1/users.int.test.ts
+b1fcfbcf29f5249c1057751a3f286be7adf5b1f7a9084974b44972b50898b2f7  tests/acceptance/M1/users.int.test.ts
 2c20a20a2453022fb18bd05048ea06fc14ce647d35bd192a4077fdb9fdb736df  tests/acceptance/M1D/perf/visibility.perf.int.test.ts
 fb7750ef7e6460a84ed9a621f145f3fc6fce30e6713bab874b7c42b4d6911c42  tests/acceptance/M1D/visibility.int.test.ts
 e142de6c723ede84d6a68a21b6eea23499d4a0ed9ec418248d2497c3a0483061  tests/acceptance/M1b/org-setup.int.test.ts
