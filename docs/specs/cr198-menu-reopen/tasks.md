@@ -79,6 +79,8 @@ CR-197: cơ chế nằm ở Radix + hoạt ảnh `animate-out` của kit; `RowMe
 Rủi ro ngoài lát: 36 file dùng `DropdownMenuContent` (web-kit) có thể gặp cùng lỗi; chưa đo, không sửa trong lát này.
 
 ## Việc còn lại
-- Đã đo sau sửa (điều phối, `ef0d31584`, log `20261201-152519-2524-e2e`): 0/36 hỏng, 27 lần bấm lúc menu cũ còn gắn; ca hai dòng xanh; cả nhóm 62 đạt, 1 đỏ. Ca đỏ («hành vi giữ nguyên») là lỗi test: tính toạ độ ⋯ khi danh sách tìm chưa đổi sang danh sách đầy đủ nên bấm vào tiêu đề «Nội bộ» (xem khung hình trong trace). Đã sửa cách chờ, cần chạy lại cả nhóm.
+- Đã đo sau sửa (điều phối, `ef0d31584`, log `20261201-152519-2524-e2e`): 0/36 hỏng, 27 lần bấm lúc menu cũ còn gắn; ca hai dòng xanh; cả nhóm 62 đạt, 1 đỏ. Ca đỏ («hành vi giữ nguyên») là lỗi test: tính toạ độ ⋯ khi danh sách tìm chưa đổi sang danh sách đầy đủ nên bấm vào tiêu đề «Nội bộ» (xem khung hình trong trace). Đã sửa cách chờ.
+- Bốn lượt sau sửa (code app không đổi): `ef0d31584`, `0ed7aadbb`, `198a3148e`, `d1f0be799` ⇒ 0/144 hỏng, 108 lần bấm lúc menu cũ còn gắn (27 + 29 + 27 + 25). Lượt cuối `d1f0be799` (log `20261201-162216-24812-e2e`): cả nhóm cr127 63/63. Ba lượt trước đỏ ở ca «hành vi giữ nguyên» vì lỗi test: toạ độ lấy sớm, chờ hoạt ảnh cả trang, chữ tin trùng giữa các ca.
+- Hoạt ảnh lặp ngoài menu (`CR198-MENU-ANIM`): `attach-frame-spin` ở `post-image`, tức vòng tải ảnh của `FramedImage` (`packages/web-kit/src/ui/attach-frame.tsx`, CR-179, ảnh `loading="lazy"`). Khả năng cao là ảnh ngoài vùng nhìn chưa tải; chưa xác nhận. Không thuộc lát này.
 - Ca B của ca ba (dòng thứ hai) tự ghi chú «chưa kiểm» và thoát nếu không tìm được người thứ hai khớp «e2e» ngoài giám đốc/nhân viên; unit chỉ phủ hàm thuần.
 - Chưa kiểm: giữ lâu trên màn cảm ứng (code `useRowMenu` không đổi; chỉ chạy các ca sẵn có).
