@@ -14,7 +14,7 @@ Sửa liên kết `[test: …]` hỏng của 47 lát đã áp vào `docs/current
 Lỗi cấu trúc `cr140-purchase`: tiêu đề khối đổi thành `engine/duyet-cung-luc.md`, tiêu đề test chứa dấu chấm phẩy tách thành mục `path » đoạn` riêng.
 
 ## Không làm / Chạm
-Chỉ `docs/current/**` (phần `[test: …]`, dấu, và đúng các câu được phép: `admin/gac-khu-vuc.md:6,10`, `community/nghiep-vu.md:337`) và `docs/specs/*/tasks.md`. Không chạy test: bằng chứng là đọc thân test (ghi «đọc»), tiêu đề test, commit và câu trong `docs/current`.
+Chỉ `docs/current/**` (phần `[test: …]`, dấu, và đúng các câu được phép: `admin/gac-khu-vuc.md:6,10`) và `docs/specs/*/tasks.md`. Không chạy test: bằng chứng là đọc thân test (ghi «đọc»), tiêu đề test, commit và câu trong `docs/current`.
 
 ## Test tối thiểu
 `openspec:check` 47 lát + `docs-link-fix` · `openspec:pending` không còn 47 lát · `git diff --name-only 5eda36943 HEAD` chỉ `docs/current/**`, `docs/specs/*/tasks.md`.
@@ -22,7 +22,7 @@ Chỉ `docs/current/**` (phần `[test: …]`, dấu, và đúng các câu đư�
 ## Quyết định trong lúc làm
 - Ca b: Kịch bản cũ giữ nguyên văn trong `docs/current` kèm `⚠ Đã đổi tiếp (<lát>)`. **Kịch bản đã gỡ theo (b): 0.** Mỗi ca b có `file:dòng` câu nói ngược ở bảng (b) bên dưới; riêng cr160-starter-top-fact:63,65 và s3-sig-create:43, s9-sign-flow:64 bằng chứng là test (không có câu trong `docs/current`).
 - **Quyền, area-guard (cr196-a6-area-guard:36):** người ngoài, người chưa có nhóm ⇒ 403; người đã nghỉ hoặc bị khoá (token còn hạn) ⇒ 401 như middleware đăng nhập. Đổi có chủ ý bởi `4d9b82679` (sửa lỗi A9), test `area-guard.int.test.ts:159`. Không Delta nào ghi 401 nên quyết định ghi ở đây. Delta cũ giữ câu 403 kèm «đã đổi bởi 4d9b82679», cùng liên kết. `admin/gac-khu-vuc.md:6,10` đã sửa câu.
-- **CR-169:146 và :131:** `/connect/posts` đã gỡ nhưng bản đã che và chặn external vẫn chạy ở bảng tin gộp. :146 thành (a) kèm `connected-posts.int.test.ts` (che trường nội bộ, người dùng ngoài ⇒ 42501); câu ở `community/nghiep-vu.md:337` đã viết lại; ánh xạ 42501 ⇒ HTTP 403 chưa có test. :131 giữ (b): nút «Bảng tin <Công ty>» bị bỏ (`tin-nhan-giao-dien.md:15`), luật «bài công khai đã che» còn ở `nghiep-vu.md:335-336`.
+- **CR-169:146 và :131:** `/connect/posts` đã gỡ nhưng bản đã che và chặn external vẫn chạy ở bảng tin gộp. :146 thành (a) kèm `connected-posts.int.test.ts` (che trường nội bộ, người dùng ngoài ⇒ 42501); câu ở `community/nghiep-vu.md:337` GIỮ NGUYÊN (điều phối khôi phục: không hạ luật 403 xuống mã DB cho khớp test); mã HTTP ở route chưa có test. :131 giữ (b): nút «Bảng tin <Công ty>» bị bỏ (`tin-nhan-giao-dien.md:15`), luật «bài công khai đã che» còn ở `nghiep-vu.md:335-336`.
 - **cr189-org-members-tab:** sau CR-199 (486e6ff80) cảnh báo và gợi ý trưởng phòng đã có lại; :49-51 trỏ `heads.cr199.test.ts` và `e2e/cr196/cr199-staff-head.spec.ts` (đã đọc thân), bỏ `⚠ Lệch code`; :42 (a), tuyến nay `/company/staff?tab=…`.
 - **cr166-ui-fix:38:** nhãn mới nhất là «Mình giữ hẹn với các đối tác» (i18n 5b9c25328 «tổng hợp mọi đối tác», e2e 7af946066); Kịch bản ghi nhãn cũ, giữ nguyên văn và gắn `⚠ Lệch`.
 - **Đã đọc thân test cho các ca (a) từng bị coi là nới lỏng:** cr134-ui:40 (TruncText không còn title trần, tooltip do kit khi tràn: thêm 2 test), s2-sig-api:63 (413/415/422/400/201 đủ, đọc :220-246), cr182-annex-verify:43 (`checkCode(SHA)` = «ABCDEF12»), fix-cr190-group-open:31 (đọc :26-38), s8-sign-api:87 (marksIssue và signedOnLine có; nội dung dòng dưới chữ ký thiếu).
@@ -102,14 +102,13 @@ Vòng 3 sửa lỗi của báo cáo trước («chỉ 3 dòng đổi nghĩa» l�
 **Lệnh quét** (kỳ vọng 0 mất): `python scan.py` (so từng dòng của `git diff -U0 staging -- docs/current`, tách ghi chú ` ⚠ …` trừ `⚠ Test:`, đòi mỗi ghi chú của `staging` còn nguyên văn trong dòng mới). Kết quả: `pairs 95 missing 0`.
 
 ### Bảng A: dòng bị xoá, đổi nghĩa hoặc đổi ghi chú trong `docs/current` so với staging
-- Diff thật so với `staging`: **95 dòng** đổi ở 30 file `docs/current`, **0 dòng xoá thuần**; **3 dòng đổi nghĩa** (bảng A1); **52 dòng chỉ thêm ghi chú** `⚠` ngoài ô test (bảng A2); **40 dòng chỉ đổi `[test: …]`** (bỏ `⚠ Test:`). Ghi chú `⚠` (trừ `⚠ Test:`) của `staging` bị mất: **0** (quét bằng `scan.py`, xem «Lệnh quét»).
+- Diff thật so với `staging`: **95 dòng** đổi ở 30 file `docs/current`, **0 dòng xoá thuần**; **2 dòng đổi nghĩa** (bảng A1); **53 dòng chỉ thêm ghi chú** `⚠` ngoài ô test (bảng A2); **40 dòng chỉ đổi `[test: …]`** (bỏ `⚠ Test:`). Ghi chú `⚠` (trừ `⚠ Test:`) của `staging` bị mất: **0** (quét bằng `scan.py`, xem «Lệnh quét»).
 
 **A1. Dòng đổi nghĩa**
 | file:dòng | Câu cũ → câu mới | Căn cứ |
 |---|---|---|
 | `admin/gac-khu-vuc.md:6` | «Người ngoài, người đã nghỉ, người chưa có nhóm bị từ chối» → «Người ngoài và người chưa có nhóm bị 403, người đã nghỉ hoặc bị khoá (token còn hạn) bị 401 như middleware đăng nhập» | 4d9b82679 (sửa lỗi A9 có chủ ý), `apps/admin-api/src/lib/area-guard.int.test.ts:159-162` |
 | `admin/gac-khu-vuc.md:10` | «- Kịch bản: khi người ngoài hoặc người đã nghỉ gọi thì bị 403» → «- Kịch bản: khi người ngoài hoặc người chưa có nhóm gọi thì bị 403, người đã nghỉ hoặc bị khoá thì bị 401 như middleware» | như trên |
-| `community/nghiep-vu.md:337` | «- Kịch bản: khi nhân viên thường gọi xem bài công ty đã kết nối thì 200 bản đã che; user external thì 403» → «- Kịch bản: khi nhân viên thường xem bài công ty đã kết nối thì thấy bản đã che, user external bị chặn (42501 ở feed_con» | đường `/connect/posts` đã gỡ (`sht/trang-doi-tac.md:22`), `connected-posts.int.test.ts:245,295` |
 
 **A2. Dòng chỉ thêm ghi chú `⚠` (luật cũ giữ nguyên văn)**
 | file:dòng | Ghi chú thêm |
@@ -166,6 +165,7 @@ Vòng 3 sửa lỗi của báo cáo trước («chỉ 3 dòng đổi nghĩa» l�
 | `web/luong-thoi-gian-thuc.md:14` | ⚠ Đã đổi tiếp (cr190-msg-list-ui) |
 | `web/luong-thoi-gian-thuc.md:15` | ⚠ Đã đổi tiếp (CR-178) |
 | `web/web-hop-nhat.md:88` | ⚠ Đã đổi tiếp (CR-179): tooltip chỉ hiện khi chữ bị cắt (web/chu-cat-tooltip.md:8) |
+| `community/nghiep-vu.md:337` | ⚠ Thiếu test: mã HTTP ở route (200/403); test hiện có chỉ kiểm tầng dữ liệu. Câu luật giữ như staging |
 
 ### Bảng C: 70 dòng Kịch bản nay trỏ test thật (đã ĐỌC THÂN)
 Đủ **51**, Một phần **19**, Không **0**, Chưa đọc **0**. «Một phần» đều có `⚠ Thiếu test` ngoài ô test (mục Thiếu test). Không có «Không» vì chưa gắn test nào mà thân không liên quan; các Kịch bản đó là «thủ công».

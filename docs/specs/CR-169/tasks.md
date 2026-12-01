@@ -143,7 +143,7 @@ Ngắt kết nối như CR-161 (mất gửi HĐ đi thẳng, mất xem bài); m�
 ### MODIFIED community/nghiep-vu.md
 #### Yêu cầu: Công ty đã kết nối xem bài công khai của nhau (CR-169)
 Như CR-161 nhưng mọi nhân viên nội bộ có quyền Sổ Hợp Tác (không chỉ Toàn quyền) xem được, và xem trong «Tin nhắn» thay vì trang đối tác.
-- Kịch bản: khi nhân viên thường xem bài công ty đã kết nối thì thấy bản đã che, user external bị chặn (42501 ở feed_connected) [test: apps/hub-api/src/modules/packs/community/adapters/connected-posts.int.test.ts » che trường nội bộ; apps/hub-api/src/modules/packs/community/adapters/connected-posts.int.test.ts » người dùng ngoài ⇒ 42501] ⚠ Thiếu test: ánh xạ 42501 ⇒ HTTP 403 ở route bảng tin gộp chưa có test
+- Kịch bản: khi nhân viên thường gọi xem bài công ty đã kết nối thì 200 bản đã che; user external thì 403 [test: apps/hub-api/src/modules/packs/community/adapters/connected-posts.int.test.ts » che trường nội bộ; apps/hub-api/src/modules/packs/community/adapters/connected-posts.int.test.ts » người dùng ngoài ⇒ 42501] ⚠ Thiếu test: mã HTTP ở route (200 cho nhân viên thường, 403 cho external); test hiện có chỉ kiểm tầng dữ liệu (bản che, 42501)
 
 ### ADDED sht/trang-doi-tac.md
 #### Yêu cầu: Trang chi tiết đối tác chỉ còn ba tab
