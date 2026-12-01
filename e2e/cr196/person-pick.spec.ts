@@ -195,6 +195,7 @@ test("390px cảm ứng: vuốt trong danh sách người cuộn danh sách, th�
     const pad = document.createElement("div");
     pad.id = "e2e-pad";
     pad.style.height = "1200px";
+    pad.style.flexShrink = "0"; // thân hộp là flex cột: không có dòng này khối bị co về 0
     (root.querySelector('[data-slot="dialog-body"]') ?? root).append(pad);
     const all = [root, ...Array.from(root.querySelectorAll<HTMLElement>("*"))];
     const el = all.find((e) => {
