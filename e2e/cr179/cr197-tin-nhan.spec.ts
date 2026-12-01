@@ -244,7 +244,12 @@ test("Tin nhắn CR-197: đổi nhanh A rồi B rồi A không lẫn nội dung 
     await route.continue();
   });
   await b.goto("/contracts/messages");
-  const lateB = b.waitForResponse((r) => API.exec(r.url())?.[1] === idB);
+  // Lượt tải B có thể về muộn HOẶC bị app huỷ khi rời cuộc (đều đúng): chờ một trong hai rồi mới kiểm.
+  const isB = (url: string) => API.exec(url)?.[1] === idB;
+  const lateB = Promise.race([
+    b.waitForResponse((r) => isB(r.url())),
+    b.waitForEvent("requestfailed", (r) => isB(r.url())),
+  ]);
   // Ghi cặp (tiêu đề khung chat, chữ các tin) ở MỌI lần DOM đổi
   await b.evaluate(() => {
     const w = window as unknown as { __snap: Array<{ title: string; text: string }> };
