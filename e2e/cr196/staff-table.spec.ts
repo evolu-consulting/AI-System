@@ -181,6 +181,8 @@ test.describe("máy tính 1280×720", () => {
 
 for (const [width, height] of [
   [1440, 900],
+  [1400, 800], // hai bên điểm chuyển cột Email: email luôn hiện đúng một chỗ
+  [1399, 800],
   [1280, 720],
 ] as const)
   test(`tên phòng và email dài ở ${width}px: bảng vừa khung, không cuộn ngang, nhãn trạng thái không bị che`, async ({
