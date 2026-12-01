@@ -132,7 +132,27 @@ async function startOwnConversation(browser: Browser) {
 }
 
 const openMenus = (a: Page) => a.locator('[role="menu"][data-state="open"]');
-const noAnimations = (a: Page) => a.waitForFunction(() => document.getAnimations().length === 0);
+/** Chờ hoạt ảnh CỦA MENU xong (menu mở ổn định). Không chờ cả trang: nơi khác có thể có hoạt ảnh chạy lặp. */
+const menuSettled = async (a: Page) => {
+  const other = await openMenus(a)
+    .first()
+    .evaluate(async (el) => {
+      await Promise.all(
+        el.getAnimations({ subtree: true }).map((x) => x.finished.catch(() => undefined)),
+      );
+      // chẩn đoán: hoạt ảnh ngoài menu (chỉ tên, số lần lặp, trạng thái, testid gần nhất; không ghi chữ của người dùng)
+      return document
+        .getAnimations()
+        .map((x) => {
+          const fx = x.effect instanceof KeyframeEffect ? x.effect : null;
+          const id = fx?.target?.closest("[data-testid]")?.getAttribute("data-testid");
+          const name = x instanceof CSSAnimation ? x.animationName : x.constructor.name;
+          return `${name} lặp=${fx?.getTiming().iterations} ${x.playState} tại=${id ?? fx?.target?.tagName}`;
+        })
+        .slice(0, 8);
+    });
+  if (other.length > 0) console.log(`CR198-MENU-ANIM ${JSON.stringify(other)}`);
+};
 
 test("«⋯» bấm lại sau khi chọn một mục: menu luôn mở, ở mọi độ trễ", async ({ browser }) => {
   test.setTimeout(300_000);
@@ -209,7 +229,7 @@ test("«⋯» hành vi giữ nguyên: bấm lại khi đang mở thì đóng, b�
   // menu mở ổn định ⇒ bấm lại ⋯ thì đóng và KHÔNG mở lại
   await press(a, at);
   await expect(menu).toHaveCount(1);
-  await noAnimations(a);
+  await menuSettled(a);
   await press(a, at);
   await expect(a.locator('[role="menu"]')).toHaveCount(0);
   await a.waitForTimeout(MEASURE_MS); // cửa sổ đo: không được tự mở lại
@@ -219,7 +239,7 @@ test("«⋯» hành vi giữ nguyên: bấm lại khi đang mở thì đóng, b�
   const url = a.url();
   await press(a, at);
   await expect(menu).toHaveCount(1);
-  await noAnimations(a);
+  await menuSettled(a);
   await press(a, { x: 760, y: 420 });
   await expect(a.locator('[role="menu"]')).toHaveCount(0);
   expect(a.url()).toBe(url);
@@ -229,19 +249,24 @@ test("«⋯» hành vi giữ nguyên: bấm lại khi đang mở thì đóng, b�
   // Esc ⇒ đóng và trả focus đúng nút ⋯
   await press(a, at);
   await expect(menu).toHaveCount(1);
-  await noAnimations(a);
+  await menuSettled(a);
   await a.keyboard.press("Escape");
   await expect(a.locator('[role="menu"]')).toHaveCount(0);
   await expect(trigger).toBeFocused();
 
-  // bàn phím: mũi tên xuống + Enter chọn mục đầu (Ghim), làm hai lần để trả về như cũ
+  // bàn phím: Enter mở menu và chọn sẵn mục đầu (Ghim), mũi tên xuống sang mục hai, lên về mục đầu, Enter chọn; làm hai lần để trả về như cũ
   const pin = row.getByTestId("conv-pin");
+  const pinItem = a.getByTestId("conv-pin-toggle");
   await expect(pin).toHaveCount(0);
   for (const want of [1, 0]) {
     await trigger.focus();
     await a.keyboard.press("Enter");
     await expect(menu).toHaveCount(1);
+    await expect(pinItem).toBeFocused();
     await a.keyboard.press("ArrowDown");
+    await expect(a.locator('[role="menuitem"][data-testid^="conv-mark-"]')).toBeFocused();
+    await a.keyboard.press("ArrowUp");
+    await expect(pinItem).toBeFocused();
     await a.keyboard.press("Enter");
     await expect(a.locator('[role="menu"]')).toHaveCount(0);
     await expect(pin).toHaveCount(want);
@@ -282,7 +307,7 @@ test("«⋯» của dòng A rồi dòng B lúc menu A đang đóng: menu B mở,
     await idle(a);
     await press(a, await centre(trigger));
     await expect(openMenus(a)).toHaveCount(1);
-    await noAnimations(a);
+    await menuSettled(a);
     const ip = await centre(a.locator('[role="menuitem"][data-testid^="conv-mark-"]'));
     await press(a, ip); // chọn mục ⇒ menu A bắt đầu đóng
     await press(a, await centre(triggerB)); // ngay sau đó bấm ⋯ của dòng B
