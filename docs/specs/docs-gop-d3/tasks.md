@@ -47,7 +47,7 @@ Không còn dấu «Chờ gộp» nào của d1/d2 cần gỡ (không lát nào 
 **Lệch spec ↔ code (0).** Lệch spec ↔ spec: 1 (tin-nhan.md, «sau «Yêu cầu»», nêu ở trên). Grep code có: `accept_reverse`, `MSG_NOT_CONNECTED`, `CONTRACT_LOCKED`, `AGENT_UNAVAILABLE`, `CONTRACT_STALE`, `pmsg_inbox`, `PACK_FORBIDDEN`, `pmsg-files-sweep`, `check-button-gap`, `tenant-connect`, `pack_role`, dialog `max-h-[90vh]`. Chưa đọc từng dòng logic.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ gộp tài liệu Delta vào docs/current, không đổi code)
 

@@ -43,7 +43,7 @@ Không sửa code/test/STATE/TECH-DEBT/CODEMAP/PRODUCTION-NOTES/RELEASES. Chạm
 - Mục MODIFIED mà `docs/current` chưa có (phần lớn, kể cả cr148, cr151*, fix-review-*) được thêm như mục mới; không ghi đè gì.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ gộp tài liệu Delta vào docs/current, không đổi code)
 

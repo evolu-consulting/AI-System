@@ -30,7 +30,7 @@ Chỉ `tools/prototype/`, `package.json` (2 lệnh), skill prototype, `dev-flow.
 - «Gợi ý» của câu hỏi chỉ đánh dấu, không tính là đã trả lời.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: công cụ dây chuyền)
 

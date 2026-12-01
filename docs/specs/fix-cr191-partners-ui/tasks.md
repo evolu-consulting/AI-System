@@ -27,7 +27,7 @@ e2e (evotest): job `cr161` xanh (cả `ket-noi-cong-ty.spec.ts`), `e2e/contracts
 - Ẩn khối rỗng thay vì thu gọn: spec BR-191-10 nói «Yêu cầu kết nối · Lời mời đã gửi» là nơi xử lý khi CÓ việc; không có việc thì không cần chỗ. Nút khoá cho vai khác vẫn hiện khi có yêu cầu.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: sửa bố cục/lớp CSS và ẩn khối rỗng của trang Đối tác).
 

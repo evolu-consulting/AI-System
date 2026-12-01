@@ -19,7 +19,7 @@ Seed e2e/script bật «cho tìm thấy» qua PUT /pack/contracts/connect/listin
 ## Quyết định trong lúc làm
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: seed theo API mới).
 

@@ -17,7 +17,7 @@ bằng chứng (`use-approval-ui.tsx:114` ⇒ `setEv("approve")`), chưa gửi g
 - Đính tệp thay vì vẽ chữ ký (opinion_plus cần chữ ký HOẶC tệp; tệp ổn định hơn với Playwright).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ sửa bài kiểm hành trình thật `e2e/smoke-journey`, không đổi code sản phẩm).
 

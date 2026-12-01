@@ -25,7 +25,7 @@ e2e `e2e/cr149/txt-preview.spec.ts` (job cr127).
 - Shim CORS đặt ở spec chưa khoá thay vì sửa fake/stack đã khoá (luật A5).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ sửa môi trường e2e; code sản phẩm không đổi).
 

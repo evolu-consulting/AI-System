@@ -22,7 +22,7 @@ Không chạy e2e (điều phối chạy).
 - Gốc: `ImagePick.confirm` chờ `onSave` xong mới `closeCrop`; ảnh mới hiện trong lúc hộp còn mở, Radix khoá cuộn (bỏ thanh cuộn) ⇒ nội dung nhích ~18 px. Hộp đóng thì bố cục về như cũ ⇒ code đúng BR-192-1, test đo sớm. Chưa xác nhận bằng chạy lại.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ sửa thời điểm đo của test e2e).
 

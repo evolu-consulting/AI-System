@@ -23,7 +23,7 @@ unit `page-header-actions.test.ts`; e2e `e2e/contracts-web/cr191-search-mobile.c
 - Thêm khả năng `pinMobile` vào PageHeader dùng chung thay vì làm riêng cho trang Đối tác (RULES.md mục 3 vẫn đúng: nút phụ vào «⋯», trừ thao tác chính đánh dấu ghim).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ đổi chỗ hiện nút «Tìm công ty» trên điện thoại).
 

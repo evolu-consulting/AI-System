@@ -23,7 +23,7 @@ Evotest int: `connect.routes.int.test.ts` (20 xanh, DB dựng lại vì băm mig
 - Không tái hiện được lỗi GRANT gốc trong int (cụm evotest đã có role gói) nên sửa theo thứ tự có thể sai; lỗi thật tìm thấy: hai hàm hub 0170 không được cấp cho `contracts_rw` trên cụm sạch.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: sửa migration cấp quyền cho đúng thứ tự dựng DB sạch, chưa áp ở máy chủ bền).
 

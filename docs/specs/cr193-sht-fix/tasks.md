@@ -17,7 +17,7 @@ phụ thuộc:
 ## Quyết định trong lúc làm
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: sửa bố cục — đầu trang HĐ nhập tay full bề rộng để nút cùng hàng tên theo CR-168; FlowCanvas/MySignatureCards chỉ đổi kiểu thẻ)
 

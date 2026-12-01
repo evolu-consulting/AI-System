@@ -17,7 +17,7 @@ phụ thuộc:
 ## Quyết định trong lúc làm
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ sửa kiểm tra e2e expectMailboxTo — kênh nền tảng không lưu to_email theo CR-124; kiểm tới đúng công ty nhận).
 

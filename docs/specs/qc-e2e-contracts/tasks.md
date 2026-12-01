@@ -40,4 +40,4 @@ Tổng: ca a = 31 contracts-web + stack cr127 (2 lỗi dựng); chưa chắc = 6
 ## Delta (so với docs/current)
 Không thay đổi hành vi (lý do: QC e2e)
 
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)

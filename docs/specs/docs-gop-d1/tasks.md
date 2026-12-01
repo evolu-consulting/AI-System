@@ -43,7 +43,7 @@ Không sửa code, test, `STATE/TECH-DEBT/CODEMAP/PRODUCTION-NOTES/RELEASES`. Ch
 - Điều phối soát: khôi phục 4 Kịch bản cũ và câu «Người khác chỉ thấy dòng bước» ở `engine/flow-web.md` (mục form). Delta mới không bỏ chúng, test vẫn còn. Từ đợt sau: MODIFIED giữ Kịch bản cũ nếu Delta không mâu thuẫn.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ gộp tài liệu Delta vào docs/current, không đổi code)
 

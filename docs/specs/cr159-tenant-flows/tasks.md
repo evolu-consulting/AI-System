@@ -25,6 +25,6 @@
 - Chạy thật trên bản test/prod: người dùng phải có trước (tenant-onboard), rồi `bun run tenant:flows -- --dry-run`.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ thêm script vận hành `tenant:flows` gọi API quy trình có sẵn của admin nền tảng; không đổi engine, contract API hay màn hình).

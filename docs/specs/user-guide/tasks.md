@@ -1,7 +1,7 @@
 # user-guide — CR-159 (Hướng dẫn sử dụng + Tài liệu nghiệp vụ có ảnh giao diện thật)
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: tài liệu)
 

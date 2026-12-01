@@ -26,7 +26,7 @@ Không: Đối tác, hộp thoại chung, router/cuộn, token toàn cục. Ch�
 - Giữ `composerCompact`/`useStuck` (không còn dùng ở Feed) vì có test; ghi nợ gỡ.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ đổi giao diện bảng tin Community theo CR-193, không đổi nghiệp vụ; e2e e2e/community-web/cr191-feed-ui.cm.ts).
 

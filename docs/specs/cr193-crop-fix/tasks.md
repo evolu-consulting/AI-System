@@ -24,7 +24,7 @@ Không đổi phần khác của Community. Chạm: `apps/workspace-web/src/shar
 - Không dựng unit DOM (repo không có happy-dom/jsdom); dùng e2e mock `.cm.ts` (build production, đúng môi trường lỗi).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: sửa lỗi để đúng BR-192-1..4 — hộp cắt vẽ ảnh ngay khi mở).
 

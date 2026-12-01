@@ -25,6 +25,6 @@ unit `core.nodes.test.ts` + `src/modules`; int `defs-flow.int.test.ts` (7/7); op
 Sửa ở lớp kiểm cạnh (gộp node cũ vào bảng kiểm), không đưa node cũ trở lại `CORE_NODES` (sẽ làm hiện lại trên menu).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: khôi phục cảnh báo kiểu cạnh FLOW2-FR-26 vốn đã có trước CR-127 E9 cho def mang khoá node cũ)

@@ -12,4 +12,4 @@
 
 ## Delta (so với docs/current)
 Không thay đổi hành vi (lý do: công cụ dây chuyền, không đổi sản phẩm)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)

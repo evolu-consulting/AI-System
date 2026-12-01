@@ -1,7 +1,7 @@
 # cr150-uat-two-companies — CR-150 · UAT hợp đồng 2 công ty (demo gửi → evolu nhận)
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 Không thay đổi hành vi (lý do: chỉ thêm dữ liệu mẫu bản test (`seed-demo-partner.ts`, bước `partner` của `seed-demo.sh`), sửa kiểm của seed `demo:org`, tài liệu UAT và e2e; sản phẩm không đổi).
 
 ## Plan

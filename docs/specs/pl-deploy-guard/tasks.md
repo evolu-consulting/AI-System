@@ -25,7 +25,7 @@ Unit: `env-contract.rules.test.ts`, `release-log.rules.test.ts`.
 - predeploy chỉ cảnh báo để không chặn mọi lần deploy prod khi còn thiếu; bật chặn sau khi bù biến.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: công cụ deploy)
 

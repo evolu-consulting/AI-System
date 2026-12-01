@@ -4,7 +4,7 @@
 S7 sau «Gửi duyệt» chờ băng «Thông tin khoá trong lúc duyệt…» và bước «Trưởng phòng duyệt» được nạp (tải lại tới khi có), không đòi thấy trong khung nhìn.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: công cụ kiểm môi trường)
 

@@ -62,7 +62,7 @@ Chú thích `⚠ Đã đổi tiếp` đặt ở `company/nhan-vien-api.md:11` (Q
 - Điều phối soát: khôi phục Yêu cầu «Không có «Tắt 2FA» ở CÔNG TY» (Q6) ở `company/nhan-vien-tai-khoan.md` và Kịch bản menu ở `company/nhan-vien-tai-khoan-ui.md`. Đây là luật cấm đang có test, không phải đề xuất 2FA; câu «KHÔNG đưa vào» ở trên không còn đúng. Luật API cũ đã có: `reset-password` ở Q13 và Q11, `unlock` ở Q12.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ gộp tài liệu Delta vào docs/current, không đổi code)
 

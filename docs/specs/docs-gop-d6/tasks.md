@@ -48,7 +48,7 @@ Không sửa code/test/`CLAUDE.md`/STATE/TECH-DEBT/CODEMAP/PRODUCTION-NOTES/RELE
 - **Ngoài phạm vi, nên làm (không làm):** archive 17 lát «không đổi hành vi» trong khoảng thời gian trên (cr187-font-inter, fix-cr188-tsc, fix-cr191-grant, fix-qc-lock-hubtables, fix-depcruise-wave, qc-cr187-e2e-prep, qc-cr187-e2e-fix, qc-cr187-e2e-fix2, fix-cr181-e2e, fix-org-chart-data-test, fix-cr191-partners-ui, qc-listing-seed, qc-dark-baseline, fix-cr191-partners-search-mobile, fix-cr192-crop-layout, fix-cr181-pdf-open, fix-cr192-crop-c1).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ gộp tài liệu Delta vào docs/current, không đổi code)
 

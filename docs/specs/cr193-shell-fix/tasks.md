@@ -23,7 +23,7 @@ unit scroll-policy; tsc web-kit + workspace-web.
 - Lỗi do code (khung board bị sót), không chỉ do test.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: sửa nốt phạm vi BR-193-7 đã ghi ở cr193-shell cho trang board).
 

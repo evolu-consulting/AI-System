@@ -22,7 +22,7 @@ unit `bun test apps/admin-web/src/features/org/lib/org-chart-data.test.ts`.
 - Code đúng, test lạc hậu: `OrgChartPerson.jobTitle` có chủ đích (thẻ phòng/danh sách avatar CR-189), nên sửa test thay vì bỏ `jobTitle` khỏi code.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ cập nhật kỳ vọng test theo hành vi CR-189 đã có).
 

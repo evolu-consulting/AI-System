@@ -24,7 +24,7 @@ Phông nhúng PDF phía hub-api (Be Vietnam Pro, ADR-0042) giữ nguyên — kh�
 - admin/chat/studio giữ JetBrains Mono cho `--font-mono`.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ đổi phông giao diện, không đổi nghiệp vụ).
 

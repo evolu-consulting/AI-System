@@ -22,6 +22,6 @@ Trạng thái gộp: chưa gộp
 | 11 | flows.menu.cs.ts, contracts-web ×32, cr127 | ngoài phạm vi | Không phân loại ở lát này. |
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: QC sửa e2e theo hành vi đã chốt + relock; lỗi sản phẩm ghi ở bảng, giao lát fix-e2e-community / fix-purchase-timer)

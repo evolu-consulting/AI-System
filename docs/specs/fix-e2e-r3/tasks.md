@@ -6,6 +6,6 @@
 - FL3-1, chat CHAT-AC-03/06, N1 PK-FR-10, root-0 m2-flow, root-2 m4-audit: chập chờn khi tải nặng; chạy lại cùng ref xanh (2 lượt), không sửa.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ sửa test e2e cho ổn định; sản phẩm giữ nguyên).

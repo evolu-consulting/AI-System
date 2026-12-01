@@ -34,6 +34,6 @@ Phân loại đỏ e2e cuối đợt CR-187..192 (logs `.data/evotest/20261120-0
 - Ca ảnh/chữ baseline (A) và lỗi code (C) KHÔNG sửa — xem báo cáo qc.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: sửa e2e theo spec)

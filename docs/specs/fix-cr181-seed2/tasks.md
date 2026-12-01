@@ -24,6 +24,6 @@ Không int test cho `sampleState`: seed tools chưa có khuôn int cho schema pa
 - HĐ Nháp mẫu còn tồn tại (bất kỳ ngày) ⇒ dùng lại, không tạo thêm.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: sửa seed dữ liệu mẫu)

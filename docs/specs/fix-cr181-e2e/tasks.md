@@ -24,7 +24,7 @@ e2e `e2e/cr181/*` (điều phối chạy lại việc `cr181`; chưa chạy ở 
 - Test sai, không phải code sai: spec CR-185 («tooltip CHỈ họ tên») và `docs/specs/CR-187/nghiep-vu.md` BR-188-4/5 không đòi tên hiện thành chữ ở dải người ký.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ sửa e2e)
 

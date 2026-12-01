@@ -1,7 +1,7 @@
 # cr150b-evolu-org — CR-150 · sơ đồ tổ chức Evolu cho bản test (stg-test)
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 Không thay đổi hành vi (lý do: dữ liệu seed UAT; chỉ đổi script seed bản test + tài liệu UAT, sản phẩm không đổi).
 
 ## Plan

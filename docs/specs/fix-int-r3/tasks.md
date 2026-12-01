@@ -15,7 +15,7 @@ lane: nhanh (chỉ sửa test int lỗi thời; không đụng mã sản phẩm,
 - `hops.int.test.ts`: đo giao dịch GHI của tải lên (đoạn trước `set_config('role'…)` thứ hai) = 4 câu; giao dịch đóng lượt đọc nằm ngoài.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ chỉnh test int theo hành vi đã chốt ở fix-ai-unready-msg; mã sản phẩm không đổi)
 

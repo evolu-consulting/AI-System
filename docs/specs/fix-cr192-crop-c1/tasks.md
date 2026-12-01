@@ -22,7 +22,7 @@ Không chạy e2e (điều phối chạy).
 - Gốc: app giữ kết nối mở liên tục ⇒ trình duyệt không bao giờ «idle»; lỗi ở cách đo, không phải bố cục. Các phép so x/y/kích thước sau đó giữ nguyên (chưa thấy lệch nào ở lượt này vì test dừng trước đó).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ sửa cách chờ của test e2e).
 

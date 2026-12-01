@@ -25,7 +25,7 @@ Unit `_roles`; `playwright test --list` trên config journey-purchase và journe
 - Người thêm đối tác = kế toán (user thứ ba có sẵn ở mọi công ty e2e).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ đổi test)
 

@@ -10,5 +10,5 @@
 | 2 | `k2-versions.cw.ts:46` giữ `submit:false` (HĐ đã khoá, không phải nháp) | không đổi |
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 Không thay đổi hành vi (lý do: mock e2e theo luật can.submit)

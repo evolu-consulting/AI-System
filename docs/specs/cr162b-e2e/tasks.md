@@ -2,7 +2,7 @@
 
 Nền: `docs/specs/cr162-manual-ui/`. Chỉ sửa test + chụp lại baseline scenes (UI đổi đúng ý CR-162).
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ sửa selector/mock e2e theo UI CR-162 và chụp lại baseline scenes)
 

@@ -14,6 +14,6 @@ Idempotent: nháp ⇒ review; đang duyệt + có run ⇒ approve_all (đích do
 - Chưa có int trên evotest: seed cần stack đầy đủ (auth + hub + quy trình demo); điều phối chạy `--kinds-only` trên stg-test.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: sửa seed UAT)

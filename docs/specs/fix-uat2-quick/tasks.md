@@ -18,4 +18,4 @@ migration: không
 ## Delta (so với docs/current)
 Không thay đổi hành vi (lý do: sửa giao diện — con trỏ, bố cục, khung hộp ảnh, nền thanh dính, cách kích hoạt tải tệp; bỏ một câu gợi ý).
 
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)

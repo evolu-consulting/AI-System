@@ -38,7 +38,7 @@ Không sửa code/test/`CLAUDE.md`/STATE/TECH-DEBT/CODEMAP/PRODUCTION-NOTES/RELE
 - **Chưa rõ (3):** (1) `apps/hub-api/src/modules/packs/community/adapters/comments.routes.ts:73` vẫn truyền `mentions` (nhắc công ty) khi tạo bình luận và chú thích `:1-2` còn nhắc `/mentionables`: Delta chỉ nói «bình luận cũ vẫn hiện, chỉ đọc», không nói API có còn nhận nhắc công ty hay không. (2) Lát pending mới hơn chạm cùng file nhưng chưa đối chiếu nội dung: `cr196-visibility` (`sht/cai-dat-va-quyen.md`), `cr191-*`, `cr195-*`, `cr198-post-author` (`community/*`). (3) fix-cr182-off-sign «Việc còn lại» nói `esign-node.int.test.ts:183` (docusign ⇒ PROVIDER_NOT_ENABLED) đang đỏ sẵn vì DocuSign đã ẩn; chưa chạy nên chưa biết còn đỏ.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ gộp tài liệu Delta vào docs/current, không đổi code)
 

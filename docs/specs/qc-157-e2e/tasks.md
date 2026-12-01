@@ -11,6 +11,6 @@ Sửa test e2e đỏ lượt evotest 20261114-204757: mock route CR-157 tự ghi
 | 3 | Selector + baseline s05-failed | `e2e/contracts-web/scenes.cw.ts`, `baseline/linux/s05-failed-*` | [x] |
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ sửa test e2e và ảnh mẫu; không đổi code sản phẩm).

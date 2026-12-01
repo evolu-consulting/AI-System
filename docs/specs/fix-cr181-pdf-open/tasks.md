@@ -23,7 +23,7 @@ unit `apps/workspace-web/src/lib/pdf-worker.test.ts` (đỏ trước: mỗi lầ
 - Không đổi `[file]` của effect (SignedViewer tạo tệp theo từng bản, `load` khác nhau).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: sửa lỗi nạp pdf.js, hành vi mong đợi vốn là mở được tệp)
 

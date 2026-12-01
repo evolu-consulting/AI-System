@@ -39,4 +39,4 @@ Relock `tests/.lock` sau các lát CR-146..152; sửa e2e/int lệch theo hành 
 ## Delta (so với docs/current)
 Không thay đổi hành vi (lý do: QC relock + sửa e2e)
 
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)

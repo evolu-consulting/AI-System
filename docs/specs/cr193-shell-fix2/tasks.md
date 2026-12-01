@@ -22,7 +22,7 @@ Không chạy e2e (điều phối chạy).
 - Phần tử vùng cuộn và hàm `top()` đúng; lỗi do đệm bị co.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ sửa dữ liệu dựng của e2e).
 

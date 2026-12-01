@@ -43,7 +43,7 @@ Không sửa code/test/STATE/TECH-DEBT/CODEMAP/PRODUCTION-NOTES/RELEASES. Chạm
 - **Lệch spec ↔ code: 0.** Grep có trong code: `SIGN_REQUIRED`, `SIGN_OUTSIDE_PAGE`, `ONDOC_NOT_ENABLED`, `SIGNATURE_IMAGE_TOO_LARGE`, `signature_for_stamp`, `DELEGATE_NOT_SIGNER`, `role_assign`, `SIGN_NOT_PDF`, `SIGN_ON_DOC_OFF`, `signedFilesInRun`, `SIGN_PDF_ENCRYPTED`, `SIGN_TOO_MANY_PAGES`, `DIGITAL_SIGN_NOT_ENABLED`, `SIGNATURE_FORBIDDEN`, proxy `/me/signature` ở `rsbuild.config.ts:49`. Chưa đọc từng dòng logic. **Chưa rõ: 0.**
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ gộp tài liệu Delta vào docs/current, không đổi code)
 

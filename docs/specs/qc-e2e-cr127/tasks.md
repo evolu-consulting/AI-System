@@ -26,4 +26,4 @@ Lỗi sản phẩm (b) xác nhận: 0. Ghi nhận không sửa: UI cho người 
 ## Delta (so với docs/current)
 Không thay đổi hành vi (lý do: QC e2e)
 
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)

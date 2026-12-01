@@ -18,7 +18,7 @@ E2E cảnh chụp dùng khoá `ai.theme` (trước là `theme` nên không bật
 ## Quyết định trong lúc làm
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: sửa chụp ảnh mẫu tối + mock Tin nhắn)
 

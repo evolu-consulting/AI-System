@@ -19,6 +19,6 @@
 - Chưa chạy tới môi trường thật (điều phối chạy).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: công cụ kiểm tra môi trường đã deploy)

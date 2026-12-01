@@ -19,7 +19,7 @@ Dọn vi phạm check:fn mới của đợt CR-187/188/189/190/191/192: tách h�
 - Hàm describe/it trong test (> 50 dòng) và helper test `signed` (5-6 tham số) không đụng — nợ test, ngoài phạm vi.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: tách hàm theo giới hạn check:fn)
 

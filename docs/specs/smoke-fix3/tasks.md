@@ -4,7 +4,7 @@
 S8: chờ POST /attachments xong trước khi bấm Duyệt của ô bằng chứng (CR-170/173). S18: phía B chọn chip công ty A trong «Tin nhắn» (CR-172 mặc định lọc công ty mình).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: công cụ kiểm môi trường)
 

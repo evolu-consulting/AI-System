@@ -34,7 +34,7 @@ Chuẩn bị lượt e2e cuối đợt CR-187..192: gắn spec mới vào việc
 - `cr189-admin-org-ui.spec.ts` ở gốc `e2e/` ⇒ đã thuộc việc `root` (gom `e2e/*.spec.ts`).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: cập nhật e2e theo spec CR-187..192)
 

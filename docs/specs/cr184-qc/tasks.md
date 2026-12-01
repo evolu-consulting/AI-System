@@ -21,7 +21,7 @@ e2e job contracts-web, cr181, journey-approval-journey.
 ## Quyết định trong lúc làm
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: lát chỉ sửa e2e đã khoá theo hành vi CR-184 và thêm e2e cr184-settings.cw.ts)
 

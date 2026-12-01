@@ -4,7 +4,7 @@
 Một lệnh kiểm môi trường đã deploy: tạo 2 công ty TẠM `smoke-a` / `smoke-b` (CLI onboarding + quy trình), chạy hành trình Playwright từ máy local tới URL công khai, rồi XOÁ SẠCH hai công ty (`tenant-purge --apply --confirm`, kể cả khi lỗi). Không đụng evolu / nitigroup / preschool (khoá cứng ở `smoke-flows.ts` + `smoke-server.sh`). Mật khẩu tạm sinh ngẫu nhiên trong bộ nhớ, đi qua stdin, không ghi đĩa.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: công cụ kiểm môi trường)
 

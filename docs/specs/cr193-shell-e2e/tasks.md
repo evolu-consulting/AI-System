@@ -23,7 +23,7 @@ Không chạy e2e.
 - root-1: không do chính sách cuộn. «Tải thêm» không điều hướng (không đổi đường dẫn) nên `scrollRestoration` trả false/không chạm; chính sách chỉ gắn thuộc tính `data-scroll-restoration-id` + hai tuỳ chọn router. Snapshot lỗi: nút «Tải thêm» vẫn còn, 50 dòng ⇒ `fetchNextPage` không thêm dòng (phía dữ liệu/API). Ca này đã từng chập chờn (ba8ad6488, CR-161). Đề nghị chạy lại riêng ca này; đỏ lại ⇒ xem request trang 2 của /audit trong trace.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: lát chỉ chẩn đoán).
 

@@ -22,6 +22,6 @@ Mọi quy trình có bước duyệt (HĐ gửi đi, Nhận HĐ, phiếu) dùng 
 - Nitigroup/Tiên, phiếu cấp cao nhất: chờ CR bổ sung dữ kiện «người tạo» (hoặc người dùng chấp nhận đích dự phòng).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ đổi dữ liệu quy trình do script vận hành `tenant:flows` dựng; không đổi engine, contract API hay màn hình).

@@ -15,7 +15,7 @@ Quyết định: không đánh chỉ mục persisted (kho nhỏ, dựng < 0.3 s)
 Không embedding, không dịch vụ, không code sản phẩm. Perf: một lần gọi ≤ 2 s.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: công cụ tra cứu spec)
 

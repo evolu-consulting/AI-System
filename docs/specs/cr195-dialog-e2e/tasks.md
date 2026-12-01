@@ -22,6 +22,6 @@ e2e `e2e/community-web/cr195-composer-dialog.cm.ts` (2 ca).
 - Lỗi do UI thật (CSS không khớp), giữ nguyên test.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: sửa CSS để đạt BR-195-2 đã ghi ở lát cr195-dialog; ô viết điện thoại cao tối thiểu 160px, giãn thêm theo chỗ trống).

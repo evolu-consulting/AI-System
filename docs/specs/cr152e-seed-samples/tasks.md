@@ -24,7 +24,7 @@ HĐ 1 «Nhượng quyền Cà Phê Mẫu» (`cuong.le`): franchisor, phí ban đ
 - **Chưa chạy trên staging** (điều phối chạy). Chưa kiểm: bước Ký của quy trình demo nhận `signed-upload` từ `demo-owner`; nếu không, script báo rõ «chưa tới DONE» để sửa tiếp.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: dữ liệu seed UAT)
 

@@ -44,7 +44,7 @@ Không sửa code/test/`CLAUDE.md`/STATE/TECH-DEBT/CODEMAP/PRODUCTION-NOTES/RELE
 - Điều phối soát: L11 ĐÃ kết luận, không phải lỗi app trong Chromium mô phỏng điện thoại (`docs/specs/cr197-person-pick/tasks.md:27`); ghi chú cũ ở `:61` hết hiệu lực, chưa kiểm trên điện thoại thật. Đối chiếu máy: 11/11 Kịch bản `cr197-messages` và 27/27 Kịch bản `cr198-menu-reopen` có trong `pack-contracts/tin-nhan-giao-dien.md`. Luật cột Email 1400px: mới có Kịch bản «email hiện đúng một chỗ», mô tả ngưỡng để Delta sau.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ gộp tài liệu Delta vào docs/current, không đổi code)
 

@@ -23,7 +23,7 @@ e2e viết, chưa chạy (điều phối).
 Huy hiệu góc nút thay vì giữ chỗ trống: không đổi kích thước nút ở mọi trạng thái.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: sửa vị trí huy hiệu số trên nút Lọc và bộ chọn e2e; e2e/community-web/cr191-feed-ui.cm.ts).
 

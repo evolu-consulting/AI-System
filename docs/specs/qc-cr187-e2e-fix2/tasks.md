@@ -27,7 +27,7 @@ e2e đỏ nêu trên (chạy cuối đợt, điều phối).
 Không dùng `slice:new` (chỉ sửa e2e + tasks, tiền lệ qc-dark-baseline) — sửa thẳng trên staging.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ sửa e2e theo spec mới)
 

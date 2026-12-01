@@ -26,7 +26,7 @@ Không đổi API/DB/contract. Chạm `modules/community/**`, `packages/i18n/loc
 - Khoá i18n «Nhắc tên» cũ (`draft.mentionLabel`…) còn trong locale vì chip/thông báo còn dùng một số khoá; dọn ở lát sau.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: sửa lỗi UAT cho đúng BR-191-7/8 đã chốt; e2e community-web cr191-composer-audience, cr191-feed-ui).
 

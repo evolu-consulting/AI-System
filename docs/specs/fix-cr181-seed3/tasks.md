@@ -26,6 +26,6 @@ Không sửa/tắt quy trình UAT cũ; không chạy seed trên bản test.
 - Không thêm «dấu riêng»: điều kiện (phòng Kinh doanh + ≤ 100 triệu) + fields đúng + vị trí 0 là đủ.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: sửa seed dữ liệu mẫu)

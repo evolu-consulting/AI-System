@@ -8,6 +8,6 @@ Không đổi spec. Việc làm:
 - Chạy lại riêng, xanh không sửa: CR130-J1, CHAT-AC-06 (chập chờn theo tải). Mục known-red m3/m4 hết hạn không gia hạn (đã sửa).
 - Ngoài phạm vi e2e, báo: 24 ca int đỏ (migration hub 0142 không idempotent, v.v.) — xem báo cáo.
 
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ sửa test, mock và baseline ảnh).

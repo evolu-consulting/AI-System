@@ -23,7 +23,7 @@ Không chạy e2e (điều phối chạy); `test:lock:verify`.
 Không đổi code ứng dụng.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ sửa bộ chọn e2e)
 

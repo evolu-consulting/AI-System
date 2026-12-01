@@ -62,7 +62,7 @@ Không sửa code/test/`CLAUDE.md`/STATE/TECH-DEBT/CODEMAP/PRODUCTION-NOTES/RELE
 - Điều phối soát: mục «Chưa rõ» về ô bình luận của bài «Đối tác» (`community/hien-thi.md:289`) đã rõ: BR-191-12 ở `cr191-cross-comment/tasks.md:17`, `:34` thay luật của cr191-feed-ui. Trong bảng tổng hợp, mục này coi như đã đóng.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d10)
 
 Không thay đổi hành vi (lý do: chỉ gộp tài liệu Delta vào docs/current, không đổi code)
 
