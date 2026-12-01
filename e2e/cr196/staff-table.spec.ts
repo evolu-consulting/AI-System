@@ -133,6 +133,34 @@ test.describe("máy tính 1280×720", () => {
     expect(m.ch).toBeLessThanOrEqual(m.table + 2);
   });
 
+  test("nhóm quyền và tiêu đề nằm trên một dòng, nút thao tác luôn trong khung bảng", async ({
+    page,
+  }) => {
+    const role = await realRole();
+    await fakeList(page, role, 3);
+    await openStaff(page);
+    const row = page.getByTestId("staff-row-bang.1");
+    const pick = row.getByRole("combobox", { name: /^Nhóm quyền của/ });
+    await expect(pick).toContainText(role.name);
+    const lines = await pick
+      .locator("span")
+      .first()
+      .evaluate((el) => el.getClientRects().length);
+    expect(lines).toBe(1);
+    const head = page.getByRole("columnheader", { name: "Cấp quản lý" });
+    expect((await head.boundingBox())?.height ?? 999).toBeLessThanOrEqual(44);
+    const region = (await page.getByRole("region", { name: "Bảng nhân viên" }).boundingBox()) as {
+      x: number;
+      width: number;
+    };
+    const menu = (await page.getByTestId("staff-menu-bang.1").boundingBox()) as {
+      x: number;
+      width: number;
+    };
+    expect(menu.x).toBeGreaterThanOrEqual(region.x);
+    expect(menu.x + menu.width).toBeLessThanOrEqual(region.x + region.width);
+  });
+
   test("không còn dòng mức quyền dưới Nhóm quyền (người có nhóm thật)", async ({ page }) => {
     const role = await realRole();
     await fakeList(page, role, 3);

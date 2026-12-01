@@ -1,9 +1,10 @@
 // CR-197 mục 3 · khung bảng nhân viên: MỘT vùng cuộn (dọc + ngang) cho máy tính, tiêu đề dính; phân trang nằm ngoài vùng cuộn.
-// Điện thoại: không có vùng cuộn riêng (thẻ, cuộn cả trang). Đổi `resetKey` (trang, lọc, từ khoá) ⇒ vùng cuộn dựng lại ⇒ về đầu;
+// Điện thoại: không có vùng cuộn riêng (thẻ, cuộn cả trang). Đổi `resetKey` (trang, lọc, từ khoá) ⇒ chỉ cuộn về đầu, KHÔNG dựng lại bảng (dựng lại làm mất hộp xác nhận/ô chọn đang mở);
 // tải lại sau khi sửa một dòng không đổi `resetKey` ⇒ giữ vị trí cuộn.
 import type { StaffListResponse, StaffRow } from "@ai/contracts/company";
 import { Button } from "@ai/web-kit/ui/kit/button";
 import { Skeleton } from "@ai/web-kit/ui/kit/skeleton";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Pager, type PagerState } from "~/features/table";
 import type { CellCtx } from "./StaffCells";
@@ -30,6 +31,11 @@ const SCROLL =
 export function StaffPanel(p: Props) {
   const { t } = useTranslation();
   const rows = p.data?.items ?? [];
+  const box = useRef<HTMLDivElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: chỉ cuộn về đầu khi trang, lọc hoặc từ khoá đổi
+  useEffect(() => {
+    box.current?.scrollTo({ top: 0 });
+  }, [p.resetKey]);
   const scrollProps = p.mobile
     ? {}
     : {
@@ -40,7 +46,7 @@ export function StaffPanel(p: Props) {
   return (
     <div className="overflow-hidden rounded-lg border border-rule bg-panel">
       <div
-        key={p.resetKey}
+        ref={box}
         data-testid="staff-scroll"
         className={p.mobile ? "max-sm:overflow-x-hidden" : SCROLL}
         {...scrollProps}

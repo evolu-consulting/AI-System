@@ -62,6 +62,7 @@ describe("Bảng nhân viên", () => {
     const panel = await src("StaffPanel.tsx");
     expect(panel).toContain("overflow-auto");
     expect(panel).not.toMatch(/min-h-/); // ít dòng, trống, lỗi: khung vừa nội dung, không thừa khoảng trắng
+    expect(panel).not.toMatch(/key=\{p\.resetKey\}/); // dựng lại bảng làm mất hộp xác nhận đang mở (lỗi đã gặp ở e2e)
     expect(panel).toContain('role: "region"');
     expect(panel).toContain("tabIndex: 0");
     const list = await src("StaffList.tsx");

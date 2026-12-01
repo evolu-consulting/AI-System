@@ -15,8 +15,10 @@ type Props = {
 };
 // CR-197 mục 3–4: tiêu đề dính (nền đục + viền dưới, dùng border-separate để viền dính theo), ô căn giữa dọc, chữ trái.
 const th =
-  "sticky top-0 z-10 border-b border-rule bg-panel px-3 py-2 text-left align-middle text-sm font-medium text-dim";
+  "sticky top-0 z-10 whitespace-nowrap border-b border-rule bg-panel px-3 py-2 text-left align-middle text-sm font-medium text-dim";
 const td = "border-b border-rule px-3 py-2 align-middle";
+// Cột thao tác ghim mép phải: bảng rộng hơn khung thì nút ⋯ vẫn thấy.
+const pin = "sticky right-0 bg-panel";
 const dash = "—";
 
 export function StaffList(p: Props) {
@@ -73,7 +75,7 @@ export function StaffList(p: Props) {
           <th className={th}>{t("company.staff.col.manager")}</th>
           <th className={th}>{t("company.staff.col.role")}</th>
           <th className={th}>{t("company.staff.col.status")}</th>
-          <th className={th}>
+          <th className={`${th} ${pin} z-20`}>
             <span className="sr-only">{t("company.staff.col.actions")}</span>
           </th>
         </tr>
@@ -94,13 +96,13 @@ export function StaffList(p: Props) {
               <TitleCol r={r} c={p.ctx} />
             </td>
             <td className={`${td} text-sm`}>{r.manager?.display_name ?? dash}</td>
-            <td className={td}>
+            <td className={`${td} min-w-44`}>
               <RoleCol r={r} c={p.ctx} />
             </td>
             <td className={td}>
               <StatusCell r={r} />
             </td>
-            <td className={`${td} text-right`}>{menu(r)}</td>
+            <td className={`${td} ${pin} text-right`}>{menu(r)}</td>
           </tr>
         ))}
       </tbody>
