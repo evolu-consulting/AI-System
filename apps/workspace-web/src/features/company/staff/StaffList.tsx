@@ -100,7 +100,7 @@ export function StaffList(p: Props) {
             </td>
             {p.showEmail && (
               <td className={`${td} ${emailCol} text-sm`}>
-                <TruncText text={r.email ?? dash} className="block max-w-36" />
+                <TruncText text={r.email ?? dash} className="block max-w-32" />
               </td>
             )}
             <td className={`${td} min-w-32 text-sm`}>{r.department?.name ?? dash}</td>
