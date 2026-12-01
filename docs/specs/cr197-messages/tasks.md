@@ -56,5 +56,8 @@ Thẻ người (ảnh, tên, phòng ban, chức vụ) chỉ hiện sau khi rê c
 - Kịch bản: khi hẹn 600 ms thì chưa tới chưa hiện, tới thì hiện [test: packages/messages-web/src/lib/timing.test.ts » chưa tới 600 ms chưa hiện, tới 600 ms hiện]
 - Kịch bản: khi rời chuột, cuộn hoặc bấm thì ẩn ngay và huỷ hẹn giờ [test: packages/messages-web/src/lib/timing.test.ts » ẩn ngay huỷ hẹn giờ, không còn timer chờ]
 
+- Ca A→B→A (sửa test): mở nhóm «Nội bộ» bằng `peerRow` trước khi gắn observer; `lateB` tạo ngay trước khi bấm, hai promise có `.catch`; đo thời gian ba lần bấm (< 400 ms, báo rõ nếu chậm); kiểm observer ghi được khung có tiêu đề B.
+- `e2e/cr190/danh-sach-trai.spec.ts:112` (đỏ cả trước CR-197, 21/11): đọc trace, KHÔNG sửa code. Bằng chứng: `.data/evotest/20261201-122641-20208-e2e` trace trang B. Menu lần 1 chọn «đã đọc» lúc 692643 (ms trace), nội dung menu đóng còn trong DOM tới ~692719; lần bấm «⋯» lần 2 lúc 692773-692790 (sau 130 ms) xảy ra khi `body[data-scroll-locked]` và `aria-hidden` của gốc vẫn còn (692772), tức lớp modal của Radix chưa gỡ xong (gỡ lúc ~692799); nút «⋯» giữ nguyên `id` (`radix-_r_u_`) trước/sau nên dòng KHÔNG bị gỡ-gắn lại; khung 692814 và 707891 không có menu. Không có `person-tip` trong DOM nào của trace; `RowMenu`/`useRowMenu` không đổi trong CR-197 ⇒ CR-197 không làm lỗi dễ hơn. Kết luận: khả năng cao là đua đóng-mở của DropdownMenu modal khi bấm lại trong ~100 ms; trace không cho biết menu "chưa từng mở" hay "mở rồi đóng ngay".
+
 ## Việc còn lại
 - Ca e2e A→B→A đã viết, chưa chạy (điều phối chạy trên evotest); tên hiển thị kế toán giả định chứa «Kế toán». Chưa chạy e2e, chưa soát UI bằng mắt (sáng/tối, 390px); điều phối chạy cuối đợt.

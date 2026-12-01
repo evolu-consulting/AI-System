@@ -244,12 +244,7 @@ test("Tin nhắn CR-197: đổi nhanh A rồi B rồi A không lẫn nội dung 
     await route.continue();
   });
   await b.goto("/contracts/messages");
-  // Lượt tải B có thể về muộn HOẶC bị app huỷ khi rời cuộc (đều đúng): chờ một trong hai rồi mới kiểm.
-  const isB = (url: string) => API.exec(url)?.[1] === idB;
-  const lateB = Promise.race([
-    b.waitForResponse((r) => isB(r.url())),
-    b.waitForEvent("requestfailed", (r) => isB(r.url())),
-  ]);
+  await peerRow(b); // nhóm «Nội bộ» thu gọn khi không còn tin chưa đọc ⇒ mở trước khi gắn observer và bấm
   // Ghi cặp (tiêu đề khung chat, chữ các tin) ở MỌI lần DOM đổi
   await b.evaluate(() => {
     const w = window as unknown as { __snap: Array<{ title: string; text: string }> };
@@ -269,9 +264,17 @@ test("Tin nhắn CR-197: đổi nhanh A rồi B rồi A không lẫn nội dung 
       attributes: true,
     });
   });
+  // Lượt tải B có thể về muộn HOẶC bị app huỷ khi rời cuộc (đều đúng): chờ một trong hai rồi mới kiểm.
+  const isB = (url: string) => API.exec(url)?.[1] === idB;
+  const gotB = b.waitForResponse((r) => isB(r.url())).catch(() => undefined);
+  const failedB = b.waitForEvent("requestfailed", (r) => isB(r.url())).catch(() => undefined);
+  const lateB = Promise.race([gotB, failedB]);
+  const t0 = Date.now();
   await rowA().click();
   await rowB().click();
-  await rowA().click(); // cả ba lần bấm xảy ra trước mốc 400 ms của vòng tải
+  await rowA().click();
+  // cả ba lần bấm phải xảy ra trước mốc 400 ms của vòng tải, nếu chậm hơn thì báo rõ thay vì kiểm tình huống khác
+  expect(Date.now() - t0, "ba lần bấm A→B→A phải xong trong < 400 ms").toBeLessThan(400);
   await expect(b.getByTestId("msg-row").filter({ hasText: MSG_A })).toBeVisible();
   await lateB;
   await b.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -282,6 +285,10 @@ test("Tin nhắn CR-197: đổi nhanh A rồi B rồi A không lẫn nội dung 
   const snaps = await b.evaluate(
     () => (window as unknown as { __snap: Array<{ title: string; text: string }> }).__snap,
   );
+  expect(
+    snaps.some((x) => x.title.includes(PEER_B)),
+    "observer phải ghi được ít nhất một khung hình có tiêu đề B",
+  ).toBe(true);
   for (const s of snaps) {
     if (s.text.includes(MSG_B)) expect(s.title).toContain(PEER_B);
     if (s.text.includes(MSG_A)) expect(s.title).toContain(PEER);
