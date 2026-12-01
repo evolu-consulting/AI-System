@@ -329,5 +329,7 @@ export const COMPANY_AREA_ERRORS = {
   STAFF_LEFT_EXISTS: 409,
   /** Cấp lại mật khẩu: đối tượng là quản trị công ty (BR-NV-8, Q11); `details.reason` = AccountDenyReason. */
   ACCOUNT_ACTION_DENIED: 403,
+  /** CR-199 Q14: Evolu bật lại người nội bộ công ty khách đã active=false qua API cũ `/unlock` ⇒ dùng «Mở lại tài khoản» (`/staff/:id/reopen`). */
+  USE_REOPEN: 409,
 } as const;
 export type CompanyAreaErrorCode = keyof typeof COMPANY_AREA_ERRORS;

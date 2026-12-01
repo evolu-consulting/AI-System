@@ -232,14 +232,15 @@ describe("CR-196 Q12 · đối tác, công ty khác, gỡ khoá tạm", () => {
     )[0];
     expect(u).toMatchObject({ active: true, f: 0, l: null });
   });
-  test("người Evolu qua API cũ unlock người nội bộ đã nghỉ: giữ nguyên hành vi (không dùng luật mở lại)", async () => {
+  test("CR-199 Q14: người Evolu qua API cũ unlock người nội bộ đã nghỉ ⇒ 409 USE_REOPEN, không ghi gì (đổi Q12)", async () => {
     await setLeft(LEFT_WAS, g.lower as string);
     const r = await client.asEvolu({
       method: "POST",
       path: `/admin/users/${LEFT_WAS}/unlock`,
       reason: "Hỗ trợ khách",
     });
-    expect(r.status).toBe(200);
+    expect([r.status, r.json?.error?.code]).toEqual([409, "USE_REOPEN"]);
+    expect((await snap(LEFT_WAS)).active).toBe(false);
     await setLeft(LEFT_WAS, g.lower as string);
   });
 });

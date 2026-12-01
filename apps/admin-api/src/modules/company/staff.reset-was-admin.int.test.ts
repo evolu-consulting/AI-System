@@ -143,16 +143,17 @@ describe("CR-196 Q13 · người đang là quản trị, Evolu, người thườ
       expect(String(r.json.temp_password).length).toBeGreaterThanOrEqual(8);
     }
   });
-  test("Evolu vẫn cấp lại được cho người từng là quản trị (API công ty cần lý do; API cũ giữ nguyên)", async () => {
+  test("Evolu vẫn cấp lại được cho người từng là quản trị (cả hai API cần lý do, CR-199 Q14)", async () => {
     const path = `/staff/${LEFT_ADMIN}/reset-password?tenant_id=${A}`;
     expect((await client.asEvolu({ method: "POST", path })).status).toBeGreaterThanOrEqual(400);
     expect((await client.asEvolu({ method: "POST", path, reason: "Hỗ trợ khách" })).status).toBe(
       200,
     );
-    const old = await client.asEvolu({
-      method: "POST",
-      path: `/admin/users/${LEFT_ADMIN}/reset-password`,
-    });
+    const oldPath = `/admin/users/${LEFT_ADMIN}/reset-password`;
+    // CR-199 Q14 (đổi Q13 «API cũ giữ nguyên»): API cũ cũng bắt lý do khi Evolu cấp cho nhân viên công ty khách.
+    const noReason = await client.asEvolu({ method: "POST", path: oldPath });
+    expect([noReason.status, noReason.json?.error?.code]).toEqual([422, "REASON_REQUIRED"]);
+    const old = await client.asEvolu({ method: "POST", path: oldPath, reason: "Hỗ trợ khách" });
     expect(old.status).toBe(200);
   });
   test("đối tác qua API cũ giữ như cũ (200); qua API công ty 404", async () => {

@@ -106,3 +106,11 @@ export function bumpsVersion(changedFields: readonly string[]): boolean {
 export function externalRoleAllowed(kind: "internal" | "external", role: Role): boolean {
   return kind !== "external" || role === "member";
 }
+
+/**
+ * CR-199 Q14 · «đối tượng hỗ trợ»: người gọi là Evolu (`platform_admin`) và người bị tác động là nhân viên nội bộ của công ty KHÁC.
+ * Cùng điều kiện với nhãn hỗ trợ ở `packages/db/src/audit-log.ts`. Đối tác (external) và nhân viên Evolu không thuộc đối tượng này.
+ */
+export function isSupportTarget(a: Actor, u: { kind: string; tenantId: string }): boolean {
+  return a.role === "platform_admin" && u.kind === "internal" && u.tenantId !== a.tenantId;
+}

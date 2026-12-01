@@ -9,6 +9,7 @@ import { type Context, Hono, type MiddlewareHandler } from "hono";
 import { requireArea } from "../../lib/area-guard";
 import { type AppVars, type AuthDeps, requireAuth } from "../../lib/auth-middleware";
 import { parseIdParam, parseJson, parseQuery } from "../../lib/http";
+import { readSupportReason } from "../../lib/support-reason";
 import type { TestHooks } from "../../lib/test-hooks";
 import {
   type Call,
@@ -53,7 +54,11 @@ export function usersRoutes(d: AuthDeps & { hooks?: TestHooks }): Hono<AppVars> 
     await logoutAll(call(c), parseIdParam(c));
     return c.body(null, 204);
   });
-  r.post("/:id/reset-password", async (c) => c.json(await resetPassword(call(c), parseIdParam(c))));
+  // CR-199 Q14: lý do (`X-Support-Reason`) đọc ở đây; service tự quyết có bắt buộc hay không (cần hàng đã khoá để biết đối tượng).
+  r.post("/:id/reset-password", async (c) => {
+    const supportReason = readSupportReason(c) ?? undefined;
+    return c.json(await resetPassword({ ...call(c), supportReason }, parseIdParam(c)));
+  });
   // ADM-FR-08 · plan-cd §4.2: body rỗng (không parse); trả 200 User.
   r.post("/:id/totp/disable", async (c) => c.json(await disableUserTotp(call(c), parseIdParam(c))));
   return r;

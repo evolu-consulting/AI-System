@@ -346,6 +346,10 @@ describe("ADM-FR-05 · khoá, mở khoá, đăng xuất mọi thiết bị", () 
 
   it("ADM-FR-05 · M1-R10 · unlock không gỡ locked_by_tenant: lock rồi unlock zed (tenant zeta khoá) → vẫn status locked, đăng nhập 403", async () => {
     expect((await act(admin, USER_ID.zed, "lock")).status).toBe(200);
+    // CR-199 Q14: Evolu qua API cũ không bật lại người đã active=false (409 USE_REOPEN); dựng lại active=true để kiểm M1-R10 như cũ.
+    const reopen = await act(admin, USER_ID.zed, "unlock");
+    expect([reopen.status, reopen.json?.error?.code]).toEqual([409, "USE_REOPEN"]);
+    await env.owner`update admin.users set active = true where id = ${USER_ID.zed}`;
     const res = await act(admin, USER_ID.zed, "unlock");
     const u = UserSchema.parse(res.json);
     expect([u.active, u.locked_by_tenant, u.status]).toEqual([true, true, "locked"]);

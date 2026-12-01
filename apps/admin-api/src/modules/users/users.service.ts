@@ -351,7 +351,7 @@ export async function resetPassword(c: Call, id: string): Promise<{ temp_passwor
   const temp = await newTempPassword();
   return withScope(c.ctx.db, c.scope, async (tx) => {
     const u = await lockTarget(tx, c.actor, await mustFindUser(tx, c.actor, id));
-    await assertReset(tx, c.actor, u);
+    await assertReset(tx, c.actor, u, c.supportReason); // CR-199 Q14: Evolu → nhân viên công ty khách cần lý do
     const set = { passwordHash: temp.hash, mustChangePassword: true, failedLogins: 0 };
     const by = { by: c.actor.userId };
     await repo.updateUser(tx, u, { ...set, lockedUntil: null, passwordChanged: true }, by);

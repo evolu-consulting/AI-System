@@ -60,6 +60,8 @@ describe("ADM-BR-04 · M4-AC05 · audit không rò", () => {
       `/admin/users/${created.json.user?.id ?? created.json.id}/reset-password`,
       {
         token: admin,
+        // CR-199 Q14: Evolu cấp lại cho nhân viên công ty khách ⇒ bắt lý do (chỉ để dựng dữ liệu cho ca này).
+        headers: { "x-support-reason": encodeURIComponent("Dựng dữ liệu kiểm tra nhật ký") },
       },
     );
     expect(reset.status).toBe(200);

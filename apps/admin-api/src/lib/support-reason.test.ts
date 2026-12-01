@@ -3,7 +3,7 @@ import { describe, expect, it } from "bun:test";
 import type { Context } from "hono";
 import type { Actor, AppVars } from "./auth-middleware";
 import { AppError } from "./errors";
-import { requireSupportReason } from "./support-reason";
+import { readSupportReason, requireSupportReason } from "./support-reason";
 
 const ctx = (role: Actor["role"], tenantKey: string, reason?: string) =>
   ({
@@ -37,5 +37,16 @@ describe("CR-196 A11b · requireSupportReason", () => {
   });
   it("người công ty ⇒ không cần lý do (undefined)", () => {
     expect(run(ctx("tenant_admin", "cty"))).toBeUndefined();
+  });
+});
+
+describe("CR-199 B4 · readSupportReason (đọc + chuẩn hoá, không phân biệt người gọi)", () => {
+  it("trả lý do đã trim, thiếu hoặc rỗng hoặc quá dài hoặc % hỏng ⇒ null", () => {
+    const h = (v?: string) => readSupportReason(ctx("platform_admin", "platform", v));
+    expect(h("%20Kh%C3%A1ch%20")).toBe("Khách");
+    expect(h()).toBeNull();
+    expect(h("%20%20")).toBeNull();
+    expect(h("a".repeat(501))).toBeNull();
+    expect(h("%E0%A4%A")).toBeNull();
   });
 });

@@ -19,11 +19,13 @@ async function call(
   token?: string,
   body?: Json,
   ok: number[] = [200, 201, 204],
+  headers: Record<string, string> = {},
 ): Promise<Json> {
   const res = await fetch(`${base}${path}`, {
     method,
     headers: {
       "content-type": "application/json",
+      ...headers,
       ...(token ? { authorization: `Bearer ${token}` } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
@@ -80,7 +82,21 @@ async function ensurePw(
   );
   const user = (q.items as Json[]).find((x) => x.username === username);
   if (!user) throw new Error(`không thấy user ${username}`);
-  const reset = await call(api, "POST", `/admin/users/${String(user.id)}/reset-password`, tok);
+  // CR-199 Q14: token Evolu cấp lại mật khẩu cho nhân viên công ty khác ⇒ bắt lý do (X-Support-Reason, mã hoá URL).
+  const why = {
+    "X-Support-Reason": encodeURIComponent(
+      "Dựng dữ liệu demo luồng mua hàng: đặt lại mật khẩu tài khoản demo",
+    ),
+  };
+  const reset = await call(
+    api,
+    "POST",
+    `/admin/users/${String(user.id)}/reset-password`,
+    tok,
+    undefined,
+    [200],
+    why,
+  );
   await setPw(api, TENANT.key, username, String(reset.temp_password));
 }
 

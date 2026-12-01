@@ -164,7 +164,12 @@ describe("ADM-BR-08 · M1-AC05 · luôn còn ≥ 1 admin", () => {
     // chỉ platform_admin (Evolu) mở lại.
     expect((await act(binh, USER_ID.chi, "unlock")).status).toBe(403);
     expect((await userRow(USER_ID.chi))?.active).toBe(false);
-    expect((await act(admin, USER_ID.chi, "unlock")).status).toBe(200);
+    // CR-199 Q14 (đổi Q12): Evolu qua API cũ `/unlock` người nội bộ công ty khách đang bị khoá ⇒ 409 USE_REOPEN, chi vẫn bị khoá;
+    // mở lại phải qua `/admin/company/staff/:id/reopen` (có lý do). Ở đây chỉ dựng lại dữ liệu để ca LAST_ADMIN chạy tiếp.
+    const reopen = await act(admin, USER_ID.chi, "unlock");
+    expect([reopen.status, reopen.json?.error?.code]).toEqual([409, "USE_REOPEN"]);
+    expect((await userRow(USER_ID.chi))?.active).toBe(false);
+    await env.owner`update admin.users set active = true where id = ${USER_ID.chi}`;
     expect((await act(admin, USER_ID.binh, "lock")).status).toBe(200);
   });
 

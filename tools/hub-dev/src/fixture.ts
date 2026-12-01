@@ -36,11 +36,18 @@ export function contractUsersJson(): string {
 export type Json = Record<string, unknown>;
 export type Api = { base: string; token?: string };
 
-export async function call(api: Api, method: string, path: string, body?: Json): Promise<Json> {
+export async function call(
+  api: Api,
+  method: string,
+  path: string,
+  body?: Json,
+  headers: Record<string, string> = {},
+): Promise<Json> {
   const res = await fetch(`${api.base}${path}`, {
     method,
     headers: {
       "Content-Type": "application/json",
+      ...headers,
       ...(api.token ? { Authorization: `Bearer ${api.token}` } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
@@ -127,7 +134,19 @@ export async function ensureUser(api: Api, tenantId: string, u: FixtureUser): Pr
     user = created.user as Json;
     await setDevPassword(api, u, String(created.temp_password));
   } else if (user.status !== "locked" && !(await devLoginOk(api, u))) {
-    const reset = await call(api, "POST", `/admin/users/${String(user.id)}/reset-password`);
+    // CR-199 Q14: token Evolu cấp lại mật khẩu cho nhân viên công ty khác ⇒ bắt lý do (X-Support-Reason, mã hoá URL).
+    const why = {
+      "X-Support-Reason": encodeURIComponent(
+        "Dựng dữ liệu dev hub: đặt lại mật khẩu tài khoản mẫu",
+      ),
+    };
+    const reset = await call(
+      api,
+      "POST",
+      `/admin/users/${String(user.id)}/reset-password`,
+      undefined,
+      why,
+    );
     await setDevPassword(api, u, String(reset.temp_password));
   }
   if (u.locked && user.status !== "locked")

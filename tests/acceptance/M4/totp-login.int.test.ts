@@ -172,6 +172,8 @@ describe("ADM-FR-08 · totp_token hỏng / mất hiệu lực", () => {
     const tok = await tokenBinh();
     const r = await env.post(`/admin/users/${USER_ID.binh}/reset-password`, {
       token: await env.admin(),
+      // CR-199 Q14: Evolu cấp lại cho nhân viên công ty khách ⇒ bắt lý do (chỉ để dựng dữ liệu cho ca này).
+      headers: { "x-support-reason": encodeURIComponent("Dựng dữ liệu kiểm tra 2FA") },
     });
     expect(r.status).toBe(200);
     expectErr(

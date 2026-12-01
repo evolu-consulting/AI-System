@@ -16,10 +16,15 @@ function decodeHeader(v: string | undefined): string | undefined {
   }
 }
 
+/** Đọc + chuẩn hoá header (không phân biệt người gọi): lý do đã trim, hoặc `null` khi thiếu/rỗng/quá dài/`%` hỏng. */
+export function readSupportReason(c: Context<AppVars>): string | null {
+  return normalizeSupportReason(decodeHeader(c.req.header(X_SUPPORT_REASON_HEADER)));
+}
+
 /** Người Evolu: trả lý do đã trim, thiếu/rỗng/quá dài ⇒ 422 `REASON_REQUIRED`. Người công ty: undefined. */
 export function requireSupportReason(c: Context<AppVars>): string | undefined {
   if (scopeOf(c.get("actor")).kind !== "platform") return undefined;
-  const reason = normalizeSupportReason(decodeHeader(c.req.header(X_SUPPORT_REASON_HEADER)));
+  const reason = readSupportReason(c);
   if (reason === null) throw companyError("REASON_REQUIRED");
   return reason;
 }
