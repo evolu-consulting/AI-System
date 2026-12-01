@@ -1,6 +1,7 @@
 // CR-102b · C7b · unit logic thuần form Lưu báo giá + gợi ý.
-import { describe, expect, test } from "bun:test";
+import { beforeAll, describe, expect, test } from "bun:test";
 import type { PostView } from "@ai/contracts/community";
+import { viReady } from "~/app/i18n-test";
 import { numLocale } from "../i18n";
 import {
   compareText,
@@ -20,6 +21,7 @@ const post = {
   fields: { product: "Băng keo 5cm", qty: "100 cuộn", price: "12.000đ" },
 } as unknown as PostView;
 
+beforeAll(viReady); // i18n thật (vi) cho `t()`; import trên đã gắn i18next trước khi module Community nạp
 describe("quote form logic", () => {
   test("parseVnd", () => {
     expect(parseVnd("95.000đ")).toBe(95000);

@@ -12,6 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "~/components/ui/dialog";
+import { useApp } from "../application/ctx";
 import { t } from "../i18n";
 import { CompanyPicker } from "./CompanyPicker";
 
@@ -31,6 +32,7 @@ export function CompanyPickDialog({
   connected: ConnectedAudienceCompany[];
   onChange: (a: PostAudience) => void;
 }) {
+  const { brandAccent } = useApp();
   const [q, setQ] = useState("");
   const needle = q.trim().toLowerCase();
   const conn = connected.filter((c) => c.name.toLowerCase().includes(needle));
@@ -41,6 +43,8 @@ export function CompanyPickDialog({
         className="sm:max-w-[520px] max-sm:h-dvh max-sm:max-h-dvh max-sm:max-w-none max-sm:rounded-none max-sm:border-0"
         aria-describedby={undefined}
         data-testid="company-pick-dialog"
+        data-mod="community" // hộp nằm trong portal (ngoài thân trang): tự mang phạm vi CSS Community, không bọc thêm để giữ bố cục/cuộn
+        data-accent={brandAccent}
       >
         <DialogHeader>
           <DialogTitle>{t("community.audience.pickTitle")}</DialogTitle>

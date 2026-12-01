@@ -136,7 +136,7 @@
 
 /* CR-195 BR-195-8 · hộp chọn công ty: hàng có ô chọn; ngoài form chỉ tóm tắt + «Sửa». */
 [data-mod="community"] .audsum,
-.companyrows {
+[data-mod="community"] .companyrows {
   display: flex;
 }
 [data-mod="community"] .audsum {
@@ -145,13 +145,13 @@
   gap: 8px;
   font-size: 14px;
 }
-.companyrows {
+[data-mod="community"] .companyrows {
   flex-direction: column;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.companyrow {
+[data-mod="community"] .companyrow {
   flex: 1;
   display: flex;
   align-items: center;

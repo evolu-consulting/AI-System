@@ -1,8 +1,9 @@
 // CR-181 · s4 · màn chặn lần đầu đăng nhập + trang «Chữ ký của tôi»: luật chặn, «Làm sau», khoá đổi, menu.
-import { describe, expect, test } from "bun:test";
+import { beforeAll, describe, expect, test } from "bun:test";
 import type { MySignatureView } from "@ai/contracts/signature";
 import { SIGNATURE_SETTINGS_DEFAULT } from "@ai/contracts/signature";
 import { renderToStaticMarkup } from "react-dom/server";
+import { viReady } from "~/app/i18n-test";
 import { GateScreen, latchReady } from "./components/FirstLoginGate";
 import { MySignatureCards } from "./components/MySignatureCards";
 import { firstStep, shouldBlock, showMenu } from "./lib/gate";
@@ -22,6 +23,7 @@ const view = (
   profile_caption: null,
   ...o,
 });
+beforeAll(viReady); // chữ thật (vi): không phụ thuộc file khác đã khởi tạo i18n hay chưa
 const noop = () => {};
 const gate = (v: MySignatureView) =>
   renderToStaticMarkup(
@@ -54,15 +56,16 @@ describe("màn chặn", () => {
     expect(shouldBlock(undefined, false)).toBe(false);
   });
   test("bắt buộc ⇒ không có «Làm sau», không bắt buộc ⇒ có, và nhớ thì không chặn", () => {
-    expect(gate(view({}, { required: true }))).not.toContain("contracts.mySig.later");
-    expect(gate(view({}, { required: false }))).toContain("contracts.mySig.later");
+    expect(gate(view({}, { required: true }))).not.toContain("Làm sau");
+    expect(gate(view({}, { required: false }))).toContain("Làm sau");
     expect(shouldBlock(view({}, { required: false }), true)).toBe(false);
     expect(shouldBlock(view({}, { required: true }), true)).toBe(true);
   });
   test("initials = own: đã có chữ ký chính ⇒ vào thẳng bước chữ ký tắt", () => {
     const v = view({ main: { ...item } }, { initials: "own" });
     expect(firstStep(v)).toBe("initials");
-    expect(gate(v)).toContain("contracts.mySig.titleInitials");
+    expect(gate(v)).toContain("Tạo chữ ký tắt");
+    expect(gate(view())).not.toContain("Tạo chữ ký tắt");
     expect(firstStep(view())).toBe("main");
   });
 });
@@ -73,20 +76,20 @@ describe("Chữ ký của tôi", () => {
   test("can_change = false ⇒ nút khoá + lý do + «Xin đổi chữ ký»", () => {
     const h = cards(view({ main: { ...item }, needs_create: false, can_change: false }));
     expect(h).toContain("disabled");
-    expect(h).toContain("contracts.mySig.page.locked");
-    expect(h).toContain("contracts.mySig.page.request");
+    expect(h).toContain("Công ty yêu cầu quản trị cho phép mới được đổi chữ ký.");
+    expect(h).toContain(">Xin đổi chữ ký<");
   });
   test("đã xin ⇒ báo chờ, không còn nút xin, can_change ⇒ không khoá", () => {
     const h = cards(
       view({ main: { ...item }, needs_create: false, can_change: false, change: "requested" }),
     );
-    expect(h).toContain("contracts.mySig.page.requested");
-    expect(h).not.toContain("contracts.mySig.page.request<");
+    expect(h).toContain("Yêu cầu của bạn đang chờ quản trị cho phép.");
+    expect(h).not.toContain(">Xin đổi chữ ký<");
     const ok = cards(view({ main: { ...item }, needs_create: false }));
     expect(ok).not.toContain("sig-locked");
   });
   test("thẻ chữ ký số: «Chưa được gán»", () => {
-    expect(cards(view())).toContain("contracts.mySig.page.notAssigned");
+    expect(cards(view())).toContain("Chưa được gán");
   });
   test("menu chỉ hiện khi công ty bật", () => {
     expect(showMenu(view())).toBe(true);

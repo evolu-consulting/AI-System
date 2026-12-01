@@ -7,7 +7,7 @@ migration: không
 phụ thuộc:
 ---
 ## Plan (ngắn)
-CR-199 phần A3 (TECH-DEBT #327): phân loại unit đỏ của `apps/workspace-web`. CHỈ báo cáo, không sửa code hay test.
+CR-199 phần A3 (TECH-DEBT #327): phân loại unit đỏ của `apps/workspace-web`. Phần 1 (phân loại) chỉ báo cáo; phần 2 (A4, commit `fix: [CR-199] …` trên nhánh này) sửa 16 ca đó.
 Nhánh `slice/cr199-unit-triage` từ `staging` `b2194d98e`. Số liệu do máy này đo ngày 2026-12-01.
 
 ## Làm
@@ -18,24 +18,24 @@ Nhánh `slice/cr199-unit-triage` từ `staging` `b2194d98e`. Số liệu do máy
 ### Bảng 16 ca đỏ
 Viết tắt: `GS` = `apps/workspace-web/src/features/my-signature`. «Riêng» = chạy một mình file đó.
 
-| # | File » tiêu đề | Chung / riêng | Loại | Nguyên nhân | Bằng chứng | Cách sửa nhỏ nhất | Test khoá? | Rủi ro người dùng |
-|---|---|---|---|---|---|---|---|---|
-| 1 | `GS/gate.test.tsx` » màn chặn › bắt buộc ⇒ không có «Làm sau», không bắt buộc ⇒ có… | đỏ / **xanh** (9/9) | MÔI TRƯỜNG | i18n cả tiến trình đã bị file khác khởi tạo ⇒ `t()` trả chữ thật, test tìm khoá thô | nhóm A | nhóm A | không | không (chữ có đủ trong `docframe.vi.json`) |
-| 2 | `GS/gate.test.tsx` » màn chặn › initials = own… | đỏ / xanh | MÔI TRƯỜNG | như #1 | nhóm A | nhóm A | không | không |
-| 3 | `GS/gate.test.tsx` » Chữ ký của tôi › can_change = false… | đỏ / xanh | MÔI TRƯỜNG | như #1 | nhóm A | nhóm A | không | không |
-| 4 | `GS/gate.test.tsx` » Chữ ký của tôi › đã xin ⇒ báo chờ… | đỏ / xanh | MÔI TRƯỜNG | như #1 | nhóm A | nhóm A | không | không |
-| 5 | `GS/gate.test.tsx` » Chữ ký của tôi › thẻ chữ ký số «Chưa được gán» | đỏ / xanh | MÔI TRƯỜNG | như #1 | nhóm A | nhóm A | không | không |
-| 6 | `GS/my-signature.test.tsx` » SignatureCreator › chỉ hiện cách được phép | đỏ / **xanh** (12/12) | MÔI TRƯỜNG | như #1 | nhóm A | nhóm A | không | không |
-| 7 | `GS/my-signature.test.tsx` » SignatureCreator › «Làm sau» ẩn khi bắt buộc, hiện khi cho phép | đỏ / xanh | MÔI TRƯỜNG | như #1 | nhóm A | nhóm A | không | không |
-| 8 | `GS/my-signature.test.tsx` » SignatureCreator › bước chữ ký tắt có tiêu đề khác | đỏ / xanh | MÔI TRƯỜNG | như #1 | nhóm A | nhóm A | không | không |
-| 9 | `GS/my-signature.test.tsx` » CR-188 dòng dưới chữ ký + phông › ô «Dòng dưới chữ ký»… | đỏ / xanh | MÔI TRƯỜNG | như #1 | nhóm A | nhóm A | không | không |
-| 10 | `GS/sig-docs.test.tsx` » CR-188 phiên bản chữ ký › danh sách có số bản… | đỏ / **xanh** (4/4) | MÔI TRƯỜNG | như #1 | nhóm A | nhóm A | không | không |
-| 11 | `GS/sig-docs.test.tsx` » CR-188 ngăn giấy tờ đã ký › có ô lọc loại + từ ngày + đến ngày… | đỏ / xanh | MÔI TRƯỜNG | như #1 | nhóm A | nhóm A | không | không |
-| 12 | `GS/sig-docs.test.tsx` » CR-188 ngăn giấy tờ đã ký › đang tải thì không hiện «rỗng»… | đỏ / xanh | MÔI TRƯỜNG | như #1 | nhóm A | nhóm A | không | không |
-| 13 | `src/features/contract-approval/lib/card-status.test.ts` » từ vựng thẻ duyệt trong chuỗi contracts › nút người duyệt: 'Duyệt' · 'Trả lại sửa', không 'Đạt' / 'đi tới' | đỏ / **đỏ** (14/15) | **APP** (chữ) | Chuỗi mới có «đi tới» trong tệp vi của contracts, trái luật từ vựng | nhóm B | nhóm B | không | thấp, chỉ chữ |
-| 14 | `src/modules/community/domain/logic.test.ts` » audience › văn bản + lỗi | đỏ / **không nạp được** (lỗi i18n, nhóm E) | **TEST CŨ** | Nhãn nhóm đổi từ «Chỉ nhà cung cấp» thành «Nhà cung cấp» có chủ ý (CR-191) | nhóm C | nhóm C | không | không |
-| 15 | `src/modules/community/domain/logic.test.ts` » compose + format › trường bắt buộc theo loại | đỏ / không nạp được | **TEST CŨ** | Số lượng không còn bắt buộc (CR-191) | nhóm D | nhóm D | không | không |
-| 16 | `src/modules/community/ui/styles/scope.test.ts` » CSS Community scoped › mọi selector có tiền tố data-mod community và biến chỉ --cm hoặc --lg | đỏ / **đỏ** (1/1) | **APP** (CSS, ngầm) + test quá chặt | 3 selector `.companyrows`/`.companyrow` không có `[data-mod="community"]`; 10 selector `.composedlg[data-mod=…]` đúng ý luật nhưng test chỉ nhận chuỗi bắt đầu bằng `[data-mod=…]` | nhóm F | nhóm F | không | thấp, chưa có va chạm thật |
+| # | File » tiêu đề | Chung / riêng | Loại | Nguyên nhân | Bằng chứng | Cách sửa nhỏ nhất | Test khoá? | Rủi ro người dùng | Đã sửa (A4) |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | `GS/gate.test.tsx` » màn chặn › bắt buộc ⇒ không có «Làm sau», không bắt buộc ⇒ có… | đỏ / **xanh** (9/9) | MÔI TRƯỜNG | i18n cả tiến trình đã bị file khác khởi tạo ⇒ `t()` trả chữ thật, test tìm khoá thô | nhóm A | nhóm A | không | không (chữ có đủ trong `docframe.vi.json`) | có · nhóm A (helper i18n + chữ thật) |
+| 2 | `GS/gate.test.tsx` » màn chặn › initials = own… | đỏ / xanh | MÔI TRƯỜNG | như #1 | nhóm A | nhóm A | không | không | có · nhóm A (helper i18n + chữ thật) |
+| 3 | `GS/gate.test.tsx` » Chữ ký của tôi › can_change = false… | đỏ / xanh | MÔI TRƯỜNG | như #1 | nhóm A | nhóm A | không | không | có · nhóm A (helper i18n + chữ thật) |
+| 4 | `GS/gate.test.tsx` » Chữ ký của tôi › đã xin ⇒ báo chờ… | đỏ / xanh | MÔI TRƯỜNG | như #1 | nhóm A | nhóm A | không | không | có · nhóm A (helper i18n + chữ thật) |
+| 5 | `GS/gate.test.tsx` » Chữ ký của tôi › thẻ chữ ký số «Chưa được gán» | đỏ / xanh | MÔI TRƯỜNG | như #1 | nhóm A | nhóm A | không | không | có · nhóm A (helper i18n + chữ thật) |
+| 6 | `GS/my-signature.test.tsx` » SignatureCreator › chỉ hiện cách được phép | đỏ / **xanh** (12/12) | MÔI TRƯỜNG | như #1 | nhóm A | nhóm A | không | không | có · nhóm A (helper i18n + chữ thật) |
+| 7 | `GS/my-signature.test.tsx` » SignatureCreator › «Làm sau» ẩn khi bắt buộc, hiện khi cho phép | đỏ / xanh | MÔI TRƯỜNG | như #1 | nhóm A | nhóm A | không | không | có · nhóm A (helper i18n + chữ thật) |
+| 8 | `GS/my-signature.test.tsx` » SignatureCreator › bước chữ ký tắt có tiêu đề khác | đỏ / xanh | MÔI TRƯỜNG | như #1 | nhóm A | nhóm A | không | không | có · nhóm A (helper i18n + chữ thật) |
+| 9 | `GS/my-signature.test.tsx` » CR-188 dòng dưới chữ ký + phông › ô «Dòng dưới chữ ký»… | đỏ / xanh | MÔI TRƯỜNG | như #1 | nhóm A | nhóm A | không | không | có · nhóm A (helper i18n + chữ thật) |
+| 10 | `GS/sig-docs.test.tsx` » CR-188 phiên bản chữ ký › danh sách có số bản… | đỏ / **xanh** (4/4) | MÔI TRƯỜNG | như #1 | nhóm A | nhóm A | không | không | có · nhóm A (helper i18n + chữ thật) |
+| 11 | `GS/sig-docs.test.tsx` » CR-188 ngăn giấy tờ đã ký › có ô lọc loại + từ ngày + đến ngày… | đỏ / xanh | MÔI TRƯỜNG | như #1 | nhóm A | nhóm A | không | không | có · nhóm A (helper i18n + chữ thật) |
+| 12 | `GS/sig-docs.test.tsx` » CR-188 ngăn giấy tờ đã ký › đang tải thì không hiện «rỗng»… | đỏ / xanh | MÔI TRƯỜNG | như #1 | nhóm A | nhóm A | không | không | có · nhóm A (helper i18n + chữ thật) |
+| 13 | `src/features/contract-approval/lib/card-status.test.ts` » từ vựng thẻ duyệt trong chuỗi contracts › nút người duyệt: 'Duyệt' · 'Trả lại sửa', không 'Đạt' / 'đi tới' | đỏ / **đỏ** (14/15) | **APP** (chữ) | Chuỗi mới có «đi tới» trong tệp vi của contracts, trái luật từ vựng | nhóm B | nhóm B | không | thấp, chỉ chữ | có · nhóm B (chữ «đến») |
+| 14 | `src/modules/community/domain/logic.test.ts` » audience › văn bản + lỗi | đỏ / **không nạp được** (lỗi i18n, nhóm E) | **TEST CŨ** | Nhãn nhóm đổi từ «Chỉ nhà cung cấp» thành «Nhà cung cấp» có chủ ý (CR-191) | nhóm C | nhóm C | không | không | có · nhóm C/D (test theo luật mới) |
+| 15 | `src/modules/community/domain/logic.test.ts` » compose + format › trường bắt buộc theo loại | đỏ / không nạp được | **TEST CŨ** | Số lượng không còn bắt buộc (CR-191) | nhóm D | nhóm D | không | không | có · nhóm C/D (test theo luật mới) |
+| 16 | `src/modules/community/ui/styles/scope.test.ts` » CSS Community scoped › mọi selector có tiền tố data-mod community và biến chỉ --cm hoặc --lg | đỏ / **đỏ** (1/1) | **APP** (CSS, ngầm) + test quá chặt | 3 selector `.companyrows`/`.companyrow` không có `[data-mod="community"]`; 10 selector `.composedlg[data-mod=…]` đúng ý luật nhưng test chỉ nhận chuỗi bắt đầu bằng `[data-mod=…]` | nhóm F | nhóm F | không | thấp, chưa có va chạm thật | có · nhóm F (CSS + test) |
 
 Tóm theo loại: **MÔI TRƯỜNG 12** (#1–#12), **APP 2** (#13 chữ, #16 CSS; không ca nào chạm chữ ký, duyệt, quyền hay dữ liệu khách), **TEST CŨ 2** (#14, #15), **CHƯA RÕ 0**.
 
@@ -78,7 +78,7 @@ Tóm theo loại: **MÔI TRƯỜNG 12** (#1–#12), **APP 2** (#13 chữ, #16 CS
 - Cách sửa nhỏ nhất: gắn `data-mod="community"` lên `DialogContent` của `CompanyPickDialog` + đổi 3 selector thành `[data-mod="community"] .companyrows/.companyrow`; chỉnh test nhận `^(\.[\w-]+)?\[data-mod="community"\]`. Chạm CSS thấy được ⇒ cần soát UI hộp «Chọn công ty» (điện thoại và máy tính). Test không khoá.
 
 ## Không làm / Chạm
-Chỉ ghi tệp này. Không sửa code, test, `tests/.lock`, `tests/known-red.json`, `docs/current`, STATE, TECH-DEBT. Không chạy e2e, int, Playwright, build. Không có ca nào nghi lỗi nghiệp vụ ở tầng máy chủ nên không cần trỏ test int.
+Phần phân loại chỉ ghi tệp này. Phần A4 sửa đúng 16 ca (xem «Đã sửa»); không sửa `tests/known-red.json`, `docs/current`, STATE, TECH-DEBT, `features/company/staff/**`; không chạy e2e, int, Playwright, build. Không có ca nào nghi lỗi nghiệp vụ ở tầng máy chủ nên không cần trỏ test int.
 
 ## Test tối thiểu
 Không thêm test (chỉ phân loại). Đã chạy: `bun run test` của gói một lượt; 6 file đỏ chạy riêng; `bun test src/modules/community` một lần; vài lượt ghép hai file/thư mục để kiểm rò rỉ i18n.
@@ -95,10 +95,30 @@ Không thêm test (chỉ phân loại). Đã chạy: `bun run test` của gói m
 4. **L4 · CSS scope Community** (độc lập, có UI): nhóm F, `mobile.css` + `CompanyPickDialog.tsx` + `scope.test.ts`; cần soát UI hộp «Chọn công ty».
 Song song được: L1 ∥ L3 ∥ L4; L2 sau L1. Xong thì chạy lại một lượt `bun run test` của gói, kỳ vọng 0 đỏ.
 
+## Đã sửa (A4)
+Commit: `fix: [CR-199] sửa 16 unit đỏ của workspace-web` (hash: `git log --grep "fix: [CR-199] sửa 16 unit đỏ"`). Cột «Đã sửa» trong bảng trên.
+- **Nhóm A + E (i18n trong test)**: thêm `apps/workspace-web/src/app/i18n-test.ts` (khởi tạo i18n thật bằng `initI18n` đúng như `main.tsx`; `viReady` chờ nạp và ép `vi`). Ba file `my-signature` gọi `beforeAll(viReady)` và so CHỮ THẬT; ca phủ định đều có đối chứng ngược lại ngay trong ca (vd «Làm sau» có khi cho phép, «Tải ảnh» có khi bật tải ảnh, «Xin đổi chữ ký» có khi chưa xin). 8 file Community import helper TRƯỚC module cần i18n (4 file dùng `t()` thêm `beforeAll(viReady)`; `cr193-uat.test.ts` đã tự init nên giữ nguyên). Không đổi `modules/community/i18n/index.ts`, không đổi thứ tự khởi tạo của app, không mock toàn cục.
+- **Nhóm B**: `v2l.vi.json:385-386` «đi tới» ⇒ «đến». Bản `en` giữ nguyên. e2e (`cr182-assign.cw.ts:103`, `cr181/journey-dot2.spec.ts:60`) chỉ khớp «Còn n vai chưa giao người» nên không đổi. Chỉ `docs/specs/CR-181/prototype.html` còn câu cũ (bản mẫu, không sửa).
+- **Nhóm C + D**: `logic.test.ts` theo BR-191-7 và «chỉ bắt buộc tên hàng»; vẫn khẳng định «Chỉ nội bộ», `area`/`neededBy` của Cần mua và `body` của Thông báo còn bắt buộc.
+- **Nhóm F**: `.companyrows`/`.companyrow` ⇒ `[data-mod="community"] .…` (`mobile.css`). `CompanyPickDialog.tsx` là hộp trong portal, KHÔNG có tổ tiên `data-mod` (kiểm trong code: `DialogContent` gắn thẳng vào body) nên gắn `data-mod="community"` + `data-accent` lên chính `DialogContent` (không bọc thêm thẻ ⇒ bố cục flex/cuộn của hộp không đổi). Độ ưu tiên: (0,1,0) ⇒ (0,2,0); không còn luật nào khác nhắm hai lớp này (grep CSS toàn app và web-kit), nên mọi thuộc tính (display, flex-direction, margin, padding, list-style, flex, align-items, gap, min-height, cursor) giữ nguyên giá trị. Luật gốc `[data-mod="community"] { --cm-* }` trên `DialogContent` chỉ khai biến. `scope.test.ts` nhận `.lớp[data-mod="community"] …`, vẫn chặn selector trần (kể cả một vế sau dấu phẩy), `data-mod` không ở phần tử gốc, của module khác, và biến lạ; có ba ca đối chứng.
+- **e2e (chỉ viết, điều phối chạy)**: `e2e/community-web/cr199-company-pick.cm.ts` (1280 và 390): `data-mod` trên hộp, `.companyrows` flex cột, `.companyrow` flex min-height 44px, ô chọn cùng dòng với tên, hàng xếp dọc. File mới nên `tests/.lock` thêm đúng 1 dòng (`test:lock:write` + `verify` OK, 1658 file). Không sửa file test khoá nào.
+
 ## Delta (so với docs/current)
 Trạng thái gộp: chưa gộp
 
-Không thay đổi hành vi (lý do: lát chỉ phân loại, không đổi code hay test).
+CSS, test và hạ tầng test: không thay đổi hành vi. Chỉ đổi một câu chữ nhìn thấy được:
+
+### MODIFIED sht/duyet-ky-so.md
+#### Yêu cầu: Người duyệt chỉ thấy Duyệt · Trả lại sửa · Từ chối (nguồn: s13-sign-contract-ui, fix-cr181-approver)
+Ở bước duyệt, người có quyền chỉ thấy ba nút Duyệt, Trả lại sửa, Từ chối (Từ chối và Trả lại bắt buộc ghi lý do). Không dùng chữ "Đạt" hay "Cần quyết". Công ty bật ký trên tài liệu và HĐ có tệp cần ký thì ô vẽ chữ ký được thay bằng khung «Ký trên tài liệu» (số chỗ ký của bạn, đã ký x/y tệp, «Mở và ký»); nút Duyệt khoá tới khi ký đủ, tệp đính kèm thành tuỳ chọn. Người duyệt không có ô chỗ ký riêng vẫn thấy khung và phải ký mọi tệp cần ký (vị trí tự chọn); x là số tệp chính người này đã Lưu trong lượt hiện tại. Không có tệp cần ký thì không vẽ tay, máy chủ gắn chữ ký của người duyệt.
+- Kịch bản: khi người duyệt mở thẻ thì đúng ba nút, không Xác nhận/Đọc lại [test: apps/workspace-web/src/features/contract-approval/lib/card-status.test.ts » nút theo vai (người duyệt chỉ thấy Duyệt · Trả lại sửa · Từ chối)]
+- Kịch bản: khi đọc chuỗi tiếng Việt của ứng dụng Hợp đồng (kể cả câu «Còn n vai chưa giao người. Hợp đồng đến bước đó sẽ dừng chờ.» ở chân sơ đồ giao việc) thì không còn "Cần quyết", "Giai đoạn", "Đạt", "đi tới" [test: apps/workspace-web/src/features/contract-approval/lib/card-status.test.ts » từ vựng thẻ duyệt trong chuỗi contracts]
+- Kịch bản: khi bật ký thì không cần chữ ký tay, chỉ cần ý kiến [test: apps/workspace-web/src/features/contract-files/components/sign-files.test.tsx » ô vẽ tay ẩn, không cần chữ ký/tệp, chỉ cần ý kiến]
+- Kịch bản: tiến độ ký của người duyệt tính từ phiên [test: apps/workspace-web/src/features/doc-sign/lib/contract-view.test.ts » chưa ký đủ ⇒ chưa ready]
+- Kịch bản: mã lỗi SIGN_REQUIRED / SIGN_NOT_READY hiện câu nghiệp vụ [test: apps/workspace-web/src/features/doc-sign/lib/contract-view.test.ts » mã lỗi ký ⇒ khoá i18n]
+- Kịch bản: khi chưa ký đủ thì nút Duyệt khoá, ký đủ thì mở, và không có ô vẽ tay [test: apps/workspace-web/src/features/contract-files/components/sign-files.test.tsx » Đạt khoá khi chưa ký đủ, mở khi đủ, không có ô vẽ tay]
+- Kịch bản: khi người duyệt không có ô riêng thì y là mọi tệp cần ký và x là tệp mình đã Lưu [test: apps/workspace-web/src/features/doc-sign/lib/contract-view.test.ts » lượt Duyệt, người duyệt KHÔNG có ô riêng: y = mọi tệp cần ký, x = tệp chính mình đã Lưu]
 
 ## Việc còn lại
-- Chưa kiểm: bản dịch `en` của `v2l` (chỉ xét chữ vi); chưa mở màn thật để xem «đi tới» hiện ở đâu (kết luận từ khoá và commit); `.companyrow` chỉ grep trong `apps` và `packages`.
+- Điều phối chạy e2e `e2e/community-web/cr199-company-pick.cm.ts` (và soát UI hộp «Chọn công ty…» ở 1280 và 390).
+- Chưa kiểm: bản dịch `en` của `v2l` (giữ nguyên theo yêu cầu); `.companyrow` chỉ grep trong `apps` và `packages`.

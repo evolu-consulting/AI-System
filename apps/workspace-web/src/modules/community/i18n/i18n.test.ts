@@ -1,5 +1,6 @@
 // COM-FR-46 · chọn ngôn ngữ, bộ nạp bản dịch, thiếu EN ⇒ VI, key dùng trong mã có trong bản VI.
 import { describe, expect, test } from "bun:test";
+import "~/app/i18n-test";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { loadCommunityLocale } from "@ai/i18n/community-locales";

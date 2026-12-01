@@ -1,7 +1,9 @@
 // Dải deal bảng tin (community-feed-redesign): chọn ô hero + ô phụ theo loại bài.
-import { describe, expect, test } from "bun:test";
+import { beforeAll, describe, expect, test } from "bun:test";
+import { viReady } from "~/app/i18n-test";
 import { dealStrip, formatQty } from "./format";
 
+beforeAll(viReady); // i18n thật (vi) cho `t()`; import trên đã gắn i18next trước khi module Community nạp
 describe("dealStrip", () => {
   test("cần bán: hero = giá, ô phụ = số lượng + khu vực", () => {
     const d = dealStrip({

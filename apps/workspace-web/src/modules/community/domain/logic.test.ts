@@ -1,6 +1,7 @@
 // C5 · unit logic thuần: lọc bảng tin, audience, che liên hệ, form soạn, hiển thị.
-import { describe, expect, test } from "bun:test";
+import { beforeAll, describe, expect, test } from "bun:test";
 import type { PartnerOrg, PostView } from "@ai/contracts/community";
+import { viReady } from "~/app/i18n-test";
 import { audienceError, audienceSummary, previewRecipients, previewText } from "./audience";
 import { canAddMedia, draftErrors, emptyDraft, toCreateInput } from "./compose";
 import { applyFeedQuery, countTabs, fold, hasActiveFilter } from "./filters";
@@ -29,6 +30,7 @@ const post = (o: Partial<PostView>): PostView =>
     ...o,
   }) as PostView;
 
+beforeAll(viReady); // i18n thật (vi) cho `t()`; import trên đã gắn i18next trước khi module Community nạp
 describe("filters", () => {
   const all = [
     post({
@@ -118,9 +120,16 @@ describe("audience", () => {
     expect(audienceError({ mode: "cats", cats: [], companies: [], tenants: [] })).toBeNull();
     expect(previewText([])).toContain("Chưa có");
     expect(previewText(partners.slice(0, 4))).toContain("và 1 công ty khác");
+    // BR-191-7 (CR-191): nhóm gọi «Nhà cung cấp» / «Khách hàng» (không còn «Chỉ …»); «Chỉ nội bộ» vẫn giữ chữ «Chỉ».
     expect(
       audienceSummary({ mode: "suppliers", cats: [], companies: [], tenants: [] }, "note"),
-    ).toBe("Chỉ nhà cung cấp");
+    ).toBe("Nhà cung cấp");
+    expect(audienceSummary({ mode: "buyers", cats: [], companies: [], tenants: [] }, "note")).toBe(
+      "Khách hàng",
+    );
+    expect(
+      audienceSummary({ mode: "internal", cats: [], companies: [], tenants: [] }, "note"),
+    ).toBe("Chỉ nội bộ");
   });
 });
 
@@ -187,13 +196,15 @@ describe("mask (D4)", () => {
 
 describe("compose + format", () => {
   test("trường bắt buộc theo loại", () => {
-    expect(Object.keys(draftErrors(emptyDraft("sell")))).toEqual(["product", "qty"]);
+    // CR-191 (hien-thi.md): hàng hoá chỉ bắt buộc TÊN HÀNG; số lượng, đơn vị, đơn giá không bắt buộc.
+    expect(Object.keys(draftErrors(emptyDraft("sell")))).toEqual(["product"]);
     expect(Object.keys(draftErrors(emptyDraft("buy"))).sort()).toEqual([
       "area",
       "neededBy",
       "product",
-      "qty",
     ]);
+    expect(draftErrors({ ...emptyDraft("sell"), product: "Băng keo" })).toEqual({});
+    expect(draftErrors({ ...emptyDraft("buy"), product: "Băng keo" })).toHaveProperty("area");
     expect(Object.keys(draftErrors(emptyDraft("note")))).toEqual(["body"]);
   });
   test("Cần bán không giá = liên hệ; đối tác không gửi audience", () => {

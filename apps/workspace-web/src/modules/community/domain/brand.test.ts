@@ -1,5 +1,6 @@
 // CR-110 · COM-FR-27/45 · ánh xạ brand → topbar; getBrand gọi đúng route; mock trả brand chủ quản cho mọi vai.
 import { afterEach, describe, expect, it } from "bun:test";
+import "~/app/i18n-test";
 import { createHttpApi } from "../adapters/http";
 import { createMockApi } from "../adapters/mock";
 import { toBrandView } from "./brand";

@@ -1,6 +1,7 @@
 // CR-191 · bản nháp bài: «@» trong thân bài, «Ai thấy bài» (n/N, Thêm công ty vào), hàng hoá (số lượng + đơn vị gộp, không bắt buộc).
-import { describe, expect, it } from "bun:test";
+import { beforeAll, describe, expect, it } from "bun:test";
 import type { PartnerOrg, PostAudience } from "@ai/contracts/community";
+import { viReady } from "~/app/i18n-test";
 import { addCompany, audienceCounts, audienceError } from "./audience";
 import { draftErrors, emptyDraft, toCreateInput } from "./compose";
 import { mentionsInBody, stripMention } from "./mention";
@@ -15,6 +16,7 @@ const aud = (o: Partial<PostAudience>): PostAudience => ({
 const org = (id: string, left = false): PartnerOrg =>
   ({ id, name: id, labels: ["supplier"], cats: [], left }) as unknown as PartnerOrg;
 
+beforeAll(viReady); // i18n thật (vi) cho `t()`; import trên đã gắn i18next trước khi module Community nạp
 describe("CR-191 composer", () => {
   it("«@» trong thân bài: chỉ người còn «@Tên» trong chữ mới được nhắc, Bỏ nhắc xoá «@Tên»", () => {
     const m = [

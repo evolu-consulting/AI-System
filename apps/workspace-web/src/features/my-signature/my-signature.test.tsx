@@ -1,6 +1,7 @@
 // CR-181 · s3 · tạo chữ ký: cách được phép, «Làm sau», lỗi khi trống, dòng dưới, thu nhỏ PNG, xoá nền.
-import { describe, expect, test } from "bun:test";
+import { beforeAll, describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
+import { viReady } from "~/app/i18n-test";
 import { SignatureCreator, type SignatureCreatorProps } from "./components/SignatureCreator";
 import {
   allowedMethods,
@@ -12,6 +13,7 @@ import {
   trimBox,
 } from "./lib/signature-image";
 
+beforeAll(viReady); // chữ thật (vi): không phụ thuộc file khác đã khởi tạo i18n hay chưa
 const base: SignatureCreatorProps = {
   methods: { draw: true, upload: true, type: true },
   ink: "blue",
@@ -27,18 +29,20 @@ const html = (o: Partial<SignatureCreatorProps>) =>
 describe("SignatureCreator", () => {
   test("chỉ hiện cách được phép", () => {
     const h = html({ methods: { draw: true, upload: false, type: true } });
-    expect(h).toContain("contracts.mySig.how.draw");
-    expect(h).toContain("contracts.mySig.how.type");
-    expect(h).not.toContain("contracts.mySig.how.upload");
+    expect(h).toContain(">Vẽ<");
+    expect(h).toContain(">Gõ họ tên<");
+    expect(h).not.toContain(">Tải ảnh<");
+    expect(html({ methods: { draw: true, upload: true, type: true } })).toContain(">Tải ảnh<");
     expect(allowedMethods({ draw: false, upload: true, type: false })).toEqual(["upload"]);
   });
   test("«Làm sau» ẩn khi bắt buộc, hiện khi cho phép", () => {
-    expect(html({ allowLater: false })).not.toContain("contracts.mySig.later");
-    expect(html({ allowLater: true })).toContain("contracts.mySig.later");
+    expect(html({ allowLater: false })).not.toContain("Làm sau");
+    expect(html({ allowLater: true })).toContain("Làm sau");
   });
   test("bước chữ ký tắt có tiêu đề khác", () => {
-    expect(html({ step: "initials" })).toContain("contracts.mySig.titleInitials");
-    expect(html({ step: "main" })).toContain("contracts.mySig.titleMain");
+    expect(html({ step: "initials" })).toContain("Tạo chữ ký tắt");
+    expect(html({ step: "main" })).toContain("Tạo chữ ký của bạn");
+    expect(html({ step: "main" })).not.toContain("Tạo chữ ký tắt");
   });
 });
 
@@ -56,9 +60,9 @@ describe("lưu khi chưa có chữ ký", () => {
 describe("CR-188 · dòng dưới chữ ký + phông (gõ họ tên)", () => {
   test("ô «Dòng dưới chữ ký» điền sẵn từ hồ sơ, sửa được; không truyền ⇒ không có ô", () => {
     const h = html({});
-    expect(h).toContain("contracts.mySig.captionLabel");
+    expect(h).toContain("Dòng dưới chữ ký");
     expect(h).toContain("Nguyễn Văn Hùng · Giám đốc · Kinh doanh");
-    expect(html({ caption: undefined })).not.toContain("contracts.mySig.captionLabel");
+    expect(html({ caption: undefined })).not.toContain("Dòng dưới chữ ký");
   });
   test("không còn ngày/giờ trong màn tạo", () => {
     expect(html({})).not.toContain("toLocaleDateString");

@@ -1,5 +1,6 @@
 // CR-195 BR-195-4 · ổ khoá chỉ cho bài nội bộ; phạm vi khác dùng biểu tượng người/nhóm.
 import { describe, expect, it } from "bun:test";
+import "~/app/i18n-test";
 import { scopeIsInternal } from "./scope-label";
 
 const aud = (mode: "all" | "internal" | "suppliers") => ({

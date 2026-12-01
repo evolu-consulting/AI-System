@@ -1,5 +1,6 @@
 // CR-118 · COM-FR-37 · tải nhiều tệp: thêm tệp thành công, báo lỗi 415, báo quá hạn mức.
 import { describe, expect, it } from "bun:test";
+import "~/app/i18n-test";
 import { acceptedTypes } from "../domain/media";
 import { uploadFiles } from "./attach";
 
