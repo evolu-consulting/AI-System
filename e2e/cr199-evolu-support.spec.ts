@@ -4,8 +4,10 @@
 //   powershell -File deploy/evotest/run-tests.ps1 -Step e2e -Filter "e2e/cr199-evolu-support.spec.ts e2e/users.spec.ts"
 // N2: người tạo và cho nghỉ/khoá là `binh` (quản trị công ty acme, qua API); người mở lại là platform_admin (UI).
 // Mỗi ca tự dựng người của mình (tên riêng), không phụ thuộc ca khác. Ca (d) cần lát máy chủ `cr199-evolu-api` (chạy SAU khi gộp).
-// Không in mật khẩu ra log, tên ca hay ảnh; ca có mật khẩu đóng hộp trước khi khẳng định cuối. Nếu cấu hình tự chụp ảnh khi lỗi, ảnh có thể
-// chứa mật khẩu tạm đang hiện: giới hạn còn lại, chạy với `--screenshot=off` (run-tests.ps1) cho spec này.
+// Không in mật khẩu ra log, tên ca, ảnh hay thông báo lỗi: chỉ so boolean; ô nhập mật khẩu không bao giờ nằm trong `toHaveValue`.
+// Ảnh/vết/video tắt bằng `test.use` ở dưới. Playwright 1.63 còn ghi ARIA snapshot (`error-context.md`) khi ca đỏ, có thể chứa mật khẩu đang hiện:
+// biến `PLAYWRIGHT_NO_COPY_PROMPT=1` (đọc ở `playwright/lib/index.js`, `_takePageSnapshot`) tắt việc đó. Spec tự đặt biến này ở đầu file và
+// trả lại sau file, nên KHÔNG cần sửa cấu hình chung; muốn chắc hơn thì chạy với `$env:PLAYWRIGHT_NO_COPY_PROMPT=1` trước lệnh `run-tests.ps1`.
 // Ca (c) đối tác: KHÔNG dựng ở e2e (cần tổ chức đối tác ngoài, xem `partners.spec.ts`); phủ bằng unit `lib/support-action.test.ts`
 // (kind=external ⇒ không phải đối tượng) và `lib/status.test.ts` (đối tác đã vô hiệu: không hành động nào).
 import { expect, type Page, test } from "@playwright/test";
@@ -13,6 +15,10 @@ import { loginToShell, PW, resetFixture, rowOf, seedAdmin } from "./support/help
 
 // Mật khẩu tạm có lúc hiện trên màn hình: tắt ảnh, vết và video cho cả file.
 test.use({ screenshot: "off", trace: "off", video: "off" });
+process.env.PLAYWRIGHT_NO_COPY_PROMPT = "1";
+test.afterAll(() => {
+  delete process.env.PLAYWRIGHT_NO_COPY_PROMPT;
+});
 test.beforeAll(() => resetFixture());
 
 const API = process.env.E2E_API_URL ?? "http://localhost:3001";
@@ -125,11 +131,23 @@ async function groupKeyOf(username: string): Promise<string | null | undefined> 
   return roles.find((r) => r.id === roleId)?.key;
 }
 
-/** Mở hộp mật khẩu tạm: đọc mật khẩu (không in), trả về để so sánh. */
+/** Mật khẩu còn ở đâu đó trên trang không: giá trị mọi ô nhập hoặc chữ hiện có. Chỉ trả boolean. */
+const secretOnPage = (page: Page, secret: string): Promise<boolean> =>
+  page.evaluate(
+    (v) =>
+      [...document.querySelectorAll("input, textarea")].some(
+        (e) => (e as HTMLInputElement).value === v,
+      ) || document.body.innerText.includes(v),
+    secret,
+  );
+
+/** Mở hộp mật khẩu tạm: đọc mật khẩu (không in), khẳng định đang hiện, trả về để so sánh. */
 async function readTemp(page: Page): Promise<string> {
   const pw = page.getByRole("textbox", { name: "Mật khẩu tạm" });
   await expect(pw).toBeVisible();
-  return pw.inputValue();
+  const v = await pw.inputValue();
+  expect(await secretOnPage(page, v), "mật khẩu đang hiện trong ô").toBe(true);
+  return v;
 }
 /** Đóng hộp mật khẩu: tìm nút theo tên; nếu hỏi «chưa sao chép» thì xác nhận đóng. */
 async function closeTemp(page: Page, temp: string) {
@@ -138,7 +156,7 @@ async function closeTemp(page: Page, temp: string) {
   await ask.getByRole("button", { name: "Đóng", exact: true }).click();
   await expect(ask).toBeHidden();
   await expect(page.getByRole("textbox", { name: "Mật khẩu tạm" })).toHaveCount(0);
-  expect((await page.content()).includes(temp), "mật khẩu không còn trong DOM").toBe(false);
+  expect(await secretOnPage(page, temp), "mật khẩu không còn ô hay chữ nào trên trang").toBe(false);
 }
 
 async function reopenVia(page: Page, u: string, reason: string) {
@@ -348,3 +366,98 @@ test("CR-199 B (e) · 390px, giao diện light thật (ai.theme): hộp «Mở l
 test("CR-199 B (e) · 390px, giao diện dark thật (ai.theme): hộp «Mở lại tài khoản» không tràn, nút ≥ 44px", async ({
   page,
 }) => mobileTheme(page, "dark"));
+
+/** Dựng người đã nghỉ của công ty acme, mở danh sách của Evolu ở trạng thái đó (hàng sẽ cũ khi ca đổi trạng thái qua API). */
+async function lockedPerson(page: Page, username: string): Promise<string> {
+  const { id } = await binhCreates(username);
+  await binhLocks(id);
+  await asEvolu(page);
+  await expect(rowOf(page, "Users", username)).toBeVisible();
+  return id;
+}
+
+test("CR-199 B (h1) · hàng cũ: nút «Mở khoá» của người bị khoá tạm, rồi công ty cho người đó nghỉ ⇒ câu «dùng Mở lại tài khoản», danh sách tải lại, menu có thao tác mới", async ({
+  page,
+}) => {
+  const { id } = await binhCreates("cr199.tam");
+  for (let i = 0; i < 5; i++) await login("acme", "cr199.tam", "sai-mat-khau-gia");
+  await asEvolu(page);
+  await expect(rowOf(page, "Users", "cr199.tam").getByText(/Tạm khoá/)).toBeVisible();
+  await openMenu(page, "cr199.tam");
+  await expect(page.getByRole("menuitem", { name: "Mở khoá", exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await binhLocks(id); // N2: quản trị công ty cho nghỉ SAU khi màn hình đã vẽ
+  await openMenu(page, "cr199.tam");
+  await page.getByRole("menuitem", { name: "Mở khoá", exact: true }).click();
+  await expect(page.getByText("Hãy dùng «Mở lại tài khoản»").first()).toBeVisible();
+  await expect(rowOf(page, "Users", "cr199.tam").getByText("Đã khoá")).toBeVisible();
+  await openMenu(page, "cr199.tam");
+  await expect(page.getByRole("menuitem", { name: "Mở lại tài khoản", exact: true })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Mở khoá", exact: true })).toHaveCount(0);
+});
+
+test("CR-199 B (h2) · hàng cũ: nút «Mở lại tài khoản» của người vừa được công ty mở lại ⇒ hộp giữ chữ, báo «đang hoạt động», không gửi lại được, Đóng rồi menu có «Cấp lại mật khẩu tạm»", async ({
+  page,
+}) => {
+  const id = await lockedPerson(page, "cr199.cu2");
+  const re = await call("POST", `/admin/company/staff/${id}/reopen`, {}, await binhToken());
+  expect(re.status, "quản trị công ty mở lại người nghỉ").toBe(200);
+  await openMenu(page, "cr199.cu2");
+  await page.getByRole("menuitem", { name: "Mở lại tài khoản", exact: true }).click();
+  const ask = page.getByRole("dialog", { name: "Mở lại tài khoản cr199.cu2?" });
+  const box = ask.getByRole("textbox", { name: "Lý do hỗ trợ" });
+  await box.fill("Khách nhờ mở lại");
+  await ask.getByRole("button", { name: "Mở lại tài khoản", exact: true }).click();
+  await expect(ask.getByText("đang hoạt động, không cần mở lại")).toBeVisible();
+  await expect(box).toHaveValue("Khách nhờ mở lại");
+  await expect(ask.getByRole("button", { name: "Mở lại tài khoản", exact: true })).toBeDisabled();
+  await ask.getByRole("button", { name: "Đóng", exact: true }).click();
+  await expect(ask).toBeHidden();
+  await openMenu(page, "cr199.cu2");
+  await expect(
+    page.getByRole("menuitem", { name: "Cấp lại mật khẩu tạm", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Mở lại tài khoản", exact: true })).toHaveCount(
+    0,
+  );
+});
+
+test("CR-199 B (f) · tải lại danh sách chậm không giữ hộp lý do: hộp lý do đóng ngay khi có kết quả, đóng hộp mật khẩu sớm không lộ lại hộp lý do, focus về ⋯", async ({
+  page,
+}) => {
+  await lockedPerson(page, "cr199.cham");
+  let slow = false;
+  await page.route(/\/admin\/users\?/, async (route) => {
+    // Cố ý làm chậm lượt tải lại danh sách (không phải chờ ngủ trong test: chỉ trì hoãn phản hồi).
+    if (slow && route.request().method() === "GET") await new Promise((r) => setTimeout(r, 4000));
+    await route.continue();
+  });
+  await openMenu(page, "cr199.cham");
+  await page.getByRole("menuitem", { name: "Mở lại tài khoản", exact: true }).click();
+  const ask = page.getByRole("dialog", { name: "Mở lại tài khoản cr199.cham?" });
+  await ask.getByRole("textbox", { name: "Lý do hỗ trợ" }).fill("Thử tải chậm");
+  slow = true;
+  await ask.getByRole("button", { name: "Mở lại tài khoản", exact: true }).click();
+  const temp = await readTemp(page);
+  await expect(ask).toBeHidden({ timeout: 2000 });
+  await closeTemp(page, temp);
+  await expect(ask).toHaveCount(0);
+  await expect(menuBtn(page, "cr199.cham")).toBeFocused();
+  slow = false;
+});
+
+test("CR-199 B (g) · Back khi hộp mật khẩu đang mở bị chặn, báo mật khẩu sẽ mất và cách lấy lại, Ở lại thì mật khẩu còn", async ({
+  page,
+}) => {
+  await lockedPerson(page, "cr199.back");
+  await reopenVia(page, "cr199.back", "Thử nút Back");
+  const temp = await readTemp(page);
+  await page.goBack();
+  const guard = page.getByRole("alertdialog", { name: "Rời trang sẽ mất mật khẩu tạm" });
+  await expect(guard).toBeVisible();
+  await expect(guard.getByText("Cấp lại mật khẩu tạm")).toBeVisible();
+  await guard.getByRole("button", { name: "Ở lại", exact: true }).click();
+  await expect(guard).toBeHidden();
+  expect(await secretOnPage(page, temp), "mật khẩu còn sau khi ở lại").toBe(true);
+  await closeTemp(page, temp);
+});

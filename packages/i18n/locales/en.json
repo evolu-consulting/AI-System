@@ -1468,6 +1468,12 @@
       "who": "{name} ({username}) · company {tenant}",
       "reasonLabel": "Support reason",
       "reasonHint": "The company can see this reason in its activity log. Up to {max} characters.",
+      "leave": {
+        "title": "Leaving loses the temporary password",
+        "body": "The temporary password is shown once and is not stored anywhere. If you leave now you cannot see it again; then use “Reissue temporary password” to get a new one.",
+        "stay": "Stay",
+        "go": "Leave anyway"
+      },
       "lockedByTenantHint": "The company is locked. Unlock the company first.",
       "menuReset": "Reissue temporary password",
       "reopened": "Reopened account {username}",
@@ -1477,7 +1483,8 @@
         "point": {
           "a": "The old password stops working. A new temporary password is created and shown once.",
           "b": "This person goes back to the Staff group. The company admin reassigns the group if needed.",
-          "c": "Work already handed to others does not come back."
+          "c": "Work already handed to others does not come back.",
+          "d": "If the company is locked, unlock the company first or this person cannot sign in."
         }
       },
       "reset": {
@@ -1497,6 +1504,8 @@
           "other": "The system does not allow this action for this person."
         },
         "notFound": "Person not found. The list was reloaded.",
+        "notLeft": "This account is active, no need to reopen. If a new password is needed, use “Reissue temporary password”. The list was reloaded.",
+        "unknown": "The result is unclear. Check the status in the reloaded list. If this person was reopened but you did not see the temporary password, use “Reissue temporary password”.",
         "conflict": "The account status just changed. The list was reloaded; check and try again."
       }
     },

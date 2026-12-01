@@ -8,7 +8,8 @@ import type {
   UserUpdateRequest,
 } from "@ai/contracts/users";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ApiError, api } from "@/lib/http";
+import { useCallback } from "react";
+import { api } from "@/lib/http";
 import {
   type ActionVars,
   buildActionRequest,
@@ -137,10 +138,15 @@ export function useUserAction() {
       });
       return takeTemp(res, v.onTemp);
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: KEYS.all }),
-    onError: (e) => {
-      if (e instanceof ApiError && (e.status === 404 || e.status === 409))
-        void qc.invalidateQueries({ queryKey: KEYS.all });
+    // Không chờ tải lại danh sách: hộp lý do đóng ngay khi có kết quả (CR-199 B).
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: KEYS.all });
     },
   });
+}
+
+/** Tải lại mọi danh sách/chi tiết user (hàng trên màn hình đã cũ). */
+export function useReloadUsers() {
+  const qc = useQueryClient();
+  return useCallback(() => void qc.invalidateQueries({ queryKey: KEYS.all }), [qc]);
 }

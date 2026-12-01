@@ -1,3 +1,4 @@
+// biome-ignore-all lint/suspicious/noUndeclaredEnvVars: biến e2e/test, không ảnh hưởng cache build
 // ADM-FR-04, ADM-FR-05, ADM-BR-08, ADM-BR-09 · e2e Users (test-plan E3).
 import { expect, type Page, test } from "@playwright/test";
 import {
@@ -11,6 +12,12 @@ import {
 } from "./support/helpers";
 
 test.describe.configure({ mode: "serial" });
+// Có ca hiện mật khẩu tạm: tắt ảnh, vết, video và ARIA snapshot khi ca đỏ (xem đầu `cr199-evolu-support.spec.ts`).
+test.use({ screenshot: "off", trace: "off", video: "off" });
+process.env.PLAYWRIGHT_NO_COPY_PROMPT = "1";
+test.afterAll(() => {
+  delete process.env.PLAYWRIGHT_NO_COPY_PROMPT;
+});
 test.beforeAll(() => {
   resetFixture();
 });
@@ -66,9 +73,8 @@ test("ADM-FR-04 · M1-R17 · tạo user: khối mật khẩu tạm 16 ký tự; 
   await dialog.getByRole("textbox", { name: "Tên đăng nhập" }).fill("nam");
   await dialog.getByRole("textbox", { name: "Tên hiển thị" }).fill("Nam Le");
   await dialog.getByRole("button", { name: "Tạo user", exact: true }).click();
-  await expect(dialog.getByRole("textbox", { name: "Mật khẩu tạm" })).toHaveValue(
-    /^[A-Za-z0-9]{16}$/,
-  );
+  const created = await dialog.getByRole("textbox", { name: "Mật khẩu tạm" }).inputValue();
+  expect(/^[A-Za-z0-9]{16}$/.test(created), "mật khẩu tạm đúng dạng").toBe(true);
   await expect(dialog.getByRole("button", { name: "Sao chép tất cả" })).toBeVisible();
   await dialog.getByRole("button", { name: "Đóng", exact: true }).click();
   const confirm = page.getByRole("alertdialog", { name: "Đóng mà chưa sao chép mật khẩu tạm?" });
@@ -131,9 +137,8 @@ test("ADM-FR-04 · M1-R17 · reset mật khẩu lan → hộp 'Cấp lại mật
   const dialog = page.getByRole("dialog", { name: "Cấp lại mật khẩu tạm cho lan?" });
   await dialog.getByRole("textbox", { name: "Lý do hỗ trợ" }).fill("Khách quên mật khẩu");
   await dialog.getByRole("button", { name: "Cấp lại mật khẩu", exact: true }).click();
-  await expect(page.getByRole("textbox", { name: "Mật khẩu tạm" })).toHaveValue(
-    /^[A-Za-z0-9]{16}$/,
-  );
+  const issued = await page.getByRole("textbox", { name: "Mật khẩu tạm" }).inputValue();
+  expect(/^[A-Za-z0-9]{16}$/.test(issued), "mật khẩu tạm đúng dạng").toBe(true);
 });
 
 test("ADM-FR-05 · M1-R09 · 'Đăng xuất mọi thiết bị' lan → alertdialog 'Đăng xuất lan khỏi mọi thiết bị?' rồi đóng", async ({

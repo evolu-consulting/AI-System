@@ -1468,6 +1468,12 @@
       "who": "{name} ({username}) · công ty {tenant}",
       "reasonLabel": "Lý do hỗ trợ",
       "reasonHint": "Công ty xem được lý do này trong nhật ký. Tối đa {max} ký tự.",
+      "leave": {
+        "title": "Rời trang sẽ mất mật khẩu tạm",
+        "body": "Mật khẩu tạm chỉ hiện một lần và không lưu ở đâu khác. Rời trang bây giờ thì không xem lại được; khi đó dùng «Cấp lại mật khẩu tạm» để lấy mật khẩu mới.",
+        "stay": "Ở lại",
+        "go": "Vẫn rời trang"
+      },
       "lockedByTenantHint": "Công ty đang bị khoá. Mở khoá công ty trước.",
       "menuReset": "Cấp lại mật khẩu tạm",
       "reopened": "Đã mở lại tài khoản {username}",
@@ -1477,7 +1483,8 @@
         "point": {
           "a": "Mật khẩu cũ không dùng được nữa. Hệ thống tạo mật khẩu tạm mới, chỉ hiện một lần.",
           "b": "Người này về nhóm «Nhân viên». Quản trị công ty gán lại nhóm nếu cần.",
-          "c": "Việc đã chuyển cho người khác không quay về."
+          "c": "Việc đã chuyển cho người khác không quay về.",
+          "d": "Nếu công ty đang bị khoá, hãy mở khoá công ty thì người này mới đăng nhập được."
         }
       },
       "reset": {
@@ -1497,6 +1504,8 @@
           "other": "Hệ thống không cho thực hiện thao tác này với người này."
         },
         "notFound": "Không tìm thấy người này. Danh sách đã được tải lại.",
+        "notLeft": "Tài khoản này đang hoạt động, không cần mở lại. Nếu cần mật khẩu mới, dùng «Cấp lại mật khẩu tạm». Danh sách đã được tải lại.",
+        "unknown": "Chưa rõ kết quả, hãy kiểm tra lại trạng thái trong danh sách vừa tải. Nếu người này đã được mở lại mà chưa thấy mật khẩu tạm, dùng «Cấp lại mật khẩu tạm».",
         "conflict": "Trạng thái tài khoản vừa thay đổi. Danh sách đã được tải lại, hãy kiểm tra rồi làm lại."
       }
     },

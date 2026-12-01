@@ -75,21 +75,29 @@ export function takeTemp<T>(res: T, onTemp?: (password: string) => void): unknow
   return res;
 }
 
-export type SupportErrorView = { key: string; field?: boolean; reload?: boolean };
+/** `reload` = tải lại danh sách; `stale` = thao tác không còn hợp lệ (hoặc chưa rõ kết quả) nên không cho gửi lại cùng thao tác. */
+export type SupportErrorView = { key: string; field?: boolean; reload?: boolean; stale?: boolean };
 
 type ErrLike = { code?: string; status?: number; details?: unknown };
 
-/** Lỗi nghiệp vụ của hai hành động hỗ trợ; `null` ⇒ để nơi gọi dùng cách mô tả chung. */
+const E = "users.support.err";
+const STALE = { reload: true, stale: true } as const;
+
+/** Lỗi nghiệp vụ của các hành động hỗ trợ; `null` ⇒ để nơi gọi dùng cách mô tả chung. */
 export function describeSupportError(err: ErrLike): SupportErrorView | null {
-  if (err.code === "REASON_REQUIRED")
-    return { key: "users.support.err.reasonRequired", field: true };
-  if (err.code === "USE_REOPEN") return { key: "users.support.err.useReopen", reload: true };
+  const reason = (err.details as { reason?: unknown } | null | undefined)?.reason;
+  if (err.code === "REASON_REQUIRED") return { key: `${E}.reasonRequired`, field: true };
+  if (err.code === "USE_REOPEN") return { key: `${E}.useReopen`, ...STALE };
   if (err.code === "ACCOUNT_ACTION_DENIED") {
-    const reason = (err.details as { reason?: unknown } | null | undefined)?.reason;
     const known = reason === "protected" || reason === "was_admin";
-    return { key: `users.support.err.denied.${known ? reason : "other"}` };
+    return { key: `${E}.denied.${known ? reason : "other"}` };
   }
-  if (err.status === 404) return { key: "users.support.err.notFound", reload: true };
-  if (err.status === 409) return { key: "users.support.err.conflict", reload: true };
+  if (err.code === "VALIDATION_ERROR" && reason === "staff_not_left")
+    return { key: `${E}.notLeft`, ...STALE };
+  if (err.code === "VALIDATION_ERROR" && reason === "staff_left")
+    return { key: `${E}.useReopen`, ...STALE };
+  if (err.code === "NETWORK_ERROR") return { key: `${E}.unknown`, ...STALE };
+  if (err.status === 404) return { key: `${E}.notFound`, ...STALE };
+  if (err.status === 409) return { key: `${E}.conflict`, ...STALE };
   return null;
 }

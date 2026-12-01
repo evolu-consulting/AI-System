@@ -76,6 +76,33 @@ describe("CR-199 B · ánh xạ lỗi", () => {
     );
     expect(describeSupportError({ code: "HTTP_ERROR", status: 500 })).toBeNull();
   });
+  test("hàng cũ: VALIDATION_ERROR staff_not_left / staff_left, USE_REOPEN, mạng đứt ⇒ nêu việc kế tiếp, tải lại danh sách, không cho gửi lại", () => {
+    const v = (reason: string) =>
+      describeSupportError({ code: "VALIDATION_ERROR", status: 422, details: { reason } });
+    expect(v("staff_not_left")).toEqual({
+      key: "users.support.err.notLeft",
+      reload: true,
+      stale: true,
+    });
+    expect(v("staff_left")).toEqual({
+      key: "users.support.err.useReopen",
+      reload: true,
+      stale: true,
+    });
+    expect(describeSupportError({ code: "USE_REOPEN", status: 409 })).toMatchObject({
+      reload: true,
+      stale: true,
+    });
+    expect(describeSupportError({ code: "NETWORK_ERROR", status: 0 })).toEqual({
+      key: "users.support.err.unknown",
+      reload: true,
+      stale: true,
+    });
+    expect(describeSupportError({ code: "VALIDATION_ERROR", status: 422 })).toBeNull();
+    expect(
+      describeSupportError({ code: "VALIDATION_ERROR", details: { reason: "lạ" } }),
+    ).toBeNull();
+  });
 });
 
 describe("CR-199 B · mật khẩu tạm không nằm trong cache mutation (#322)", () => {

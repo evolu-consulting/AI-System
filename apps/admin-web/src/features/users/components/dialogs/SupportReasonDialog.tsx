@@ -18,7 +18,7 @@ import { checkReason, REASON_MAX } from "../../lib/support-action";
 export type SupportAsk = { kind: "reopen" | "reset"; user: User };
 
 /** `field` = lỗi gắn vào ô lý do; còn lại là lời báo chung trong hộp. `text` đã dịch. */
-export type SubmitError = { text: string; field: boolean };
+export type SubmitError = { text: string; field: boolean; stale?: boolean };
 
 type Props = {
   ask: SupportAsk;
@@ -33,6 +33,8 @@ export function SupportReasonDialog({ ask, onSubmit, onClose }: Props) {
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [alert, setAlert] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Hàng đã đổi (hoặc chưa rõ kết quả): giữ chữ đã nhập, không cho gửi lại cùng thao tác, chỉ còn nút Đóng. */
+  const [stale, setStale] = useState(false);
   const sending = useRef(false);
   const area = useRef<HTMLTextAreaElement>(null);
   const { kind, user } = ask;
@@ -57,6 +59,7 @@ export function SupportReasonDialog({ ask, onSubmit, onClose }: Props) {
     sending.current = false;
     setBusy(false);
     if (!err) return;
+    if (err.stale) setStale(true);
     if (err.field) {
       setFieldError(err.text);
       area.current?.focus();
@@ -81,7 +84,7 @@ export function SupportReasonDialog({ ask, onSubmit, onClose }: Props) {
           <DialogDescription>{t("users.support.who", params)}</DialogDescription>
         </DialogHeader>
         <ul className="m-0 list-disc space-y-1 pl-5 text-body text-muted-foreground">
-          {(kind === "reopen" ? (["a", "b", "c"] as const) : (["a"] as const)).map((k) => (
+          {(kind === "reopen" ? (["a", "b", "c", "d"] as const) : (["a"] as const)).map((k) => (
             <li key={k}>{t(`users.support.${kind}.point.${k}`)}</li>
           ))}
         </ul>
@@ -117,9 +120,14 @@ export function SupportReasonDialog({ ask, onSubmit, onClose }: Props) {
         ) : null}
         <DialogFooter>
           <Button variant="quiet" className="max-sm:min-h-11" disabled={busy} onClick={onClose}>
-            {t("common.cancel")}
+            {t(stale ? "common.close" : "common.cancel")}
           </Button>
-          <Button className="max-sm:min-h-11" busy={busy} onClick={() => void submit()}>
+          <Button
+            className="max-sm:min-h-11"
+            busy={busy}
+            disabled={stale}
+            onClick={() => void submit()}
+          >
             {t(`users.support.${kind}.submit`)}
           </Button>
         </DialogFooter>

@@ -8,13 +8,14 @@ import { useSession } from "@/lib/auth/use-session";
 import { describeError } from "@/lib/errors";
 import { ApiError } from "@/lib/http";
 import { useTr } from "@/lib/use-translate";
-import { useUserAction } from "../api";
+import { useReloadUsers, useUserAction } from "../api";
 import { ResetPasswordDialog, type ResetResult } from "../components/dialogs/ResetPasswordDialog";
 import {
   type SubmitError,
   type SupportAsk,
   SupportReasonDialog,
 } from "../components/dialogs/SupportReasonDialog";
+import { TempPasswordLeaveGuard } from "../components/dialogs/TempPasswordLeaveGuard";
 import { type PendingAction, UserActionDialog } from "../components/dialogs/UserActionDialog";
 import type { UserActionKind } from "../lib/status";
 import { describeSupportError, isEvoluTarget, type SupportAction } from "../lib/support-action";
@@ -37,11 +38,20 @@ const TOAST = {
 
 type TempShown = ResetResult & { title?: string };
 
+/** Lỗi của hành động menu → câu hiển thị (401: `null`, modal phiên hết hạn lo). Hàng cũ (vd «Mở khoá» ⇒ USE_REOPEN) nói việc kế tiếp và tải lại danh sách. */
+function failureSpec(err: unknown, reload: () => void) {
+  if (err instanceof ApiError && err.code === "UNAUTHORIZED") return null;
+  const view = err instanceof ApiError ? describeSupportError(err) : null;
+  if (view?.reload) reload();
+  return view ? { key: view.key, params: undefined } : describeError(err);
+}
+
 /** Gọi API cho một hành động; thành công → toast (mật khẩu tạm đi qua `onReset`, không qua kết quả mutation), lỗi → toast bền (401 để modal phiên hết hạn lo). */
 function useRunUserAction(onReset: (r: TempShown) => void) {
   const { t } = useTranslation();
   const tr = useTr();
   const { mutateAsync } = useUserAction();
+  const reload = useReloadUsers();
   return useCallback(
     async (kind: UserActionKind, user: User) => {
       try {
@@ -55,12 +65,11 @@ function useRunUserAction(onReset: (r: TempShown) => void) {
           notifySuccess(t(TOAST[kind], { username: user.username }));
         }
       } catch (err) {
-        if (err instanceof ApiError && err.code === "UNAUTHORIZED") return;
-        const spec = describeError(err);
-        notifyError(tr(spec.key, spec.params));
+        const spec = failureSpec(err, reload);
+        if (spec) notifyError(tr(spec.key, spec.params));
       }
     },
-    [mutateAsync, onReset, t, tr],
+    [mutateAsync, onReset, reload, t, tr],
   );
 }
 
@@ -69,6 +78,7 @@ function useRunSupport(onTemp: (r: TempShown) => void) {
   const { t } = useTranslation();
   const tr = useTr();
   const { mutateAsync } = useUserAction();
+  const reload = useReloadUsers();
   return useCallback(
     async (ask: SupportAsk, reason: string): Promise<SubmitError | null> => {
       const { user, kind } = ask;
@@ -93,12 +103,13 @@ function useRunSupport(onTemp: (r: TempShown) => void) {
         if (err instanceof ApiError && err.code === "UNAUTHORIZED")
           return { text: "", field: false };
         const view = err instanceof ApiError ? describeSupportError(err) : null;
-        if (view) return { text: tr(view.key), field: view.field === true };
+        if (view?.reload) reload();
+        if (view) return { text: tr(view.key), field: view.field === true, stale: view.stale };
         const spec = describeError(err);
         return { text: tr(spec.key, spec.params), field: false };
       }
     },
-    [mutateAsync, onTemp, t, tr],
+    [mutateAsync, onTemp, reload, t, tr],
   );
 }
 
@@ -126,7 +137,22 @@ export function useUserActions(): {
       el?.focus();
     });
   }, []);
-  const run = useRunUserAction(setReset);
+  const runPlain = useRunUserAction(setReset);
+  const [sending, setSending] = useState(false);
+  const track = useCallback(async <T,>(fn: () => Promise<T>): Promise<T> => {
+    setSending(true);
+    try {
+      return await fn();
+    } finally {
+      setSending(false);
+    }
+  }, []);
+  // Đường «reset» cũ cũng giữ mật khẩu tạm trong state: chặn rời trang khi đang gửi.
+  const run = useCallback(
+    (kind: UserActionKind, user: User) =>
+      kind === "reset" ? track(() => runPlain(kind, user)) : runPlain(kind, user),
+    [runPlain, track],
+  );
   const runSupport = useRunSupport(setReset);
 
   const isTarget = useCallback(
@@ -167,12 +193,13 @@ export function useUserActions(): {
             restoreFocus();
           }}
           onSubmit={async (reason) => {
-            const err = await runSupport(ask, reason);
+            const err = await track(() => runSupport(ask, reason));
             if (!err) setAsk(null);
             return err;
           }}
         />
       ) : null}
+      <TempPasswordLeaveGuard active={sending || reset !== null} />
       {reset ? (
         <ResetPasswordDialog
           result={reset}
