@@ -283,3 +283,107 @@ async function titleChecks(page: Page, name: string) {
     await page.keyboard.press("Escape");
   }
 }
+
+// CR-199 · các điều kiện làm bảng rộng DỒN vào một trang: tên + email dài, «Chưa đăng nhập», cấp quản lý không phải trưởng phòng với tên dài.
+// Dữ liệu giả (staff + sơ đồ khớp nhau để cảnh báo hiện thật): người quản lý không nằm trong tập trưởng phòng của sơ đồ.
+for (const [title, width] of [
+  [
+    "gộp: tên, email, «Chưa đăng nhập» và cảnh báo quản lý dài ở 1280px: không cuộn ngang, ⋯ không che trạng thái, dòng ≤ 72px",
+    1280,
+  ],
+  [
+    "gộp: tên, email, «Chưa đăng nhập» và cảnh báo quản lý dài ở 1399px: không cuộn ngang, ⋯ không che trạng thái, dòng ≤ 72px",
+    1399,
+  ],
+  [
+    "gộp: tên, email, «Chưa đăng nhập» và cảnh báo quản lý dài ở 1400px: không cuộn ngang, ⋯ không che trạng thái, dòng ≤ 72px",
+    1400,
+  ],
+  [
+    "gộp: tên, email, «Chưa đăng nhập» và cảnh báo quản lý dài ở 1440px: không cuộn ngang, ⋯ không che trạng thái, dòng ≤ 72px",
+    1440,
+  ],
+] as const)
+  test(title, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const role = await realRole();
+    const [head, m1, m2] = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()];
+    const person = (id: string, name: string) => ({
+      user_id: id,
+      username: `u.${id.slice(0, 6)}`,
+      display_name: name,
+      manager_id: null,
+    });
+    await page.route(/\/admin\/org(\?.*)?$/, (route) =>
+      route.fulfill({
+        json: {
+          members: [
+            person(head, "Trưởng Phòng Mẫu"),
+            person(m1, "Quản Lý Một"),
+            person(m2, "Lê Thị Thanh Hương Quỳnh Giao Linh Chi"),
+          ],
+          departments: [
+            {
+              group_id: crypto.randomUUID(),
+              key: "pm",
+              name: "Phòng Kế toán – Tài chính",
+              head_user_id: head,
+              parent_group_id: null,
+              member_ids: [head],
+            },
+          ],
+        },
+      }),
+    );
+    const longEmail =
+      "nguyen.thi.phuong.anh.thu.hoang.gia.bao.tran.quynh.nhu@ten-mien-cong-ty-rat-dai.example.com.vn";
+    const rows = [
+      {
+        ...fakeRow(1, role),
+        display_name: "Nguyễn Thị Phương Anh Thư Hoàng Gia Bảo Trân Quỳnh Như",
+        email: longEmail,
+      },
+      { ...fakeRow(2, role), status: "locked" as const, display_name: "Trần Văn Bình" },
+      { ...fakeRow(3, role), manager: { user_id: m1, display_name: "Quản Lý Một" } },
+      {
+        ...fakeRow(4, role),
+        manager: { user_id: m2, display_name: "Lê Thị Thanh Hương Quỳnh Giao Linh Chi" },
+        department: { group_id: crypto.randomUUID(), name: "Phòng Kế toán – Tài chính" },
+      },
+    ];
+    await page.route(
+      (u) => u.pathname.endsWith("/admin/company/staff"),
+      async (route) => {
+        if (route.request().method() !== "GET") return route.fallback();
+        await route.fulfill({
+          json: StaffListResponseSchema.parse({
+            items: rows,
+            total: rows.length,
+            counts: { all: 4, active: 3, locked: 1, left: 0 },
+          }),
+        });
+      },
+    );
+    await openStaff(page);
+    const region = page.getByRole("region", { name: "Bảng nhân viên" });
+    await expect(page.getByTestId("staff-row-bang.4")).toBeVisible();
+    // Cảnh báo hiện thật ở hai dòng (không xanh giả vì sơ đồ không khớp) và chữ ≥ 12px.
+    const warns = page.getByTestId("manager-not-head");
+    await expect(warns).toHaveCount(2);
+    await expect(warns.first()).toContainText("Không phải trưởng phòng");
+    expect(
+      await warns
+        .first()
+        .evaluate((el) => parseFloat(getComputedStyle(el.lastElementChild as Element).fontSize)),
+    ).toBeGreaterThanOrEqual(12);
+    expect(await region.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    for (const r of rows) {
+      const row = page.getByTestId(`staff-row-${r.username}`);
+      expect((await row.boundingBox())?.height ?? 999).toBeLessThanOrEqual(72);
+      const cells = row.getByRole("cell");
+      const n = await cells.count();
+      const status = (await cells.nth(n - 2).boundingBox()) as { x: number; width: number };
+      const pinned = (await cells.nth(n - 1).boundingBox()) as { x: number };
+      expect(status.x + status.width).toBeLessThanOrEqual(pinned.x + 1);
+    }
+  });

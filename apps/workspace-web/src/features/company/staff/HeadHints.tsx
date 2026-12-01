@@ -17,7 +17,7 @@ export function SuggestHead(p: {
       type="button"
       data-testid="head-suggest"
       onClick={() => p.onPick(h)}
-      className="inline-flex w-fit cursor-pointer items-center rounded-sm border-0 bg-transparent p-0 text-sm text-act underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 max-sm:min-h-11"
+      className="inline-flex w-fit cursor-pointer items-center rounded-sm border-0 bg-transparent p-0 text-sm text-foreground underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 max-sm:min-h-11"
     >
       {t("company.staff.manager.suggest", { name: h.name })}
     </button>

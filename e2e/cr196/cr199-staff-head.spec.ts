@@ -283,6 +283,37 @@ test.describe("cấp quản lý: trưởng phòng", () => {
       expect(await contrastOf(page, "head-suggest")).toBeGreaterThanOrEqual(4.5);
     });
 
+  // Màu thương hiệu công ty ghi đè `--primary` (brand.ts `brandCss`): chữ «Gợi ý» không được phụ thuộc màu này.
+  for (const [title, scheme, primary] of [
+    ["công ty màu cam: chữ «Gợi ý» đủ tương phản (≥ 4,5:1) ở nền sáng", "light", "#ea580c"],
+    ["công ty màu cam: chữ «Gợi ý» đủ tương phản (≥ 4,5:1) ở nền tối", "dark", "#fb923c"],
+  ] as const)
+    test(title, async ({ browser }) => {
+      await setHead(dept, tp);
+      await setMgr(quan, null);
+      const page = await newPage(browser);
+      // Đổi đúng chỗ app đọc màu: phản hồi `/pack/contracts/company` (app áp qua `applyBrandDom`); không ghi gì lên máy chủ.
+      await page.route(/\/pack\/contracts\/company$/, async (route) => {
+        const res = await route.fetch();
+        const j = (await res.json()) as { company: { accent: string } };
+        j.company.accent = "orange";
+        await route.fulfill({ response: res, json: j });
+      });
+      ok(await hr("PATCH", "/auth/me", { theme: scheme }), "đặt giao diện");
+      await openMembers(page);
+      await expect(page.locator("html")).toHaveAttribute("data-theme", scheme);
+      await expect
+        .poll(() =>
+          page.evaluate(() =>
+            getComputedStyle(document.documentElement).getPropertyValue("--primary").trim(),
+          ),
+        )
+        .toBe(primary);
+      await openMove(page, WHO.quan);
+      await expect(page.getByTestId("head-suggest")).toBeVisible();
+      expect(await contrastOf(page, "head-suggest")).toBeGreaterThanOrEqual(4.5);
+    });
+
   test("hộp Thêm nhân viên: chọn phòng thì có «Gợi ý», bấm thì ô hiện tên, Huỷ không tạo tài khoản", async ({
     browser,
   }) => {
