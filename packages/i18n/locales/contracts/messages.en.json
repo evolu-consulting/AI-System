@@ -40,6 +40,7 @@
       "pickOne": "Select a conversation",
       "pickOneHint": "Pick a person or group on the left, or press “New message”.",
       "loadError": "Could not load messages. Check your connection and press Retry.",
+      "chatLoading": "Opening the conversation…",
       "retry": "Retry",
       "reconnecting": "Reconnecting — new messages will appear when you are back online.",
       "you": "You",
@@ -168,6 +169,9 @@
         "close": "Close image",
         "download": "Download",
         "view": "View",
+        "viewNamed": "View {{name}}",
+        "downloadNamed": "Download {{name}}",
+        "gotoNamed": "Go to the message with {{name}}",
         "failed": "Could not load the file. Try again later."
       },
       "tabAll": "All",

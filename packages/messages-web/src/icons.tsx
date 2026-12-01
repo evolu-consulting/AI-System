@@ -95,3 +95,20 @@ export const IconPin = (p: P) => (
     <path d="M12 17v5M9 3h6l-1 7 3 3v2H7v-2l3-3-1-7Z" />
   </svg>
 );
+/** CR-197 · «Ảnh & tệp»: xem · tải về · đến tin nhắn. */
+export const IconEye = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+    <circle cx="12" cy="12" r="3" />
+  </svg>
+);
+export const IconDownload = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M12 4v11M7 11l5 5 5-5M5 20h14" />
+  </svg>
+);
+export const IconGoto = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M7 17 17 7M8 7h9v9" />
+  </svg>
+);

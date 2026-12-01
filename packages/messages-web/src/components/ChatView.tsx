@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { msgKeys } from "../api";
 import { useConversation, useMarkRead, useMessages, useOutbox, useRevoke } from "../hooks/use-chat";
 import { useJump } from "../hooks/use-jump";
+import { useChatGate } from "../hooks/use-open-gate";
 import { usePersonCards } from "../hooks/use-person-cards";
 import { seenPeople } from "../lib/chat-view";
 import { convTitle } from "../lib/conversations";
@@ -15,7 +16,8 @@ import { errorKey, isGone } from "../lib/errors";
 import { isFirstHello } from "../lib/first-hello";
 import { lastMineSeq } from "../lib/message-pages";
 import { composerLocked } from "../lib/perms";
-import { cn, confirmDialog, Skeleton } from "../ui";
+import { cn, confirmDialog } from "../ui";
+import { ChatLoading, Reveal } from "./ChatLoading";
 import { ChatError, ChatHeader, ChatTop } from "./ChatParts";
 import { FirstHello } from "./FirstHello";
 import { DropOverlay, useFileDrop } from "./file-drop";
@@ -97,8 +99,9 @@ function HelloFor({
   );
 }
 
-/** Phần giữa: đang tải · trống · dòng tin. */
+/** Phần giữa: vòng tải (chưa tới lúc hiện) · trống · dòng tin. */
 function ChatBody({
+  ready,
   d,
   msgs,
   box,
@@ -106,6 +109,7 @@ function ChatBody({
   readAt,
   jump,
 }: {
+  ready: boolean;
   d: ConversationDetail | undefined;
   msgs: Msgs;
   box: Box;
@@ -124,38 +128,41 @@ function ChatBody({
     fileNames: o.fileNames,
     failed: o.failed ? t(o.failed) : null,
   }));
-  if (!d || msgs.isPending)
-    return (
-      <div className="space-y-3 p-4">
-        <Skeleton className="h-8 w-2/3" />
-        <Skeleton className="ml-auto h-8 w-1/2" />
-        <Skeleton className="h-8 w-3/5" />
-      </div>
-    );
+  const sawLoading = useRef(false);
+  if (!ready || !d || msgs.isPending) {
+    sawLoading.current = true;
+    return <ChatLoading />;
+  }
   if (isFirstHello(true, msgs.items.length, outgoing.length))
-    return <HelloFor d={d} cards={cards} send={box.send} />;
+    return (
+      <Reveal on={sawLoading.current}>
+        <HelloFor d={d} cards={cards} send={box.send} />
+      </Reveal>
+    );
   return (
-    <MessageList
-      items={msgs.items}
-      outgoing={outgoing}
-      myId={myId}
-      group={d.kind === "group"}
-      nameOf={(uid) => d.members.find((m) => m.user_id === uid)?.name ?? ""}
-      cardOf={(uid) => cards.get(uid)}
-      readAt={readAt}
-      seen={seenPeople(lastMineSeq(msgs.items, myId), d.members, myId).map((x) => ({
-        name: x.name,
-        src: cards.get(x.user_id)?.avatar,
-      }))}
-      hasOlder={msgs.hasNextPage}
-      loadingOlder={msgs.isFetchingNextPage}
-      onOlder={() => void msgs.fetchNextPage()}
-      onRevoke={(s) => void doRevoke(s)}
-      onRetry={box.retry}
-      focus={jump.focus}
-      hasNewer={jump.hasNewer}
-      onNewer={() => void jump.loadNewer()}
-    />
+    <Reveal on={sawLoading.current}>
+      <MessageList
+        items={msgs.items}
+        outgoing={outgoing}
+        myId={myId}
+        group={d.kind === "group"}
+        nameOf={(uid) => d.members.find((m) => m.user_id === uid)?.name ?? ""}
+        cardOf={(uid) => cards.get(uid)}
+        readAt={readAt}
+        seen={seenPeople(lastMineSeq(msgs.items, myId), d.members, myId).map((x) => ({
+          name: x.name,
+          src: cards.get(x.user_id)?.avatar,
+        }))}
+        hasOlder={msgs.hasNextPage}
+        loadingOlder={msgs.isFetchingNextPage}
+        onOlder={() => void msgs.fetchNextPage()}
+        onRevoke={(s) => void doRevoke(s)}
+        onRetry={box.retry}
+        focus={jump.focus}
+        hasNewer={jump.hasNewer}
+        onNewer={() => void jump.loadNewer()}
+      />
+    </Reveal>
   );
 }
 
@@ -193,7 +200,9 @@ export function ChatView({ conversationId: id, myId, onBack, compact, backClass 
   const drop = useFileDrop(dropSink);
   const dropping = drop.active;
   const last = msgs.items[msgs.items.length - 1]?.seq ?? null;
-  useMarkRead(id, conv.data ? last : null, myId);
+  // CR-197 · mục 14: chưa hiện tin thì chưa đánh dấu đã đọc.
+  const ready = useChatGate(id, conv, msgs);
+  useMarkRead(id, ready ? last : null, myId);
   const readAt = useOpenReadMark(id, conv.data, myId);
   const peerCards = usePersonCards(
     useMemo(() => (conv.data?.peer ? [conv.data.peer.id] : []), [conv.data?.peer]),
@@ -249,7 +258,7 @@ export function ChatView({ conversationId: id, myId, onBack, compact, backClass 
           />
         )}
       </ChatTop>
-      <ChatBody d={d} msgs={msgs} box={box} myId={myId} readAt={readAt} jump={jump} />
+      <ChatBody ready={ready} d={d} msgs={msgs} box={box} myId={myId} readAt={readAt} jump={jump} />
       {d && <ChatFooter d={d} onSend={box.send} dropSink={dropSink} />}
       {dropping && <DropOverlay label={t("contracts.messages.dropHere")} />}
       {d?.kind === "group" && (

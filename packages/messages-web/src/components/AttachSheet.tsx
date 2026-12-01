@@ -1,15 +1,18 @@
 // CR-178 · M3 · «Ảnh & tệp» của một cuộc: Sheet bên phải (điện thoại: toàn màn), tab «Ảnh» (lưới 3 cột chia theo tháng) và «Tệp» (danh sách + lọc tên),
-// tải dần. Mỗi mục: «Xem trước» (ảnh, PDF) · «Tải về» · «Đến tin nhắn».
+// tải dần. Mỗi tệp: icon loại · tên · dung lượng · người gửi · ngày; ba nút icon (có tooltip + aria-label): Xem (ảnh, PDF) · Tải về · Đến tin nhắn.
+// CR-197 · mục 12: hai tab rộng bằng nhau có icon, tab đang chọn đậm + gạch chân màu chính; tên dài không đẩy nút ra ngoài.
 import type { MsgAttachKind, MsgAttachment } from "@ai/contracts/pack-contracts";
 import { EmptyState } from "@ai/web-kit/ui/EmptyState";
 import { Input } from "@ai/web-kit/ui/kit/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@ai/web-kit/ui/kit/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@ai/web-kit/ui/kit/tabs";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@ai/web-kit/ui/kit/tooltip";
 import { toast } from "@ai/web-kit/ui/toast";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { fetchFileLink } from "../api";
 import { useAttachments } from "../hooks/use-find";
+import { IconDownload, IconEye, IconFile, IconGoto, IconImage } from "../icons";
 import { errorKey } from "../lib/errors";
 import { sizeLabel } from "../lib/files";
 import { filterByName, groupByMonth, midTruncate, previewKind } from "../lib/find";
@@ -17,6 +20,9 @@ import { Skeleton } from "../ui";
 import { FilePreview } from "./FilePreview";
 import { LoadSentinel } from "./LoadSentinel";
 import { saveFrom } from "./MessageFiles";
+
+const TAB =
+  "gap-2 rounded-none border-b-2 border-transparent py-2 data-[state=active]:border-act data-[state=active]:bg-transparent data-[state=active]:font-bold data-[state=active]:text-foreground data-[state=active]:shadow-none";
 
 type Q = ReturnType<typeof useAttachments>;
 
@@ -109,6 +115,38 @@ function Images({ conv, q, onOpen }: { conv: string; q: Q; onOpen: (i: number) =
   );
 }
 
+/** Nút icon có tooltip + nhãn đọc được (kèm tên tệp); vùng bấm ≥ 44px ở điện thoại. */
+function IconBtn({
+  testId,
+  label,
+  tip,
+  onClick,
+  children,
+}: {
+  testId: string;
+  label: string;
+  tip: string;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          data-testid={testId}
+          aria-label={label}
+          onClick={onClick}
+          className="grid size-9 place-items-center rounded-md text-dim hover:bg-sunk hover:text-foreground focus-visible:ring-2 focus-visible:ring-act max-sm:size-11"
+        >
+          {children}
+        </button>
+      </TooltipTrigger>
+      <TooltipContent>{tip}</TooltipContent>
+    </Tooltip>
+  );
+}
+
 function FileRow({
   conv,
   it,
@@ -125,36 +163,48 @@ function FileRow({
     fetchFileLink(conv, it.file.id)
       .then((u) => saveFrom(u, it.file.name))
       .catch((e: unknown) => toast(t(errorKey(e)), "late"));
+  const name = it.file.name;
   return (
-    <li data-testid="attach-file" className="flex flex-col gap-1 border-b border-rule-soft py-2.5">
-      <span className="truncate text-[13.5px] font-semibold" title={it.file.name}>
-        {midTruncate(it.file.name)}
+    <li
+      data-testid="attach-file"
+      className="flex items-center gap-3 border-b border-rule-soft py-2.5"
+    >
+      <IconFile width={22} height={22} className="shrink-0 text-dim" />
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="truncate text-[13.5px] font-semibold" title={name}>
+          {midTruncate(name)}
+        </span>
+        <span className="truncate text-micro text-dim">
+          {sizeLabel(it.file.size)} · {it.sender_name} · {new Date(it.at).toLocaleDateString()}
+        </span>
       </span>
-      <span className="truncate text-micro text-dim">
-        {sizeLabel(it.file.size)} · {it.sender_name} · {new Date(it.at).toLocaleDateString()}
-      </span>
-      <span className="flex flex-wrap gap-2">
+      <span className="flex shrink-0 items-center gap-0.5">
         {previewKind(it.file.mime) !== "none" && (
-          <button
-            type="button"
-            className="btn btn-sm"
-            data-testid="attach-preview"
+          <IconBtn
+            testId="attach-preview"
+            label={t("contracts.messages.attachUi.viewNamed", { name })}
+            tip={t("contracts.messages.attachUi.view")}
             onClick={onPreview}
           >
-            {t("contracts.messages.attachUi.view")}
-          </button>
+            <IconEye />
+          </IconBtn>
         )}
-        <button
-          type="button"
-          className="btn btn-sm"
-          data-testid="attach-download"
+        <IconBtn
+          testId="attach-download"
+          label={t("contracts.messages.attachUi.downloadNamed", { name })}
+          tip={t("contracts.messages.attachUi.download")}
           onClick={() => void download()}
         >
-          {t("contracts.messages.attachUi.download")}
-        </button>
-        <button type="button" className="btn btn-sm" data-testid="attach-goto" onClick={onGoto}>
-          {t("contracts.messages.find.goto")}
-        </button>
+          <IconDownload />
+        </IconBtn>
+        <IconBtn
+          testId="attach-goto"
+          label={t("contracts.messages.attachUi.gotoNamed", { name })}
+          tip={t("contracts.messages.find.goto")}
+          onClick={onGoto}
+        >
+          <IconGoto />
+        </IconBtn>
       </span>
     </li>
   );
@@ -243,11 +293,13 @@ export function AttachSheet({
           onValueChange={(v) => setTab(v as MsgAttachKind)}
           className="min-h-0 flex-1"
         >
-          <TabsList className="w-full">
-            <TabsTrigger value="image" className="flex-1" data-testid="attach-tab-image">
+          <TabsList className="grid w-full grid-cols-2 gap-0 rounded-none border-b border-rule-soft bg-transparent p-0">
+            <TabsTrigger value="image" className={TAB} data-testid="attach-tab-image">
+              <IconImage width={16} height={16} />
               {t("contracts.messages.find.tabImages")}
             </TabsTrigger>
-            <TabsTrigger value="file" className="flex-1" data-testid="attach-tab-file">
+            <TabsTrigger value="file" className={TAB} data-testid="attach-tab-file">
+              <IconFile width={16} height={16} />
               {t("contracts.messages.find.tabFiles")}
             </TabsTrigger>
           </TabsList>

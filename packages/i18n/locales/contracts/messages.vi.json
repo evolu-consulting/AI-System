@@ -40,6 +40,7 @@
       "pickOne": "Chọn một cuộc trò chuyện",
       "pickOneHint": "Chọn người hoặc nhóm ở bên trái, hoặc bấm «Nhắn tin mới».",
       "loadError": "Không tải được tin nhắn. Kiểm tra kết nối rồi bấm Thử lại.",
+      "chatLoading": "Đang mở cuộc trò chuyện…",
       "retry": "Thử lại",
       "reconnecting": "Đang kết nối lại — tin mới sẽ hiện khi có mạng.",
       "you": "Bạn",
@@ -168,6 +169,9 @@
         "close": "Đóng ảnh",
         "download": "Tải về",
         "view": "Xem",
+        "viewNamed": "Xem {{name}}",
+        "downloadNamed": "Tải về {{name}}",
+        "gotoNamed": "Đến tin nhắn có {{name}}",
         "failed": "Không tải được tệp. Thử lại sau."
       },
       "tabAll": "Tất cả",

@@ -12,7 +12,7 @@ import { previewOf } from "../lib/conversations";
 import { type DirRowView, dirRowView } from "../lib/dir-rows";
 import { listTime } from "../lib/format";
 import { cn } from "../ui";
-import { PersonTip, usePersonTip } from "./PersonTip";
+import { PersonTip, useRowTip } from "./PersonTip";
 import { RowMenu, type RowMenuHandlers, useRowMenu } from "./RowMenu";
 
 type T = ReturnType<typeof useTranslation>["t"];
@@ -60,6 +60,12 @@ function useBumpMotion(on: boolean) {
   return ref;
 }
 
+/** Tên dòng. Dòng người: thẻ người (600 ms) đã cho đọc đủ tên nên KHÔNG kèm tooltip của TruncText (hai khung không hiện cùng lúc). */
+function NameText({ text, plain, className }: { text: string; plain: boolean; className: string }) {
+  if (!plain) return <TruncText text={text} focusable={false} className={className} />;
+  return <span className={cn("truncate", className)}>{text}</span>;
+}
+
 function RowAvatar({ v, card }: { v: DirRowView; card: PersonCard | undefined }) {
   return v.isGroup ? (
     <Avatar name={v.title} kind="company" size={40} data-testid="conv-avatar" />
@@ -93,14 +99,15 @@ export function ConversationRow(p: ConversationRowProps) {
   const { t } = useTranslation();
   const v = dirRowView(p.row, p.showCompany);
   const c = p.row.conversation;
-  const tip = usePersonTip();
-  const hv = v.isGroup ? {} : tip.hover;
+  const tip = useRowTip(v.isGroup);
+  const hv = tip.hover;
   const li = useBumpMotion(p.bumped ?? false);
   const rm = useRowMenu(Boolean(c && p.menu));
   return (
     <li ref={li} {...rm.press} className="group relative" data-row-key={v.key}>
       <button
         {...tip.focus}
+        aria-describedby={tip.describedBy}
         type="button"
         data-testid="conv-row"
         data-unread={v.unread > 0 ? "true" : "false"}
@@ -121,9 +128,9 @@ export function ConversationRow(p: ConversationRowProps) {
         <span className="flex min-w-0 flex-1 flex-col gap-0.5 overflow-hidden">
           <span className="flex min-w-0 items-baseline gap-2">
             <span {...hv} className="min-w-0 flex-1">
-              <TruncText
+              <NameText
                 text={v.title}
-                focusable={false}
+                plain={!v.isGroup}
                 className={cn(
                   "block text-md text-foreground",
                   v.unread > 0 ? "font-semibold" : "font-medium",
@@ -175,7 +182,7 @@ export function ConversationRow(p: ConversationRowProps) {
           label={t("contracts.messages.rowMore", { name: v.title })}
         />
       )}
-      {!v.isGroup && tip.open && <PersonTip name={v.title} card={p.card} />}
+      {tip.pos && <PersonTip id={tip.tipId} anchor={tip.pos} name={v.title} card={p.card} />}
     </li>
   );
 }
