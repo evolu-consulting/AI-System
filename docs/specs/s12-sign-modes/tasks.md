@@ -32,7 +32,7 @@ Không: nút trên trang HĐ (s13), xem bản đã ký (s14). Chạm s11b tối 
 - Tải PDF: `latest.version_id` null ⇒ `/content` bản gốc, ngược lại `/versions/:vid/content`.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d4)
 
 ### ADDED docs/current/pack-contracts/ky-tren-tai-lieu.md
 #### Yêu cầu: Ký trên tài liệu nối API

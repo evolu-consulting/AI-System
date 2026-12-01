@@ -30,7 +30,7 @@ unit: `lib/delegation.test.ts`; int evotest: `delegations-history.int.test.ts`, 
 - `SignTurnOut.behalf` ra web chỉ gồm `user_id` + tên (không lộ Group).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d4)
 
 ### MODIFIED engine/quy-trinh-cr127.md
 #### Yêu cầu: Form uỷ quyền khi vắng là một câu và có lịch sử (CR-184)

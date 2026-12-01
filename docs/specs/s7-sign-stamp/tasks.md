@@ -32,7 +32,7 @@ Không route, DB, quyền, web. Chỉ file mới trong `modules/packs/contracts/
 - `noDigitalSigner` vẫn chạy bước in hình trước rồi mới ném (đúng BR-L5); route nên chặn `digital` sớm bằng kiểm tra cấu hình để khỏi tốn công in.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d4)
 
 ### ADDED docs/current/pack-contracts/ky-tren-tai-lieu.md
 #### Yêu cầu: In chữ ký ở máy chủ

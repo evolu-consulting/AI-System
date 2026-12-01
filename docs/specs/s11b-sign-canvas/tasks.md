@@ -30,7 +30,7 @@ Không gọi API, không nối dữ liệu thật / tự đặt chỗ ký (s12),
 - Màu bên A/B dùng lớp palette Tailwind `violet`/`orange` (không hex) — nếu có token chuyên dụng thì đổi ở lát sau.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d4)
 
 ### ADDED docs/current/pack-contracts/ky-tren-tai-lieu.md
 #### Yêu cầu: Màn ký toàn màn hình, đặt chữ ký trên tài liệu

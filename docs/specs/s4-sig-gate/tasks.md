@@ -32,7 +32,7 @@ Không làm Cài đặt › Chữ ký và trang cho phép đổi (s5), màn ký.
 - e2e giả định giám đốc `e2e-giamdoc` là quản trị công ty để gọi `PUT /company/signature-settings`.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d4)
 
 ### ADDED hub/chu-ky.md
 #### Yêu cầu: Màn «Tạo chữ ký của bạn» sau đăng nhập

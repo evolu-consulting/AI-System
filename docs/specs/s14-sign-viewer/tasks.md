@@ -32,7 +32,7 @@ Không làm trang HĐ (s13), Hồ sơ duyệt (s10). Chạm `api.ts` (thêm `fet
 - Thêm `/contracts/signed/$id` vào các union của routeTree.gen để `navigate` của s13 có kiểu.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d4)
 
 ### ADDED pack-contracts/ky-tren-tai-lieu.md
 #### Yêu cầu: Xem bản đã ký (chỉ đọc)

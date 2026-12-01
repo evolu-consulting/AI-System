@@ -141,10 +141,16 @@ Lỗi gửi ký lại nói vì sao và cách sửa.
 - Kịch bản: khi bước ký số lỗi thì lý do kèm cách sửa và bước kế theo quyền gửi lại [test: apps/workspace-web/src/features/contract-approval/lib/card-status.test.ts » esignStatusLines]
 - Kịch bản: khi xem thẻ ở trình duyệt thì mỗi bước có ba dòng [test: e2e/contracts-web/contract-flow.cw.ts » dòng thời gian: tên bước, tên phòng, trạng thái, hạn quá hạn]
 
-#### Yêu cầu: Người duyệt chỉ thấy Duyệt · Trả lại sửa · Từ chối
-Ở bước duyệt, người có quyền chỉ thấy ba nút Duyệt, Trả lại sửa, Từ chối (Từ chối và Trả lại bắt buộc ghi lý do). Không dùng chữ "Đạt" hay "Cần quyết".
+#### Yêu cầu: Người duyệt chỉ thấy Duyệt · Trả lại sửa · Từ chối (nguồn: s13-sign-contract-ui, fix-cr181-approver)
+Ở bước duyệt, người có quyền chỉ thấy ba nút Duyệt, Trả lại sửa, Từ chối (Từ chối và Trả lại bắt buộc ghi lý do). Không dùng chữ "Đạt" hay "Cần quyết". Công ty bật ký trên tài liệu và HĐ có tệp cần ký thì ô vẽ chữ ký được thay bằng khung «Ký trên tài liệu» (số chỗ ký của bạn, đã ký x/y tệp, «Mở và ký»); nút Duyệt khoá tới khi ký đủ, tệp đính kèm thành tuỳ chọn. Người duyệt không có ô chỗ ký riêng vẫn thấy khung và phải ký mọi tệp cần ký (vị trí tự chọn); x là số tệp chính người này đã Lưu trong lượt hiện tại. Không có tệp cần ký thì không vẽ tay, máy chủ gắn chữ ký của người duyệt.
 - Kịch bản: khi người duyệt mở thẻ thì đúng ba nút, không Xác nhận/Đọc lại [test: apps/workspace-web/src/features/contract-approval/lib/card-status.test.ts » nút theo vai (người duyệt chỉ thấy Duyệt · Trả lại sửa · Từ chối)]
 - Kịch bản: khi đọc chuỗi tiếng Việt của ứng dụng Hợp đồng thì không còn "Cần quyết", "Giai đoạn", "Đạt", "đi tới" [test: apps/workspace-web/src/features/contract-approval/lib/card-status.test.ts » từ vựng thẻ duyệt trong chuỗi contracts]
+- Kịch bản: khi bật ký thì không cần chữ ký tay, chỉ cần ý kiến [test: apps/workspace-web/src/features/contract-files/components/sign-files.test.tsx » ô vẽ tay ẩn, không cần chữ ký/tệp, chỉ cần ý kiến]
+- Kịch bản: tiến độ ký của người duyệt tính từ phiên [test: apps/workspace-web/src/features/doc-sign/lib/contract-view.test.ts » chưa ký đủ ⇒ chưa ready]
+- Kịch bản: mã lỗi SIGN_REQUIRED / SIGN_NOT_READY hiện câu nghiệp vụ [test: apps/workspace-web/src/features/doc-sign/lib/contract-view.test.ts » mã lỗi ký ⇒ khoá i18n]
+- Kịch bản: khi chưa ký đủ thì nút Duyệt khoá, ký đủ thì mở, và không có ô vẽ tay [test: apps/workspace-web/src/features/contract-files/components/sign-files.test.tsx » Đạt khoá khi chưa ký đủ, mở khi đủ, không có ô vẽ tay]
+- Kịch bản: khi người duyệt không có ô riêng thì y là mọi tệp cần ký và x là tệp mình đã Lưu [test: apps/workspace-web/src/features/doc-sign/lib/contract-view.test.ts » lượt Duyệt, người duyệt KHÔNG có ô riêng: y = mọi tệp cần ký, x = tệp chính mình đã Lưu]
+- Kịch bản: máy chủ trả tệp mình đã Lưu trong lượt, không tính bản huỷ hay của người khác [test: apps/hub-api/src/modules/packs/contracts/adapters/sign-on-doc.int.test.ts » signedFilesInRun: chỉ tệp CHÍNH người này đã Lưu trong lượt đó, bản huỷ và người khác không tính]
 
 #### Yêu cầu: Bước Thông báo không có người nhận được báo cho chủ hợp đồng
 Khi một bước Thông báo xong nhưng không có người nhận, thẻ duyệt hiện cho chủ hợp đồng dòng "Không có ai nhận thông báo bước <tên> — chọn người nhận trong Công ty › Quy trình" thay vì im lặng.
@@ -368,3 +374,7 @@ Người có quyền ghi nhưng không phải người tạo hợp đồng hay n
 ## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d3)
 
 Các mục CR-170/173/174 và fix-return-reason (bằng chứng khi Duyệt, vùng kéo-thả chung, bước «Bỏ qua», băng đầu trang nói ai trả lại): xem [duyet-ky-so-the-duyet.md](duyet-ky-so-the-duyet.md).
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d4)
+
+Đạt bước duyệt có bằng chứng khi bật ký trên tài liệu, Hồ sơ duyệt có hình chữ ký / dòng bước Ký: xem [duyet-ky-so-ky-tren-tai-lieu.md](duyet-ky-so-ky-tren-tai-lieu.md). Mục «Người duyệt chỉ thấy Duyệt · Trả lại sửa · Từ chối» được sửa tại chỗ ở trên.

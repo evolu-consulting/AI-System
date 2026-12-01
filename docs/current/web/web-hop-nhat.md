@@ -90,8 +90,9 @@ Một component nút (`Btn`) cho mọi thanh hành động: các nút đứng c�
 
 #### Yêu cầu: Đầu trang HĐ nháp gọn (CR-135 Q2) (nguồn: cr135a-head)
 Thanh nháp có một nút chính nổi («Gửi duyệt») và «Thao tác ▾» chứa «Lưu nháp», «Huỷ», «Xoá hợp đồng» (đỏ, cuối).
+Điều kiện khi không còn nút chính nào (nháp lần đầu, `head-rule.ts` `headActs`): có `pageConfirmWhy` (chưa có quy trình, không phải người tạo/phụ trách, còn bước duyệt mở) ⇒ «Gửi duyệt» là nút chính nhưng khoá kèm lý do và «Lưu nháp» xuống menu — xem [hop-dong-review.md](hop-dong-review.md) «Nháp lần đầu luôn có «Gửi duyệt» hoặc lý do vì sao không»; không có `pageConfirmWhy` ⇒ «Lưu nháp» là nút chính, menu còn «Huỷ». Hai trường hợp khác nhau, không mâu thuẫn (code: `head-rule.ts:236-247`, test `head-rule.test.ts:194` và `:242`).
 - Kịch bản: nháp lần đầu ⇒ chính = Gửi duyệt, menu = Lưu nháp, Huỷ, Xoá [test: apps/workspace-web/src/features/contract-review/lib/head-rule.test.ts » CR-135 Q2: nháp lần đầu — chính = Xác nhận/Gửi duyệt, Lưu nháp + Huỷ + Xoá trong menu]
-- Kịch bản: không gửi duyệt được ⇒ Lưu nháp là nút chính [test: apps/workspace-web/src/features/contract-review/lib/head-rule.test.ts » CR-135 Q2: nháp chưa gửi duyệt được ⇒ Lưu nháp là nút chính, menu còn Huỷ] ⚠ Chưa rõ: fix-draft-submit (web/hop-dong-review.md) nói không gửi duyệt được (chưa có quy trình, không phải người tạo/phụ trách, còn bước duyệt mở) thì «Gửi duyệt» vẫn là nút chính nhưng khoá; test head-rule.test.ts » «nháp chưa gửi duyệt được ⇒ Lưu nháp là nút chính» (sticky) vẫn còn — hai mục có thể chồng nhau, cần chốt
+- Kịch bản: không gửi duyệt được và không có lý do khoá để nêu (`pageConfirmWhy` trống) ⇒ Lưu nháp là nút chính [test: apps/workspace-web/src/features/contract-review/lib/head-rule.test.ts » CR-135 Q2: nháp chưa gửi duyệt được ⇒ Lưu nháp là nút chính, menu còn Huỷ]
 
 #### Yêu cầu: Đổi tên HĐ nháp tại chỗ (CR-135 Q12) (nguồn: cr135a-head)
 Bấm tên HĐ nháp để sửa tại chỗ; chỉ nháp và chỉ người sửa được nháp; rỗng ⇒ báo lỗi, giữ tên cũ. Icon loại HĐ có màu cạnh tên, có nhãn đọc màn hình.

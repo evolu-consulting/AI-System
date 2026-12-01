@@ -25,7 +25,7 @@ bun test web (doc-sign, contract-files, contract-approval); int sign-on-doc (ch�
 - Ngoài lượt Duyệt giữ cách tính cũ (theo ô của mình).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d4)
 
 ### MODIFIED sht/duyet-ky-so.md
 #### Yêu cầu: Người duyệt chỉ thấy Duyệt · Trả lại sửa · Từ chối

@@ -1,0 +1,31 @@
+# Sổ Hợp Tác · Duyệt, ký số — bước duyệt/ký khi công ty bật «Ký trên tài liệu» (CR-181)
+
+Cập nhật: 2026-12-01 · Nguồn: s13-sign-contract-ui, fix-cr181-approver, s9-sign-flow, s10-sign-record, fix-cr181-uat2 (đợt gop-2026-12-01-d4). Tách từ `duyet-ky-so.md` (giới hạn 400 dòng). Màn ký, bản đã ký: [../pack-contracts/ky-tren-tai-lieu.md](../pack-contracts/ky-tren-tai-lieu.md).
+
+#### Yêu cầu: Đạt bước duyệt có bằng chứng khi công ty bật ký trên tài liệu (BR-D2, Q3, Q4) (nguồn: s9-sign-flow)
+Đạt cần ý kiến và mỗi tệp cần ký có bản chưa bỏ do chính người duyệt Lưu trong lượt; thiếu ⇒ 409 SIGN_REQUIRED kèm danh sách tệp. Máy chủ gắn «Chữ ký của tôi» vào bằng chứng. Công ty tắt ⇒ như cũ. Trả lại / Từ chối bỏ các bản đã ký của lượt và mở lại chỗ ký (Q17).
+- Kịch bản: khi người duyệt chưa ký đủ mà bấm Đạt thì bị chặn [test: apps/hub-api/src/modules/packs/sign-flow.int.test.ts » D2 · công ty bật, Đạt khi chưa ký thì thiếu tệp, ký đủ trong lượt thì không thiếu]
+- Kịch bản: khi công ty tắt thì quyết định duyệt với chữ ký vẽ tay như cũ [test: apps/hub-api/src/modules/packs/sign-flow.int.test.ts » công ty TẮT thì không áp, quyết định với chữ ký vẽ tay như cũ]
+- Kịch bản: khi Trả lại thì các bản đã ký của lượt bị bỏ và ô mở lại [test: apps/hub-api/src/modules/packs/sign-flow.int.test.ts » Q17 · Trả lại thì các bản của lượt void và ô mở lại]
+- Kịch bản: khi Chưa đạt quay lại bước trước bước Ký thì phải ký lại [test: apps/hub-api/src/modules/packs/sign-flow.int.test.ts » Q17 · Chưa đạt quay lại bước trước bước Ký thì bỏ bản đã ký và phải ký lại]
+- Kịch bản: khi quay lại một bước nằm sau bước Ký thì chữ ký của bước Ký giữ nguyên [test: apps/hub-api/src/modules/packs/sign-flow.int.test.ts » Q17 · back_to nằm sau bước Ký thì bản ký của bước Ký giữ nguyên]
+- Kịch bản: khi phiếu Chưa đạt chưa làm lượt quay lại thì không bỏ chữ ký [test: apps/hub-api/src/modules/packs/sign-flow.int.test.ts » Q17 · phiếu Chưa đạt mà run chưa quay lại thì không bỏ bản đã ký]
+- Kịch bản: khi HĐ không có tệp cần ký thì áp luật bằng chứng cũ [test: apps/hub-api/src/modules/packs/sign-flow.int.test.ts » D2 · HĐ không có tệp cần ký thì không coi là đã ký, áp luật bằng chứng cũ]
+- Kịch bản: khi chọn Ký qua là ký trên tài liệu thì lưu quy trình không đòi nhà cung cấp ký số [test: apps/hub-api/src/modules/packs/sign-flow.int.test.ts » Q1 · lưu quy trình có Ký qua ondoc không đòi nhà cung cấp ký số]
+
+#### Yêu cầu: Hồ sơ duyệt có hình chữ ký (nguồn: s10-sign-record)
+Mỗi bước ghi người làm, bước, lúc, quyết định, ý kiến, hình chữ ký, loại chữ ký, số tệp đã ký, duyệt thay; cuối hồ sơ là danh sách tệp kèm dấu vân tay và mã kiểm tra. Hình chữ ký ai xem HĐ cũng thấy; ý kiến và tệp đính kèm chỉ người trong quy trình.
+- Kịch bản: khi người xem HĐ ngoài quy trình mở hồ sơ thì thấy hình chữ ký nhưng không thấy ý kiến [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-record-sign.int.test.ts » người xem HĐ ngoài quy trình thấy hình chữ ký nhưng KHÔNG thấy ý kiến (BR-X2)]
+- Kịch bản: khi HĐ có bản đã ký thì hồ sơ ghi sha256 và mã kiểm tra của bản cuối [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-record-sign.int.test.ts » hồ sơ có sha256 của bản cuối + mã kiểm tra]
+- Kịch bản: khi PDF hồ sơ dựng thì có ảnh chữ ký nhúng và mã kiểm tra [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-record.sign.pdf.test.ts » dựng PDF có XObject ảnh và mã kiểm tra, loại chữ ký, số tệp]
+- Kịch bản: khi trang HĐ hiện hồ sơ duyệt thì ảnh chữ ký hiện thẳng trong dòng [test: apps/workspace-web/src/features/contract-approval/components/ApprovalRecord.sign.test.tsx » hiện ảnh chữ ký đã in ngay trong dòng của người ký] ⚠ Test: tiêu đề không còn trong file
+
+#### Yêu cầu: Tự lập và lưu PDF hồ sơ duyệt khi HĐ ký đủ (nguồn: s10-sign-record)
+- Kịch bản: khi HĐ ký đủ mà lưu lỗi lần đầu thì lần tải sau tự lưu được và người chỉ xem luôn nhận bản lập ngay [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-record-sign.int.test.ts » HĐ ký đủ: lưu lỗi lần đầu thì lần tải sau tự lưu được, người chỉ xem luôn nhận bản lập ngay]
+- Kịch bản: khi huỷ bản ký rồi ký lại thì lập bản lưu mới với sha256 mới [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-record-sign.int.test.ts » huỷ bản ký rồi ký lại: lập bản lưu mới với sha256 mới (khoá theo tập bản cuối)]
+- Kịch bản: khi bước là Toàn quyền duyệt thay thì hồ sơ ghi duyệt thay [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-record-sign.int.test.ts » hồ sơ có sha256 của bản cuối + mã kiểm tra, và bước duyệt thay ghi override]
+
+#### Yêu cầu: Hồ sơ duyệt có dòng cho bước Ký (nguồn: fix-cr181-uat2)
+Hồ sơ duyệt (JSON và PDF) có mỗi bước một dòng: người ký trên tài liệu không có quyết định duyệt có dòng «Ký hợp đồng · Ký» với tên, lúc ký, hình chữ ký, loại chữ ký, số tệp. Người đã có dòng duyệt không lặp.
+- Kịch bản: khi giám đốc chỉ ký (không có quyết định duyệt) thì hồ sơ có dòng ký của giám đốc [test: apps/hub-api/src/modules/packs/contracts/domain/approval-record.sign.test.ts » người ký không có quyết định duyệt có dòng riêng «Ký hợp đồng» (ai, lúc nào, loại, số tệp, hình)]
+- Kịch bản: khi người đã có dòng duyệt thì không lặp dòng ký [test: apps/hub-api/src/modules/packs/contracts/domain/approval-record.sign.test.ts » người đã có dòng duyệt không bị lặp dòng ký, không có bản ký ⇒ không thêm dòng]

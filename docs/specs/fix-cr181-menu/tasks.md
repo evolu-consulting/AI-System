@@ -23,7 +23,7 @@ Chạm: features/my-signature/components/FirstLoginGate.tsx, gate.test.tsx.
 - Test ở tầng thuần (`latchReady`): repo không có DOM test; e2e contracts-web là bằng chứng cuối.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d4)
 
 ### ADDED hub/chu-ky.md
 #### Yêu cầu: API chữ ký chậm hoặc lỗi không che khung app

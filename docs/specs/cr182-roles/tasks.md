@@ -37,7 +37,7 @@ unit `with-roles.test.ts`, `esign-node.test.ts`; int evotest `roles.int.test.ts`
 - `eventFlows` thêm cột `assignments` trong CÙNG câu SQL (không thêm round-trip).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d4)
 
 ### MODIFIED engine/quy-trinh-cr127.md
 #### Yêu cầu: Giao việc theo vai cho bước Duyệt và bước Ký

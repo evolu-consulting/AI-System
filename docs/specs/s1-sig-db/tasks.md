@@ -40,7 +40,7 @@ Không route, không web, không thêm thư viện. Quyền «quản trị công
 - Thiết lập: không có hàng ⇒ `getSettings()` trả mặc định (`stored=false`), không tự chèn hàng; `digital_provider` thêm vào schema (nullable) theo §3.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d4)
 
 ### ADDED docs/current/hub/chu-ky.md
 

@@ -32,7 +32,7 @@ Không route HTTP, không luật quyền, không in PDF, không web. Chạm: `pa
 - Repo không kiểm trạng thái HĐ/quyền (use case s8); `add`/`set` trả null khi HĐ/tệp không thuộc công ty.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d4)
 
 ### ADDED docs/current/pack-contracts/ky-tren-tai-lieu.md
 #### Yêu cầu: Lưu trữ cờ «Cần ký», chỗ ký, bản đã ký và dấu theo từng tệp của hợp đồng

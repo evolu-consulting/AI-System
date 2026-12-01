@@ -89,6 +89,7 @@ Mức dùng và ô trần "token" ở Cài đặt › Dò giá chỉ hiện cho 
 #### Yêu cầu: Cài đặt › Quy trình duyệt liệt kê MỌI quy trình đang bật (thay «một quy trình đang chạy») (nguồn: cr125-ux-s2-current-flow, cr146a-flow-list)
 Cài đặt liệt kê mọi quy trình Bật cho hợp đồng theo thứ tự xét (`company_flows.position`), mỗi dòng có «Bắt đầu khi» bằng chữ nghiệp vụ (không điều kiện ⇒ «Mọi hợp đồng còn lại») và số bước; hợp đồng đi theo quy trình ĐẦU TIÊN khớp (luật `match.rules.ts`). Bấm một dòng ⇒ sơ đồ (công tắc Sơ đồ | Danh sách) + khối chỉ xem «Ký và đối tác của quy trình này». Mọi nhân viên xem được; «Mở trang Quy trình» chỉ quản trị. Chưa có quy trình Bật ⇒ `GET` trả `{items: []}` (200, không còn 404); đường một-flow `other_flows` đã gỡ.
 Giữ nguyên (CR-125): Cài đặt chỉ có MỘT mục «Quy trình duyệt», không còn «Ứng dụng & quy trình» hay quy trình mặc định của khe; chưa có quy trình Bật ⇒ câu nói quản trị nền tảng soạn và gán (mục «Chưa có quy trình thì Cài đặt nói…» bên dưới).
+⚠ Đã đổi tiếp (cr184-flow, đã gộp): danh sách thẻ nay là ô chọn «Quy trình»; sơ đồ dùng chung `@ai/flow-canvas` — xem mục «Danh sách quy trình là ô chọn «Quy trình»» và «Cài đặt › Quy trình duyệt vẽ cùng sơ đồ…» bên dưới.
 - Kịch bản: khi công ty chưa có quy trình Bật thì Cài đặt nói liên hệ quản trị nền tảng và chỉ có một mục quy trình [test: e2e/journey-approval/cr125-s2-settings-flow.spec.ts » 1 · chưa có quy trình Bật: Cài đặt nói rõ ai làm gì (quản trị nền tảng soạn và gán), chỉ MỘT mục quy trình]
 - Kịch bản: khi stage flow có bước duyệt/ký số/thông báo thì hiện đúng thứ tự, bỏ bước kỹ thuật [test: apps/hub-api/src/modules/packs/contracts/domain/event-flow-steps.rules.test.ts » Duyệt 2 cấp: hai bước duyệt + ký số + thông báo, bỏ Chờ ký xong / Kết thúc, theo thứ tự step]
 - Kịch bản: khi mở khoá cũ ?sec=apps thì vào mục Quy trình duyệt [test: apps/workspace-web/src/features/settings/lib/section-key.test.ts » CR-125 · khoá cũ apps ⇒ mục Quy trình duyệt (đã gộp một cửa)]
@@ -130,7 +131,7 @@ Menu tài khoản đặt tên theo nơi mở (Cài đặt Sổ Hợp Tác / Cài
 
 #### Yêu cầu: Tab «Ký & đối tác» tách khỏi «Quy trình duyệt» (nguồn: settings-split)
 «Quy trình duyệt» chỉ còn quy trình đang áp dụng (chỉ xem) và «Uỷ quyền khi vắng». Ký số, Người ký HĐ + thời gian tự trả việc, Đối tác xác nhận nằm ở tab «Ký & đối tác» (`?sec=sign`, chỉ chủ sở hữu thấy); mỗi khối có một câu nói nó dùng cho bước nào của quy trình. Link cũ trỏ tới các khối này trỏ tab mới.
-⚠ Chờ gộp: cr185-settings, cr184-connect, s5-sig-settings (bỏ tab, ký số chuyển sang «Chữ ký»; code hiện còn 5 mục, không còn khoá `sign`). Tên tab đã đổi thành «Kết nối» ở mục «Tab «Ký & đối tác» đổi thành «Kết nối»» (cr146a-flow-list).
+⚠ Chờ gộp: cr185-settings (bỏ tab, ký số chuyển sang «Chữ ký»; code hiện còn 5 mục, không còn khoá `sign`). Tên tab đã đổi thành «Kết nối» ở mục «Tab «Ký & đối tác» đổi thành «Kết nối»» (cr146a-flow-list).
 - Kịch bản: khi mở khoá sec=sign thì vào tab Ký & đối tác và tab nằm trong 6 mục của chủ sở hữu [test: apps/workspace-web/src/features/settings/lib/section-key.test.ts » chủ sở hữu thấy đủ 6 mục] ⚠ Test: tiêu đề đổi thành «đủ 5 mục» (CR-185) — Chờ gộp: cr185-settings
 - Kịch bản: khi người không phải chủ sở hữu mở Cài đặt thì chỉ thấy Quy trình duyệt, không thấy Ký & đối tác [test: apps/workspace-web/src/features/settings/components/SettingsNav.test.ts » CR-138 Q6]
 - Kịch bản: khi câu hướng dẫn nhắc ký số thì đường dẫn là Cài đặt › Ký & đối tác [test: packages/i18n/src/settings-paths.test.ts » CR-138b · tab Ký & đối tác] ⚠ Test: tiêu đề không còn (CR-185 bỏ tab) — Chờ gộp: cr185-settings
@@ -143,7 +144,8 @@ Menu tài khoản đặt tên theo nơi mở (Cài đặt Sổ Hợp Tác / Cài
 
 #### Yêu cầu: Tab «Ký & đối tác» đổi thành «Kết nối» (chỉ kết nối cấp công ty) (nguồn: cr146a-flow-list)
 Tab chỉ còn kết nối/công tắc ký số và trạng thái «Đối tác xác nhận». Khối «Người ký HĐ» và ngưỡng/người phụ trách hợp đồng nhận gỡ khỏi UI (backend gỡ ở cr146b).
-⚠ Chờ gộp: cr185-settings, cr184-connect, s5-sig-settings (bỏ/đổi tiếp mục «Kết nối»; code hiện còn 5 mục).
+⚠ Chờ gộp: cr185-settings (bỏ/đổi tiếp mục «Kết nối»; code hiện còn 5 mục).
+⚠ Đã đổi tiếp (cr184-connect, đã gộp): ký số qua nhà cung cấp nay nằm ở Cài đặt › Chữ ký; xem mục «Cài đặt › Kết nối chỉ còn việc gửi và nhận hợp đồng với đối tác» bên dưới.
 - Kịch bản: khi mở tab thì nhãn là «Kết nối» [test: packages/i18n/src/settings-paths.test.ts » CR-138b · tab Kết nối] ⚠ Test: tiêu đề không còn trong file
 - Kịch bản: khi bật công tắc ký số trong tab Kết nối thì lưu được [test: e2e/journey-approval/cr125-s2-settings-flow.spec.ts » 3 · công tắc ký số trong Cài đặt bật được thật (lưu, tải lại vẫn bật)]
 
@@ -187,3 +189,35 @@ Mục «Yêu cầu» không hiện ở menu trái và thanh «Thêm» trên mobi
 - Kịch bản: thành viên có gói Sổ Hợp Tác thấy 7 mục, không có «Yêu cầu» [test: apps/workspace-web/src/shell/nav.test.ts » thành viên/chủ sở hữu có cả hai gói: Sổ Hợp Tác trước, Community sau, đủ 7 + 2 mục (CR-142 Sơ đồ tổ chức, CR-167 gỡ Yêu cầu)] ⚠ Test: tiêu đề không còn trong file ⚠ Chờ gộp: cr196-a13-company-shell (menu nay có nhóm CÔNG TY đứng đầu, số mục đổi; code/test hiện «8 mục» ở e2e/N1/shell.n1.ts)
 - Kịch bản: menu desktop đúng thứ tự nhãn và đường dẫn, không «Yêu cầu» [test: e2e/N1/shell.n1.ts » PK-FR-10 · nav-v2 · menu chính 7 mục (CR-132 thêm Tin nhắn, CR-142 Sơ đồ tổ chức, CR-167 gỡ Yêu cầu) đúng nhãn, thứ tự và đường dẫn: Tổng quan /contracts · Hợp đồng /contracts/list · Đối tác /contracts/partners · Sản phẩm & Giá /contracts/products] ⚠ Test: tiêu đề không còn trong file ⚠ Chờ gộp: cr196-a13-company-shell
 - Kịch bản: script không tạo quy trình phiếu cho công ty nào [test: tools/scripts/src/tenant-flows.int.test.ts » lần 1: đủ số quy trình, đang Bật + đã áp dụng, không có phiếu «Đề nghị mua hàng / thanh toán» (CR-167)]
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d4) — lát: s5-sig-settings, cr184-connect, cr184-flow
+
+#### Yêu cầu: Nhóm «Chung» trong hộp thoại Cài đặt (nguồn: s5-sig-settings)
+Hộp thoại Cài đặt có thêm nhóm «Chung» với mục «Chữ ký» (khoá `signature`), mọi thành viên thấy kể cả không phải chủ sở hữu hợp đồng; các mục Sổ Hợp Tác giữ nguyên quyền.
+- Kịch bản: khi mở Cài đặt thì nhóm «Chung» có mục «Chữ ký» với mọi vai [test: apps/workspace-web/src/features/settings/signature-settings.test.tsx » có mục «Chữ ký», mọi thành viên thấy (kể cả không phải chủ sở hữu)]
+- Kịch bản: khoá signature mở thẳng mục và không phụ thuộc quyền [test: apps/workspace-web/src/features/settings/signature-settings.test.tsx » khoá signature mở thẳng mục, không phụ thuộc quyền]
+
+#### Yêu cầu: Cài đặt › Kết nối chỉ còn việc gửi và nhận hợp đồng với đối tác (nguồn: cr184-connect)
+Ký số qua nhà cung cấp (công tắc, nhà cung cấp mặc định, ảnh thư mời) nằm ở Cài đặt › Chữ ký, dưới thẻ «Chữ ký số»; quyền sửa giữ như cũ. «Vị trí ô ký trong văn bản hợp đồng» chỉ hiện khi có nhà cung cấp kiểu DocuSign đang bật.
+- Kịch bản: khi chỉ có nhà cung cấp Ký thử hoặc ký số tắt thì ẩn «Vị trí ô ký» [test: apps/workspace-web/src/features/contract-esign/lib/esign-view.test.ts » chỉ Ký thử/CA ⇒ ẩn]
+- Kịch bản: khi có DocuSign đang bật thì hiện «Vị trí ô ký» [test: apps/workspace-web/src/features/contract-esign/lib/esign-view.test.ts » có DocuSign (envelope) đang bật ⇒ hiện]
+- Kịch bản: công tắc ký số hiện ở Cài đặt › Chữ ký, không còn ở Kết nối [test: e2e/contracts-web/cr184-settings.cw.ts » CR-184 · Kết nối chỉ còn «Gửi và nhận hợp đồng với đối tác», Ký số nằm ở Chữ ký] ⚠ Test: tiêu đề không còn trong file
+
+#### Yêu cầu: Cài đặt › Quy trình duyệt vẽ cùng sơ đồ với trang quản trị (CR-184) (nguồn: cr184-flow)
+Sơ đồ chỉ xem của quy trình đang chọn gồm Bắt đầu → các bước → nút Nếu (nhánh Đúng / Sai) → Gửi đối tác → Kết thúc, theo đúng cạnh của định nghĩa; dùng chung code dựng đồ thị `@ai/flow-canvas` với trang quản trị. `GET /approval-flow` trả thêm `graph` (mọi stage) và `sign.provider`, các trường cũ giữ nguyên. Câu «các bước dưới đây là những bước có thể chạy» bỏ. Công tắc «Sơ đồ | Danh sách» giữ; Danh sách đi theo thứ tự sơ đồ và ghi rõ nhánh.
+- Kịch bản: khi nút Nếu có hai nhánh thì sơ đồ vẽ đúng hai cạnh Đúng và Sai tới bước đích [test: packages/flow-canvas/src/layout/def-graph.test.ts » node Nếu có đúng hai cạnh có nhãn Đúng / Sai tới bước đích]
+- Kịch bản: khi quy trình có Gửi đối tác và Kết thúc thì Gửi đối tác đi tiếp tới bước sau và Kết thúc là điểm cuối [test: packages/flow-canvas/src/layout/def-graph.test.ts » Gửi đối tác đi tiếp tới Ký, Ký tới Kết thúc, Kết thúc không đi tiếp]
+- Kịch bản: khi dựng sơ đồ thì có node Bắt đầu, bước, Nếu hình thoi và Kết thúc [test: packages/flow-canvas/src/layout/def-graph.test.ts » loại node: Bắt đầu / bước / Nếu / Kết thúc, bước thường đánh số]
+- Kịch bản: khi chế độ Danh sách thì các dòng theo thứ tự sơ đồ và nút Nếu ghi Đúng ⇒ / Sai ⇒ [test: apps/workspace-web/src/features/settings/lib/flow-view.test.ts » cùng thứ tự theo bước, node Nếu ghi rõ Đúng ⇒ / Sai ⇒, chỉ bước thường được đánh số]
+- Kịch bản: khi gọi `GET /approval-flow` thì nhận thêm `graph` đủ mọi stage với phòng theo tên [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-flow-current.int.test.ts » CR-184 · GET trả thêm `graph` = MỌI stage (cả Chờ ký xong, Kết thúc), phòng theo TÊN, `steps` cũ giữ nguyên]
+- Kịch bản: khi đọc định nghĩa lưu thì mọi stage (Nếu, Gửi đối tác, Kết thúc, chờ) có loại và trường dựng cạnh [test: apps/hub-api/src/modules/packs/contracts/domain/event-flow-graph.rules.test.ts » giữ MỌI stage theo thứ tự mảng, đúng loại và trường dựng cạnh]
+
+#### Yêu cầu: Nhãn bước Ký theo «Ký qua» (CR-184) (nguồn: cr184-flow)
+Bước Ký hiện «Ký trên tài liệu» khi `ondoc`, «Tải lên bản đã ký» khi `upload`, «Ký số (<tên>)» khi là nhà cung cấp, «Ký số» khi chưa đặt; áp cho cả sơ đồ lẫn danh sách (VI/EN).
+- Kịch bản: khi bước Ký đặt ondoc thì nhãn là Ký trên tài liệu, không còn Ký số [test: apps/workspace-web/src/features/settings/lib/flow-view.test.ts » ondoc ⇒ Ký trên tài liệu, upload ⇒ Tải lên bản đã ký, nhà cung cấp ⇒ Ký số (tên), chưa đặt ⇒ Ký số]
+- Kịch bản: khi dựng chữ sơ đồ thì bước Ký mang huy hiệu theo Ký qua [test: apps/workspace-web/src/features/settings/lib/flow-view.test.ts » bước Ký mang huy hiệu theo «Ký qua», Gửi đối tác có huy hiệu, Kết thúc là điểm cuối]
+
+#### Yêu cầu: Danh sách quy trình là ô chọn «Quy trình» (CR-184) (nguồn: cr184-flow)
+Đầu mục là ô chọn của kit «Quy trình: [Tên ▾]»; mỗi dòng trong ô chọn: tên · số bước · «Bắt đầu khi …», đúng thứ tự xét; sơ đồ / danh sách bên dưới đổi theo quy trình đang chọn; điện thoại 390px: nhãn trên ô chọn, vùng bấm ≥ 44px.
+- Kịch bản: khi mở mục thì có ô chọn Quy trình hiện tên quy trình đang chọn và không còn danh sách thẻ [test: apps/workspace-web/src/features/settings/components/FlowPicker.test.tsx » là Select của kit: vùng bấm ≥ 44px trên điện thoại, không còn danh sách thẻ]
+- Kịch bản: khi có nhiều quy trình thì nhãn Quy trình gắn với ô chọn [test: apps/workspace-web/src/features/settings/components/FlowPicker.test.tsx » có nhãn «Quy trình» gắn với ô chọn, hiện tên quy trình đang chọn]

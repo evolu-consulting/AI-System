@@ -38,7 +38,7 @@ Chạm: `features/contract-files/**`, `features/contract-review/{components/Cont
 - Thẻ duyệt: khung ký chỉ hiện khi có chỗ ký của MÌNH trên tệp cần ký; không có ⇒ không khoá «Đạt».
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d4)
 
 ### MODIFIED pack-contracts/tai-lieu-kem.md
 #### Yêu cầu: Một khối «Tài liệu kèm» cho mọi tệp ngoài file chính

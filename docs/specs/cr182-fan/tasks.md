@@ -28,7 +28,7 @@ Không: đổi contract/API, kiểu xem Hàng ngang, in hai mặt. Chạm `BoxFr
 - Nút ‹ › dùng ký tự chữ (bảng icon chung chưa có mũi tên chuyển nhóm).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d4)
 
 ### ADDED pack-contracts/ky-tren-tai-lieu.md
 #### Yêu cầu: Kiểu xem khi ký — Từng trang và Xoè quạt

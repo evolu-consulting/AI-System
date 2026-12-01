@@ -3,7 +3,7 @@
 Lát `cr184-deleg`. Luật: A uỷ quyền `approve` cho B (đang hiệu lực, chưa thu hồi) ⇒ B có lượt ở bước duyệt có chữ ký của A; A uỷ quyền `esign` ⇒ B có lượt ở bước Ký `ondoc` thay A (A là người ký công ty, đích danh hoặc qua Group). B luôn ký bằng chữ ký CỦA B; bản ký ghi `on_behalf_of = A` (migration 0122, chỉ thêm). Không chọn `esign` ⇒ B không ký được bước Ký. Áp cả khi quản trị / trưởng phòng đặt thay (`for_user_id`).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d4)
 
 ### ADDED pack-contracts/ky-tren-tai-lieu.md
 #### Yêu cầu: Người được uỷ quyền có lượt ký thay người vắng (CR-184)

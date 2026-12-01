@@ -12,3 +12,11 @@ Kit prod build web gộp (`sohoptac-web`) và không còn build `community-web`;
 ## Yêu cầu: UW-DEP-03 Runbook rollout / rollback CR-118 (nguồn: cr118-deploy-kit)
 README prod có thứ tự rollout (verify:predeploy, backup, tag `pre-cr118`, deploy, catalog, kiểm, gỡ proxy sau 30 ngày) và rollback không migration (image trước, catalog URL cũ, `.env`, lưu ý cache 301).
 - Kịch bản: khi cần quay lại thì làm theo mục "Deploy CR-118" của README prod mà không chạy migration [test: thủ công — chỉ chạy khi người dùng xác nhận deploy prod]
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d4) — lát: fix-cr181-routes
+
+#### Yêu cầu: Chuyển tiếp API chữ ký nội bộ về hub (nguồn: fix-cr181-routes)
+Web gộp (dev/preview rsbuild và nginx cổng 8081) chuyển `/me/signature*` và `/company/signature-*` sang hub; `/contracts/sign/<id>` và `/contracts/signed/<id>` là route trang, không bị đổi thành `/contracts/c/…`.
+- Kịch bản: khi mở màn ký `/contracts/sign/abc` thì không bị chuyển hướng sang `/contracts/c/sign/abc` [test: apps/workspace-web/src/shared/kernel/legacy-routes.test.ts » CR-181: /contracts/sign|signed/<id> là màn ký / xem bản đã ký, không đổi thành /contracts/c/…]
+- Kịch bản: khi mở trang `/my-signature` thì không bị chuyển hướng [test: apps/workspace-web/src/shared/kernel/legacy-routes.test.ts » CR-181: /my-signature là trang gốc của app, không bị chuyển hướng]
+- Kịch bản: khi gọi API chữ ký thì cả nginx và proxy rsbuild đều đưa tới hub, còn `/my-signature` thì không [test: apps/workspace-web/scripts/deploy-proxy.test.ts » CR-181: /me/signature* và /company/signature-* có trong nginx web 8081 và proxy rsbuild, còn /my-signature (trang SPA) thì không]

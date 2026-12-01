@@ -35,7 +35,7 @@ Không đổi phạm vi đợt 1, không migration, không deploy. Chạm: `pack
 - Lỗi 6: canvas ảnh trang rộng 119px trong cột 96px ⇒ `max-w-full h-auto`, nút `w-full min-w-0`.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d4)
 
 ### MODIFIED pack-contracts/tai-lieu-kem.md
 #### Yêu cầu: Trang hợp đồng ở bước Ký trên tài liệu

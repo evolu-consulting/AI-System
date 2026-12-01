@@ -30,7 +30,7 @@ Không làm Quy trình duyệt / Kết nối (đợt 2), màn ký. Chạm: apps/
 - Nút «Bật chữ ký số» luôn khoá (Q12, đợt 1).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d4)
 
 ### ADDED hub/chu-ky.md
 #### Yêu cầu: Định dạng chữ ký nội bộ do quản trị công ty cấu hình

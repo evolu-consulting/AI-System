@@ -26,7 +26,7 @@ Các đường mới của CR-181 chưa đến được máy chủ: web không c
 - `/my-signature`: `legacyTarget` và `__root.tsx` không chuyển hướng đường này; nguyên nhân «vẫn ở Tổng quan» nằm ở `/me/signature` chưa vào hub.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d4)
 
 ### MODIFIED deploy/cr118-rollout.md
 #### Yêu cầu: Chuyển tiếp API chữ ký nội bộ về hub

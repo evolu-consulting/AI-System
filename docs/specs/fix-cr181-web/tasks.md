@@ -27,7 +27,7 @@ bun test doc-sign + settings.
 - Panel admin không đọc được cờ công ty ⇒ không khoá mục, chỉ hiện issue.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d4)
 
 ### ADDED docs/current/pack-contracts/ky-tren-tai-lieu-loi.md
 #### Yêu cầu: Ký trên tài liệu nối API

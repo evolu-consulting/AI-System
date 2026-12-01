@@ -32,7 +32,7 @@ Không đổi phạm vi đợt 1, không migration, không deploy. Không sửa 
 - Lỗi 3d: ẩn dòng «Chưa có tệp nào cần ký…» khi thẻ Chuẩn bị chỗ ký (có danh sách ✓/✗) đang hiện.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d4)
 
 ### MODIFIED pack-contracts/tai-lieu-kem.md
 #### Yêu cầu: Trang hợp đồng sau khi Bên A ký

@@ -25,7 +25,7 @@ unit `delegations.cursor.test.ts`; int evotest `delegations-history.int.test.ts`
 - Con trỏ sai định dạng ⇒ 422 `VALIDATION_ERROR`.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d4)
 
 ### MODIFIED engine/quy-trinh-cr127.md
 #### Yêu cầu: Lịch sử uỷ quyền tải dần theo con trỏ và không lộ mã hợp đồng (CR-184)

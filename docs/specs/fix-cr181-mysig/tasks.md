@@ -23,7 +23,7 @@ Chạm: apps/workspace-web/src/shared/kernel/app-path.ts, features/auth/lib/guar
 - Danh sách riêng `ACCOUNT_PATHS` thay vì thêm vào `PUBLIC_PATHS` (đường công khai không cần phiên).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d4)
 
 ### ADDED hub/chu-ky.md
 #### Yêu cầu: Mở trang «Chữ ký của tôi» từ menu tài khoản

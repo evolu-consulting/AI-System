@@ -18,6 +18,7 @@
 | `current/sht/so-do-to-chuc.md` · `sht/duyet-ten-nguoi-duyet.md` · `pack-contracts/ho-so-file.md` · `pack-contracts/tin-nhan-gui-muot.md` · `tools/demo-org.md` · `tools/demo-purchase.md` | Hành vi hiện hành (gộp đợt 1, 2026-12-01): sơ đồ tổ chức, tên người duyệt, Hồ sơ file, tin nhắn gửi mượt, seed demo |
 | `current/sht/loai-hd-nhuong-quyen-hop-tac*.md` · `sht/hop-dong-loai-kinh-te.md` · `pack-contracts/loai-hop-dong.md` · `community/ho-so-nguoi.md` · `admin/chuc-vu-nhan-vien.md` · `engine/quy-trinh-3-cong-ty.md` · `web/ho-so-anh.md` | Hành vi hiện hành (gộp đợt 2, 2026-12-01): loại HĐ Nhượng quyền/Hợp tác, hồ sơ người, quy trình 3 công ty |
 | `current/ui/khoang-cach-nut.md` · `sht/trang-doi-tac.md` · `sht/duyet-ky-so-the-duyet.md` | Hành vi hiện hành (gộp đợt 3, 2026-12-01): khoảng cách nút, trang đối tác + tin nhắn công ty kết nối, thẻ duyệt/đính tệp |
+| `current/pack-contracts/ky-tren-tai-lieu.md` · `ky-tren-tai-lieu-loi.md` · `hub/chu-ky.md` · `sht/duyet-ky-so-ky-tren-tai-lieu.md` · `sht/cai-dat-chu-ky-bat-tren-tai-lieu.md` · `web/cai-dat-chu-ky.md` · `contracts/chi-tiet-hop-dong.md` | Hành vi hiện hành (gộp đợt 4, 2026-12-01): ký trên tài liệu, chữ ký nội bộ, Cài đặt › Chữ ký |
 | `current/sht/chung-tu.md` | Sổ Hợp Tác: HĐ / HĐ nguyên tắc / Giao dịch, phiên bản, mở lại, phụ lục chỉ đọc, xoá, danh sách |
 | `current/sht/mot-moc-kho-cong-no.md` | Sổ Hợp Tác: mốc, giao theo %, vượt tồn, xác nhận + xem trước tác động |
 | `current/sht/duyet-ky-so.md` | Sổ Hợp Tác: duyệt (máy 2 bước / engine), khoá, ký số |

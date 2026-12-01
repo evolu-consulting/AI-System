@@ -26,7 +26,7 @@ Không đổi API. Chạm `doc-sign/components`, `doc-sign/lib`, `doc-sign/pages
 - Nhãn trạng thái đổi từ «x/y» sang «Đang ký (x/y)» theo quyết định điều phối; e2e nào so chuỗi «1/2» cần đổi theo.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d4)
 
 ### ADDED docs/current/pack-contracts/ky-tren-tai-lieu.md
 #### Yêu cầu: Tình trạng ký của tệp và nút xem bản đã ký

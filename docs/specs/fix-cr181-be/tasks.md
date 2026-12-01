@@ -31,7 +31,7 @@ unit: contracts (`signature`, `doc-sign`), `signature.rules`, `sign-stamp.pdf`, 
 - N8: test đỏ chưa chạy riêng trước khi sửa (mỗi lát tối đa 3 lượt int); bằng chứng lỗi #2 = `signatures.int.test.ts` đã chứng minh `hub_api` đọc thẳng bảng ⇒ 42501.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d4)
 
 ### ADDED docs/current/hub/chu-ky.md
 #### Yêu cầu: Ảnh chữ ký tải lên có khuôn khổ tối đa 2000×1000 điểm ảnh

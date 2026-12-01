@@ -60,3 +60,41 @@ Bước Duyệt `approver_mode='starter_head'` giao cho trưởng phòng của n
 #### Yêu cầu: Editor bước Duyệt chọn được «Trưởng phòng của người đề xuất» (nguồn: cr139b-ui)
 Ô «Ai duyệt» có lựa chọn «Trưởng phòng của người đề xuất» (kể cả mẫu Thư viện): lưu `approver_mode='starter_head'` không phòng, hợp lệ không cần chọn phòng; chọn lại phòng/người thì bỏ kiểu này; thẻ và tóm tắt bước nói «trưởng phòng của người gửi».
 - Kịch bản: chọn kiểu mới ⇒ bỏ phòng và người, chọn lại ⇒ bỏ kiểu mới [test: apps/admin-web/src/features/processes/lib/approve-panel.test.ts » CR-139 · Trưởng phòng của người đề xuất]
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d4) — lát: cr184-deleg, cr184-deleg2, cr184-deleg3, cr182-roles
+
+#### Yêu cầu: Form uỷ quyền khi vắng dùng nhãn nghiệp vụ (CR-184) (nguồn: cr184-deleg)
+Form «Uỷ quyền khi vắng»: «Người vắng», «Giao việc cho», loại «Ký hợp đồng» (thay «Ký số»), câu phụ «Trong thời gian này, việc mới của người vắng tự chuyển sang người được giao»; «Ký hợp đồng» chỉ chọn được khi người được giao thuộc nhóm người ký hợp đồng (`DELEGATE_NOT_SIGNER`, luật không đổi).
+⚠ Bố cục form đã đổi ở mục «Form uỷ quyền khi vắng là một câu và có lịch sử» (cr184-deleg2) bên dưới; nhãn «Ký hợp đồng» và `DELEGATE_NOT_SIGNER` giữ nguyên.
+- Kịch bản: khi A đặt uỷ quyền cho B thì form dùng nhãn mới và B thấy việc của A [test: e2e/cr181/delegation-sign.spec.ts » trưởng phòng đặt uỷ quyền «Duyệt» cho kế toán]
+- Kịch bản: khi người được uỷ quyền ký và Đạt thì hồ sơ duyệt ghi thay người vắng [test: e2e/cr181/delegation-sign.spec.ts » hồ sơ duyệt ghi người ký thật là kế toán và «thay» trưởng phòng]
+
+#### Yêu cầu: Form uỷ quyền khi vắng là một câu và có lịch sử (CR-184) (nguồn: cr184-deleg2)
+Form: «[Tôi ▾] vắng từ [ngày] đến hết [ngày] giao việc [Duyệt] [Ký hợp đồng] [Bổ sung thông tin] [Xác nhận mốc] cho [người ▾] [Lưu uỷ quyền]»; ô «Người vắng» chỉ hiện với quản trị công ty; mặc định bật «Duyệt»; «Ký hợp đồng» khoá kèm lý do khi người nhận không thuộc nhóm người ký. «Đang uỷ quyền» chỉ gồm bản chưa thu hồi và chưa hết hạn. «Lịch sử uỷ quyền» (thu gọn, tải dần): ai vắng → giao ai, ngày, loại việc, ai đặt, trạng thái (còn hiệu lực / hết hạn / đã thu hồi + ai thu hồi, lúc nào), số việc đã làm thay và danh sách việc. Người thường thấy uỷ quyền có mình; quản trị công ty thấy cả công ty.
+- Kịch bản: khi A đặt uỷ quyền chọn «Duyệt» cho B thì form một câu lưu được và dòng hiện ở «Đang uỷ quyền» [test: e2e/cr181/delegation-sign.spec.ts » trưởng phòng đặt uỷ quyền «Duyệt» cho kế toán]
+- Kịch bản: khi mở «Lịch sử uỷ quyền» thì thấy trạng thái, số việc đã làm thay và mở được hợp đồng [test: e2e/cr181/delegation-sign.spec.ts » Lịch sử uỷ quyền (thu gọn)]
+- Kịch bản: khi uỷ quyền hết hạn, thu hồi hoặc quản trị đặt thay thì lịch sử ghi đúng trạng thái, người đặt, người thu hồi, số việc [test: apps/hub-api/src/modules/processes/delegations/delegations-history.int.test.ts » trạng thái, người đặt thay, người thu hồi]
+- Kịch bản: khi người thường mở lịch sử thì chỉ thấy uỷ quyền có mình, quản trị thấy cả công ty [test: apps/hub-api/src/modules/processes/delegations/delegations-history.int.test.ts » phạm vi xem]
+- Kịch bản: khi lịch sử dài thì tải dần theo trang [test: apps/hub-api/src/modules/processes/delegations/delegations-history.int.test.ts » tải dần]
+- Kịch bản: khi người không liên quan mở việc làm thay của uỷ quyền thì bị từ chối, người thu hồi được ghi [test: apps/hub-api/src/modules/processes/delegations/delegations-history.int.test.ts » danh sách việc làm thay]
+- Kịch bản: mặc định chỉ bật «Duyệt» và bỏ «Ký hợp đồng» khi người nhận không thuộc nhóm người ký [test: apps/workspace-web/src/features/settings/lib/delegation.test.ts » mặc định chỉ bật]
+
+#### Yêu cầu: Lịch sử uỷ quyền tải dần theo con trỏ và không lộ mã hợp đồng (CR-184) (nguồn: cr184-deleg3)
+Lịch sử và danh sách việc làm thay tải dần theo con trỏ (`next_cursor`); mã hợp đồng của việc làm thay chỉ hiện cho người vắng, người được giao và quản trị công ty. Hỏi «Ký hợp đồng» chọn được cho ai chỉ trả lời cho người có thể chọn làm người nhận.
+- Kịch bản: khi lịch sử dài thì tải dần theo con trỏ, không trùng dòng, con trỏ sai bị từ chối [test: apps/hub-api/src/modules/processes/delegations/delegations-history.int.test.ts » tải dần theo con trỏ]
+- Kịch bản: khi trưởng phòng xem việc làm thay thì không thấy mã hợp đồng [test: apps/hub-api/src/modules/processes/delegations/delegations-history.int.test.ts » việc làm thay: con trỏ]
+- Kịch bản: khi hỏi người không thuộc công ty thì trả không chọn được [test: apps/hub-api/src/modules/processes/delegations/delegations-history.int.test.ts » esign-eligible]
+- Kịch bản: con trỏ mã hoá giữ micro-giây [test: apps/hub-api/src/modules/processes/delegations/delegations.cursor.test.ts » mã hoá rồi giải mã]
+
+#### Yêu cầu: Giao việc theo vai cho bước Duyệt và bước Ký (nguồn: cr182-roles)
+Bước Duyệt (kể cả nhóm cùng duyệt, chuyển cấp) và bước Ký ghi vai; quản trị công ty giao nhóm hoặc một người cho vai, một vai nhiều bước giao một lần. Lúc bắt đầu lượt, vai được đổi thành người làm trong ảnh chụp; vai chưa giao thì lượt mở từ sự kiện không mở được và dừng chờ.
+- Kịch bản: khi quản trị giao nhóm cho vai thì lượt mới của quy trình có nhóm đó ở bước Duyệt [test: apps/hub-api/src/modules/processes/roles/roles.int.test.ts » giao nhóm ⇒ lượt mới có group_id của nhóm, vai Ký chưa giao ⇒ unassigned chặn]
+- Kịch bản: khi đổi giao việc thì ảnh chụp đã lấy giữ người cũ còn lượt mới dùng người mới [test: apps/hub-api/src/modules/processes/roles/roles.int.test.ts » BR-G2: đổi giao việc ⇒ ảnh chụp đã lấy giữ người cũ, lượt MỚI dùng người mới, bỏ giao ⇒ vai trống + chặn]
+- Kịch bản: khi người thường ghi giao việc thì bị từ chối [test: apps/hub-api/src/modules/processes/roles/roles.int.test.ts » người thường gọi thẳng hub.role_assign (không cờ quản trị công ty) ⇒ 42501, không ghi gì]
+- Kịch bản: khi công ty khác đọc giao việc thì không thấy [test: apps/hub-api/src/modules/processes/roles/roles.int.test.ts » công ty khác KHÔNG đọc giao việc của công ty A]
+- Kịch bản: khi giao việc thì ghi nhật ký trước và sau [test: apps/hub-api/src/modules/processes/roles/roles.int.test.ts » quản trị giao NHÓM ⇒ ghi + audit role_assigned trước rỗng và sau nhóm, cả hai đích hay nhóm công ty khác ⇒ 22023]
+- Kịch bản: khi quản trị gói Sổ Hợp Tác không phải tenant admin ghi giao việc thì được còn người thường bị 403 [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-flow-roles.int.test.ts » quản trị gói Sổ Hợp Tác (vai member, KHÔNG phải tenant admin) PUT ⇒ 200, nhóm kèm thành viên, audit role_assigned]
+- Kịch bản: khi đổi giao việc của vai bước sau thì bước đó mở ra cho người mới còn bước đã mở giữ người cũ [test: apps/hub-api/src/modules/processes/roles/roles.int.test.ts » BR-G2: lượt đang ở bước 1, đổi giao việc vai bước 2 ⇒ bước 2 mở ra cho người mới, bước 1 (đã mở) giữ người cũ, vai bỏ giao ⇒ giữ giá trị cũ]
+- Kịch bản: khi vai chặn chưa giao thì không mở được lượt [test: apps/hub-api/src/modules/processes/roles/roles.int.test.ts » lượt mở (tay hay từ sự kiện) mà còn vai chặn chưa giao ⇒ từ chối 422 kèm tên vai]
+- Kịch bản: khi người được giao bị khoá thì coi như chưa giao [test: apps/hub-api/src/modules/processes/roles/roles.int.test.ts » người được giao bị khoá sau khi giao ⇒ coi như chưa giao]
+- Kịch bản: khi tính ra người làm từ vai thì đúng cho duyệt, cùng duyệt, chuyển cấp, ký [test: packages/contracts/src/flow/with-roles.test.ts » review: giao nhóm ⇒ group_id, giao người ⇒ approver_user_id, bỏ mã cũ]

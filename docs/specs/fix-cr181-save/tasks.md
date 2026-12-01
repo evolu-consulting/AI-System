@@ -25,7 +25,7 @@ Chạm `SignWorkspace`, `SignTopBar`, `types.ts` (prop `saveDisabled`).
 - Mục bị lọc khi dựng body vẫn là `kind: mark` + `status: editable` (đúng với cả ba đường đặt).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d4)
 
 ### ADDED docs/current/pack-contracts/ky-tren-tai-lieu.md
 #### Yêu cầu: Lưu chữ ký không gửi danh sách rỗng

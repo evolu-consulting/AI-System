@@ -9,7 +9,7 @@ Lát: thư viện hình học thuần cho «Ký trên tài liệu» (không Reac
 - [x] `lib/doc-sign-lib.test.ts` — 16 ca; lệnh xong: `bun test apps/workspace-web/src/features/doc-sign/lib`
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d4)
 
 ### ADDED docs/current/pack-contracts/ky-tren-tai-lieu.md
 

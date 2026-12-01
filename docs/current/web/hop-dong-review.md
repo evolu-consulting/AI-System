@@ -8,7 +8,7 @@ Cạnh "Lưu nháp" có gợi ý "Bản nháp chỉ bạn thấy — bấm Xác 
 ## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d3) — lát: fix-draft-submit
 
 #### Yêu cầu: Nháp lần đầu luôn có «Gửi duyệt» hoặc lý do vì sao không (nguồn: fix-draft-submit)
-Nháp lần đầu: lượt duyệt đã kết thúc (đọc AI hỏng / huỷ / xong) không tính là bật duyệt, nên «Gửi duyệt» bấm được. Không gửi được (chưa có quy trình, không phải người tạo/phụ trách, còn bước duyệt đang mở) thì «Gửi duyệt» vẫn là nút chính nhưng khoá, kèm lý do ngay cạnh nút; «Lưu nháp» và «Huỷ» nằm trong «Thao tác».
+Nháp lần đầu: lượt duyệt đã kết thúc (đọc AI hỏng / huỷ / xong) không tính là bật duyệt, nên «Gửi duyệt» bấm được. Không gửi được (chưa có quy trình, không phải người tạo/phụ trách, còn bước duyệt đang mở) thì «Gửi duyệt» vẫn là nút chính nhưng khoá, kèm lý do ngay cạnh nút; «Lưu nháp» và «Huỷ» nằm trong «Thao tác». Điều kiện: chỉ khi có lý do khoá (`pageConfirmWhy`); nếu không có lý do nào để nêu thì «Lưu nháp» là nút chính, menu còn «Huỷ» — xem [web-hop-nhat.md](web-hop-nhat.md) «Đầu trang HĐ nháp gọn» (test `head-rule.test.ts:194` ca `sticky` và `:242` ca `no_flow`).
 - Kịch bản: khi thẻ duyệt báo bước đã kết thúc thì «Gửi duyệt» vẫn bấm được [test: apps/workspace-web/src/features/contract-review/lib/head-rule.test.ts » thẻ duyệt báo bước đã kết thúc]
 - Kịch bản: khi nháp lần đầu không gửi duyệt được thì «Gửi duyệt» là nút chính bị khoá kèm lý do [test: apps/workspace-web/src/features/contract-review/lib/head-rule.test.ts » headActs: không Gửi duyệt được; e2e/cr127/j14-chua-co-quy-trinh.spec.ts]
 

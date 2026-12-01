@@ -29,7 +29,7 @@ CR-184 ý (1) và (2) của dòng CR (phần «Kết nối» gọn, avatar, uỷ
 - e2e khoá cần qc sửa: `e2e/contracts-web/approval-current.cw.ts` (legend, «Ghi Đã duyệt», `step-due`), `e2e/journey-approval/cr125-s2-settings-flow.spec.ts` (`flow-list-items`, `flow-item-0`, `flow-when-0` ⇒ `flow-select` / `flow-option-N`), `e2e/contracts-web/esign-flow.cw.ts` (đếm dòng `flow-diagram`: nay có thêm dòng «Bắt đầu»).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d4)
 
 ### MODIFIED sht/cai-dat-va-quyen.md
 #### Yêu cầu: Cài đặt › Quy trình duyệt vẽ cùng sơ đồ với trang quản trị (CR-184)
