@@ -24,3 +24,28 @@ export function sizeLabel(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1).replace(".", ",")} MB`;
 }
+
+const TAG_ALIAS: Record<string, string> = { DOCX: "DOC", XLSX: "XLS", PPTX: "PPT" };
+const TAG_MIME: Record<string, string> = {
+  "application/pdf": "PDF",
+  "application/msword": "DOC",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "DOC",
+  "application/vnd.ms-excel": "XLS",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "XLS",
+  "application/vnd.ms-powerpoint": "PPT",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation": "PPT",
+  "text/csv": "CSV",
+  "text/plain": "TXT",
+  "application/zip": "ZIP",
+  "application/x-7z-compressed": "7Z",
+  "application/vnd.rar": "RAR",
+  "application/x-rar-compressed": "RAR",
+};
+
+/** CR-197 · nhãn ngắn theo loại tệp («PDF», «DOC», «XLS»…): ưu tiên đuôi tên (≤ 4 ký tự), không có thì MIME, không biết ⇒ «». */
+export function fileTag(mime: string, name: string): string {
+  const dot = name.lastIndexOf(".");
+  const ext = dot > 0 ? name.slice(dot + 1).toUpperCase() : "";
+  if (/^[A-Z0-9]{1,4}$/.test(ext)) return TAG_ALIAS[ext] ?? ext;
+  return TAG_MIME[mime.toLowerCase()] ?? "";
+}

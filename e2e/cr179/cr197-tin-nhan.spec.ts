@@ -188,3 +188,104 @@ test("Tin nhắn CR-197: rê chuột lên danh sách khi đang gõ không đổi
   await expect(input).toHaveValue("đang gõ dở");
   await ctx.close();
 });
+
+// Mục 14 — đổi nhanh A→B→A: hai cuộc thật, mỗi cuộc một tin riêng; người gửi (nhân viên, kế toán) khác người xem (giám đốc).
+const PEER_B = "Kế toán";
+const MSG_A = `tin-rieng-A-${TAG}`;
+const MSG_B = `tin-rieng-B-${TAG}`;
+
+async function sendText(p: Page, who: string, text: string) {
+  await p.goto("/contracts/messages");
+  await p.getByRole("button", { name: "Nhắn tin mới" }).first().click();
+  const dlg = p.getByTestId("new-conv-dialog");
+  await dlg.getByRole("searchbox", { name: "Tìm đồng nghiệp" }).fill(who);
+  await dlg.getByRole("checkbox").first().check();
+  await dlg.getByRole("button", { name: "Nhắn tin", exact: true }).click();
+  await p.getByRole("textbox").last().fill(text);
+  await p.getByRole("button", { name: "Gửi", exact: true }).click();
+  await expect(p.getByTestId("msg-row").filter({ hasText: text })).toBeVisible();
+}
+
+test("Tin nhắn CR-197: đổi nhanh A rồi B rồi A không lẫn nội dung và không rò response muộn", async ({
+  browser,
+}) => {
+  test.setTimeout(240_000);
+  const ea = await (await browser.newContext()).newPage();
+  const ek = await (await browser.newContext()).newPage();
+  await loginCw(ea, E, U.employee);
+  await loginCw(ek, E, U.accounting);
+  await sendText(ea, "giam", MSG_A);
+  await sendText(ek, "giam", MSG_B);
+
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const b = await ctx.newPage();
+  await loginCw(b, E, U.director);
+  const API = /\/pack\/contracts\/messages\/conversations\/([^/]+)\/messages/;
+  const rowA = () => b.getByTestId("conv-row").filter({ hasText: PEER });
+  const rowB = () => b.getByTestId("conv-row").filter({ hasText: PEER_B });
+
+  // Học id hai cuộc (mở lần đầu), rồi tải lại trang để bộ nhớ đệm rỗng
+  const ids: string[] = [];
+  b.on("request", (r) => {
+    const m = API.exec(r.url());
+    if (m?.[1] && !ids.includes(m[1])) ids.push(m[1]);
+  });
+  await b.goto("/contracts/messages");
+  await rowA().click();
+  await expect(b.getByTestId("msg-row").filter({ hasText: MSG_A })).toBeVisible();
+  await rowB().click();
+  await expect(b.getByTestId("msg-row").filter({ hasText: MSG_B })).toBeVisible();
+  const [idA, idB] = ids;
+  expect(idA && idB && idA !== idB).toBe(true);
+
+  await b.route(API, async (route) => {
+    const id = API.exec(route.request().url())?.[1];
+    await new Promise((r) => setTimeout(r, id === idB ? 1500 : 250));
+    await route.continue();
+  });
+  await b.goto("/contracts/messages");
+  const lateB = b.waitForResponse((r) => API.exec(r.url())?.[1] === idB);
+  // Ghi cặp (tiêu đề khung chat, chữ các tin) ở MỌI lần DOM đổi
+  await b.evaluate(() => {
+    const w = window as unknown as { __snap: Array<{ title: string; text: string }> };
+    w.__snap = [];
+    const snap = () => {
+      const v = document.querySelector('[data-testid="chat-view"]');
+      const rows = [...document.querySelectorAll('[data-testid="msg-row"]')];
+      w.__snap.push({
+        title: v?.getAttribute("aria-label") ?? "",
+        text: rows.map((r) => r.textContent ?? "").join("|"),
+      });
+    };
+    new MutationObserver(snap).observe(document.body, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributes: true,
+    });
+  });
+  await rowA().click();
+  await rowB().click();
+  await rowA().click(); // cả ba lần bấm xảy ra trước mốc 400 ms của vòng tải
+  await expect(b.getByTestId("msg-row").filter({ hasText: MSG_A })).toBeVisible();
+  await lateB;
+  await b.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await expect(b.getByTestId("chat-loading")).toHaveCount(0);
+  await expect(b.getByTestId("chat-view")).toHaveAttribute("aria-label", new RegExp(PEER));
+  await expect(b.getByTestId("msg-row").filter({ hasText: MSG_B })).toHaveCount(0);
+
+  const snaps = await b.evaluate(
+    () => (window as unknown as { __snap: Array<{ title: string; text: string }> }).__snap,
+  );
+  for (const s of snaps) {
+    if (s.text.includes(MSG_B)) expect(s.title).toContain(PEER_B);
+    if (s.text.includes(MSG_A)) expect(s.title).toContain(PEER);
+  }
+
+  // Mở lại B: đúng nội dung B, không còn tin của A
+  await rowB().click();
+  await expect(b.getByTestId("msg-row").filter({ hasText: MSG_B })).toBeVisible();
+  await expect(b.getByTestId("msg-row").filter({ hasText: MSG_A })).toHaveCount(0);
+  await expect(b.getByTestId("chat-view")).toHaveAttribute("aria-label", new RegExp(PEER_B));
+  await ctx.close();
+});

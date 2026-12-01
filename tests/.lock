@@ -546,7 +546,7 @@ c18c68748a31210af7fb2ccbfcdfb409de957fc02cae29801bb4dad87054ec9c  e2e/cr149/txt-
 daacf51798a23810d94581cc916e8b56c04c1c76578f95befab6fe11211743dc  e2e/cr169/binh-luan-cheo-cr191.spec.ts
 f1daaf3696f87cd2e6b6b21358d2c505aa3582c52e3bdb8db076d6cd951977ce  e2e/cr169/playwright.cr169.config.ts
 64f9448002cac6d0bad4d1426b7408b3fd3199fdc9fd09721af014b0a94ec8a2  e2e/cr169/tin-nhan-cong-ty.spec.ts
-ff940267c20efa52792640781be6dfc854cd79ad4abcac61f31747a824fd0e71  e2e/cr179/cr197-tin-nhan.spec.ts
+b7ab74d13ec0a0c74ebfdbfe07710390fa15d3d7cb2065abd232bba35241a719  e2e/cr179/cr197-tin-nhan.spec.ts
 6b1684444ff650292003dc5253debd13d1cbd13c4a3c578d80a5e94284e17ba3  e2e/cr179/khung-tep-co-dinh.spec.ts
 8389dcdb230797d2d2fd8c5d59a151d4711d90d45138a1d48eebb1a6b54b6c5b  e2e/cr179/tin-nhan-anh.spec.ts
 8708d10dc3eec21909733b1f303e9e8b7cdf7c1e8745089121ba572dc4b11a94  e2e/cr181/_cr181-kit.ts

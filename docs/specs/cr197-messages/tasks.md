@@ -25,7 +25,7 @@ Không máy chủ, API, contract, web-kit, company, community. Khung chờ ở d
 ## Quyết định trong lúc làm
 - Dòng người: tên là chữ cắt thường, KHÔNG dùng `TruncText` (tooltip của nó và thẻ người không hiện cùng lúc; thẻ cho đọc đủ tên, xuống tối đa 2 dòng). Dòng nhóm giữ `TruncText`.
 - Vị trí thẻ: neo là CẢ DÒNG (`closest("[data-row-key]")`), đo lại lúc hết 600 ms; phía chọn bằng hàm thuần `tipSide` (phải → trái → dưới → trên; không phía nào vừa ⇒ phía nhiều chỗ nhất). Thẻ rộng 240px, cao ước tính 96px (chưa đo được lúc chọn). Radix lo lật/dịch tiếp; Popover của kit vì `messages-web` không có `react-dom`.
-- Icon tệp: `KindIcon` của `@ai/web-kit/ui/attach-parts` (đã export, `aria-hidden`), hình khác nhau theo loại.
+- Icon tệp: `KindIcon` (web-kit dùng chung hình cho PDF/Word và Excel/CSV) kèm nhãn chữ `fileTag` (PDF, DOC, XLS, CSV, PPT, ZIP…; ưu tiên đuôi tên, rồi MIME, không biết ⇒ chỉ icon); cả khối `aria-hidden`, cao không quá hai dòng chữ. Gốc: của `@ai/web-kit/ui/attach-parts` (đã export, `aria-hidden`), hình khác nhau theo loại.
 - Lỗi tải: màn đã có `ChatError` + «Thử lại» (ChatView), giữ nguyên; cổng chỉ bỏ qua thời gian chờ khi lỗi.
 - Hiện nội dung: chỉ đổi độ mờ (không dịch chuyển) nên không làm sai vị trí cuộn; bỏ khi `prefers-reduced-motion`. Chỉ chạy khi trước đó có vòng tải.
 - `Tooltip` lấy thẳng từ `@ai/web-kit` như `EmojiButton`; icon vẽ thêm trong `icons.tsx` của gói (không đổi web-kit).
@@ -37,7 +37,7 @@ Trạng thái gộp: chưa gộp
 
 ### MODIFIED pack-contracts/tin-nhan-giao-dien.md
 #### Yêu cầu: Ảnh & tệp của cuộc
-Hai tab «Ảnh» và «Tệp» rộng bằng nhau, có icon; tab đang chọn đậm và gạch chân màu chính. Mỗi tệp có icon theo loại (PDF, Word, Excel, ảnh, nén, khác), tên, dung lượng · người gửi · ngày; Xem, Tải về, Đến tin nhắn là nút icon có tooltip và nhãn kèm tên tệp, ≥ 44px ở điện thoại; tên dài không đẩy nút ra ngoài.
+Hai tab «Ảnh» và «Tệp» rộng bằng nhau, có icon; tab đang chọn đậm và gạch chân màu chính. Mỗi tệp có icon theo loại kèm nhãn chữ ngắn (PDF, DOC, XLS, CSV, PPT, ZIP…; không biết loại thì chỉ icon), tên, dung lượng · người gửi · ngày; Xem, Tải về, Đến tin nhắn là nút icon có tooltip và nhãn kèm tên tệp, ≥ 44px ở điện thoại; tên dài không đẩy nút ra ngoài.
 - Kịch bản: khi mở «Ảnh & tệp» và chọn tab Tệp thì hai tab rộng bằng nhau, tab chọn có `aria-selected`, ba nút nằm trong khung ở 1280 và 390 [test: e2e/cr179/cr197-tin-nhan.spec.ts » Tin nhắn CR-197: thẻ người, vòng tải và «Ảnh & tệp»]
 
 #### Yêu cầu: Khung chat — theo ngày, gửi, thu hồi, «Đã xem», quyền theo vai
@@ -51,8 +51,10 @@ Thẻ người (ảnh, tên, phòng ban, chức vụ) chỉ hiện sau khi rê c
 - Kịch bản: khi chọn phía đặt thẻ thì phải, trái, dưới, trên theo chỗ trống, không vừa thì chọn phía nhiều chỗ nhất [test: packages/messages-web/src/lib/timing.test.ts » không phía nào vừa ⇒ chọn phía còn nhiều chỗ nhất]
 - Kịch bản: khi focus bằng Tab thì thẻ hiện, `aria-describedby` trỏ thẻ, Esc ẩn, focus giữ nguyên [test: e2e/cr179/cr197-tin-nhan.spec.ts » Tin nhắn CR-197: bàn phím hiện thẻ người, Esc ẩn, focus ở nguyên dòng]
 - Kịch bản: khi rê chuột lúc đang gõ thì focus và nội dung giữ nguyên [test: e2e/cr179/cr197-tin-nhan.spec.ts » Tin nhắn CR-197: rê chuột lên danh sách khi đang gõ không đổi focus và nội dung đang gõ]
+- Kịch bản: khi đổi nhanh A rồi B rồi A thì không lúc nào hiện tin của cuộc này dưới tiêu đề cuộc kia, kết thúc ở A, không vòng tải, response muộn của B không đổi nội dung [test: e2e/cr179/cr197-tin-nhan.spec.ts » Tin nhắn CR-197: đổi nhanh A rồi B rồi A không lẫn nội dung và không rò response muộn]
+- Kịch bản: khi tệp có đuôi hoặc MIME thì nhãn chữ là PDF, DOC, XLS…, không biết thì rỗng [test: packages/messages-web/src/lib/files.test.ts » ưu tiên đuôi tên, không phân biệt hoa thường]
 - Kịch bản: khi hẹn 600 ms thì chưa tới chưa hiện, tới thì hiện [test: packages/messages-web/src/lib/timing.test.ts » chưa tới 600 ms chưa hiện, tới 600 ms hiện]
 - Kịch bản: khi rời chuột, cuộn hoặc bấm thì ẩn ngay và huỷ hẹn giờ [test: packages/messages-web/src/lib/timing.test.ts » ẩn ngay huỷ hẹn giờ, không còn timer chờ]
 
 ## Việc còn lại
-- Chưa chạy e2e, chưa soát UI bằng mắt (sáng/tối, 390px); điều phối chạy cuối đợt.
+- Ca e2e A→B→A đã viết, chưa chạy (điều phối chạy trên evotest); tên hiển thị kế toán giả định chứa «Kế toán». Chưa chạy e2e, chưa soát UI bằng mắt (sáng/tối, 390px); điều phối chạy cuối đợt.

@@ -15,7 +15,7 @@ import { fetchFileLink } from "../api";
 import { useAttachments } from "../hooks/use-find";
 import { IconDownload, IconEye, IconFile, IconGoto, IconImage } from "../icons";
 import { errorKey } from "../lib/errors";
-import { sizeLabel } from "../lib/files";
+import { fileTag, sizeLabel } from "../lib/files";
 import { filterByName, groupByMonth, midTruncate, previewKind } from "../lib/find";
 import { Skeleton } from "../ui";
 import { FilePreview } from "./FilePreview";
@@ -170,8 +170,15 @@ function FileRow({
       data-testid="attach-file"
       className="flex items-center gap-3 border-b border-rule-soft py-2.5"
     >
-      <span className="shrink-0 text-dim">
-        <KindIcon mime={it.file.mime} name={name} />
+      <span
+        aria-hidden="true"
+        data-testid="attach-kind"
+        className="flex w-9 shrink-0 flex-col items-center gap-0.5 text-dim"
+      >
+        <KindIcon mime={it.file.mime} name={name} size={20} />
+        <span className="text-[9px] font-bold leading-none tracking-wide text-foreground">
+          {fileTag(it.file.mime, name)}
+        </span>
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate text-[13.5px] font-semibold" title={name}>
