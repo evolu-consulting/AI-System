@@ -27,7 +27,7 @@ Không làm Community, trang Đối tác, chi tiết hợp đồng. Chạm: web-
 - Khung `board` (`md:overflow-y-auto` bên trong main) chưa đăng ký khôi phục riêng.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d7)
 
 ### ADDED web/scroll-hop-thoai.md
 #### Yêu cầu: Chuyển trang về đầu, Back khôi phục

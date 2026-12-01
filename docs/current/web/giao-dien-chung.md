@@ -39,3 +39,10 @@ Cùng component `UserAvatar`, cùng chữ cái đầu, ảnh, màu nền (màu c
 
 ## Chuyển app sang bộ chung (nguồn: cr177-a3-admin, w2-fields, w3a/w3b-buttons — không đổi hành vi)
 Admin, Sổ Hợp Tác, Bảng tin, Cài đặt, Đối tác đã dùng nút/ô/tooltip của kit (chữ, luồng, testid giữ nguyên; nút khoá nay có lý do khi rê). Còn lại (nợ, đo bằng `check:ui-kit`): `PageHeader`/`PageHead`, `ConnectionBanner`, `IconButton` của admin; ~23 `<button>` ở Sổ Hợp Tác (chọn dòng trong ô tìm, tab/chip tự dựng, phân trang `Pager`, hàng gập, đổi ngôn ngữ) và nhiều nút tab/chip/menu ở Bảng tin/Cài đặt (PostMenu, UserMenu, DockTabs, AccentPicker, AssistantFab…); `title=` ở TruncText/Tag/Sidebar/RepBadge…; `.btn*` trong `globals.css` chưa gỡ; icon «tiếp/sau», ★ ⚑ ‹ › chưa có trong `icons.ts`; ToggleGroup chưa áp cho tab/chip.
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d7) — lát: cr195-dialog
+
+#### Yêu cầu: Hộp thoại nền trắng, lề đều, không thẻ lồng (nguồn: cr195-dialog)
+Hộp thoại nền `--card`; lề ngang 24px (điện thoại 16px), đầu cách trên 20px, đầu–nội dung 16px; nội dung không bọc thẻ nền xám + viền.
+- Kịch bản: khi mở hộp Viết bài thì nền hộp là màu card và không có thẻ lồng [test: e2e/community-web/cr195-composer-dialog.cm.ts » hộp Viết bài 1280px: nền trắng, không có thẻ lồng, nút Đăng bài trong khung nhìn]
+- Kịch bản: khung hộp dùng token card và lề 24/16px [test: apps/workspace-web/src/components/ui/dialog.test.tsx » nền hộp là token card, không còn background]

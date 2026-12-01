@@ -25,7 +25,7 @@ unit `apps/workspace-web/src/components/ui/dialog.test.tsx`; e2e `e2e/community-
 - Bản chép dialog của workspace-web đổi cùng web-kit (Composer dùng bản workspace); admin/chat/studio để lát sau.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d7)
 
 ### MODIFIED web/giao-dien-chung.md
 #### Yêu cầu: Hộp thoại nền trắng, lề đều, không thẻ lồng

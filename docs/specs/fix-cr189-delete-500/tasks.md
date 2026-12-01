@@ -24,7 +24,7 @@ int (evotest): `org-dept.routes.int.test.ts`, `org-dept.hub.int.test.ts`, `org-d
 - Hub giả vẫn kiểm agent theo nhóm (admin_rw có SELECT) để không xoá Group còn cấp agent; quy trình/việc duyệt không tồn tại ở Hub giả.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d7)
 
 ### ADDED docs/current/admin/to-chuc-xoa-phong-hub-gia.md
 #### Yêu cầu: Xoá phòng chạy được khi chỉ có Hub giả

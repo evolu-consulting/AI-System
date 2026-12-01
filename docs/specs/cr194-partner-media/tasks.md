@@ -27,7 +27,7 @@ int: `apps/hub-api/src/modules/packs/community/adapters/connected-media.int.test
 - Không có route sửa/xoá tệp; media chéo chỉ đọc (hàm DEFINER không ghi) ⇒ BR-194-3 giữ bằng RLS hiện có (test (d)).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d7)
 
 ### ADDED community/bang-tin.md
 #### Yêu cầu: Bài công ty đã kết nối hiện ảnh/tệp

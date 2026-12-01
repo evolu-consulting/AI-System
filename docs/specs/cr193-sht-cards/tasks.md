@@ -23,7 +23,7 @@ e2e `e2e/contracts-web/cr157-manual-fallback.cw.ts` cập nhật (không chạy)
 - Khung PDF chỉ nằm ở cột «tệp gốc» của HĐ nhập tay nháp; dùng chung `PdfPane` nên hộp thoại cũng vừa bề rộng.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d7)
 
 ### ADDED sht/chi-tiet-hop-dong-bo-cuc.md
 #### Yêu cầu: Bố cục chi tiết hợp đồng

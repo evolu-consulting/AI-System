@@ -27,7 +27,7 @@ Không đụng ContractBody, Community. Chạm: PendingRequestsCard, i18n partne
 - Mục 5: dùng `bg-white` (giấy) thay token; ảnh không đổi màu.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d7)
 
 ### ADDED sht/cr193-uat-ui.md
 #### Yêu cầu: Thu hồi lời mời hỏi lại

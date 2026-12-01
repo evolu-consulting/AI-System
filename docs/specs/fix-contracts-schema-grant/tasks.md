@@ -33,7 +33,7 @@ Không migration, không đổi quyền/RLS. Không đụng `slot-contract-gap`.
 - Chọn danh sách hằng + test chống lệch thay vì regex tổng quát (`x.y` trùng bí danh bảng) hay cấp quyền cho `hub_api` (phá tách gói).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d7)
 
 ### MODIFIED platform/giao-dich-db.md
 #### Yêu cầu: Phát câu chuẩn bị không chạm schema gói

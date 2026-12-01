@@ -29,7 +29,7 @@ unit `file.rules.test.ts`, `file-blob-cache.test.ts`, `http.test.ts`; int `commu
 - Lỗi (404…) đi đường `mapError`, không qua `downloadHeaders` ⇒ không có `max-age`. Route tệp khác dùng chung `downloadHeaders`: không có (chỉ `files.service.ts`).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d7)
 
 ### MODIFIED community/hien-thi.md
 #### Yêu cầu: Tải tệp đính kèm theo quyền xem bài (CR-118 §11.1) (nguồn: cr118-community-files)

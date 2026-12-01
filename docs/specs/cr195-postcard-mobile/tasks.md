@@ -24,7 +24,7 @@ unit web-kit `attach-name.test.ts`, `viewer-kind.test.ts`, `text-head.test.ts`; 
 - `AttachLabels.textTruncated` tuỳ chọn; mới điền ở Community. Tin nhắn chưa có ghi chú «tệp dài» (việc dở).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d7)
 
 ### MODIFIED community/hien-thi.md
 #### Yêu cầu: Đầu thẻ bài trên điện thoại

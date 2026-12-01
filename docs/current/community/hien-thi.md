@@ -155,10 +155,16 @@ Mục dưới đây thắng nội dung cũ cùng chủ đề ở trên (lát: cr
 
 #### Yêu cầu: Tải tệp đính kèm theo quyền xem bài (CR-118 §11.1) (nguồn: cr118-community-files)
 `GET /pack/community/files/:id` trả byte khi người xem THẤY bài chứa tệp (cùng luật bảng tin, gồm đối tác theo audience) hoặc là
+CR-195 (nguồn: cr195-image-cache): Phản hồi 200 của `GET /pack/community/files/:id` (đã qua kiểm quyền) có `Cache-Control: private, max-age=86400`; lỗi (404) không cache. Web giữ byte tệp đã tải theo phiên (tối đa 80 tệp / 64 MB), không tải lại ảnh đã có; đăng xuất hoặc hết phiên thì xoá.
 người tải lên; còn lại 404 giống hệt. Luôn `attachment` (ảnh raster `inline`), `X-Content-Type-Options: nosniff`, CSP `sandbox`.
 - Kịch bản: khi thành viên cùng tenant hoặc đối tác trong audience tải thì 200 kèm attachment + nosniff [test: apps/hub-api/src/modules/packs/community/adapters/community-files.int.test.ts » [CR-118] thành viên cùng tenant + đối tác trong audience tải được: attachment + nosniff]
 - Kịch bản: khi đối tác không thấy bài hoặc bài của đối tác khác thì 404 [test: apps/hub-api/src/modules/packs/community/adapters/community-files.int.test.ts » [CR-118] đối tác không thấy bài ⇒ 404; bài đối tác khác ⇒ 404; chủ quản thấy bài đối tác]
 - Kịch bản: khi tenant khác hoặc tệp chưa gắn bài của người khác thì 404 [test: apps/hub-api/src/modules/packs/community/adapters/community-files.int.test.ts » [CR-118] tenant khác ⇒ 404; tệp chưa gắn bài của người khác ⇒ 404; id rác ⇒ 404]
+- Kịch bản: khi tải tệp thành công thì header là private max-age 1 ngày [test: apps/hub-api/src/modules/packs/community/domain/file.rules.test.ts » [CR-195] tải tệp: Cache-Control private 1 ngày, không no-store, không public]
+- Kịch bản: khi tải tệp thành công thì có max-age, khi người được giao không phải người tạo hoặc tệp ngoài tầm nhìn thì 404 không cache [test: apps/hub-api/src/modules/packs/community/adapters/community-files.int.test.ts » [CR-195] 200 có private max-age 1 ngày, 404 (không quyền / id rác) không có max-age]
+- Kịch bản: khi mở lại ảnh đã tải thì không gọi mạng, sau đăng xuất thì tải lại [test: apps/workspace-web/src/modules/community/adapters/http.test.ts » [CR-195] ảnh đã tải thì lần mở lại không gọi mạng, đăng xuất (xoá cache) ⇒ tải lại]
+- Kịch bản: khi vượt 80 mục thì đẩy mục cũ nhất ra [test: apps/workspace-web/src/shared/kernel/file-blob-cache.test.ts » [CR-195] vượt số mục ⇒ đẩy mục cũ nhất ra, mục vừa dùng được giữ]
+- Kịch bản: khi hết phiên thì xoá hết và tải dở không ghi vào phiên mới [test: apps/workspace-web/src/shared/kernel/file-blob-cache.test.ts » [CR-195] xoá khi hết phiên: không còn mục nào, tải dở của phiên cũ không ghi vào phiên mới]
 
 
 ## Delta gộp 2026-11-09 (đợt cr125-wave)
@@ -280,6 +286,7 @@ Khối ảnh/tệp của bài nằm giữa thẻ, lề hai bên cùng chữ củ
 
 #### Yêu cầu: Bảng tin một cột có nút Lọc, tải dần và icon thao tác (nguồn: cr191-feed-ui)
 Bảng tin là MỘT cột: ô đăng bài, thanh dính có nút «Lọc», rồi các bài gộp (không còn cột phải «Bộ lọc/Đối tác» và hàng chip loại bài). Đầu bài: avatar, tên, chức vụ, công ty + nhãn «Công ty mình»/«Đối tác», thời gian, ai thấy. Tải 20 bài mỗi lần khi cuộn. «Lọc» mở sheet (từ phải ở máy tính; từ dưới ở điện thoại, nút nổi đáy): loại bài, nguồn (Tất cả / Công ty mình / Đối tác / từng công ty đã kết nối), nhóm hàng, khu vực, «Xoá lọc»; nút «Lọc» hiện số lọc đang bật; số đếm chỉ hiện khi nguồn là «Công ty mình». Sửa/Xoá/Ẩn... là icon nhỏ sát nhau ở thẻ bài (28px cách 2px; điện thoại 44px). Bài «Đối tác» chỉ xem: không có ô bình luận, không có thao tác.
+⚠ Chưa rõ: «bài Đối tác không có ô bình luận» (cr191-feed-ui) mâu thuẫn «Bình luận bài của công ty đã kết nối» (cr191-cross-comment, `ai-thay-bai-ket-noi.md:51`) và «chỉ có bình luận» ở mục «Bài của công ty đã kết nối không có «Báo cáo»» bên dưới; chờ người dùng chốt.
 - Kịch bản: khi cuộn bảng tin thì tải 20 bài mỗi lần và dừng khi hết [test: e2e/community-web/cr191-feed-ui.cm.ts » cuộn tải 20 bài mỗi lần, hết bài thì dừng]
 - Kịch bản: khi xem đầu bài thì có nhãn Công ty mình / Đối tác, chức vụ; bài Đối tác chỉ xem [test: e2e/community-web/cr191-feed-ui.cm.ts » đầu bài: tên, chức vụ, công ty, nhãn Công ty mình / Đối tác, bài Đối tác chỉ xem, không có ô bình luận]
 - Kịch bản: khi lọc loại và nguồn thì danh sách đúng, nút Lọc hiện số, «Xoá lọc» trả về ban đầu [test: e2e/community-web/cr191-feed-ui.cm.ts » lọc loại + nguồn, số lọc đang bật, «Xoá lọc»]
@@ -319,3 +326,28 @@ Bài «Đối tác» (công ty đã kết nối) chỉ có bình luận; không 
 #### Yêu cầu: Bảng tin điện thoại không che thao tác và nhãn Chỉ nội bộ (nguồn: fix-cr191-feed-mobile)
 Trên điện thoại nút nổi «Lọc» nằm trên thanh điều hướng đáy, cuối danh sách chừa chỗ cho nút nổi; không có thanh trống dưới ô đăng bài. Nhãn «Ai thấy bài» của bài chủ quản dành cho đối tác ghi «Chỉ nội bộ».
 - Kịch bản: khi xem bảng tin ở điện thoại thì không có thanh trống và nút Lọc nằm trên thanh đáy [test: e2e/community-web/cr191-feed-ui.cm.ts » điện thoại: không còn thanh bo tròn trống dưới ô đăng bài, nút Lọc nằm trên thanh đáy]
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d7) — lát: cr195-dialog, cr195-postcard-mobile, cr195-image-cache, cr195-audience-picker
+
+#### Yêu cầu: Hộp Viết bài trên điện thoại (nguồn: cr195-dialog)
+Toàn màn hình, ô viết giãn, «Ai thấy bài» một hàng, thanh dưới dính đáy.
+- Kịch bản: khi mở ở 390px thì nút Đăng bài nằm trong khung nhìn, sát đáy [test: e2e/community-web/cr195-composer-dialog.cm.ts » hộp Viết bài 390px: nền trắng, không có thẻ lồng, nút Đăng bài trong khung nhìn]
+
+#### Yêu cầu: Đầu thẻ bài trên điện thoại (nguồn: cr195-postcard-mobile)
+Ở ≤ 640px đầu thẻ 3 dòng (tên · chức vụ / công ty + nguồn / thời gian · phạm vi · loại bài), thao tác gom vào một nút «⋯»; không có dấu «·» đầu/cuối dòng; phạm vi người/nhóm dùng biểu tượng người, ổ khoá chỉ cho «Chỉ nội bộ».
+- Kịch bản: khi mở bảng tin ở 390px thì đầu thẻ ≤ 3 dòng và có một nút «⋯» [test: e2e/community-web/cr195-postcard-mobile.cm.ts » đầu thẻ bài ≤ 3 dòng, một nút «⋯», không «·» đầu/cuối dòng]
+- Kịch bản: khi phạm vi không phải nội bộ thì không dùng ổ khoá [test: apps/workspace-web/src/modules/community/domain/scope-icon.test.ts » «Tất cả đối tác»/«Nhà cung cấp» ⇒ biểu tượng người/nhóm]
+
+#### Yêu cầu: Tệp đính kèm trong bài (nguồn: cr195-postcard-mobile)
+Tên tệp dài cắt ở giữa, luôn giữ đuôi; .txt/.csv/.md/.log có nút «Xem» như PDF.
+- Kịch bản: khi tên tệp dài thì phần đuôi gồm đuôi mở rộng luôn hiện [test: packages/web-kit/src/attach-name.test.ts » tên dài ⇒ đuôi gồm 3 ký tự cuối tên + phần mở rộng]
+- Kịch bản: khi tệp là txt/csv/md thì có «Xem» [test: packages/web-kit/src/attach-name.test.ts » txt/csv/md và PDF có «Xem»]
+- Kịch bản: khi bấm «Xem» tệp .txt thì thấy chữ [test: e2e/community-web/cr195-postcard-mobile.cm.ts » tệp .txt trong bài có nút «Xem», mở ra thấy chữ, tên tệp dài giữ đuôi]
+
+#### Yêu cầu: Hộp chọn công ty cho Ai thấy bài (nguồn: cr195-audience-picker)
+Chọn «Chọn công ty…» mở hộp chọn có ô tìm, danh sách ô chọn, «Xong (n)»; trong form chỉ tóm tắt và «Sửa».
+- Kịch bản: khi chọn công ty qua hộp thì form chỉ có tóm tắt và bài đăng hiện [test: e2e/community-web/cr195-composer-dialog.cm.ts » hộp Viết bài 1280px: chọn công ty qua hộp chọn, đăng bài, bài hiện]
+
+#### Yêu cầu: Hàng loại bài Viết bài điện thoại (nguồn: cr195-audience-picker)
+Chip canh trái không bị cắt, ô viết sát ngay dưới và giãn.
+- Kịch bản: khi mở ở 390px thì chip đầu trọn khung và ô viết sát dưới [test: e2e/community-web/cr195-composer-dialog.cm.ts » hộp Viết bài 390px: chip loại bài canh trái trọn khung, ô viết sát ngay dưới]

@@ -27,7 +27,7 @@ Không đổi API/DB/quyền, trang chi tiết đối tác. Chạm: features/par
 - Yêu cầu vào Bảng tin: «Cho tham gia» mở hộp chi tiết có bước chọn đối tác (như cũ); «Từ chối» mở hộp lý do cũ.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d7)
 
 ### ADDED sht/doi-tac-yeu-cau-cho-duyet.md
 #### Yêu cầu: Thẻ «Yêu cầu chờ duyệt» gộp, tối đa 3 dòng

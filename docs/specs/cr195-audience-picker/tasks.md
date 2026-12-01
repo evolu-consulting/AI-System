@@ -25,7 +25,7 @@ e2e `e2e/community-web/cr195-composer-dialog.cm.ts`.
 - Chọn «Chọn công ty…» tự mở hộp chọn; nút «Sửa» mở lại.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d7)
 
 ### MODIFIED community/hien-thi.md
 #### Yêu cầu: Hộp chọn công ty cho Ai thấy bài
