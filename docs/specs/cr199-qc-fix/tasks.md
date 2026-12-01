@@ -27,7 +27,7 @@ Chạm: `features/company/staff`, `e2e/cr196/{cr199-staff-head,staff-table}.spec
 - Lỗi 2 (ĐÃ CHỨNG MINH bằng A/B): ô Cấp quản lý `min-w-28` = 112px đã gồm đệm 16px; dòng có cảnh báo ép tên `max-w-28` một dòng nên ô rộng 112 + 16 = 128px. Ở bảng, B chỉ khác A ở trần tên quản lý. Không thu cột Email (96px làm email khó đọc, không phải nguyên nhân).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-cr199)
 
 ### MODIFIED platform/company-staff-form.md
 #### Yêu cầu: Cấp quản lý chỉ gồm trưởng phòng (BR-189-5)
