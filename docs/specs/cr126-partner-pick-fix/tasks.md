@@ -24,7 +24,7 @@ Unit: `fields.group.test.ts`, `panel-registry.test.ts`. e2e: chạy lại đúng
 - Chọn đối tác trong e2e bằng ô tìm MST (HĐ mẫu không có đối tác nên không điền sẵn) — phần điền sẵn đã có unit/int của engine.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d1)
 
 ### MODIFIED engine/flow-web.md
 #### Yêu cầu: Panel chung của node chọn nhóm phụ trách bằng ô chọn nhóm có sẵn

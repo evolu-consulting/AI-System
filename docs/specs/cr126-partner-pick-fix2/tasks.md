@@ -17,7 +17,7 @@ gắn `module` cho dòng form đang mở ⇒ `approval-flow-view.rules` vẽ bư
 Không đổi e2e. Perf: không thêm câu SQL.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d1)
 
 ### MODIFIED sht/gui-doi-tac-xac-nhan.md
 #### Yêu cầu: Bước chọn người nhận hiện form cho người được giao

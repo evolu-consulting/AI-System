@@ -32,7 +32,7 @@ unit `contract-file-record/lib/file-record.test.ts` (loại tệp, tên người
 - Ngăn = `Dialog` cũ ép sang phải (không thêm thư viện); nút dùng `Btn`, tên file dùng `TruncText`; đang tải ⇒ khung xương, lỗi ⇒ câu + «Thử lại».
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d1)
 ### ADDED pack-contracts/ho-so-file.md
 #### Yêu cầu: Mỗi file của hợp đồng có «Hồ sơ» cho biết ai đã duyệt và đã ký chưa (nguồn: CR-135 Q5)
 File chính (HĐ và từng phiên bản), tệp gắn vào hợp đồng và tệp kèm bước duyệt đều có nút «Hồ sơ» mở ngăn bên phải gồm: thông tin file (tên, loại, người tải, lúc tải, phiên bản hợp đồng), các bước duyệt của phiên bản đó (ai, lúc nào, quyết định, ý kiến, chữ ký/tệp bằng chứng — dùng lại «Hồ sơ duyệt»), trạng thái ký của từng bên kèm nút tải bản đã ký, và tệp kèm là bằng chứng của bước nào. Hợp đồng không ký số ghi «Không ký số — xác nhận bằng bằng chứng duyệt ở trên».

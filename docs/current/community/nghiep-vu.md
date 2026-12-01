@@ -256,3 +256,26 @@ Bài không nhận video (đã bỏ khỏi §4); tệp sai định dạng báo �
 #### Yêu cầu: Bình luận thường, không còn bước «Nhắn riêng» (CR-129)
 Chủ bài và đối tác bình luận trực tiếp; @ chọn đối tác; ai thấy bình luận: chủ bài, người viết, người được tag, bạn bè của người viết (RLS).
 - Kịch bản: chủ bài bình luận không cần bước ẩn nào [test: e2e/community-web/cr129-mention.cs.ts » M1]
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d1) — lát: cr143-ux-fixes, cr145-post-mention
+
+#### Yêu cầu: Màn «Yêu cầu tham gia» và «Báo cáo vi phạm» của quản trị không có đoạn mô tả đầu trang (nguồn: cr143-ux-fixes)
+- Kịch bản: khi quản trị mở hai màn này thì chỉ thấy tiêu đề, còn đối tác vẫn thấy hướng dẫn gửi yêu cầu [test: packages/i18n/src/cr143-copy.test.ts » Bảng tin quản trị bỏ mô tả đầu trang, giữ hướng dẫn cho đối tác]
+
+#### Yêu cầu: Chủ quản mặc định đăng loại «Thông báo» (nguồn: cr145-post-mention)
+⚠ Chờ gộp: cr186-composer, cr191-composer-audience (ô soạn bài).
+- Kịch bản: khi chủ quản mở ô soạn bài thì loại bài mặc định là «Thông báo», còn đối tác thì là loại đầu tiên công ty được phép đăng [test: apps/workspace-web/src/modules/community/domain/post-mention.test.ts » chủ quản (được đăng «Thông báo») ⇒ note]
+
+#### Yêu cầu: Nhắc tên người trong bài đăng, chỉ người xem được bài (nguồn: cr145-post-mention)
+⚠ Chờ gộp: cr186-mention-store, cr186-comment-mention, cr147c-mention-comments.
+- Kịch bản: khi chủ quản đăng bài và nhắc người thuộc nhóm xem bài thì bài đăng được và người được nhắc nhận chuông, người đăng không nhận [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » chủ quản nhắc người thấy được bài ⇒ 201]
+- Kịch bản: khi nhắc người của công ty không thuộc nhóm xem bài thì bị từ chối 422 và bài không được tạo [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » nhắc người của công ty KHÔNG thuộc nhóm người xem bài ⇒ 422 MENTION_USER_NOT_ALLOWED]
+- Kịch bản: khi đối tác nhắc người thì chỉ nhắc được đồng nghiệp công ty mình [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » đối tác chỉ nhắc đồng nghiệp công ty mình: nhắc chủ quản]
+- Kịch bản: khi người công ty khác hoặc tenant khác đọc danh sách người được nhắc thì không thấy [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » RLS post_mentions: người công ty khác]
+- Kịch bản: khi người dùng tìm người để nhắc thì chỉ thấy người trong phạm vi được phép [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » gợi ý người: chủ quản thấy chủ quản]
+
+#### Yêu cầu: Chuông «X nhắc bạn trong một bài» (nguồn: cr145-post-mention)
+⚠ Chờ gộp: cr186-mention-store.
+- Kịch bản: khi sửa bài thêm người mới thì chỉ người mới nhận chuông [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » sửa bài thêm người mới ⇒ chỉ người MỚI nhận chuông]
+- Kịch bản: khi bài chờ duyệt thì chưa báo, được duyệt mới báo và người đăng không nhận [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » bài chờ duyệt: chưa báo]
+- Kịch bản: khi chuông được gửi thì chữ là «X nhắc bạn trong một bài» và bấm mở đúng bài [test: apps/hub-api/src/modules/packs/community/domain/post-mention.rules.test.ts » không tiêu đề ⇒ «X nhắc bạn trong một bài»]

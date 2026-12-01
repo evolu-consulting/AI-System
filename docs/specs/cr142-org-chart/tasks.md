@@ -33,7 +33,7 @@ unit `org-graph.test.ts`, `org-chart-data.test.ts` (workspace-web, admin-web); e
 - Nhãn trưởng phòng trống: «Chưa có trưởng phòng». Bỏ `showMembers/hideMembers`.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d1)
 
 ### ADDED sht/so-do-to-chuc.md
 #### Yêu cầu: Sơ đồ tổ chức dạng cây

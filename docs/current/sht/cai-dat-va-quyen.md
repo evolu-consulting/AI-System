@@ -122,3 +122,16 @@ Admin không còn công tắc "Duyệt theo quy trình" và không liệt kê/c�
 
 #### Yêu cầu: Menu tài khoản và đăng nhập quay về (nguồn: cr120-handson-fixes)
 Menu tài khoản đặt tên theo nơi mở (Cài đặt Sổ Hợp Tác / Cài đặt Community / Thành viên & điểm đối tác), mỗi mục một icon; đăng nhập từ trang quay về SSO về `/contracts`; route gốc của app nằm dưới `/contracts` không bị coi là id HĐ cũ; mã hợp đồng sai (400/422) hiện câu dịch "Không tìm thấy hợp đồng".
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d1) — lát: settings-split, cr143-ux-fixes
+
+#### Yêu cầu: Tab «Ký & đối tác» tách khỏi «Quy trình duyệt» (nguồn: settings-split)
+«Quy trình duyệt» chỉ còn quy trình đang áp dụng (chỉ xem) và «Uỷ quyền khi vắng». Ký số, Người ký HĐ + thời gian tự trả việc, Đối tác xác nhận nằm ở tab «Ký & đối tác» (`?sec=sign`, chỉ chủ sở hữu thấy); mỗi khối có một câu nói nó dùng cho bước nào của quy trình. Link cũ trỏ tới các khối này trỏ tab mới.
+⚠ Chờ gộp: cr185-settings, cr184-connect, cr146a-flow-list, s5-sig-settings (đổi/bỏ tab «Ký & đối tác», ký số chuyển sang «Chữ ký»; code hiện còn 5 mục, không còn khoá `sign`).
+- Kịch bản: khi mở khoá sec=sign thì vào tab Ký & đối tác và tab nằm trong 6 mục của chủ sở hữu [test: apps/workspace-web/src/features/settings/lib/section-key.test.ts » chủ sở hữu thấy đủ 6 mục] ⚠ Test: tiêu đề đổi thành «đủ 5 mục» (CR-185) — Chờ gộp: cr185-settings
+- Kịch bản: khi người không phải chủ sở hữu mở Cài đặt thì chỉ thấy Quy trình duyệt, không thấy Ký & đối tác [test: apps/workspace-web/src/features/settings/components/SettingsNav.test.ts » CR-138 Q6]
+- Kịch bản: khi câu hướng dẫn nhắc ký số thì đường dẫn là Cài đặt › Ký & đối tác [test: packages/i18n/src/settings-paths.test.ts » CR-138b · tab Ký & đối tác] ⚠ Test: tiêu đề không còn (CR-185 bỏ tab) — Chờ gộp: cr185-settings
+- Kịch bản: khi bật công tắc ký số ở tab Ký & đối tác thì lưu và tải lại vẫn bật [test: e2e/journey-approval/cr125-s2-settings-flow.spec.ts » 3 · công tắc ký số]
+
+#### Yêu cầu: Mô tả Cài đặt «Ký & đối tác» nói đúng tác động (nguồn: cr143-ux-fixes)
+- Kịch bản: khi quản trị đọc Ký số, Nhóm Người ký HĐ, ngưỡng Quan trọng, Người phụ trách thì mỗi mục có đúng một câu mô tả đã chốt [test: packages/i18n/src/cr143-copy.test.ts » Mô tả cài đặt Ký & đối tác đúng lời đã chốt] ⚠ Test: tiêu đề nay «Mô tả cài đặt tab Kết nối…» — Chờ gộp: cr185-settings

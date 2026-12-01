@@ -60,11 +60,12 @@ Khoá `doc` (optional ở zod): `frame` (`restricted`), `summary` (giai đoạn,
 4. `detail.doc` chưa có `source` và `summary.paid`: dòng Tệp giao dịch chỉ hiện tên tệp; HĐ NT chưa hiện tổng đã thanh toán. Ghi chú giao dịch (`DealCreateRequest.note`) chưa có.
 5. Trigger `doc_frame_check` lúc xác nhận con khi cha đổi đối tác sau khi gắn: mã lỗi hiển thị ở màn duyệt (`FRAME_PARTNER_MISMATCH`) chưa kiểm.
 
-#### Yêu cầu: Số chứng từ không ký tự đặc biệt
-⚠ Sẽ đổi theo CR-135 (Q3): số chứng từ giữ nguyên văn người nhập/AI đọc (cho «/», chữ có dấu), chỉ cắt khoảng trắng 2 đầu, ≤ 50 ký tự. Hiện tại: chỉ chữ không dấu, số, gạch ngang, ≤ 50 ký tự; web chuẩn hoá khi gõ/dán/AI đọc và báo lỗi dưới ô; server chặn 422 path `number`; số cũ chưa sửa không chặn lưu.
-- Kịch bản: số "2026/11-xyz" chuẩn hoá thành "2026-11-XYZ" [test: packages/contracts/src/pack-contracts/doc-number.test.ts]
-- Kịch bản: tạo tay / PATCH với số có "/" ⇒ lỗi path number; PATCH không có khoá number không bị ảnh hưởng [test: packages/contracts/src/pack-contracts/doc-number.test.ts]
-- Kịch bản: AI đọc số có "/" và dấu ⇒ form xác nhận điền bản chuẩn hoá [test: apps/workspace-web/src/features/contract-form/lib/review-model.test.ts]
+#### Yêu cầu: Số chứng từ không ký tự đặc biệt (nguồn: cr135b-number-docx)
+Số chứng từ giữ nguyên văn người nhập hoặc AI đọc ra (cho «/», chữ có dấu, khoảng trắng giữa, hoa/thường); chỉ cắt khoảng trắng hai đầu, dựng sẵn Unicode (NFC), tối đa 50 ký tự, không chứa ký tự điều khiển hay xuống dòng. Web không chuẩn hoá khi gõ/dán/AI đọc; server chặn 422 path `number` khi quá dài hoặc có ký tự điều khiển; tìm theo số vẫn khớp dù có «/» hoặc dấu.
+- Kịch bản: số «  HĐ/2026/001 » giữ nguyên «HĐ/2026/001», chỉ cắt hai đầu [test: packages/contracts/src/pack-contracts/doc-number.test.ts » giữ nguyên văn]
+- Kịch bản: tạo tay / PATCH với số có «/» được nhận; số có xuống dòng hoặc quá 50 ký tự ⇒ lỗi path number [test: packages/contracts/src/pack-contracts/doc-number.test.ts » schema]
+- Kịch bản: AI đọc số có «/» và dấu ⇒ form xác nhận điền đúng số đó (chỉ cắt hai đầu) [test: apps/workspace-web/src/features/contract-form/lib/review-model.test.ts » CR-135 Q3]
+- Kịch bản: số «HĐ/2026/001» lưu nguyên văn qua PATCH và tìm được bằng «hd/2026/001» [test: tests/acceptance/CR-135/docx-esign-number.int.test.ts » PATCH number]
 
 #### Yêu cầu: Đọc hợp đồng scan và ảnh bằng AI (FLOW2-FR-27)
 PDF không có lớp chữ và ảnh JPG/PNG được gửi thẳng cho AI đọc bằng thị giác thay vì dừng ở "cần OCR". Tệp từ 50 trang trở xuống được đọc hết (giới hạn cấu hình được).
@@ -155,9 +156,11 @@ Máy chủ trả mã bước của lượt duyệt (`step_label.code` + tên ng�
 - Kịch bản: khi bước duyệt đang mở thì hub trả mã waiting_step kèm tên bước [test: apps/hub-api/src/modules/packs/contracts/domain/approval-step-label.rules.test.ts » bước duyệt đang mở ⇒ waiting_step + tên bước]
 - Kịch bản: khi lượt duyệt kết thúc Đã duyệt thì dòng danh sách ghép Đã duyệt với trạng thái HĐ theo mã approved [test: apps/workspace-web/src/features/contracts-list/lib/approved-label.test.ts » mã approved ⇒ ghép với trạng thái HĐ]
 
-#### Yêu cầu: Tải hợp đồng lên khi đã bật ký số (nguồn: cr125-ux-s4-contract-card)
-Công ty đã bật ký số chỉ nhận tệp PDF lúc tải lên; tệp khác bị giữ lại kèm câu cách khắc phục.
+#### Yêu cầu: Tải hợp đồng lên khi đã bật ký số (nguồn: cr135b-number-docx)
+Chỉ khi công ty đang ký số (bật VÀ máy chủ có nhà cung cấp) mới bắt tệp chính là PDF — web giữ tệp lại kèm câu dẫn tới «Tài liệu kèm», máy chủ trả 422 `ESIGN_NEEDS_PDF` (cả «Tải bản cập nhật»); công ty không ký số tải Word (docx) làm tệp chính được và đi quy trình duyệt thường với bằng chứng duyệt như mọi HĐ.
 - Kịch bản: khi ký số bật và chọn tệp .md thì tệp không đi tiếp và hiện câu cần PDF [test: apps/workspace-web/src/features/contracts-list/lib/pdf-gate.test.ts » ký số bật ⇒ tệp không phải PDF bị giữ lại, PDF đi tiếp]
+- Kịch bản: ký số tắt ⇒ tải docx tạo HĐ; ký số bật ⇒ tải docx 422 ESIGN_NEEDS_PDF và không tạo HĐ, tải PDF vẫn được [test: tests/acceptance/CR-135/docx-esign-number.int.test.ts » tắt ký số ⇒ docx 201]
+- Kịch bản: luật cổng theo cờ ký số (bật + không PDF chặn; tắt/không cờ/prefill qua) [test: apps/hub-api/src/modules/packs/contracts/application/upload-esign-gate.test.ts » cổng ký số của tải lên]
 
 #### Yêu cầu: Thẻ hợp đồng theo vai (nguồn: cr125-ux-s4-contract-card)
 Người duyệt thấy thẻ tóm tắt cùng ba nút, form sửa gập lại; sau gửi duyệt thẻ nói gửi cho ai và hạn bao lâu; bước hệ thống chỉ chủ HĐ thấy; Lịch sử thay đổi nằm ngay dưới các bước duyệt; ký thử có dòng giải thích.
@@ -179,3 +182,13 @@ Nút chính cao ≥ 44 px ở điện thoại, nút trợ lý nổi ẩn trên t
 
 #### Yêu cầu: Người công ty khác không lộ tồn tại HĐ/lượt duyệt (nguồn: cr121-f1-assign-default-rule)
 Đọc chi tiết HĐ hoặc lượt duyệt của công ty khác trả 404 `NOT_FOUND` như id không tồn tại (không 400).
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d1) — lát: cr135b-number-docx, sign-or-upload
+
+#### Yêu cầu: Bước Ký hợp đồng: ký số hoặc tải lên bản đã ký (nguồn: sign-or-upload)
+Bước «Ký hợp đồng» chỉ qua khi người được giao bước ký số xong, hoặc tải lên bản đã ký (PDF, JPG, PNG). Công ty tắt ký số thì bước chỉ còn cách tải lên, không báo lỗi. Bản tải lên là phiên bản «Đã ký» của hợp đồng, hiện trong «Hồ sơ» và chi tiết hợp đồng; lịch sử ghi ai tải, lúc nào, tên tệp. Toàn quyền duyệt thay được và lịch sử ghi rõ duyệt thay.
+- Kịch bản: khi người ký được giao (khác người tạo HĐ) tải bản ký thì HĐ có bản «Đã ký», có dòng lịch sử và bước được thả [test: apps/hub-api/src/modules/packs/contracts/adapters/sign-upload.int.test.ts » đường chính: người ký được giao (khác người tạo) tải ⇒ phong bì «upload» đã ký + tệp + dòng lịch sử + thả bước, tải lần hai bị chặn]
+- Kịch bản: khi người không được giao tải thì bị chặn, Toàn quyền tải thay thì lịch sử ghi duyệt thay [test: apps/hub-api/src/modules/packs/contracts/adapters/sign-upload.int.test.ts » người không được giao (kể cả người tạo HĐ) bị chặn, không ghi gì, Toàn quyền duyệt thay và ghi rõ]
+- Kịch bản: khi tệp không phải PDF/JPG/PNG hoặc bước không còn chờ thì không tải được [test: apps/hub-api/src/modules/packs/contracts/adapters/sign-upload.int.test.ts » định dạng lạ ⇒ file_type, bước chưa mở chờ ⇒ not_awaiting]
+- Kịch bản: khi công ty khác tải vào HĐ này thì không thấy HĐ và không ghi gì [test: apps/hub-api/src/modules/packs/contracts/adapters/sign-upload.int.test.ts » chéo công ty ⇒ không thấy HĐ (not_found), không ghi gì]
+- Kịch bản: khi chưa ký số và chưa có tệp thì bước chưa qua [test: apps/hub-api/src/modules/packs/contracts/domain/sign-upload.rules.test.ts » qua bước khi đã ký số hoặc đã tải bản ký, không có cái nào thì chưa qua]

@@ -24,7 +24,7 @@ Người được giao tải = người ký của bước (`company_signers` ho�
 - Soát lại: phong bì ký số mở bị huỷ TRƯỚC khi ghi bản tải lên (`latest` sau đó là phong bì upload); `insertSigned` khoá hàng HĐ `for update` ở câu riêng; kiểm chữ ký đầu tệp (%PDF, FFD8FF, 89504E47); nhãn phong bì `upload` = «Bản đã ký tải lên».
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d1)
 
 ### MODIFIED sht/chung-tu.md
 #### Yêu cầu: Bước Ký hợp đồng: ký số hoặc tải lên bản đã ký

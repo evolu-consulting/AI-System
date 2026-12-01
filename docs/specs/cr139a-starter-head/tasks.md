@@ -24,7 +24,7 @@ lane: Opus (lõi giao việc/quyền duyệt) · không UI
 - Cảnh báo readiness «công ty chưa có phòng nào có trưởng» **chưa làm** ở lát này: mã readiness mới cần khoá i18n web (`check:error-codes`) ⇒ chuyển lát UI.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d1)
 
 ### MODIFIED engine/quy-trinh-cr127.md
 #### Yêu cầu: Bước Duyệt có kiểu người duyệt «Trưởng phòng của người đề xuất»

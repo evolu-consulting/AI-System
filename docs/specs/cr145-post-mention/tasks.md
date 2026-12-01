@@ -32,7 +32,7 @@ Không đổi mention bình luận (công ty), không sửa test khoá. Sửa b�
 - Đổi phạm vi người xem SAU khi đã nhắc không tự gỡ người nhắc cũ (chỉ kiểm lúc ghi danh sách).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d1)
 
 ### MODIFIED community/nghiep-vu.md
 

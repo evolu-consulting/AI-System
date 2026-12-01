@@ -42,3 +42,21 @@ Hành trình thật: `e2e/cr127/j01–j14` (soạn → áp dụng, uỷ quyền,
 ## Chưa rõ / còn hoãn
 - Perf DOC-model list-frame (p95 51–100 ms > 50), `/payments` 158 ms, E6 sweep 60–76 ms: **chưa đạt, hoãn**.
 - Các file cũ chỉ có biểu ngữ, **chưa viết lại từng mục** (đợt gộp riêng): `engine/thu-vien-quy-trinh.md`, `company-flows*.md`, `flow-templates.md`, `cong-ty-quy-trinh.md`, `seed-cau-hinh-cong-ty.md`, `manual-start-ui.md`, `admin/thu-vien-*.md`, `admin/trinh-sua-quy-trinh-chi-xem.md`, `sht/duyet-ky-so.md`, `sht/chung-tu.md`, `sht/onboarding-cong-ty.md`.
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d1) — lát: cr139a-starter-head, cr139b-ui
+
+#### Yêu cầu: Bước Duyệt có kiểu người duyệt «Trưởng phòng của người đề xuất» (nguồn: cr139a-starter-head)
+Bước Duyệt `approver_mode='starter_head'` giao cho trưởng phòng của người gửi, phân giải một lần khi mở việc: phòng không có trưởng hoặc trưởng là người gửi ⇒ lên phòng cha; không ai ⇒ giao quản trị công ty (không treo); uỷ quyền của người được chọn vẫn áp; không bao giờ lấy người của công ty khác; bước kiểu cũ chạy như cũ.
+⚠ Chờ gộp: cr160-starter-top-fact, cr159-flows-chain (có nhắc `starter_head`; đợt sau đối chiếu).
+- Kịch bản: nhân viên phòng A gửi ⇒ chỉ trưởng phòng A quyết được [test: apps/hub-api/src/modules/processes/core/starter-head.int.test.ts » NV phòng A gửi]
+- Kịch bản: phòng không có trưởng ⇒ trưởng phòng cha [test: apps/hub-api/src/modules/processes/core/starter-head.int.test.ts » phòng không có trưởng]
+- Kịch bản: trưởng phòng tự gửi ⇒ trưởng phòng cấp trên [test: apps/hub-api/src/modules/processes/core/starter-head.int.test.ts » trưởng phòng tự gửi]
+- Kịch bản: không tìm được ai ⇒ giao quản trị công ty, việc không treo [test: apps/hub-api/src/modules/processes/core/starter-head.int.test.ts » không ai]
+- Kịch bản: trưởng phòng đã uỷ quyền ⇒ người được uỷ quyền quyết thay [test: apps/hub-api/src/modules/processes/core/starter-head.int.test.ts » uỷ quyền của trưởng A]
+- Kịch bản: người gửi công ty khác không lấy trưởng phòng công ty này [test: apps/hub-api/src/modules/processes/core/starter-head.int.test.ts » chéo tenant]
+- Kịch bản: bước người duyệt cụ thể (kiểu cũ) chạy như cũ [test: apps/hub-api/src/modules/processes/core/starter-head.int.test.ts » hồi quy]
+- Kịch bản: chọn trưởng gần nhất khi thuộc nhiều phòng, bỏ người gửi và người bị khoá [test: apps/hub-api/src/modules/processes/domain/tasks/starter-head.rules.test.ts » pickStarterHead]
+
+#### Yêu cầu: Editor bước Duyệt chọn được «Trưởng phòng của người đề xuất» (nguồn: cr139b-ui)
+Ô «Ai duyệt» có lựa chọn «Trưởng phòng của người đề xuất» (kể cả mẫu Thư viện): lưu `approver_mode='starter_head'` không phòng, hợp lệ không cần chọn phòng; chọn lại phòng/người thì bỏ kiểu này; thẻ và tóm tắt bước nói «trưởng phòng của người gửi».
+- Kịch bản: chọn kiểu mới ⇒ bỏ phòng và người, chọn lại ⇒ bỏ kiểu mới [test: apps/admin-web/src/features/processes/lib/approve-panel.test.ts » CR-139 · Trưởng phòng của người đề xuất]

@@ -15,7 +15,7 @@ không ký tự điều khiển (tool gói `PARTNER_NOT_IN_COMPANY` vẫn là c�
 Perf: không. Đỏ có sẵn ngoài lát: form.rules.test.ts «FormExecutorSchema (def) › thuộc tính lạ» (đỏ cả trên base, do lát form).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d1)
 
 ### MODIFIED sht/gui-doi-tac-xac-nhan.md
 #### Yêu cầu: Gửi bước chọn đối tác & người nhận

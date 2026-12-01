@@ -12,7 +12,7 @@ Làn nhanh. Không đổi API/hub/quyền (`joinReview` giữ nguyên); dùng l�
 - [ ] e2e CÓ THỂ VỠ (khoá, qc sửa): `e2e/community-web/flows.cs.ts:137-141` (`report-hide` nay nằm ở khung chi tiết, không trong dòng `report-item`; cần bấm dòng rồi tìm `report-hide` ở cấp trang) · `e2e/community-web/cr130-journey.cs.ts:201-236` (`join-approve`, `join-approve-summary` trong `join-item` ⇒ nay ở `join-detail`; bấm dòng theo tên công ty trước).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d1)
 
 ### MODIFIED community/hang-cho-duyet-bai.md
 #### Yêu cầu: Yêu cầu tham gia và Báo cáo vi phạm là bảng, bấm dòng xem chi tiết

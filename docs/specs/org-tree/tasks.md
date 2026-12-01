@@ -24,7 +24,7 @@ Không kéo-thả, không migration. Thẻ phòng ban cũ ở workspace-web `/se
 unit `org-edit.test.ts`, `org-editor-link.test.ts`; int `org.service.int.test.ts` (đường chính, vòng, chéo công ty); e2e `cr139d-org-tree.spec.ts` (viết, chưa chạy).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d1)
 
 ### ADDED sht/so-do-to-chuc.md
 #### Yêu cầu: Sơ đồ tổ chức dạng cây

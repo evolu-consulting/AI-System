@@ -196,3 +196,10 @@ Tool `contracts-route`/`contracts-finalize` xét điều kiện bước trên lo
 #### Yêu cầu: Lượt quá hạn hết hạn ở lượt quét kế dù tin thread đang đăng (nguồn: cr126-expire-race)
 Lượt quá hạn (`expires_at` đã qua) chỉ được để lượt sau khi một thao tác đang đổi trạng thái lượt giữ nó (`claimExpired` khoá `FOR NO KEY UPDATE SKIP LOCKED`); việc đăng tin thread hay chèn dữ liệu con của lượt (`lockEventRun` khoá `FOR KEY SHARE`) không làm lượt quét hết hạn bỏ qua lượt đó.
 - Kịch bản: khi bước vừa xong chuyển lượt quá hạn sang chờ duyệt (tin thread đang đăng) thì lượt quét kế đặt lượt thành hết hạn [test: tests/acceptance/P-a/pf1/lock-order.int.test.ts » P1-48e · ×20: job stage xong (apply) ∥ sweepOnce (hết hạn) ⇒ cuối cùng expired]
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d1) — lát: cr140-sibling-files
+
+#### Yêu cầu: Tệp đính kèm lượt chạy — lượt con kế thừa tệp anh em (nguồn: cr140-sibling-files)
+Lượt con mới nhận liên kết tệp của các lượt con anh em cùng lượt cha, cùng công ty (một câu SQL, chỉ liên kết, không trùng); bỏ anh em lỗi / hết hạn / huỷ và tệp đã xoá. Tệp của cha tới con sau qua anh em là chấp nhận (tệp đi theo lần mua); người được giao ở lượt con sau xem được tệp của lượt con trước.
+- Kịch bản: khi lượt con thứ hai của cùng lượt cha mở thì thấy tệp của lượt con thứ nhất, lượt ngoài cây và công ty khác thì không [test: apps/hub-api/src/modules/attachments/run-links.sibling.int.test.ts » con thứ 2 thấy tệp của con thứ 1]
+- Kịch bản: khi anh em lỗi hoặc tệp đã xoá thì không kế thừa [test: apps/hub-api/src/modules/attachments/run-links.sibling.int.test.ts » bỏ tệp đã xoá]

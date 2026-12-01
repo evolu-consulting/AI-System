@@ -6,7 +6,7 @@ lane: Sonnet (một hàm SQL kế thừa liên kết tệp; không migration, kh
 # CR-140 · Lượt con kế thừa tệp của lượt con anh em
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d1)
 
 ### MODIFIED engine/flow-runtime.md
 #### Yêu cầu: Tệp đính kèm lượt chạy — lượt con kế thừa tệp anh em

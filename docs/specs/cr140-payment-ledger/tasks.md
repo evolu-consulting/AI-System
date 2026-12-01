@@ -23,7 +23,7 @@ lane: Sonnet + soát Opus (ghi sổ thanh toán, khoá đồng thời, cách ly 
 | 5 | Tool `agent: false` + kiểm lượt có bước node này | Không lộ cho Agent/MCP; gọi ngoài node bị từ chối. |
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d1)
 
 ### ADDED tools/demo-purchase.md
 #### Yêu cầu: Khoản đã chi ở bước 11 vào sổ thanh toán của HĐ

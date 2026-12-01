@@ -76,3 +76,36 @@ Workspace-web dùng đúng component chuông của web-kit như chat/admin/studi
 
 ## Gộp 2026-11-16 (đợt cr177-180)
 Luật điện thoại (vùng bấm 44px, chữ ≥ 12px, nút trợ lý không che, không tràn ngang) và khung chung: [mobile.md](mobile.md). Bộ giao diện chung + luật UI: [giao-dien-chung.md](giao-dien-chung.md).
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d1) — lát: cr134-ui, cr135a-head, cr138-settings
+
+#### Yêu cầu: Chuẩn UI chung của workspace-web (CR-134) (nguồn: cr134-ui)
+Một component nút (`Btn`) cho mọi thanh hành động: các nút đứng cùng hàng cùng cỡ (md 40 px, sm 36 px); thao tác người xem không có quyền hiện nút khoá kèm lý do khi rê chuột; số liệu tính lại (xem trước tác động ở Cài đặt) giữ giá trị cũ kèm chỉ báo mảnh, lần đầu hiện khung xương; chữ dài (tên tệp, đối tác) cắt «…» kèm tooltip đủ nội dung; toast thành công và lỗi tự tắt sau 3 giây (lỗi có nút hành động ở lại).
+- Kịch bản: nút khoá có lý do: bọc tooltip và `aria-describedby` tới lý do [test: apps/workspace-web/src/components/ui/Btn.test.tsx » disabled + reason ⇒ nút khoá, bọc span title, aria-describedby trỏ tới lý do]
+- Kịch bản: cùng hàng cùng cỡ — md là `.btn`, sm thêm `.btn-sm` [test: apps/workspace-web/src/components/ui/Btn.test.tsx » cỡ: md = .btn (40px), sm thêm .btn-sm (36px), icon không có btn-sm]
+- Kịch bản: tải lại có dữ liệu cũ ⇒ giữ dữ liệu + chỉ báo [test: apps/workspace-web/src/lib/load-phase.test.ts » có dữ liệu + đang tải lại ⇒ refreshing, xong ⇒ idle]
+- Kịch bản: chỉ báo tải lại và khung xương lần đầu [test: apps/workspace-web/src/components/shared/Refreshing.test.tsx » fetching ⇒ thanh chỉ báo + aria-busy, giữ nội dung cũ]
+- Kịch bản: chữ dài cắt «…» kèm tooltip [test: apps/workspace-web/src/components/shared/TruncText.test.tsx » chuỗi ⇒ title = đủ chuỗi, có truncate] ⚠ Test: tiêu đề không còn trong file (nay «chuỗi ⇒ có truncate, hiện đủ chữ, không title trần»)
+- Kịch bản: toast lỗi tự tắt 3 giây, lỗi có nút hành động ở lại [test: packages/web-kit/src/ui/toast.test.ts » lỗi có nút hành động ở lại tới khi bấm (không mất nút sau 3s)]
+
+#### Yêu cầu: Đầu trang HĐ nháp gọn (CR-135 Q2) (nguồn: cr135a-head)
+Thanh nháp có một nút chính nổi («Gửi duyệt») và «Thao tác ▾» chứa «Lưu nháp», «Huỷ», «Xoá hợp đồng» (đỏ, cuối).
+- Kịch bản: nháp lần đầu ⇒ chính = Gửi duyệt, menu = Lưu nháp, Huỷ, Xoá [test: apps/workspace-web/src/features/contract-review/lib/head-rule.test.ts » CR-135 Q2: nháp lần đầu — chính = Xác nhận/Gửi duyệt, Lưu nháp + Huỷ + Xoá trong menu]
+- Kịch bản: không gửi duyệt được ⇒ Lưu nháp là nút chính [test: apps/workspace-web/src/features/contract-review/lib/head-rule.test.ts » CR-135 Q2: nháp chưa gửi duyệt được ⇒ Lưu nháp là nút chính, menu còn Huỷ]
+
+#### Yêu cầu: Đổi tên HĐ nháp tại chỗ (CR-135 Q12) (nguồn: cr135a-head)
+Bấm tên HĐ nháp để sửa tại chỗ; chỉ nháp và chỉ người sửa được nháp; rỗng ⇒ báo lỗi, giữ tên cũ. Icon loại HĐ có màu cạnh tên, có nhãn đọc màn hình.
+- Kịch bản: chỉ DRAFT + người ghi đổi tên được [test: apps/workspace-web/src/features/contract-review/lib/head-rule.test.ts » CR-135 Q12: chỉ DRAFT + người ghi mới đổi tên được]
+
+#### Yêu cầu: Cài đặt công ty theo quyền, màu chủ đạo mở rộng và ảnh bìa (CR-138) (nguồn: cr138-settings)
+Người không phải chủ sở hữu chỉ thấy mục «Quy trình duyệt» (chỉ xem) và Thông báo trong Cài đặt; link cũ tới mục đã ẩn mở mục đầu tiên được phép. Màu chủ đạo: 12 màu đặt sẵn + màu tự chọn `#RRGGBB` (tương phản với chữ trắng ≥ 4.5:1, không đạt thì báo, gợi ý màu gần nhất và không cho lưu). Chủ sở hữu tải ảnh bìa công ty (PNG/JPG/WebP ≤ 3 MB) cạnh logo; ảnh hiện ở đầu hồ sơ công ty chủ quản trên Bảng tin cho mọi người xem được hồ sơ (kể cả đối tác), chưa có thì nền màu chủ đạo.
+⚠ Chờ gộp: cr185-settings (đổi số mục Cài đặt, bỏ mục «Kết nối»).
+- Kịch bản: không phải chủ sở hữu chỉ còn mục Quy trình duyệt [test: apps/workspace-web/src/features/settings/components/SettingsNav.test.ts » CR-138 Q6 · không phải chủ sở hữu ⇒ nhóm Sổ Hợp Tác chỉ còn «Quy trình duyệt» (chỉ xem)]
+- Kịch bản: link cũ tới mục bị ẩn mở mục đầu tiên được phép [test: apps/workspace-web/src/features/settings/lib/section-key.test.ts » link cũ tới mục bị ẩn ⇒ mục đầu tiên được phép, không lỗi]
+- Kịch bản: có đủ 12 màu đặt sẵn [test: apps/workspace-web/src/features/settings/lib/accent-input.test.ts » đủ 12 màu, mỗi màu có bảng sáng + tối 5 phần tử và mã hex hợp lệ]
+- Kịch bản: màu tự chọn nhạt không cho lưu [test: apps/workspace-web/src/features/settings/lib/cover-data.test.ts » màu tự chọn nhạt/sai ⇒ co.accentBad, preset và hex đạt ⇒ không lỗi, không đổi công ty ⇒ bỏ qua]
+- Kịch bản: kiểm tương phản có gợi ý màu đạt chuẩn [test: packages/contracts/src/pack-contracts/company-accent.test.ts » màu đậm đạt AA với chữ trắng, màu nhạt không đạt và có gợi ý đạt chuẩn]
+- Kịch bản: ảnh bìa — nháp giữ/thay/xoá [test: apps/workspace-web/src/features/settings/lib/cover-data.test.ts » chưa có ảnh ⇒ null, có ảnh đã lưu ⇒ ảnh lưu, nháp thay ⇒ ảnh nháp, nháp xoá (null) ⇒ null]
+- Kịch bản: ảnh bìa chỉ nhận PNG/JPG/WebP ≤ 3 MB [test: packages/contracts/src/pack-contracts/company-accent.test.ts » ảnh bìa: PNG/JPG/WebP nhận, SVG và > 3 MB từ chối, vắng/null nhận]
+- Kịch bản: hồ sơ chỉ nhận data URL ảnh hợp lệ [test: apps/workspace-web/src/modules/community/domain/brand.test.ts » safeCover: chỉ nhận data URL PNG/JPG/WebP, SVG/URL lạ/rỗng ⇒ null]
+- Kịch bản: ảnh bìa lưu bởi chủ sở hữu, đối tác đọc được, không phải chủ ⇒ 403, chéo tenant không thấy [test: apps/hub-api/src/modules/packs/contracts/company-cover.int.test.ts » chéo tenant: B không thấy ảnh bìa của A, user A mang tenant B ⇒ 403]

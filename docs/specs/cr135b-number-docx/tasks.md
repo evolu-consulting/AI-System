@@ -33,7 +33,7 @@ migration: không
 - e2e hành trình (viết, chạy cuối đợt): công ty tắt ký số tải docx → tạo HĐ → gửi duyệt → duyệt bằng ý kiến; công ty bật ký số chọn docx → thấy câu dẫn tới «Tài liệu kèm».
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d1)
 
 ### MODIFIED sht/chung-tu.md
 #### Yêu cầu: Số chứng từ không ký tự đặc biệt

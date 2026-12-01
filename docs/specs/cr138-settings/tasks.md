@@ -22,7 +22,7 @@ migration: 0110_cr138_company_cover (pack-contracts)
 - Ảnh bìa chỉ cho hồ sơ công ty CHỦ QUẢN (`org.isHost`); hồ sơ công ty đối tác và trang «Hồ sơ của tôi» (cá nhân) giữ nền cũ — ảnh bìa cá nhân để sau (theo CR).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d1)
 
 ### ADDED web/web-hop-nhat.md
 #### Yêu cầu: Cài đặt công ty theo quyền, màu chủ đạo mở rộng và ảnh bìa (CR-138)

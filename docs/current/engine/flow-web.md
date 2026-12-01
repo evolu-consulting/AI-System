@@ -12,14 +12,19 @@ lỗi typecheck. Mỗi loại là một chunk lazy riêng. Loại không có tro
 - Kịch bản: khi khe của gói đặt renderer riêng cho một loại thì nó thắng registry [test: apps/workspace-web/src/platform/flow/ui/flow-ui.test.tsx » loại đã biết ⇒ renderer của registry · override của khe thắng]
 - Kịch bản: khi FlowPanel ở các trạng thái đang tải, lỗi, không có lượt, có bước thì vẽ đúng [test: apps/workspace-web/src/platform/flow/ui/flow-ui.test.tsx » có bước ⇒ danh sách theo thứ tự qua renderer của loại · loại lạ ⇒ Generic]
 
-#### Yêu cầu: Bước form hiển thị và gửi qua đường review-tasks sẵn có (nguồn: cr118-flow-web)
+#### Yêu cầu: Bước form hiển thị và gửi qua đường review-tasks sẵn có (nguồn: cr126-partner-pick-form)
 Người có task đang mở ở bước `form` thấy form theo định nghĩa trong snapshot (≤ 20 trường; nhãn/gợi ý là text thuần) và gửi bằng
-`POST /review-tasks/:id/form`; client báo lỗi sớm theo đúng giới hạn của Hub (cùng `flowFormValuesSchema`), Hub vẫn kiểm lại. Người khác
-chỉ thấy dòng bước. Không thay đổi server.
-- Kịch bản: khi có task mở thì form có ô theo loại trường, nhãn bị escape, nút Gửi [test: apps/workspace-web/src/platform/flow/ui/flow-ui.test.tsx » có task đang mở ⇒ form với ô theo loại trường, nhãn là TEXT (thẻ bị escape), dấu * cho trường bắt buộc, nút Gửi]
-- Kịch bản: khi không có task của người xem hoặc bước không mở thì không có form [test: apps/workspace-web/src/platform/flow/ui/flow-ui.test.tsx » không có task của người xem (hoặc bước không mở) ⇒ chỉ hiển thị dòng bước, không form]
-- Kịch bản: khi giá trị vượt giới hạn trường thì báo lỗi từng trường như Hub [test: apps/workspace-web/src/platform/flow/lib/form-values.test.ts » giới hạn: text > max_len ⇒ tooLong · số ngoài khoảng ⇒ range · không nguyên ⇒ integer · chữ ⇒ invalid]
-- Kịch bản: khi gửi form thì gọi `POST /review-tasks/:id/form` với `{values}` [test: apps/workspace-web/src/platform/flow/adapters/http.test.ts » submitForm ⇒ POST /review-tasks/:id/form {values} (đường sẵn có, không đổi server)]
+`POST /review-tasks/:id/form`. Trường có thể có giá trị điền sẵn (`default` của form, hoặc giá trị máy chủ tính trong `prefill` của task — thắng `default`);
+ô chữ `format: email` nhập email và báo "Nhập dạng ten@congty.vn" khi sai; ô chọn có `options_from: company_partners` hiện danh sách do máy chủ cấp
+("tên · MST", tới 200 mục) kèm ô tìm không phân biệt hoa thường và dấu. Form cũ không có các khoá này vẫn chạy như trước. Một FormStep dùng chung cho thẻ HĐ,
+trang yêu cầu và «Việc của tôi».
+- Kịch bản: khi form có giá trị máy chủ điền sẵn thì nháp lấy giá trị đó, không có thì lấy `default` hoặc để trống [test: apps/workspace-web/src/platform/flow/lib/form-prefill.test.ts » giá trị máy chủ tính thắng default của trường, không prefill thì dùng default hoặc trống]
+- Kịch bản: khi gõ vào ô tìm đối tác thì lọc theo tên hoặc MST, giữ mục đang chọn [test: apps/workspace-web/src/platform/flow/lib/form-prefill.test.ts » lọc theo tên hoặc MST, không phân biệt dấu hoa thường, giữ mục đang chọn]
+- Kịch bản: khi email sai dạng thì lỗi nằm đúng ô email và sửa lại thì gửi được [test: apps/workspace-web/src/platform/flow/lib/form-prefill.test.ts » email sai dạng thì mã email nằm trên đúng trường, sửa lại thì gửi được]
+- Kịch bản: khi form cũ không có `default`/`options_from` thì vẫn hợp lệ [test: packages/contracts/src/hub-admin/process-form-prefill.test.ts » form cũ (không default/options_from) vẫn hợp lệ]
+- Kịch bản: khi danh sách gõ tay vượt 30 thì bị từ chối, danh sách `options_from` được tới 200 [test: packages/contracts/src/hub-admin/process-form-prefill.test.ts » trần 30 lựa chọn giữ nguyên cho danh sách gõ tay, nâng lên 200 chỉ cho options_from]
+- Kịch bản: khi task form có `prefill` đúng dạng thì chuyển vào FlowTask, sai dạng thì bỏ [test: apps/hub-api/src/modules/packs/contracts/domain/approval-flow-view.prefill.test.ts » vắng / sai dạng ⇒ undefined (không ném)]
+- Kịch bản: khi gửi hợp đồng cho đối tác thì người của nhóm phụ trách chọn đối tác + email ở «Việc của tôi» rồi thư đi đúng email đã chọn [test: thủ công — e2e hành trình chạy một lần sau khi gộp engine (cr124-q6-partner-journey, cr125-ux-s7-partner-enable)]
 
 #### Yêu cầu: Huy hiệu danh sách HĐ từ tóm tắt flow, một yêu cầu cho cả trang (nguồn: cr118-flow-web)
 Cột Giai đoạn của danh sách HĐ hiện huy hiệu "Cần xử lý" cho HĐ có `attention` theo `POST /pack/contracts/flow/contracts.approval/summary`
@@ -295,3 +300,11 @@ Giá trị «Đã điền» của thẻ và trang yêu cầu hiện tên tệp d
 
 #### Yêu cầu: Hành động của task đi một đường duy nhất (nguồn: cr121-a1-drop-legacy-view)
 `FlowRuntime.act` luôn gọi route flow của kit (`POST /pack/<k>/flow/:slot/:ref/tasks/:id/actions/:action`); đường dự phòng `legacy-act` (endpoint approvals cũ khi `HUB_FLOW_RUNTIME=off`) đã gỡ. Cờ runtime tắt ⇒ route 404 và lỗi `ApiError` hiện cho người dùng, không có yêu cầu tới endpoint cũ. Code: `apps/workspace-web/src/platform/flow/adapters/http.ts`.
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d1) — lát: cr126-partner-pick-form, cr126-partner-pick-fix
+
+#### Yêu cầu: Panel chung của node chọn nhóm phụ trách bằng ô chọn nhóm có sẵn (nguồn: cr126-partner-pick-form, cr126-partner-pick-fix)
+Cổng cấu hình có widget `group` (vd «Nhóm phụ trách gửi đối tác») hiện CÙNG ô chọn nhóm với widget `department`; không có ô riêng thứ hai. Khoá khai `hidden` của cổng
+(vd đối tác và email của node «Gửi đối tác xác nhận», đã có ở bước «Chọn đối tác & người nhận») không hiện ở panel cấu hình nhưng vẫn lưu và đọc được trong args.
+- Kịch bản: khi cổng khai widget `group` thì panel chung dựng ô chọn nhóm với nhãn từ mô tả [test: apps/admin-web/src/features/processes/modules/generic/fields.group.test.ts » assignee_group ⇒ ô chọn nhóm (kind department), nhãn từ describe, không bắt buộc]
+- Kịch bản: khi cấu hình node gửi đối tác thì không có ô mã số thuế và email đối tác, còn ô nhóm phụ trách [test: apps/admin-web/src/features/processes/modules/generic/fields.group.test.ts » node gửi đối tác: ô đối tác và email cũ bị ẩn khỏi panel cấu hình, nhóm phụ trách còn]

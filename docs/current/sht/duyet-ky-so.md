@@ -294,3 +294,53 @@ Xác nhận/Duyệt/Trả lại/Từ chối (+ lý do, + SP gắn ở hộp "G�
 
 #### Yêu cầu: Điều kiện bước theo trường nghiệp vụ, AND/OR lồng một cấp (nguồn: cr121-d0-slot-contract)
 Điều kiện bước nhận thêm phòng ban người tạo (tính cả phòng con, theo mã) và đối tác mới, cùng nhóm AND/OR lồng một cấp; điều kiện cũ (loại HĐ, giá trị) giữ nguyên hình và nghĩa; lồng hai cấp, trường lạ, mã phòng sai dạng, quá số điều kiện ⇒ schema chặn; trường chưa có dữ liệu ⇒ điều kiện đúng (bước vẫn chạy). Số bước người dùng + route + finalize ≤ trần stage engine (22), vượt ⇒ chặn. Code: `packages/contracts/src/pack-contracts/approval-flow-cond`.
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d1) — lát: settings-split, audit-trail, audit-trail2, cr143-ux-fixes, cr144-evidence-dialog
+
+#### Yêu cầu: Cảnh báo khi lưu quy trình có bước chưa sẵn (nguồn: settings-split)
+Quy trình có bước Ký số mà công ty chưa bật ký số, hoặc bước «Gửi đối tác xác nhận» mà tính năng đối tác chưa sẵn ⇒ cảnh báo trong xem trước (không chặn lưu).
+- Kịch bản: khi công ty chưa bật ký số và chưa có tính năng đối tác thì xem trước báo hai cảnh báo đúng bước [test: apps/hub-api/src/modules/processes/domain/preview/flow-preview.test.ts » CR-138b · cảnh báo]
+
+#### Yêu cầu: Mọi quyết định duyệt HĐ có một dòng lịch sử (nguồn: audit-trail)
+Quyết bước duyệt HĐ qua thẻ HĐ hoặc qua «Việc của tôi»/chuông đều ghi `stage_decided` (Hồ sơ duyệt) bằng cùng một hàm; thiếu dòng thì vòng quét ghi bù đúng lúc quyết, idempotent theo task, chèn một câu theo tập. Hồ sơ ghi rõ «duyệt thay người được giao» khi Toàn quyền quyết. Hồ sơ trống ghi «Chưa ai duyệt — đang chờ <người> duyệt bước «<bước>»».
+- Kịch bản: khi người được giao quyết qua Việc của tôi thì HĐ có đúng một dòng lịch sử [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-decided.int.test.ts » người được giao]
+- Kịch bản: khi run của công ty khác gửi tới thì không ghi gì [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-decided.int.test.ts » chéo tenant]
+- Kịch bản: khi Toàn quyền duyệt thay thì hồ sơ có cờ duyệt thay [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-decided.int.test.ts » hồ sơ: có approval_override]
+- Kịch bản: khi engine đã quyết mà HĐ thiếu dòng thì vòng quét ghi bù đúng lúc quyết [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-decided.int.test.ts » đường bù]
+
+#### Yêu cầu: Duyệt hợp lệ thì giữ, lỗi bước sau hiện riêng (nguồn: audit-trail)
+Điều kiện của chính quyết định (quyền, bằng chứng, đua) kiểm trước khi đóng task — lỗi thì không quyết. Bước kế khởi động lỗi sau khi quyết đã commit ⇒ không trả lỗi cho người bấm; lượt sang «Cần xử lý» (start_failed, có lý do, Thử lại / Huỷ).
+- Kịch bản: khi kick bước kế ném lỗi sau khi quyết thì task vẫn đóng và lượt vào «Cần xử lý» [test: apps/hub-api/src/modules/processes/gates/decision-after-commit.int.test.ts » Đạt qua đường chung]
+- Kịch bản: khi quyết từ thẻ gói thì không báo gói hai lần và không ném [test: apps/hub-api/src/modules/processes/gates/decision-after-commit.int.test.ts » quyết từ thẻ gói]
+
+#### Yêu cầu: Duyệt thay và uỷ quyền ghi rõ trên mọi đường quyết (nguồn: audit-trail2)
+Toàn quyền quyết qua «Việc của tôi»/chuông (đường chung) ⇒ engine báo cờ duyệt thay, gói ghi cùng bản ghi `approval_override` như thẻ ⇒ Hồ sơ duyệt hiện «duyệt thay người được giao». Quyết bằng uỷ quyền ⇒ dòng quyết định lưu người uỷ quyền ⇒ Hồ sơ (JSON, PDF, web) hiện «thay <người uỷ quyền>» cả khi không kèm bằng chứng.
+- Kịch bản: khi người chỉ có quyền nhờ Group «cũng quyết» quyết qua đường chung thì sự kiện mang cờ duyệt thay [test: apps/hub-api/src/modules/processes/gates/claim-events.int.test.ts » X chỉ có quyền nhờ Group «cũng quyết»]
+- Kịch bản: khi gói nhận quyết duyệt thay hoặc uỷ quyền thì hồ sơ có cờ duyệt thay và người uỷ quyền [test: apps/hub-api/src/modules/packs/contracts/adapters/task-events.int.test.ts » đường chung: Toàn quyền ⇒ override]
+
+#### Yêu cầu: Nhận việc, trả việc, giao lại, tự trả, chuyển cấp có dòng lịch sử HĐ (nguồn: audit-trail2)
+Mỗi việc trên bước duyệt của HĐ (nhận việc, trả về nhóm, giao cho người khác, tự trả khi quá giờ giữ việc, tự chuyển cấp khi quá hạn) ⇒ một dòng «Lịch sử» HĐ (`task_handled`: ai — hoặc hệ thống, lúc nào, bước, người/nhóm nhận, lý do). Ghi sau khi việc đã lưu, theo lô (một câu mỗi công ty), không trùng khi gửi lại (khoá task × loại × lúc). Không vào Hồ sơ duyệt PDF (chỉ quyết định).
+- Kịch bản: khi người được giao nhận việc rồi trả về nhóm thì engine báo hai việc đúng bước [test: apps/hub-api/src/modules/processes/gates/claim-events.int.test.ts » A nhận việc rồi trả về nhóm]
+- Kịch bản: khi task của công ty khác được gửi kèm thì không báo [test: apps/hub-api/src/modules/processes/gates/claim-events.int.test.ts » chéo tenant]
+- Kịch bản: khi gói nhận đủ năm loại việc hai lần thì HĐ có đúng năm dòng [test: apps/hub-api/src/modules/packs/contracts/adapters/task-events.int.test.ts » nhận / trả / giao lại / tự trả / chuyển cấp]
+- Kịch bản: khi run của công ty khác được báo thì HĐ không có dòng nào [test: apps/hub-api/src/modules/packs/contracts/adapters/task-events.int.test.ts » chéo tenant]
+
+#### Yêu cầu: Banner cần chú ý và ghi chú duyệt đọc được (nguồn: cr143-ux-fixes)
+- Kịch bản: khi hiện banner cần chú ý thì chữ phụ dùng màu chữ nhạt (không phải màu nền) [test: apps/workspace-web/src/features/contract-approval/components/attention-tokens.test.ts » Banner cần chú ý và ghi chú duyệt dùng token chữ đọc được]
+
+#### Yêu cầu: Mở app khác ở tab mới (nguồn: cr143-ux-fixes)
+- Kịch bản: khi bấm mở app khác thì tab mới mở ngay lúc bấm và được điều hướng sau khi có mã SSO [test: packages/web-kit/src/auth/open-tab.test.ts » mở tab ngay lúc bấm rồi gán URL cho tab đó]
+- Kịch bản: khi trình duyệt chặn tab mới thì chuyển trong tab hiện tại [test: packages/web-kit/src/auth/open-tab.test.ts » popup bị chặn (null) ⇒ điều hướng tab hiện tại]
+
+#### Yêu cầu: Hồ sơ duyệt cho xem chữ ký và tệp ngay trên trang (nguồn: cr144-evidence-dialog)
+Mỗi dòng hồ sơ có chữ ký/tệp hiện nút «Xem» mở hộp: người duyệt (kèm «thay …» / «duyệt thay»), bước, thời điểm, quyết định, ý kiến; chữ ký hiện ngay; ảnh hiện ảnh, PDF hiện khung PDF, loại khác (docx, xlsx…) hiện tên tệp kèm link nhỏ «Tải về» (chỉ loại này; ảnh và PDF không có nút tải). Ngày giờ theo ngôn ngữ đang chọn. Tên và loại tệp lấy cùng câu lấy bằng chứng theo lô (không truy vấn theo từng tệp).
+⚠ Chờ gộp: cr149-file-preview (đổi cách xem tệp bằng chứng).
+- Kịch bản: khi người đọc được hồ sơ thì hồ sơ trả kèm tên + loại của chữ ký và tệp, người được giao (không phải người tạo) cũng thấy, người chỉ xem không thấy [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-evidence-file.int.test.ts » người được giao duyệt không phải người tạo cũng thấy files]
+- Kịch bản: khi mở hộp «Xem» thì chữ ký hiện bằng ảnh, PDF bằng khung, loại khác chỉ hiện tên [test: apps/workspace-web/src/features/contract-approval/components/EvidenceView.test.tsx » hộp Xem hiện người duyệt và chữ ký ngay, ảnh, PDF và tệp lạ]
+- Kịch bản: khi phân loại tệp thì chỉ ảnh raster và PDF xem được, SVG/HTML là loại khác [test: apps/workspace-web/src/features/contract-approval/lib/evidence-kind.test.ts » chỉ ảnh raster và PDF xem được] ⚠ Test: file không tồn tại
+
+#### Yêu cầu: Tệp bằng chứng chỉ hiển thị nội tuyến khi là ảnh raster hoặc PDF (nguồn: cr144-evidence-dialog)
+Tải tệp bằng chứng giữ quyền cũ (ai xem được hồ sơ mới lấy được tệp; người ngoài nhận 404). Thêm `?inline=1`: chỉ ảnh png/jpg/webp/gif và PDF trả `inline`; SVG, HTML và loại khác luôn `attachment`; luôn `nosniff`; khi inline thêm `content-security-policy: sandbox; default-src 'none'`.
+- Kịch bản: khi xin inline thì ảnh raster và PDF trả inline, SVG/HTML/khác vẫn là attachment [test: apps/hub-api/src/modules/packs/contracts/adapters/evidence-disposition.test.ts » SVG và HTML luôn attachment dù inline]
+- Kịch bản: khi gọi route thật thì PDF inline là inline, không inline là attachment, SVG vẫn attachment, người được giao lấy được, người ngoài 403 [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-evidence-route.int.test.ts » PDF inline là inline và không inline là attachment]
+- Kịch bản: khi người chỉ xem hoặc công ty khác xin tệp thì không có gì [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-evidence-file.int.test.ts » người chỉ xem không có files và công ty khác không thấy]

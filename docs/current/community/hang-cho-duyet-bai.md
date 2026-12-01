@@ -18,3 +18,10 @@ Menu quản trị có "Bài chờ duyệt" kèm số bài chờ; mở bài ⇒ D
 Danh sách gợi ý của chủ quản ghi "Gợi ý mẫu (chưa phải sản phẩm của công ty)" để không bị hiểu là dữ liệu công ty khác.
 - Kịch bản: nhãn ô gợi ý [test: thủ công — nhãn i18n, kiểm bằng ảnh chụp UAT cuối CR-125]
 
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d1) — lát: cr137-community-admin
+
+#### Yêu cầu: Yêu cầu tham gia và Báo cáo vi phạm là bảng, bấm dòng xem chi tiết (nguồn: cr137-community-admin)
+Người duyệt thấy bảng (công ty/bài, ngày, trạng thái, tóm tắt) có lọc trạng thái; bấm dòng mở khung chi tiết đủ thông tin kèm nút xử lý hiện có (Duyệt/Từ chối/gắn đối tác; Ẩn bài/Cảnh báo/Bỏ qua). Chưa có mục nào ⇒ màn trống nói rõ vì sao. Quyền không đổi.
+- Kịch bản: khi lọc «Chờ duyệt» thì chỉ còn dòng chờ, và chờ xử lý luôn lên đầu, mới nhất trước [test: apps/workspace-web/src/modules/community/domain/admin-list.test.ts » chờ xử lý lên đầu]
+- Kịch bản: khi lọc theo trạng thái thì chỉ còn đúng dòng đó [test: apps/workspace-web/src/modules/community/domain/admin-list.test.ts » lọc theo trạng thái]
+- Kịch bản: khi bấm dòng yêu cầu thì khung chi tiết có nút Duyệt, Từ chối [test: e2e/community-web/cr130-journey.cs.ts » CR130-J2 · duyệt đơn tham gia]

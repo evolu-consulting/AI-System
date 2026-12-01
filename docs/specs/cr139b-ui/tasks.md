@@ -33,7 +33,7 @@ unit: `approve-panel.test.ts` (mã hoá whoValue), `org-tree.test.ts` (dựng c�
 - Nếu cần chọn «Trưởng phòng của người đề xuất» ở «luồng Thư viện» dạng `FlowReviewStep` ⇒ backend-lead mở contract (`approver_mode`) + `compileDef`.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d1)
 
 ### MODIFIED engine/quy-trinh-cr127.md
 #### Yêu cầu: Editor bước Duyệt chọn được «Trưởng phòng của người đề xuất»

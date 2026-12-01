@@ -1,7 +1,7 @@
 # audit-trail — «Ai duyệt làm gì đều phải có record»
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d1)
 
 ### MODIFIED sht/duyet-ky-so.md
 #### Yêu cầu: Mọi quyết định duyệt HĐ có một dòng lịch sử

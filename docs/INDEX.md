@@ -15,6 +15,7 @@
 | `STATE.md` | Đang làm gì, việc kế tiếp (tự chèn đầu phiên bằng hook) |
 | `CHANGE-REQUESTS.md` | Nhật ký thay đổi yêu cầu `CR-xxx` |
 | `current/README.md` | **Hành vi đang chạy** (nguồn sự thật cho agent; lịch sử ở CR + specs). Mỗi lát ghi Delta vào `tasks.md`, cuối đợt gộp vào đây (`WORKFLOW.md` "Mẫu tasks.md của lát") |
+| `current/sht/so-do-to-chuc.md` · `sht/duyet-ten-nguoi-duyet.md` · `pack-contracts/ho-so-file.md` · `pack-contracts/tin-nhan-gui-muot.md` · `tools/demo-org.md` · `tools/demo-purchase.md` | Hành vi hiện hành (gộp đợt 1, 2026-12-01): sơ đồ tổ chức, tên người duyệt, Hồ sơ file, tin nhắn gửi mượt, seed demo |
 | `current/sht/chung-tu.md` | Sổ Hợp Tác: HĐ / HĐ nguyên tắc / Giao dịch, phiên bản, mở lại, phụ lục chỉ đọc, xoá, danh sách |
 | `current/sht/mot-moc-kho-cong-no.md` | Sổ Hợp Tác: mốc, giao theo %, vượt tồn, xác nhận + xem trước tác động |
 | `current/sht/duyet-ky-so.md` | Sổ Hợp Tác: duyệt (máy 2 bước / engine), khoá, ký số |

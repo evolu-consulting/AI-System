@@ -21,7 +21,7 @@ Không e2e. Perf: không thêm câu SQL (kiểm can_act trên dữ liệu đã c
 - Nháp (chưa bật) vẫn lưu được khi chưa chọn nhóm — để người dùng thêm node rồi cấu hình sau.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d1)
 
 ### MODIFIED sht/gui-doi-tac-xac-nhan.md
 #### Yêu cầu: Điền sẵn và nhóm phụ trách của bước chọn người nhận

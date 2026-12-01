@@ -29,7 +29,7 @@ lane: Sonnet high (seed/dữ liệu demo; không đụng RLS/quyền/máy trạn
 | 8 | `seed-cr128-flows` gọi với `--skip-check` từ `demo:org` | `demo:org` tự kiểm sâu hơn (4 HĐ, đúng người nhận việc); tiết kiệm lượt đăng nhập. |
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d1)
 
 ### ADDED tools/demo-org.md
 #### Yêu cầu: Công ty mẫu demo có cấu trúc doanh nghiệp thật

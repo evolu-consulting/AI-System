@@ -5,7 +5,7 @@
 - [x] 3. Xem trước luồng: nhánh head_only mà nhóm chưa có trưởng ⇒ cảnh báo `no_head` «Nhóm X chưa có trưởng phòng — cả nhóm sẽ duyệt được.» (không chặn); bước song song không còn báo nhầm «chưa chọn phòng duyệt».
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d1)
 
 ### ADDED engine/duyet-cung-luc.md
 #### Yêu cầu: Nhánh «cùng duyệt» chỉ trưởng phòng

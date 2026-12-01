@@ -29,7 +29,7 @@ Unit: `partner-send.rules.test.ts`, `partner-notice-mail.rules.test.ts`. Int: `p
 - Đổi người nhận giữa các vòng ⇒ khoá khác ⇒ vòng 1 mới (khớp kiểm `prev_id` của DB).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d1)
 
 ### MODIFIED sht/gui-doi-tac-xac-nhan.md
 #### Yêu cầu: Bên nhận đã trên nền tảng vẫn nhận trong Hộp thư đối tác và được báo bằng một email

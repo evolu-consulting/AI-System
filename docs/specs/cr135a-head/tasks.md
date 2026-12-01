@@ -20,7 +20,7 @@ migration: không
 - Nút chính dùng `Btn` (CR-134); menu cùng cỡ sm.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d1)
 
 ### MODIFIED web/web-hop-nhat.md
 #### Yêu cầu: Đầu trang HĐ nháp gọn (CR-135 Q2)

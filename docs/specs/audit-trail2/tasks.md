@@ -1,7 +1,7 @@
 # audit-trail2 — «Ai làm gì trên bước duyệt HĐ đều có record» (tiếp audit-trail)
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d1)
 
 ### MODIFIED sht/duyet-ky-so.md
 #### Yêu cầu: Duyệt thay và uỷ quyền ghi rõ trên mọi đường quyết

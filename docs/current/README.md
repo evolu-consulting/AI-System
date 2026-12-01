@@ -75,3 +75,4 @@ File mới (mỗi file ghi nguồn lát; mục MODIFIED nằm cuối file cũ �
 | Bảng tin / hồ sơ (CR-179) | [web/bang-tin-giao-dien.md](web/bang-tin-giao-dien.md) · [web/ho-so-ca-nhan.md](web/ho-so-ca-nhan.md) | Bảng tin thẳng hàng, đầu trang hồ sơ cá nhân |
 | Gửi đối tác (CR-180) | [sht/gui-doi-tac-giao-dien.md](sht/gui-doi-tac-giao-dien.md) | Bên gửi tự làm mới 5s khi còn vòng mở |
 
+| Đợt gop-2026-12-01-d1 (CR-126…145, 09–13/11) | [sht/so-do-to-chuc.md](sht/so-do-to-chuc.md) · [sht/duyet-ten-nguoi-duyet.md](sht/duyet-ten-nguoi-duyet.md) · [pack-contracts/ho-so-file.md](pack-contracts/ho-so-file.md) · [pack-contracts/tin-nhan-gui-muot.md](pack-contracts/tin-nhan-gui-muot.md) · [tools/demo-org.md](tools/demo-org.md) · [tools/demo-purchase.md](tools/demo-purchase.md) | File mới: sơ đồ tổ chức, tên người duyệt, Hồ sơ file, tin nhắn gửi mượt, seed công ty demo/mua hàng. Mục MODIFIED nằm cuối file cũ ở phần "Delta gộp 2026-12-01" |

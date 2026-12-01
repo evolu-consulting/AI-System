@@ -32,7 +32,7 @@ Unit: `process-form-prefill.test.ts`, `form-prefill.test.ts`, `approval-flow-vie
 - Thư tới email đã chọn kiểm ở `hub.partner_mailbox.to_email` (stack e2e không có SMTP).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d1)
 
 ### MODIFIED engine/flow-web.md
 #### Yêu cầu: Bước form hiển thị và gửi qua đường review-tasks sẵn có (nguồn: cr118-flow-web)

@@ -24,3 +24,12 @@ Quản trị công ty xem được điều kiện của công ty mình (công ty
 #### Yêu cầu: Cài đặt của công ty cho thấy Đối tác xác nhận đang bật hay tắt và điều kiện còn thiếu (nguồn: cr125-ux-s7-partner-enable)
 Cài đặt (Sổ Hợp Tác) hiện trạng thái thật, điều kiện, ai phải làm; không có công tắc ẩn.
 
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d1) — lát: settings-split, cr143-ux-fixes
+
+#### Yêu cầu: Thiếu quy trình Nhận HĐ thì tạo ở trang Quy trình (nguồn: settings-split)
+Không còn mẫu Thư viện để gán: mục «quy trình nhận» do quản trị công ty tạo ở trang Quy trình (nút mở trang Quy trình), dùng chung ở Quản trị nền tảng và Cài đặt.
+- Kịch bản: khi công ty chưa có quy trình nhận thì mục receive_flow còn thiếu, công ty làm, nút Mở Quy trình [test: packages/contracts/src/modules/partner-confirm.test.ts » chưa có flow nhận]
+- Kịch bản: khi công ty có quy trình nhận của chính mình thì receive_flow xong [test: apps/hub-api/src/modules/processes/library/partner-confirm.int.test.ts » tạo quy trình nhận của chính công ty]
+
+#### Yêu cầu: Nhãn «Gửi và nhận hợp đồng với đối tác» thống nhất giữa Cài đặt và Quản trị nền tảng (nguồn: cr143-ux-fixes)
+- Kịch bản: khi xem Cài đặt công ty hoặc thẻ đối tác ở admin thì cùng một nhãn [test: packages/i18n/src/cr143-copy.test.ts » Gửi và nhận hợp đồng với đối tác: cùng một nhãn ở workspace và admin]
