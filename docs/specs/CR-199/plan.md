@@ -10,6 +10,8 @@ Nguồn: người dùng 2026-12-01 «Ok làm đi, không cần đo menu khác (t
 2. **#322:** mật khẩu tạm không còn trong `data` của mutation sau khi đã đưa vào hộp hiện một lần.
 3. **#327:** phân loại 16 unit đỏ của workspace-web: lỗi app / test cũ / môi trường. Bước này chỉ báo cáo, chưa sửa.
 
+4. **Sửa sau khi phân loại** (`docs/specs/cr199-unit-triage/tasks.md`; 16 ca = 12 môi trường test, 2 app, 2 test cũ; chữ ký chạy riêng 34/34 xanh). Chỉ làm theo luật đã có, không đổi nghiệp vụ: chữ «đi tới» (`duyet-ky-so.md:147`), CSS Cộng đồng đúng phạm vi (`web-hop-nhat.md:67`), hai test theo CR-191, và khởi tạo i18n trong test (12 ca chữ ký + 9 lỗi nạp).
+
 ## Phần B — #321, CHỜ NGƯỜI DÙNG DUYỆT (đổi một phần Q12, chưa code)
 Hiện trạng (đọc code `5eda36943`): «Mở khoá» ở Admin gọi `/admin/users/:id/unlock` ngay, không hỏi lý do. `unlockUser` chỉ đặt `active=true` (giữ mật khẩu và nhóm cũ); `guardUnlock` bỏ qua người Evolu. `/admin/company/staff/:id/reopen` đã làm đúng BR-NG-6 (nhóm Nhân viên, mật khẩu tạm mới, đồng bộ group Hợp đồng) và bắt lý do khi người Evolu làm, nhưng Admin chưa dùng. Dữ liệu không phân biệt «đã nghỉ» với «bị khoá»: cả hai đều là `active=false`, nhân viên hiện ở chip «Đã nghỉ».
 
@@ -29,4 +31,5 @@ Duyệt xong mới code. Test: đỏ → xanh cho từng dòng B1–B4; người
 |---|---|---|
 | `cr199-staff-head` | A1, A2 | `apps/workspace-web/src/features/company/staff/**`, i18n `company`, e2e `e2e/cr196/` |
 | `cr199-unit-triage` | A3 (chỉ báo cáo) | chỉ `docs/specs/cr199-unit-triage/tasks.md` |
+| `cr199-unit-fix` | A4 (làm tiếp trong worktree `cr199-unit-triage`) | i18n `v2l.vi.json`, CSS + test community, test `my-signature` |
 | `cr199-evolu-reopen` | B | sau khi duyệt; admin-api `users/`, `company/`; admin-web `features/users/` |
