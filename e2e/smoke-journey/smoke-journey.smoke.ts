@@ -432,7 +432,7 @@ test("Hành trình thật: hai công ty gửi/nhận hợp đồng, kết nối,
       await p.goto(`${E.cw}/contracts/list?source=partner`);
       const row = p
         .getByRole("row")
-        .filter({ has: p.getByTestId("row-view") })
+        .filter({ has: p.getByTestId("row-more") })
         .first();
       await reloadUntil(p, async () => expect(row).toBeVisible({ timeout: 4_000 }));
       await expect(p.getByTestId("partner-invite")).toHaveCount(0);
@@ -447,10 +447,11 @@ test("Hành trình thật: hai công ty gửi/nhận hợp đồng, kết nối,
       await p.goto(`${E.cw}/contracts/list?source=partner`);
       const row = p
         .getByRole("row")
-        .filter({ has: p.getByTestId("row-view") })
+        .filter({ has: p.getByTestId("row-more") })
         .first();
       await reloadUntil(p, async () => expect(row).toBeVisible({ timeout: 4_000 }));
-      await row.getByTestId("row-view").click();
+      await row.getByTestId("row-more").click(); // CR-197: «Xem» nằm trong menu ⋯ (portal ⇒ tìm ở cấp page)
+      await p.getByTestId("row-view").click();
       await p.waitForURL(UUID, { timeout: 30_000 });
       bid = UUID.exec(p.url())?.[1] ?? "";
     },

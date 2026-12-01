@@ -342,7 +342,7 @@ export async function openReceived(p: Page, tag: string): Promise<string> {
   const invite = p.getByTestId("partner-invite").first();
   const row = p
     .getByRole("row")
-    .filter({ has: p.getByTestId("row-view") })
+    .filter({ has: p.getByTestId("row-more") })
     .filter({ hasText: tagOf(tag) })
     .first();
   await reloadUntil(p, async () => {
@@ -359,7 +359,8 @@ export async function openReceived(p: Page, tag: string): Promise<string> {
     await p.goto(`${E.cw}/contracts/list?source=partner`);
     await expect(row).toBeVisible({ timeout: 4_000 });
   });
-  await row.getByTestId("row-view").click();
+  await row.getByTestId("row-more").click(); // CR-197: «Xem» nằm trong menu ⋯ (portal ⇒ tìm ở cấp page)
+  await p.getByTestId("row-view").click();
   await p.waitForURL(/\/contracts\/c\/[0-9a-f-]{36}/, { timeout: 30_000 });
   return /\/contracts\/c\/([0-9a-f-]{36})/.exec(p.url())?.[1] ?? "";
 }

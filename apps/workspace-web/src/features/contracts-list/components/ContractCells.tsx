@@ -8,15 +8,7 @@ import type {
   DealSource,
   DocType,
 } from "@ai/contracts/pack-contracts";
-import { Button } from "@ai/web-kit/ui/kit/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@ai/web-kit/ui/kit/dropdown-menu";
 import { ICONS } from "@ai/web-kit/ui/kit/icons";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@ai/web-kit/ui/kit/tooltip";
 import { TruncText as KitTruncText } from "@ai/web-kit/ui/kit/trunc-text";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
@@ -32,7 +24,6 @@ import {
 import { VersionBadge } from "~/features/contract-versions/components/VersionBadge";
 import { cn } from "~/lib/utils";
 import { COLUMN_KEYS, COLUMN_KEYS_DEAL, type ColumnKey } from "../lib/columns";
-import { deleteAction } from "../lib/delete-action";
 import { shortName } from "../lib/list-model";
 import {
   DEAL_TONE,
@@ -42,8 +33,8 @@ import {
   statusView,
   waitingView,
 } from "../lib/row-view";
-import { DocTypeTag, EyeIcon, SourceName } from "./ChildRows";
-import { MobileRowMenu } from "./MobileRowMenu";
+import { DocTypeTag, SourceName } from "./ChildRows";
+import { RowMenu } from "./RowMenu";
 
 export type RowCtx = {
   /** Tiêu đề HĐ gốc của hàng phụ lục trong trang (`parents` của API). */
@@ -263,81 +254,11 @@ export function cell(key: ColumnKey, r: ContractListRow, ctx: RowCtx): ReactNode
   }
 }
 
-/** Xem (mắt) + Xoá (thùng rác, chỉ vai quản lý) — nút biểu tượng không viền. Nhiều phiên bản ⇒ Xoá bị khoá kèm lý do. */
-function RowActions({ r, ctx }: { r: ContractListRow; ctx: RowCtx }) {
-  const { t } = useTranslation();
-  const del = deleteAction(r);
-  return (
-    <span className="inline-flex items-center gap-1">
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Link
-            to="/contracts/c/$id"
-            params={{ id: r.id }}
-            className="btn-icon-ghost"
-            aria-label={t("contracts.list.viewContract")}
-            data-testid="row-view"
-            data-contract={r.title}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <EyeIcon />
-          </Link>
-        </TooltipTrigger>
-        <TooltipContent>{t("contracts.list.viewContract")}</TooltipContent>
-      </Tooltip>
-      {ctx.onVerify && (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="quiet"
-              size="icon"
-              className="size-8 border-0 bg-transparent"
-              aria-label={t("contracts.list.rowMore")}
-              data-testid="row-more"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <ICONS.moreActions className="size-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-            <DropdownMenuItem data-testid="row-verify" onSelect={() => ctx.onVerify?.(r)}>
-              <ICONS.search className="size-4" />
-              {t("contracts.verify.rowItem")}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      )}
-      {del !== "hidden" && (
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="quiet"
-              size="icon"
-              className="size-8 border-0 bg-transparent"
-              aria-label={t("contracts.list.deleteContract")}
-              data-testid="row-delete"
-              data-contract={r.title}
-              {...(del === "versions" ? { disabledReason: t("contracts.del.hasVersions") } : {})}
-              onClick={(e) => {
-                e.stopPropagation();
-                ctx.onDelete?.(r.id);
-              }}
-            >
-              <ICONS.remove className="size-4" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>{t("contracts.list.deleteContract")}</TooltipContent>
-        </Tooltip>
-      )}
-    </span>
-  );
-}
-
 /** Cột "Thao tác". */
 export function ActionsCell({ r, ctx }: { r: ContractListRow; ctx: RowCtx }) {
   return (
     <td className="px-3 py-3 pr-5 text-right whitespace-nowrap">
-      <RowActions r={r} ctx={ctx} />
+      <RowMenu r={r} onDelete={ctx.onDelete} onVerify={ctx.onVerify} className="size-8" />
     </td>
   );
 }
@@ -383,7 +304,7 @@ export function MobileCard({ r, ctx }: { r: ContractListRow; ctx: RowCtx }) {
           </span>
         )}
       </Link>
-      <MobileRowMenu r={r} onDelete={ctx.onDelete} onVerify={ctx.onVerify} />
+      <RowMenu r={r} onDelete={ctx.onDelete} onVerify={ctx.onVerify} className="mt-1.5 shrink-0" />
     </li>
   );
 }

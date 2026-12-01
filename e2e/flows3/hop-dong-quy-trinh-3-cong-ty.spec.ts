@@ -128,12 +128,13 @@ test("FL3-4 · Công ty MỘT người (Preschool) gửi: Chuẩn bị ký ⇒ K
   await tien.goto(`${EN.cw}/contracts/list?source=partner`);
   const row = tien
     .getByRole("row")
-    .filter({ has: tien.getByTestId("row-view") })
+    .filter({ has: tien.getByTestId("row-more") })
     .filter({ hasText: `E2E-JOURNEY-${RUN}c4` })
     .first();
   await reloadUntil(tien, async () => expect(row).toBeVisible({ timeout: 4_000 }));
   await expect(tien.getByTestId("partner-invite")).toHaveCount(0);
-  await row.getByTestId("row-view").click();
+  await row.getByTestId("row-more").click(); // CR-197: «Xem» nằm trong menu ⋯ (portal ⇒ tìm ở cấp page)
+  await tien.getByTestId("row-view").click();
   await tien.waitForURL(/\/contracts\/c\/[0-9a-f-]{36}/);
   const bid = /\/contracts\/c\/([0-9a-f-]{36})/.exec(tien.url())?.[1] ?? "";
   // người phụ trách của Niti là Giám đốc (cấp cao nhất) ⇒ KHÔNG bước duyệt: Chuẩn bị ký → Ký → Đồng ý

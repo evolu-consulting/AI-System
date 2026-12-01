@@ -308,8 +308,10 @@ test.describe("15 lỗi người dùng báo", () => {
       .locator("table tbody tr")
       .filter({ has: page.locator(`a[href="/contracts/c/${cid}"]`) });
     await expect(row).toHaveCount(1);
-    await expect(row.getByTestId("row-delete")).toBeVisible();
-    await expect(row.getByTestId("row-delete")).toBeEnabled();
+    await row.getByTestId("row-more").click(); // CR-197: «Xoá» nằm trong menu ⋯ (portal ⇒ tìm ở cấp page)
+    await expect(page.getByTestId("row-delete")).toBeVisible();
+    await expect(page.getByTestId("row-delete")).not.toHaveAttribute("aria-disabled", "true");
+    await page.keyboard.press("Escape");
   });
 
   test("[luật K2: chuỗi nhiều phiên bản] HĐ có bản cập nhật: thùng rác khoá + tooltip, API DELETE ⇒ 409 CONTRACT_HAS_VERSIONS", async () => {
@@ -342,10 +344,10 @@ test.describe("15 lỗi người dùng báo", () => {
       .locator("table tbody tr")
       .filter({ has: page.locator(`a[href="/contracts/c/${cid}"], a[href="/contracts/c/${v2}"]`) });
     await expect(rows.first()).toBeVisible();
-    const trash = rows.first().getByTestId("row-delete");
+    await rows.first().getByTestId("row-more").click(); // CR-197: mục Xoá khoá + lý do nằm trong menu ⋯
+    const trash = page.getByTestId("row-delete");
     await expect(trash).toHaveAttribute("aria-disabled", "true");
-    await trash.hover();
-    await expect(page.getByRole("tooltip").first()).toContainText(/nhiều phiên bản/);
+    await expect(trash).toContainText(/nhiều phiên bản/);
   });
 
   test("[xoá HĐ một phiên bản] HĐ mới tải lên (một bản) xoá được bằng thùng rác ở danh sách", async () => {
@@ -371,8 +373,9 @@ test.describe("15 lỗi người dùng báo", () => {
       .locator("table tbody tr")
       .filter({ has: page.locator(`a[href="/contracts/c/${one}"]`) });
     await expect(row).toHaveCount(1);
-    await expect(row.getByTestId("row-delete")).toBeEnabled();
-    await row.getByTestId("row-delete").click();
+    await row.getByTestId("row-more").click(); // CR-197: «Xoá» nằm trong menu ⋯
+    await expect(page.getByTestId("row-delete")).not.toHaveAttribute("aria-disabled", "true");
+    await page.getByTestId("row-delete").click();
     await page.getByTestId("delete-confirm").click();
     await expect(page.locator(`a[href="/contracts/c/${one}"]`)).toHaveCount(0, { timeout: 30_000 });
     expect((await api.get(`${P}/contracts/${one}`, { headers: auth })).status()).toBe(404);

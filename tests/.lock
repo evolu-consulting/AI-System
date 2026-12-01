@@ -448,6 +448,7 @@ ecbf934144efd4faabba6c0b97b0d65d1f23bd2c7bc7c6723f97032069a90074  e2e/contracts-
 3acde9a4830efdff14760dfa2975a3e0fbae039352a18c519d907166e37c341a  e2e/contracts-web/cr193-scroll.cw.ts
 e1074e68fd45c422e3050153dba084b40d9820c65ea66e4216b1f6b26b35aeb6  e2e/contracts-web/cr193-uat-partners.cw.ts
 3ccbedc28c28961eeb6756e5d68bbbb52f42a6502495deaf285a24d4a94dbfaa  e2e/contracts-web/cr193-uat-visual.cw.ts
+3a27a3c65a65a39d7e2193226744984c93bb856f386537c60b44a6e44f7a6268  e2e/contracts-web/cr197-row-menu.cw.ts
 9ab76dbe1cc70e16e4cfc2caab207b33953f52ad26ae42554e09d7be98ecbfb5  e2e/contracts-web/dataset-approval.ts
 d351d4edda7e3772462619c8cbec6e9daa497718dff44acad1d117afc4998028  e2e/contracts-web/dataset-contract.ts
 0b445d3aeeb94128fe9107461082b07a0b2807b30dfa0c8930eb762e44068d85  e2e/contracts-web/dataset-list.ts
@@ -502,7 +503,7 @@ b247c3b86bf6db7ac6c0ec579e908172acbade1eec4a851f1d07487ea310e336  e2e/contracts-
 edcf15f27c16121e720ce7a8007e6374ce724ef917e013cbbce19671c1d0817f  e2e/contracts-web/v2j1-products.cw.ts
 34724c9e8ee34df0f5c96cca4466765de612f9cc3ecc20908a63a989b95f1f7f  e2e/contracts-web/v2j2-suppliers.cw.ts
 063388b3fb35f8385f154b8fd0aa8da506db6313cf95080d84bc56aa85d377f6  e2e/contracts-web/v2l-settings.cw.ts
-fd4a38ed3dc3e618675c8e8123dc4afce178b309ffb90fc1a9f901575e689a93  e2e/contracts-web/v2m-delete.cw.ts
+17d94656b9bacb39b4ab561a3d8b53fd7f511a13c6c61d34a3e0bd904cb35a92  e2e/contracts-web/v2m-delete.cw.ts
 313f698ede52f1dd453e3fa4b7b61d3dee7f072350cecd07365e985136c31335  e2e/cr052-login.spec.ts
 1c672e604e9e2cb1a777272957d1ab05e94be03bac11b651daa596dc57ad426b  e2e/cr112-nav.spec.ts
 bc7540740269d3d688c53a978e6e2db31aa3cc90f04cb858135f604375544daa  e2e/cr112-wizard.spec.ts
@@ -514,7 +515,7 @@ bad7160d3e316c86d46491ab566e12419686ff19cfd3118c5ce01d6c1b427171  e2e/cr121-c22-
 f84e4e9faf2e5417e9526675fa71271c1e74afe603cdb89de76bea8431e2b4a0  e2e/cr121-shell.spec.ts
 8f0411343aad3c02c6043eea45ca66230f9f7ce5123aac2a210abc68905649a5  e2e/cr121-tenant-profile.spec.ts
 d3e546a0438df688fc74b62232b3e8e851a5e030d90a2a4dc9f351c37d5b11eb  e2e/cr121-tenants-list.spec.ts
-e29d6156314efea086f134d06d52a70a0e73fef5ece338a2628ee0f5b469bdca  e2e/cr127/_cr127-kit.ts
+7927cdf01868d52c3889f0eccc7ba4f6df50e49fd73f6dc2591bb1a3ec679aa6  e2e/cr127/_cr127-kit.ts
 d8166ec4b6930cec55a8cdb24c4e8c40720d6a665a2a46d9a0e09b2c2e0df6ec  e2e/cr127/_cr127-stack.ts
 a0d025e4d7d8b3538652952b994d959875b037262293a4a78aa36645106a71d7  e2e/cr127/j01-soan-ap-dung-duyet.spec.ts
 4f104549e3cf62ff453b0bdc01ef47bdd03a27cf56b26a609bcd3ce82d3caf99  e2e/cr127/j03-uy-quyen.spec.ts
@@ -595,7 +596,7 @@ a89788d7229ed05c90e7f7311f1081ac575b2d7dc4195e2d47639999e369ca39  e2e/deployed/1
 1618f0ea7689e22603d289f8a98689c2606928b642024e95a4047fe77aeaaf29  e2e/deployed/12-han-muc-duyet.deployed.ts
 39a729b78d82532b0a3b7d033a0732130898f1a3c4f1acee724e5aaf369ade4b  e2e/deployed/13-chat-dify-tool.deployed.ts
 a8d34055841f7db2f7c423ddf3c082d2ad61db8b667443352e1fe10fa81db534  e2e/deployed/14-app-perm-demo.deployed.ts
-1f668d093831bf5065045ed3021cede5dac9872cc98d87d3b06df39a94ab7470  e2e/deployed/15-user-bugs.deployed.ts
+27d7f70001e1756b9c0e6bcad8fb74b4dea605d720a5ef93fc32ed65f1c2bcd4  e2e/deployed/15-user-bugs.deployed.ts
 85578c296ecef07ca07913f22ba791208f3fbaa2a8dc2afcb803000a9c060de2  e2e/deployed/16-upload-quota-popup.deployed.ts
 a8341779237a9a31f9cd76330b278b5c31ff343f745db63a4125717d6cd7d357  e2e/deployed/17-delivery-stock-409.deployed.ts
 ab92b78a97dc168b79a7d73a6455ff0b9188e56be880c43a585664d54c5bb9a9  e2e/deployed/18-rep-switch-preview.deployed.ts
@@ -607,11 +608,11 @@ ab92b78a97dc168b79a7d73a6455ff0b9188e56be880c43a585664d54c5bb9a9  e2e/deployed/1
 b2139b99cd343e811865e9dde7f6bb918457b7892b582aaa40ceebad2aaf1be8  e2e/deployed/stg-smoke.ro.deployed.ts
 23e376b5702968fa9047b1e3cf63375556be0503cb97b56995c7b6d29513c9dd  e2e/feature-ui.spec.ts
 4f2b7a3b9457d7520f9f211996552048b0f1975a5ee832344c16c2b31faee2aa  e2e/features.spec.ts
-cdb5848aa8f88422a5328e4d54390735db103a4dfe16cce1c3444dc2cd2b5ff4  e2e/flows3/_flows3-kit.ts
+cd90d0662baab79ebb79ed93d54bafde97e410d362e3fe808c5387b63f8b9a96  e2e/flows3/_flows3-kit.ts
 449d73a85d4605913431241f56ed8afeed1456964f666156c50b5f025befa1a3  e2e/flows3/_flows3-org.ts
 8afbcfdcc834c28ee194ebf1c3e069a9ccf12df9cb75deb7e743a2e866beedd7  e2e/flows3/_flows3-stack.ts
 263ff6fb6ac6a2660f4ffdb49ba88a3b5fbc00c0d460a23560c91ee8212c3d0e  e2e/flows3/_flows3-who.ts
-92ada4ea7d5a039a994cd63f2560cffc4419a4e521d687d0c5c8ea7783988af2  e2e/flows3/hop-dong-quy-trinh-3-cong-ty.spec.ts
+e1177e186033da075babae0fa88cc3a81b0f1ac682572419c3d17f8323b79934  e2e/flows3/hop-dong-quy-trinh-3-cong-ty.spec.ts
 2d0b5a16f60b3ccc5f2fc932716a92ea60d110079adfcbcd5ef6d6de75279426  e2e/flows3/playwright.flows3.config.ts
 cc6e8d4c9ba2e2cd1467b4aa60ebcb416cc1c68df58a5ef857910f2363babdc3  e2e/fnr-showcase/_seed.ts
 85e7c48fe0619dad220e447600c14d1ee0fbe1fdc09049629ee1c89085f858ef  e2e/fnr-showcase/canvas-ux.fnr.ts
@@ -659,13 +660,13 @@ f000be1b92208458058de509b7e25c13396acb7738d1192e8812c0894fd1334d  e2e/pm-checkli
 5a07b4ff11aac84c7b9c1bf32f8f1629c8fb041d331261d0905689608f247eef  e2e/pm-checklist/admin-cr112.pm.ts
 595e1bee2adb7f31daef9e4189a94122a25aa68407824b9cb661eb1720ef4208  e2e/pm-checklist/cw-cr113.pm.ts
 585553890a7d9dd632f4b340de1ed9387af36f69a40b4ffb6a29f7b3143ba5d9  e2e/pm-checklist/playwright.pm.config.ts
-4f8f483293aa316f3f2eef85cf1f5f35e8cbd153150f90f1f789fef99441f71b  e2e/prod-journey/_kit.ts
+f89dc300ac0ba1f2217418652636c650cf2b905618a9c3c3456cf07658b96be5  e2e/prod-journey/_kit.ts
 3cfda17a132973933f6cb78e13071addbba839e6fc745bbe016c716d4b208820  e2e/prod-journey/playwright.prod-journey.config.ts
 8fdcbbbe68f17c04951377ee93b03caf5b730448237749b2dc6476f248998289  e2e/prod-journey/prod-journey.spec.ts
 d2b4a5ea412e75c211bd082ccd13abef72c2e34a4954c499a13feeef2a46aecb  e2e/secrets.spec.ts
 c112ee578cc7fec40f180eed28020d678d58de2921f60aa05a3eadc692b230cd  e2e/smoke-journey/_kit.ts
 b8409f2030bc0415c2912122b831fc07c210f4f2a9672e1d852cdf450fbcd296  e2e/smoke-journey/playwright.smoke.config.ts
-5fac62ff948ecc7157d28c31f5b42393a6cf1cf91267c8249f2b4341794593b9  e2e/smoke-journey/smoke-journey.smoke.ts
+5f283394d30bf054ed820d98b99c37f25b319bcdff2883856e6f259219f2eb47  e2e/smoke-journey/smoke-journey.smoke.ts
 4d981c522670bcef4dda52aa84f2b194dccff6ae435d90e202cf77052ba5fdd9  e2e/smoke.spec.ts
 5e7d57500308564cf59e4f7f23f5737a7b59a40eb8aeb23185868c3bceaf27ab  e2e/studio/_h4b2.ts
 0c133f40d6ff9a28c5085851fc01c8ff093fc482932e13f8775db5cf8d50f1ea  e2e/studio/_k1-kh.ts

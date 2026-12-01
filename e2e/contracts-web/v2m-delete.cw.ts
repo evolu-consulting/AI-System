@@ -47,7 +47,8 @@ test("owner: xem trước tác động rồi xoá hẳn ⇒ một DELETE", async
     return json(r, 200, { deleted: true, audit_id: "1", impact: {} });
   });
   await page.goto("/contracts/list");
-  await page.locator(`[data-testid="row-delete"]`).first().click();
+  await page.getByTestId("row-more").first().click(); // CR-197: «Xoá» nằm trong menu ⋯
+  await page.getByTestId("row-delete").click();
   const list = page.getByTestId("delete-impact");
   await expect(list).toContainText("Hàng A");
   const orphans = page.getByTestId("delete-orphans");
@@ -74,31 +75,40 @@ const listRoute = (page: import("@playwright/test").Page, versions = 1, canDelet
     },
   );
 
-test("owner: danh sách có mắt + thùng rác, không viền", async ({ page }) => {
+test("owner: mỗi dòng một nút ⋯, mở ra Xem + Xoá (không còn nút rời)", async ({ page }) => {
   await installV2f(page, { role: "owner" });
   await listRoute(page);
   await page.goto("/contracts/list");
-  await expect(page.getByTestId("row-view").first()).toBeVisible();
-  await expect(page.getByTestId("row-delete").first()).toBeEnabled();
-  await expect(page.getByTestId("row-view").first()).toHaveCSS("border-top-width", "0px");
+  const more = page.getByTestId("row-more").first();
+  await expect(more).toBeVisible();
+  await expect(more).toHaveCSS("border-top-width", "0px");
+  await expect(page.getByTestId("row-view")).toHaveCount(0); // chưa mở menu ⇒ không có nút rời
+  await expect(page.getByTestId("row-delete")).toHaveCount(0);
+  await more.click();
+  await expect(page.getByTestId("row-view")).toBeVisible();
+  await expect(page.getByTestId("row-delete")).not.toHaveAttribute("aria-disabled", "true");
 });
 
-test("editor: danh sách chỉ có mắt, không thùng rác", async ({ page }) => {
+test("editor: menu ⋯ chỉ có Xem, không có Xoá", async ({ page }) => {
   await installV2f(page, { role: "editor" });
   await listRoute(page, 1, false);
   await page.goto("/contracts/list");
-  await expect(page.getByTestId("row-view").first()).toBeVisible();
-  await expect(page.getByTestId("row-delete")).toHaveCount(0);
+  await page.getByTestId("row-more").first().click();
+  await expect(page.getByTestId("row-view")).toBeVisible();
+  await expect(page.getByTestId("row-delete")).toHaveCount(0); // đã mở menu ⇒ không xanh giả
 });
 
-test("owner: nhiều phiên bản ⇒ thùng rác khoá kèm lý do", async ({ page }) => {
+test("owner: nhiều phiên bản ⇒ mục Xoá khoá, hiện lý do (cả khi chỉ dùng bàn phím)", async ({
+  page,
+}) => {
   await installV2f(page, { role: "owner" });
   await listRoute(page, 2);
   await page.goto("/contracts/list");
-  const first = page.getByTestId("row-delete").first();
-  await expect(first).toHaveAttribute("aria-disabled", "true");
-  await first.hover();
-  await expect(page.getByRole("tooltip").first()).toContainText(/nhiều phiên bản/);
+  await page.getByTestId("row-more").first().click();
+  const del = page.getByTestId("row-delete");
+  await expect(del).toHaveAttribute("aria-disabled", "true");
+  await expect(del).toContainText(/nhiều phiên bản/);
+  await expect(del).toHaveAttribute("aria-describedby", /.+/);
 });
 
 test("trang chi tiết: editor không có nút xoá", async ({ page }) => {

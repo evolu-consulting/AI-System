@@ -106,9 +106,9 @@ export const envOf = (k: string): Env => ({
   tenantName: `E2E ${k.toUpperCase()} ${SFX}`,
 });
 
-/** Dòng HĐ của danh sách «Hợp đồng & giao dịch» (dòng có nút xem; không tính dòng trống/dòng con). */
+/** Dòng HĐ của danh sách «Hợp đồng & giao dịch» (dòng có nút «⋯»; không tính dòng trống/dòng con). */
 export const contractRows = (page: Page): Locator =>
-  page.getByRole("row").filter({ has: page.getByTestId("row-view") });
+  page.getByRole("row").filter({ has: page.getByTestId("row-more") });
 
 export const newPage = async (browser: Browser, w = 1440): Promise<Page> =>
   (await browser.newContext({ locale: "vi-VN", viewport: { width: w, height: 900 } })).newPage();
