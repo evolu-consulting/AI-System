@@ -80,7 +80,6 @@ export type SupportErrorView = { key: string; field?: boolean; reload?: boolean;
 
 type ErrLike = { code?: string; status?: number; details?: unknown };
 
-const E = "users.support.err";
 const STALE = { reload: true, stale: true } as const;
 
 /**
@@ -96,9 +95,12 @@ export function outcomeOf(err: ErrLike): "unknown" | "notDone" | null {
 
 function outcomeView(err: ErrLike, kind: "reopen" | "reset"): SupportErrorView | null {
   const o = outcomeOf(err);
-  if (o === "notDone") return { key: `${E}.notDone` };
+  if (o === "notDone") return { key: "users.support.err.notDone" };
   if (o === "unknown")
-    return { key: `${E}.${kind === "reset" ? "unknownReset" : "unknown"}`, ...STALE };
+    return {
+      key: kind === "reset" ? "users.support.err.unknownReset" : "users.support.err.unknown",
+      ...STALE,
+    };
   return null;
 }
 
@@ -107,7 +109,10 @@ function outcomeView(err: ErrLike, kind: "reopen" | "reset"): SupportErrorView |
  * tải lại danh sách, không cho gửi lại. Không đưa nội dung lỗi/phản hồi vào câu (có thể chứa mật khẩu).
  */
 export function describeNonApiFailure(kind: "reopen" | "reset"): SupportErrorView {
-  return { key: `${E}.${kind === "reset" ? "unknownReset" : "unknown"}`, ...STALE };
+  return {
+    key: kind === "reset" ? "users.support.err.unknownReset" : "users.support.err.unknown",
+    ...STALE,
+  };
 }
 
 /** Lỗi nghiệp vụ của các hành động hỗ trợ; `null` ⇒ để nơi gọi dùng cách mô tả chung. */
@@ -116,20 +121,21 @@ export function describeSupportError(
   kind: "reopen" | "reset" = "reopen",
 ): SupportErrorView | null {
   const reason = (err.details as { reason?: unknown } | null | undefined)?.reason;
-  if (err.code === "REASON_REQUIRED") return { key: `${E}.reasonRequired`, field: true };
-  if (err.code === "USE_REOPEN") return { key: `${E}.useReopen`, ...STALE };
+  if (err.code === "REASON_REQUIRED")
+    return { key: "users.support.err.reasonRequired", field: true };
+  if (err.code === "USE_REOPEN") return { key: "users.support.err.useReopen", ...STALE };
   if (err.code === "ACCOUNT_ACTION_DENIED") {
     const known = reason === "protected" || reason === "was_admin";
-    return { key: `${E}.denied.${known ? reason : "other"}` };
+    return { key: `users.support.err.denied.${known ? reason : "other"}` };
   }
   if (err.code === "VALIDATION_ERROR" && reason === "staff_not_left")
-    return { key: `${E}.notLeft`, ...STALE };
+    return { key: "users.support.err.notLeft", ...STALE };
   if (err.code === "VALIDATION_ERROR" && reason === "staff_left")
-    return { key: `${E}.useReopen`, ...STALE };
+    return { key: "users.support.err.useReopen", ...STALE };
   const outcome = outcomeView(err, kind);
   if (outcome) return outcome;
-  if (err.status === 404) return { key: `${E}.notFound`, ...STALE };
-  if (err.status === 409) return { key: `${E}.conflict`, ...STALE };
+  if (err.status === 404) return { key: "users.support.err.notFound", ...STALE };
+  if (err.status === 409) return { key: "users.support.err.conflict", ...STALE };
   return null;
 }
 
