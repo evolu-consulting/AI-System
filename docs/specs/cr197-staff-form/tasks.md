@@ -34,7 +34,7 @@ Chạm: `features/company/{staff,roles}`, `packages/contracts/src/company*`, `ad
 - Test đã khoá được sửa theo R14: `staff.service.int.test.ts` (email mỗi người, ca POST thiếu email), `e2e/cr196/{_cr196-stack,add-staff,account-help,reopen}` (email, mục mờ thay vì ẩn).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d9)
 
 ### ADDED docs/current/platform/company-staff-form.md
 #### Yêu cầu: Email bắt buộc khi thêm nhân viên ở CÔNG TY

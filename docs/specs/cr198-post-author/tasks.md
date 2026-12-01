@@ -27,7 +27,7 @@ Xem Kịch bản bên dưới.
 - Test đã khoá sửa (chỉ ca khẳng định luật cũ «người khác cùng công ty chủ quản sửa được»): `post-audience-edit.int.test.ts` (các ca CR-197: người sửa đổi từ hA sang hM = người đăng; ca «quyền sửa theo luật hiện có» thay bằng ca CR-198); `post-mention-connected.int.test.ts` ca «soát #1» (hM sửa bài của hA đổi thành hA sửa bài của chính mình).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d9)
 
 ### MODIFIED community/nghiep-vu.md
 #### Yêu cầu: Sửa bài chỉ dành cho người đăng (mục 4)

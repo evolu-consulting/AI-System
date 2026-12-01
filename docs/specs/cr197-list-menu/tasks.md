@@ -28,7 +28,7 @@ Unit `lib/row-menu.test.ts`; e2e `e2e/contracts-web/cr197-row-menu.cw.ts` (đi�
 - Không thêm test render: hạ tầng unit của gói không có DOM; hành vi khoá bằng e2e.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d9)
 
 ### ADDED web/danh-sach-hop-dong-menu.md
 #### Yêu cầu: Menu «⋯» một nút mỗi dòng hợp đồng

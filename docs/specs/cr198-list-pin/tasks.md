@@ -26,7 +26,7 @@ Thay đổi chỉ bằng class nên không có unit mới; e2e `e2e/contracts-we
 - Ảnh baseline có thể đổi (chưa cập nhật): `s03-list` sáng/tối và mọi ảnh chụp bảng `/contracts/list` có cột Thao tác (nay có viền trái và nền đục).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d9)
 
 ### ADDED web/danh-sach-hop-dong-ghim.md
 #### Yêu cầu: Cột «Thao tác» ghim mép phải danh sách hợp đồng

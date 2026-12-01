@@ -3,6 +3,7 @@
 Cập nhật: 2026-12-01 · Nguồn: cr196-a7-roles-api (đợt gop-2026-12-01-d8).
 
 #### Yêu cầu: Quản trị nhóm quyền công ty qua API (nguồn: cr196-a7-roles-api)
+⚠ Đã đổi tiếp (cr197-staff-form): gán người chưa có email vào nhóm có Phân quyền: Quản trị, tạo nhân viên với nhóm đó không email, hoặc nâng nhóm lên Phân quyền: Quản trị khi còn người đang làm chưa có email ⇒ `EMAIL_REQUIRED` (kèm số người); giao diện báo thiếu email (`platform/company-staff-form.md`; code `roles.service.ts:150-153`).
 Người có Nhân viên ≥ Xem xem bảng nhóm quyền; người có Phân quyền: Quản trị tạo, sửa mức, xoá nhóm và đổi nhóm của người khác. Mức Hợp đồng được thực thi qua vai app và group Hợp đồng.
 - Kịch bản: người chỉ có Nhân viên: Xem đọc được danh sách kèm số người và trần Hợp đồng, ghi thì bị 403 [test: apps/admin-api/src/modules/company/roles.service.int.test.ts » danh sách: Nhân viên Xem đọc được]
 - Kịch bản: đổi tên hoặc xoá nhóm mặc định thì 409 DEFAULT_ROLE_PROTECTED, đổi mức thì được, tên trùng thì 409 NAME_TAKEN [test: apps/admin-api/src/modules/company/roles.service.int.test.ts » BR-NQ-2 · nhóm mặc định không đổi tên]

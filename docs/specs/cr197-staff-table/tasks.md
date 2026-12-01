@@ -34,7 +34,7 @@ Chạm: `features/company/{staff,titles}`, locale `company`, `e2e/cr196/staff-ta
 - Không có test đã khoá phải sửa: các e2e cũ tìm `/^Sửa/`, `/^Xoá/` vẫn khớp `aria-label`.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d9)
 
 ### ADDED docs/current/platform/company-staff-table.md
 #### Yêu cầu: Bảng nhân viên cuộn riêng

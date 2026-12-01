@@ -39,7 +39,7 @@ Unit domain (audience-edit, edit-input); int `post-audience-edit`; e2e viết, �
 - Vòng 2: `settleAudience` (hàm thuần bất đồng bộ) tính lại kế hoạch sau mỗi câu trả lời với `p.audience` mới nhất (ref cập nhật bằng `useLayoutEffect`); nút × dùng `--card`/`--foreground`/`--rule`.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d9)
 
 ### ADDED community/sua-bai.md
 #### Yêu cầu: Sửa «Ai thấy bài» khi sửa bài

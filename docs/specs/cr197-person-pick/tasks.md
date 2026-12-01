@@ -32,7 +32,7 @@ Không đổi `PersonSearchSelect`, 5 màn dùng `PersonPick`, API, migration. C
 - Render test đặt ở workspace-web vì `react-dom` không là phụ thuộc của web-kit (không thêm thư viện).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d9)
 
 ### ADDED web/o-chon-nguoi.md
 #### Yêu cầu: Ô chọn người chung

@@ -3,7 +3,7 @@
 Cập nhật: 2026-12-01 · Nguồn: cr196-a14-staff-ui (đợt gop-2026-12-01-d8).
 
 #### Yêu cầu: Tab Nhân viên (nguồn: cr196-a14-staff-ui)
-⚠ Chờ gộp: cr197-staff-table (cột/bảng nhân viên). Công ty xem danh sách nhân viên theo chip trạng thái, lọc theo phòng ban và nhóm quyền, tìm theo tên hoặc tên đăng nhập; điện thoại hiện thẻ.
+Bảng nhân viên cuộn riêng, chip cùng hàng nút Thêm, email dưới tên hoặc cột riêng (`platform/company-staff-table.md`). Công ty xem danh sách nhân viên theo chip trạng thái, lọc theo phòng ban và nhóm quyền, tìm theo tên hoặc tên đăng nhập; điện thoại hiện thẻ.
 - Kịch bản: khi quản trị mở tab Nhân viên thì thấy cột Email, chip Đang làm được chọn và menu ⋯ của người khác [test: e2e/cr196/staff.spec.ts » quản trị thấy cột Email]
 - Kịch bản: khi người chỉ xem mở tab thì không có cột Email và không có menu ⋯ [test: e2e/cr196/staff.spec.ts » người chỉ xem `an`]
 - Kịch bản: dòng của chính mình không có Cho nghỉ việc [test: e2e/cr196/staff.spec.ts » dòng của chính mình]

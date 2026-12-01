@@ -8,6 +8,8 @@ Thắng các mục §5 của [tin-nhan.md](tin-nhan.md) khi mâu thuẫn. Nguồ
 CR-190 (nguồn: cr190-msg-list-ui): Cột trái là danh bạ nhóm, không còn danh sách «cuộc gần đây» một kiểu và tab «Đối tác ▾». Ô tìm (người, nhóm, công ty; không dấu) · «Tất cả» / «Chưa đọc (n)». Nhóm theo thứ tự cố định: từng công ty đối tác A→Z, «Nhóm chat», «Nội bộ»; đầu nhóm có tên (cắt «…» + tooltip), tổng người, số chưa đọc. Nhóm có chưa đọc mở sẵn, còn lại thu; mở/thu nhớ trên máy (localStorage). Mỗi nhóm 15 dòng + «Xem thêm (n)». Dòng: avatar, tên, chức vụ, tin cuối hoặc «Chưa có tin nhắn» (người chưa từng nhắn, không giờ), số chưa đọc, biểu tượng ghim; sắp ghim → tin mới nhất → chưa nhắn A→Z. «⋯» trên dòng (máy tính khi rê chuột; điện thoại giữ lâu): Ghim/Bỏ ghim, Đánh dấu chưa đọc/đã đọc. Bấm người chưa nhắn ⇒ mở cuộc, khung chat hiện màn chào. Tin gửi/nhận ⇒ dòng lên đầu nhóm, chỉ dòng đó chuyển động (không chuyển động khi người dùng chọn giảm chuyển động). Đổi sang «Chưa đọc» mà dữ liệu mới chưa về ⇒ giữ dữ liệu cũ, làm mờ. Cột trái tự cuộn; trang toàn màn không cuộn.
 CR-190 (nguồn: fix-cr190-group-open): Nhóm chứa cuộc đang mở luôn mở. Nhóm có chưa đọc mở sẵn chỉ áp lúc tải đầu, không tự thu khi hết chưa đọc.
 CR-190 (nguồn: fix-cr190-recipient): Nhóm chưa chọn mở/thu: có chưa đọc (lúc tải đầu hoặc tin tới sau đó) ⇒ mở, hết chưa đọc không tự thu.
+CR-197 (nguồn: cr197-messages): Thẻ người (ảnh, tên, phòng ban, chức vụ) chỉ hiện sau khi rê chuột hoặc focus bàn phím đủ 600 ms; rời chuột, cuộn, bấm, Esc thì ẩn ngay; chạm trên điện thoại không hiện; thẻ đặt cạnh cả dòng (phải, trái, dưới, trên theo chỗ trống) nên không che dòng đang xem, không đổi bố cục, nằm trong màn hình.
+CR-198 (nguồn: cr198-menu-reopen): bấm lại «⋯» của chính dòng ngay sau khi chọn một mục, lúc menu cũ còn đóng dần, thì menu mở và ở lại mở; bấm «⋯» của dòng khác lúc đó thì chỉ menu dòng kia mở (không có hai menu); pointerdown bắt đầu trong chính nút «⋯» của dòng không tính là bấm ra ngoài. Hành vi khi menu đang mở ổn định (bấm lại đóng, bấm ngoài đóng không đổi cuộc, Esc trả focus về «⋯», mũi tên + Enter chọn mục) giữ nguyên. Mô tả danh sách ở trên giữ bản của CR-190/CR-197; mô tả cũ hơn trong Delta cr198-menu-reopen không thay nó.
 - Kịch bản: dòng 2 là «công ty · chức vụ»; avatar theo tên người [test: packages/messages-web/src/lib/row-view.test.ts]
 - Kịch bản: người được giao (không phải người tạo) thấy cuộc ở «Chưa đọc», mở thì hết [test: e2e/cr127/j18-tin-nhan.spec.ts » A nhắn B: B thấy chưa đọc, mở thì hết, A thấy «Đã xem»]
 - Kịch bản: cuộc đối tác ⇒ nhãn công ty ở hàng riêng, KHÔNG có nút «Bảng tin <Công ty>» [test: e2e/cr169/tin-nhan-cong-ty.spec.ts » CR169-J1]
@@ -31,6 +33,18 @@ CR-190 (nguồn: fix-cr190-recipient): Nhóm chưa chọn mở/thu: có chưa đ
 - Kịch bản: khi cuộc đang mở thì nhóm chứa nó luôn mở [test: packages/messages-web/src/lib/collapse.test.ts » nhóm chứa cuộc đang mở luôn mở, kể cả đã thu hay hết chưa đọc]
 - Kịch bản: khi hết chưa đọc thì nhóm không tự thu [test: packages/messages-web/src/lib/collapse.test.ts » mặc định chỉ tính một lần: hết chưa đọc không tự thu, nhóm thu vẫn thu khi có chưa đọc mới] ⚠ Test: tiêu đề không còn trong file
 - Kịch bản: khi nhóm đang thu nhận tin mới thì mở ra, hết chưa đọc không tự thu [test: packages/messages-web/src/lib/collapse.test.ts » mặc định chỉ mở thêm, không tự thu: hết chưa đọc vẫn mở, nhóm thu có chưa đọc mới thì mở]
+- Kịch bản: khi rê vào ảnh người thì chưa có thẻ ở 200 ms, sau đó có thẻ, rời chuột thì ẩn [test: e2e/cr179/cr197-tin-nhan.spec.ts » Tin nhắn CR-197: thẻ người, vòng tải và «Ảnh & tệp»]
+- Kịch bản: khi chọn phía đặt thẻ thì phải, trái, dưới, trên theo chỗ trống, không vừa thì chọn phía nhiều chỗ nhất [test: packages/messages-web/src/lib/timing.test.ts » không phía nào vừa ⇒ chọn phía còn nhiều chỗ nhất]
+- Kịch bản: khi focus bằng Tab thì thẻ hiện, `aria-describedby` trỏ thẻ, Esc ẩn, focus giữ nguyên [test: e2e/cr179/cr197-tin-nhan.spec.ts » Tin nhắn CR-197: bàn phím hiện thẻ người, Esc ẩn, focus ở nguyên dòng]
+- Kịch bản: khi rê chuột lúc đang gõ thì focus và nội dung giữ nguyên [test: e2e/cr179/cr197-tin-nhan.spec.ts » Tin nhắn CR-197: rê chuột lên danh sách khi đang gõ không đổi focus và nội dung đang gõ]
+- Kịch bản: khi đổi nhanh A rồi B rồi A thì không lúc nào hiện tin của cuộc này dưới tiêu đề cuộc kia, kết thúc ở A, không vòng tải, response muộn của B không đổi nội dung [test: e2e/cr179/cr197-tin-nhan.spec.ts » Tin nhắn CR-197: đổi nhanh A rồi B rồi A không lẫn nội dung và không rò response muộn]
+- Kịch bản: khi tệp có đuôi hoặc MIME thì nhãn chữ là PDF, DOC, XLS…, không biết thì rỗng [test: packages/messages-web/src/lib/files.test.ts » ưu tiên đuôi tên, không phân biệt hoa thường]
+- Kịch bản: khi hẹn 600 ms thì chưa tới chưa hiện, tới thì hiện [test: packages/messages-web/src/lib/timing.test.ts » chưa tới 600 ms chưa hiện, tới 600 ms hiện]
+- Kịch bản: khi rời chuột, cuộn hoặc bấm thì ẩn ngay và huỷ hẹn giờ [test: packages/messages-web/src/lib/timing.test.ts » ẩn ngay huỷ hẹn giờ, không còn timer chờ]
+- Kịch bản: khi bấm lại «⋯» của chính dòng đó ngay sau khi chọn một mục, lúc menu cũ còn đang đóng dần, thì menu mở và ở lại mở [test: e2e/cr190/menu-bam-lai.spec.ts » «⋯» bấm lại sau khi chọn một mục: menu luôn mở, ở mọi độ trễ]
+- Kịch bản: khi bấm «⋯» của dòng khác lúc menu dòng này đang đóng dần thì chỉ menu dòng kia mở, không có hai menu cùng mở [test: e2e/cr190/menu-bam-lai.spec.ts » «⋯» của dòng A rồi dòng B lúc menu A đang đóng: menu B mở, A đóng, không có hai menu]
+- Kịch bản: khi menu đang mở ổn định thì bấm lại «⋯» đóng menu, bấm ra ngoài đóng mà không đổi cuộc đang mở, Esc đóng và trả focus về «⋯», mũi tên + Enter chọn được mục [test: e2e/cr190/menu-bam-lai.spec.ts » «⋯» hành vi giữ nguyên: bấm lại khi đang mở thì đóng, bấm ngoài đóng, Esc trả focus, mũi tên + Enter chọn mục]
+- Kịch bản: khi pointerdown bắt đầu trong chính nút «⋯» của dòng (nút hoặc con của nút) thì không coi là bấm ra ngoài, còn «⋯» dòng khác hoặc không có đích thì có [test: packages/messages-web/src/lib/row-menu.test.ts » target là chính nút ⋯ ⇒ trong]
 
 #### Yêu cầu: «Nhắn tin mới» tạo 1-1 hoặc nhóm
 Hộp 2 tab. «Công ty mình»: danh bạ theo phòng ban («Chưa có phòng» cuối), 1 người ⇒ nhắn riêng, từ 2 ⇒ «Tên nhóm» bắt buộc + «Tạo nhóm», tối đa 50 người (quá ⇒ báo nhóm đầy). «Đối tác»: chọn công ty đã kết nối rồi 1 người ⇒ nhắn riêng; nhóm chỉ nội bộ. Người chọn hiện chip ở ô «Tới:» (× để bỏ); đổi tab ⇒ bỏ chọn. Lỗi API hiện câu theo mã.
@@ -41,6 +55,7 @@ Hộp 2 tab. «Công ty mình»: danh bạ theo phòng ban («Chưa có phòng»
 ## Khung chat
 #### Yêu cầu: Khung chat — theo ngày, gửi, thu hồi, «Đã xem», quyền theo vai
 Tin theo ngày, tải thêm theo trang; tin đang gửi mờ, lỗi bấm gửi lại. Tin liên tiếp cùng người (cách ≤ 5 phút) gộp nhóm: avatar + tên một lần (nhóm chat), giờ dưới tin cuối nhóm. Vạch «Tin chưa đọc» ở tin đầu của người khác sau mốc đọc lúc mở; mở cuộc có tin chưa đọc ⇒ cuộn tới vạch. Đang cuộn lên mà có tin mới của người khác ⇒ không kéo xuống, hiện «↓ n tin mới». «Đã xem» = avatar nhỏ người đã đọc tới tin cuối của mình (nhóm tối đa 3 + «+N»). Nút «⋯» trên tin: «Sao chép» (toast «Đã sao chép») cho tin còn chữ; «Thu hồi» chỉ tin của mình, vẫn hỏi lại. Cuộc `partner`: đầu khung chat dòng 1 tên người, dòng 2 công ty + chức vụ (cắt «…», tooltip); KHÔNG có nút «Bảng tin <Công ty>» (thay CR-169 P11 phía UI; API bài công khai giữ nguyên); cuộc chỉ đọc thay ô soạn bằng câu giải thích. Chỉ chủ nhóm đổi tên/thêm/bớt, mọi thành viên rời. Ô soạn: chữ ở trên, hàng nút cố định ở đáy (đính kèm + emoji trái, Gửi phải), cao tối đa ~6 dòng rồi cuộn.
+CR-197 (nguồn: cr197-messages): Mở cuộc chưa có đủ dữ liệu ⇒ vòng tải ở giữa (không khung xám), giữ ít nhất 400 ms rồi nội dung hiện nhẹ; đã có đủ trong cache ⇒ mở ngay; lỗi ⇒ hiện lỗi và «Thử lại» như cũ; chưa hiện tin thì chưa đánh dấu đã đọc.
 - Kịch bản: gộp tin liên tiếp cùng người [test: packages/messages-web/src/lib/cr178.test.ts » CR-178 · gộp tin liên tiếp cùng người]
 - Kịch bản: vạch «Tin chưa đọc» đúng mốc [test: packages/messages-web/src/lib/cr178.test.ts » CR-178 · vạch «Tin chưa đọc» và «n tin mới»]
 - Kịch bản: đếm «n tin mới» chỉ tin người khác chưa thu hồi [test: packages/messages-web/src/lib/cr178.test.ts » đếm tin mới của người khác sau mốc đã thấy (bỏ tin mình, tin thu hồi)]
@@ -48,6 +63,8 @@ Tin theo ngày, tải thêm theo trang; tin đang gửi mờ, lỗi bấm gửi 
 - Kịch bản: người nhận chỉ có «Sao chép», người gửi thêm «Thu hồi» [test: packages/messages-web/src/lib/cr178.test.ts » CR-178 · «⋯» trên tin: quyền hiện Sao chép / Thu hồi]
 - Kịch bản: Hà (người nhận) chỉ «Sao chép», Vy thu hồi ⇒ hai bên chỉ còn «Tin nhắn đã được thu hồi» [test: e2e/cr169/tin-nhan-cong-ty.spec.ts » CR169-J4]
 - Kịch bản: nút Gửi và Đính kèm cùng một hàng ở đáy ô soạn [test: e2e/cr169/tin-nhan-cong-ty.spec.ts » CR172-J1]
+- Kịch bản: khi tải tin chậm thì thấy vòng tải rồi mới thấy danh sách tin [test: e2e/cr179/cr197-tin-nhan.spec.ts » Tin nhắn CR-197: thẻ người, vòng tải và «Ảnh & tệp»]
+- Kịch bản: khi có đủ cache lúc mở, lỗi một query, tải nhanh hơn hoặc lâu hơn 400 ms thì cổng hiện nội dung đúng [test: packages/messages-web/src/lib/timing.test.ts » đã có đủ cache lúc mở ⇒ hiện ngay, không vòng tải]
 
 #### Yêu cầu: Ô soạn: emoji, dán ảnh, kéo thả
 Nút emoji (Frimousse) cạnh «Đính kèm»: bảng chọn (tìm, nhóm, «Dùng gần đây», màu da), chọn ⇒ chèn tại con trỏ, đóng bảng, focus về ô soạn; Esc đóng. Dán ảnh/tệp (không kèm chữ) vào ô soạn hoặc thả tệp vào khung chat ⇒ vào danh sách đính kèm như chọn tệp (cùng kiểm loại/dung lượng, cùng câu lỗi); kéo tệp ⇒ lớp phủ «Thả tệp để gửi kèm». Ô khoá không nhận tệp.
@@ -71,9 +88,11 @@ Kính lúp ở đầu khung chat ⇒ ô tìm thay đầu khung, «2/5», ↑ (c�
 
 #### Yêu cầu: Ảnh & tệp của cuộc
 Nút «Ảnh & tệp» ở đầu khung chat ⇒ Sheet bên phải (điện thoại: toàn màn) có tab «Ảnh» (lưới 3 cột chia theo tháng, tải dần) và «Tệp» (tên cắt giữa, dung lượng, người gửi, ngày; ô lọc tên trên phần đã tải). Mỗi mục có «Đến tin nhắn»; tệp có «Xem trước» (ảnh, PDF) và «Tải về».
+CR-197 (nguồn: cr197-messages): Hai tab «Ảnh» và «Tệp» rộng bằng nhau, có icon; tab đang chọn đậm và gạch chân màu chính. Mỗi tệp có icon theo loại kèm nhãn chữ ngắn (PDF, DOC, XLS, CSV, PPT, ZIP…; không biết loại thì chỉ icon), tên, dung lượng · người gửi · ngày; Xem, Tải về, Đến tin nhắn là nút icon có tooltip và nhãn kèm tên tệp, ≥ 44px ở điện thoại; tên dài không đẩy nút ra ngoài.
 - Kịch bản: ảnh chia theo tháng [test: packages/messages-web/src/lib/find.test.ts » chia ảnh theo tháng]
 - Kịch bản: lọc tên không phân biệt hoa/dấu; tên dài cắt giữa giữ đuôi [test: packages/messages-web/src/lib/find.test.ts » lọc tên tệp]
 - Kịch bản: B mở «Ảnh & tệp» thấy PDF của A, «Đến tin nhắn» về đúng tin [test: e2e/cr127/j18-tim-tin-nhan.spec.ts » B tìm «bao gia» ra tin của A]
+- Kịch bản: khi mở «Ảnh & tệp» và chọn tab Tệp thì hai tab rộng bằng nhau, tab chọn có `aria-selected`, ba nút nằm trong khung ở 1280 và 390 [test: e2e/cr179/cr197-tin-nhan.spec.ts » Tin nhắn CR-197: thẻ người, vòng tải và «Ảnh & tệp»]
 
 ## Xem tệp
 #### Yêu cầu: Xem trước tệp toàn màn, khung cố định

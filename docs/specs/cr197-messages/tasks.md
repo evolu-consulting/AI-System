@@ -33,7 +33,7 @@ Không máy chủ, API, contract, web-kit, company, community. Khung chờ ở d
 - Test e2e cũ (`j18`, `cr179/khung-tep-co-dinh`) dùng `data-testid` nên giữ nguyên; không có e2e nào dùng `person-tip` hay chữ nút cũ.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d9)
 
 ### MODIFIED pack-contracts/tin-nhan-giao-dien.md
 #### Yêu cầu: Ảnh & tệp của cuộc

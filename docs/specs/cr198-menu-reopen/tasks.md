@@ -25,7 +25,7 @@ CR-198 ý 3 (nợ #323): ở Tin nhắn, bấm «⋯» → chọn một mục �
 - Không dựng ca đo bằng DOM giả ở unit (không có happy-dom/jsdom trong repo; thêm thư viện là điểm dừng cứng).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d9)
 
 ### MODIFIED pack-contracts/tin-nhan-giao-dien.md
 #### Yêu cầu: Màn «Tin nhắn» toàn màn, menu có số chưa đọc
