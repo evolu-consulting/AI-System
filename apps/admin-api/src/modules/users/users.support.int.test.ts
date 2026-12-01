@@ -220,7 +220,8 @@ describe("CR-199 B1 · sai cặp tenant_id / người, và quản trị công ty
       `/staff/${FOREIGN}/reset-password?tenant_id=${B}`,
     ]) {
       const r = await client.call(OPA, "POST", p);
-      expect([p, r.status >= 400]).toEqual([p, true]);
+      // tenant_id của người công ty bị bỏ qua (luôn là công ty mình) ⇒ người của B không tồn tại trong A ⇒ 404 NOT_FOUND.
+      expect([p, r.status, errCode(r.json)]).toEqual([p, 404, "NOT_FOUND"]);
     }
     expect(await snap(FOREIGN)).toEqual(before);
   });

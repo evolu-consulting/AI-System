@@ -39,7 +39,20 @@ const freshIp = () => `203.0.113.${++ipSeq % 250}`;
 type App = ReturnType<typeof createApp>;
 let app: App;
 
-function mkApp(policy: Partial<LimitPolicy> = {}): App {
+function mkApp(policy: Partial<LimitPolicy> = {}, clearFails = false): App {
+  const real = redisLoginLimiter(redis, {
+    prefix: `t:cr199:${Bun.randomUUIDv7()}:`,
+    policy: { ...DEFAULT_LIMIT_POLICY, ...policy },
+  });
+  // Redis `clear` lỗi (limiter giả, Redis thật vẫn chạy): chỉ ghi đè `clear`, các hàm đăng nhập vẫn thật.
+  const loginLimiter = clearFails
+    ? {
+        ...real,
+        clear: async () => {
+          throw new Error("redis clear failed");
+        },
+      }
+    : real;
   return createApp(
     { version: "0.0.0", corsOrigins: ["http://localhost:3000"] },
     {
@@ -49,10 +62,7 @@ function mkApp(policy: Partial<LimitPolicy> = {}): App {
       dummyHash,
       legacySunset: new Date("2999-01-01T00:00:00.000Z"),
       now: () => new Date(),
-      loginLimiter: redisLoginLimiter(redis, {
-        prefix: `t:cr199:${Bun.randomUUIDv7()}:`,
-        policy: { ...DEFAULT_LIMIT_POLICY, ...policy },
-      }),
+      loginLimiter,
       trustProxyHops: 1,
       secretKey: parseMasterKey(randomBytes(32).toString("base64")),
     },
@@ -84,6 +94,9 @@ async function lockOut(tenant: string, ident: string): Promise<void> {
   for (let i = 0; i < 5; i++) expect((await login(tenant, ident, "sai-mat-khau")).status).toBe(401);
   expect((await login(tenant, ident, PW)).status).toBe(423);
 }
+/** Xoá bộ đếm Ở DB: sau đó 423 chỉ còn có thể đến từ Redis (DB vẫn trả 423 nếu để nguyên, làm ca đối chứng xanh giả). */
+const dbOpen = (...ids: string[]) =>
+  owner`update admin.users set failed_logins = 0, locked_until = null where id in ${owner(ids)}`;
 const blocked = async (tenant: string, ident: string) => (await login(tenant, ident, PW)).status;
 const emailOf = (n: string) => `${n}@d9.test`;
 
@@ -188,6 +201,7 @@ for (const how of ["tên đăng nhập", "email"] as const) {
   describe(`CR-199 · đối chứng: bị từ chối thì khoá còn nguyên; người khác, công ty khác, IP không bị ảnh hưởng [khoá bằng ${how}]`, () => {
     test("Evolu thiếu lý do, người thiếu quyền, quản trị công ty khác: đều bị từ chối và S1 vẫn bị khoá ", async () => {
       await lockOut(KEY.A, id("s1"));
+      await dbOpen(S1);
       const evolu = await tokenOf(KEY.P, "evolu");
       const tries: [string, Res][] = [
         [
@@ -224,6 +238,7 @@ for (const how of ["tên đăng nhập", "email"] as const) {
     });
     test("mở lại bị từ chối (thiếu lý do) thì khoá và trạng thái nghỉ còn nguyên", async () => {
       await lockOut(KEY.A, id("gone"));
+      await dbOpen(GONE);
       await owner`update admin.users set active = false where id = ${GONE}`;
       const r = await post(`/admin/company/staff/${GONE}/reopen?tenant_id=${A}`, undefined, {
         token: await tokenOf(KEY.P, "evolu"),
@@ -236,6 +251,7 @@ for (const how of ["tên đăng nhập", "email"] as const) {
       await lockOut(KEY.A, id("s1"));
       await lockOut(KEY.A, id("s2"));
       await lockOut(KEY.B, id("s1"));
+      await dbOpen(S2, BS1);
       const r = await post(`/admin/company/staff/${S1}/reset-password`, undefined, {
         token: await tokenOf(KEY.A, "m1"),
       });
@@ -257,3 +273,43 @@ for (const how of ["tên đăng nhập", "email"] as const) {
     });
   });
 }
+
+/** Dấu vết DB của một người + số audit + config_version (so bằng nhau, không in hash). */
+async function dbState(u: string) {
+  const r = (
+    await owner`select to_jsonb(u)::text as row,
+      (select count(*)::int from admin.refresh_tokens r where r.user_id = u.id and r.revoked_at is null) as tokens,
+      (select coalesce(string_agg(group_id::text, ',' order by group_id), '') from admin.group_members m where m.user_id = u.id) as groups,
+      (select coalesce(max(seq), 0)::int from admin.audit_log) as audits,
+      (select config_version from admin.config_meta limit 1) as cv
+      from admin.users u where u.id = ${u}`
+  )[0];
+  return { ...r };
+}
+
+describe("CR-199 · Redis `clear` lỗi ⇒ 503 và DB không đổi (cả ba đường)", () => {
+  const cases: [string, string, string, boolean][] = [
+    ["/staff/:id/reopen (Evolu)", `/admin/company/staff/${GONE}/reopen?tenant_id=${A}`, GONE, true],
+    [
+      "/staff/:id/reset-password (quản trị công ty)",
+      `/admin/company/staff/${S1}/reset-password`,
+      S1,
+      false,
+    ],
+    [
+      "/admin/users/:id/reset-password (API cũ, quản trị công ty)",
+      `/admin/users/${S2}/reset-password`,
+      S2,
+      false,
+    ],
+  ];
+  test.each(cases)("%s", async (_n, path, target, evoluCalls) => {
+    app = mkApp({}, true);
+    const token = evoluCalls ? await tokenOf(KEY.P, "evolu") : await tokenOf(KEY.A, "m1");
+    if (target === GONE) await owner`update admin.users set active = false where id = ${GONE}`;
+    const before = await dbState(target);
+    const r = await post(path, undefined, { token, why: evoluCalls ? WHY : undefined });
+    expect([r.status, r.json.error?.code]).toEqual([503, "AUTH_UNAVAILABLE"]);
+    expect(await dbState(target)).toEqual(before);
+  });
+});
