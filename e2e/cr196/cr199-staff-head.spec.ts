@@ -130,7 +130,6 @@ async function contrastOf(page: Page, testid: string): Promise<number> {
 }
 
 test.describe("cấp quản lý: trưởng phòng", () => {
-  test.describe.configure({ mode: "serial" });
   let quan = "";
   let binh = "";
   let khoa = "";
@@ -139,6 +138,7 @@ test.describe("cấp quản lý: trưởng phòng", () => {
   let hrId = "";
   let dept = "";
   let dept2 = "";
+  let deptName = "";
   let khoaName = "";
   const old = {
     head: null as string | null,
@@ -168,6 +168,7 @@ test.describe("cấp quản lý: trưởng phòng", () => {
     expect(dept2, "Khoa thuộc một phòng").not.toBe("");
     expect(dept2).not.toBe(dept);
     khoaName = o.members.find((m) => m.user_id === khoa)?.display_name ?? "";
+    deptName = o.departments.find((d) => d.group_id === dept)?.name ?? "";
     old.head = o.departments.find((d) => d.group_id === dept)?.head_user_id ?? null;
     old.head2 = o.departments.find((d) => d.group_id === dept2)?.head_user_id ?? null;
     old.quanMgr = await managerOf(quan);
@@ -214,7 +215,9 @@ test.describe("cấp quản lý: trưởng phòng", () => {
     await dlg.getByRole("combobox", { name: "Cấp quản lý mới" }).click();
     await expect(page.getByRole("option", { name: khoaName })).toHaveCount(1);
     await page.keyboard.press("Escape");
-    await page.keyboard.press("Escape");
+    await expect(page.getByRole("listbox")).toBeHidden();
+    await dlg.getByRole("button", { name: "Huỷ", exact: true }).click();
+    await expect(dlg).toBeHidden(); // hộp trước phải đóng hẳn rồi mới mở hộp sau
     // Hộp của Bình: Khoa là cấp dưới nên không có.
     dlg = await openMove(page, WHO.binh);
     await dlg.getByRole("combobox", { name: "Cấp quản lý mới" }).click();
@@ -237,9 +240,9 @@ test.describe("cấp quản lý: trưởng phòng", () => {
       page.getByTestId(`staff-row-${WHO.quan}`).getByTestId("manager-not-head"),
     ).toContainText("Không phải trưởng phòng");
     const dlg = await openMove(page, WHO.quan);
-    await expect(dlg.getByTestId("manager-not-head")).toContainText("vẫn giữ được");
+    await expect(dlg.getByTestId("manager-not-head")).toContainText("Vẫn giữ được");
     await expect(dlg.getByTestId("head-suggest")).toHaveCount(0); // ô không trống ⇒ không gợi ý
-    await dlg.getByRole("button", { name: "Chuyển" }).click();
+    await dlg.getByRole("button", { name: "Chuyển", exact: true }).click();
     await expect(dlg).toBeHidden();
     expect(await managerOf(quan), "quản lý cũ được giữ").toBe(binh);
   });
@@ -256,7 +259,7 @@ test.describe("cấp quản lý: trưởng phòng", () => {
     await dlg.getByTestId("head-suggest").click();
     await expect(box).toContainText(TP.name);
     await expect(dlg.getByTestId("head-suggest")).toHaveCount(0);
-    await dlg.getByRole("button", { name: "Chuyển" }).click();
+    await dlg.getByRole("button", { name: "Chuyển", exact: true }).click();
     await expect(dlg).toBeHidden();
     expect(await managerOf(quan)).toBe(tp);
   });
@@ -269,8 +272,10 @@ test.describe("cấp quản lý: trưởng phòng", () => {
       await setHead(dept, tp);
       await setMgr(quan, null);
       const page = await newPage(browser);
-      await page.emulateMedia({ colorScheme: scheme });
+      // Giao diện lưu ở máy chủ (`/auth/me` thắng localStorage): đổi bằng chính tài khoản HR rồi xác nhận trang đã đổi nền.
+      ok(await hr("PATCH", "/auth/me", { theme: scheme }), "đặt giao diện");
       await openMembers(page);
+      await expect(page.locator("html")).toHaveAttribute("data-theme", scheme);
       await openMove(page, WHO.quan);
       await expect(page.getByTestId("head-suggest")).toBeVisible();
       expect(await contrastOf(page, "head-suggest")).toBeGreaterThanOrEqual(4.5);
@@ -285,11 +290,14 @@ test.describe("cấp quản lý: trưởng phòng", () => {
     await openMembers(page);
     await page.getByTestId("staff-add").click();
     const dlg = page.getByRole("dialog", { name: "Thêm nhân viên" });
-    await dlg.locator("#st-dept").selectOption(dept);
+    await dlg.locator("#st-dept").click(); // ô chọn của kit (Radix), không phải <select> thường
+    await page.getByRole("option", { name: deptName, exact: true }).click();
     await expect(dlg.getByTestId("head-suggest")).toHaveText(`Gợi ý: ${TP.name}`);
     await dlg.getByTestId("head-suggest").click();
-    await expect(dlg.getByRole("combobox", { name: "Cấp quản lý" })).toContainText(TP.name);
-    await dlg.getByRole("button", { name: "Huỷ" }).click();
+    await expect(dlg.getByRole("combobox", { name: "Cấp quản lý", exact: true })).toContainText(
+      TP.name,
+    );
+    await dlg.getByRole("button", { name: "Huỷ", exact: true }).click();
     await expect(dlg).toBeHidden();
     expect((await staffRows()).length, "không tạo tài khoản").toBe(total);
   });
