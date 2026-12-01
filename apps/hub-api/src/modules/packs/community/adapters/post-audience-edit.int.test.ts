@@ -300,13 +300,17 @@ describe("CR-197 · chỉ đổi audience không duyệt lại", () => {
 });
 
 describe("CR-198 · chỉ người đăng sửa bài công ty mình", () => {
-  it("đồng nghiệp (uA2) và quản trị (hA) không sửa bài của hM: không có `edit`, PATCH title/audience/media 404, bài không đổi; hM sửa được; lưu trữ và xoá vẫn có", async () => {
+  it("đồng nghiệp (uA2), quản trị (hA), đối tác (s1a) và công ty kết nối (hB) không sửa bài của hM: không có `edit`, PATCH title/audience/media 404, bài không đổi", async () => {
     const id = await mk("Bài của hM", aud("all"), {}, "hM");
     const fileId = await uploadPdf("hM");
     const read = async (who: Who) =>
       (await call(who, "GET", "/feed")).json.items.find((x: { id: string }) => x.id === id);
     const before = await read("hM");
     expect(before.actions).toContain("edit");
+    // ngoài công ty: chỉ gửi title (audience bị chặn trước khi tới editable)
+    for (const who of ["s1a", "hB"] as const) {
+      expect((await call(who, "PATCH", `/posts/${id}`, { title: "Đổi" })).status).toBe(404);
+    }
     for (const who of ["uA2", "hA"] as const) {
       const seen = await read(who);
       expect(seen.actions).not.toContain("edit");
@@ -317,10 +321,20 @@ describe("CR-198 · chỉ người đăng sửa bài công ty mình", () => {
       expect((await call(who, "PATCH", `/posts/${id}`, { media: m })).status).toBe(404);
     }
     expect(await read("hM")).toEqual(before);
+    const media = [{ id: "x", kind: "file", label: "", fileId }];
+    expect((await call("hM", "PATCH", `/posts/${id}`, { media })).status).toBe(200);
     expect((await call("hM", "PATCH", `/posts/${id}`, { title: "Đã đổi" })).status).toBe(200);
-    // lưu trữ vẫn làm được bởi đồng nghiệp
-    expect((await call("uA2", "POST", `/posts/${id}/actions`, { action: "archive" })).status).toBe(
+  });
+
+  it("đồng nghiệp (uA2) vẫn lưu trữ và xoá thật bài của hM", async () => {
+    const a = await mk("Lưu trữ bởi đồng nghiệp", aud("internal"), {}, "hM");
+    const d = await mk("Xoá bởi đồng nghiệp", aud("internal"), {}, "hM");
+    expect((await call("uA2", "POST", `/posts/${a}/actions`, { action: "archive" })).status).toBe(
       200,
     );
+    expect((await call("uA2", "POST", `/posts/${d}/actions`, { action: "delete" })).status).toBe(
+      204,
+    );
+    expect(await inFeed("hM", d)).toBe(false);
   });
 });

@@ -189,3 +189,13 @@ describe("mock · CR-198 chỉ người đăng sửa bài", () => {
     expect(cuong.find((p) => p.id === "p2")?.actions).toContain("delete");
   });
 });
+
+describe("mock · CR-198 updatePost chỉ người đăng", () => {
+  test("đồng nghiệp sửa bài người khác ⇒ 404 như máy chủ; người đăng sửa được", async () => {
+    const m = createMockApi();
+    m.setPersona("an");
+    await expect(m.api.updatePost("p1", { title: "x" })).rejects.toThrow("404");
+    m.setPersona("cuong");
+    expect((await m.api.updatePost("p1", { title: "x" })).edited).toBe(true);
+  });
+});

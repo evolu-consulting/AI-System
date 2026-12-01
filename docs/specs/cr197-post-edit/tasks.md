@@ -28,7 +28,7 @@ Unit domain (audience-edit, edit-input); int `post-audience-edit`; e2e viết, �
 - Ô «Ai thấy bài» chỉ hiện khi `isHostViewer`, `authorSide="host"`, `source!=="connected"`, có `audience`, có quyền `edit` (R10).
 - `getPostSource` về muộn không ghi đè khi người dùng đã sửa (cờ `edited`).
 - Đang lưu: nút Lưu/Huỷ khoá; lỗi lưu: form mở, `role="alert"`.
-- Int ca (d): theo code hiện có, mọi người nội bộ (kể cả nhân viên, quản trị) sửa được bài chủ quản của nhau; đối tác bị từ chối (403/404/422).
+- Int ca (d): theo code hiện có, mọi người nội bộ (kể cả nhân viên, quản trị) sửa được bài chủ quản của nhau; đối tác bị từ chối (403/404/422). CR-198 thay: chỉ người đăng sửa, đồng nghiệp và quản trị 404.
 - Int ca (a): công ty bị bỏ ra KHÔNG còn đọc được bài lẫn bình luận (đối tác cộng đồng và công ty kết nối): không có lỗi bảo mật.
 - Chưa có e2e cho bài cũ mức `cats` (mock seed chưa rõ bài nào là của người xem); phần chọn nhãn được phủ gián tiếp bằng `audienceSummary` (đã có unit).
 
@@ -56,7 +56,7 @@ Bài của công ty mình (người xem là chủ quản, có quyền sửa, kh�
 - Kịch bản: khi «Chọn công ty» bỏ đối tác hoặc công ty kết nối thì người đó mất quyền đọc [test: apps/hub-api/src/modules/packs/community/adapters/post-audience-edit.int.test.ts » «Chọn công ty» bỏ một đối tác trong cộng đồng, rồi bỏ công ty kết nối: người bị bỏ không đọc được bài và bình luận, người còn lại vẫn đọc]
 - Kịch bản: khi người được nhắc cùng tenant bị bỏ ra thì còn hàng nhắc nhưng không đọc được bài, hàng công ty kết nối bị xoá [test: apps/hub-api/src/modules/packs/community/adapters/post-audience-edit.int.test.ts » đối tác cùng tenant bị bỏ ra: còn hàng post_mentions nhưng KHÔNG đọc được bài, hàng của người công ty kết nối bị xoá]
 - Kịch bản: khi chỉ đổi audience của bài đã duyệt thì không mở lại lượt duyệt, kể cả mở rộng [test: apps/hub-api/src/modules/packs/community/adapters/post-audience-edit.int.test.ts » bài đã duyệt: thu hẹp rồi mở rộng «Ai thấy bài» ⇒ vẫn đã duyệt, không có lượt duyệt mới]
-- Kịch bản: khi người sửa khác người đăng thì theo luật quyền hiện có [test: apps/hub-api/src/modules/packs/community/adapters/post-audience-edit.int.test.ts » nhân viên và quản trị nội bộ sửa được bài của nhau, đối tác không sửa được bài chủ quản]
+- Kịch bản: khi người sửa khác người đăng thì không sửa được (CR-198 thay luật «sửa được bài của nhau») [test: apps/hub-api/src/modules/packs/community/adapters/post-audience-edit.int.test.ts » đồng nghiệp (uA2), quản trị (hA), đối tác (s1a) và công ty kết nối (hB) không sửa bài của hM: không có `edit`, PATCH title/audience/media 404, bài không đổi]
 
 - Kịch bản: khi không đụng ô «Ai thấy bài» thì không bao giờ gửi audience, dù dữ liệu bài đã đổi sang «Chỉ nội bộ» [test: apps/workspace-web/src/modules/community/domain/edit-guard.test.ts » không đụng ô ⇒ không bao giờ gửi audience, dù prop đã đổi sang «Chỉ nội bộ»]
 - Kịch bản: khi đã đụng ô mà đồng nghiệp vừa đổi thì luôn hỏi «người khác vừa đổi» rồi mới lưu đè [test: apps/workspace-web/src/modules/community/domain/edit-guard.test.ts » đã đụng ô mà đồng nghiệp vừa đổi (prop khác bản chụp) ⇒ luôn hỏi «người khác vừa đổi», kể cả khi mở rộng]

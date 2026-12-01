@@ -270,7 +270,9 @@ export function createMockApi(): { api: CommunityApi; setPersona: (id: string) =
     },
     updatePost: async (id, input) => {
       const p = get(id);
-      if (p.authorOrgId !== me.orgId) throw new Error("403 Chỉ người đăng được sửa");
+      // CR-198: như máy chủ, chỉ người đăng sửa; người khác ⇒ 404 (cùng mã với bài không thấy)
+      if (p.authorOrgId !== me.orgId || p.authorName !== me.name)
+        throw new Error("404 Không tìm thấy bài");
       Object.assign(p, {
         ...(input.title !== undefined ? { title: input.title } : {}),
         ...(input.body !== undefined ? { body: input.body } : {}),

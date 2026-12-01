@@ -143,8 +143,18 @@ test("đồng nghiệp cùng công ty không thấy «Sửa bài» ở bài ngư
   await as(page, "cuong"); // bài p2 do Nguyễn Văn An đăng
   const card = page.locator('[data-post-id="p2"]');
   await expect(card).toBeVisible();
-  const more = card.getByTestId("post-more");
-  if (await more.isVisible()) await more.click();
+  const open = async () => {
+    const more = card.getByTestId("post-more"); // điện thoại: thao tác nằm trong menu «Thao tác khác»
+    if ((page.viewportSize()?.width ?? 1280) < 600) await more.click();
+  };
+  await open();
+  const item = (name: string) =>
+    page.getByRole("button", { name }).or(page.getByRole("menuitem", { name })).first();
+  await expect(item("Xoá bài")).toBeVisible(); // vùng thao tác đã hiện
   await expect(page.getByRole("button", { name: "Sửa bài" })).toHaveCount(0);
   await expect(page.getByRole("menuitem", { name: "Sửa bài" })).toHaveCount(0);
+  // đối chứng: người đăng (An) thấy «Sửa bài»
+  await as(page, "an");
+  await open();
+  await expect(item("Sửa bài")).toBeVisible();
 });
