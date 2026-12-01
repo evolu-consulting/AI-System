@@ -102,6 +102,9 @@ const mountedAtSecondPress = (log: string[]): boolean => {
 };
 
 /** Nhân viên nhắn giám đốc ⇒ có cuộc riêng, dòng có «⋯». Trả về trang, dòng, nút «⋯» của dòng đó. */
+// Các ca dùng chung một cuộc: chữ mỗi lần gửi phải riêng, không thì khớp nhầm tin của ca trước.
+let sent = 0;
+
 async function startOwnConversation(browser: Browser) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   const a = await ctx.newPage();
@@ -111,7 +114,8 @@ async function startOwnConversation(browser: Browser) {
   await box.fill("giam");
   await a.getByTestId("find-tab-people").click();
   await a.getByTestId("conv-row").first().click();
-  const hello = `Đo menu ${TAG}`;
+  sent += 1;
+  const hello = `Đo menu ${TAG} lần ${sent}.`;
   await a.getByRole("textbox", { name: "Nhập tin nhắn" }).fill(hello);
   await a.getByRole("button", { name: "Gửi", exact: true }).click();
   await expect(a.getByTestId("msg-row").filter({ hasText: hello })).toBeVisible();
@@ -258,7 +262,9 @@ test("«⋯» hành vi giữ nguyên: bấm lại khi đang mở thì đóng, b�
   const pin = row.getByTestId("conv-pin");
   const pinItem = a.getByTestId("conv-pin-toggle");
   await expect(pin).toHaveCount(0);
+  await a.mouse.move(760, 420); // người dùng bàn phím: chuột không nằm trên nút hay menu
   for (const want of [1, 0]) {
+    await idle(a);
     await trigger.focus();
     await a.keyboard.press("Enter");
     await expect(menu).toHaveCount(1);
