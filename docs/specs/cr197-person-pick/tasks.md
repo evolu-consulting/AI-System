@@ -51,10 +51,9 @@ Enter chỉ chọn dòng người dùng đã tới hoặc dòng suy ra từ dữ
 - Kịch bản: khi danh sách không có người nào thì không có dòng sáng và Enter không bỏ chọn [test: packages/web-kit/src/ui/kit/person-select-logic.test.ts » lỗi 1: danh sách không có người nào thì không có dòng sáng, dù còn dòng «bỏ chọn»]
 - Kịch bản: khi người dùng chủ động tới «bỏ chọn» thì Enter mới bỏ chọn [test: packages/web-kit/src/ui/kit/person-select-logic.test.ts » lỗi 1: người dùng chủ động tới «bỏ chọn» thì sáng nó và Enter bỏ chọn]
 - Kịch bản: khi chưa chọn dòng nào thì ↑/↓ tính đúng vị trí, kể cả một dòng [test: packages/web-kit/src/ui/kit/person-select-logic.test.ts » lỗi 1: ↑/↓ từ «chưa có dòng sáng» tính đúng vị trí, kể cả khi chỉ có một dòng]
-- Kịch bản: khi mở ô, chưa di chuyển, ô tìm trống thì dòng sáng là người đang chọn dù dữ liệu về sau [test: packages/web-kit/src/ui/kit/person-select-logic.test.ts » lỗi 2: chưa di chuyển, ô tìm trống: sáng người đang chọn, kể cả khi dữ liệu về sau]
+- Kịch bản: khi mở ô, chưa di chuyển, ô tìm trống thì dòng sáng là người đang chọn dù dữ liệu về sau (lúc đầu danh sách rỗng hoặc chỉ có «bỏ chọn») [test: packages/web-kit/src/ui/kit/person-select-logic.test.ts » lỗi 2: chưa di chuyển, ô tìm trống: sáng người đang chọn, kể cả khi dữ liệu về sau]
 - Kịch bản: khi người đang chọn không nằm trong trang đã tải thì chưa có dòng sáng và Enter không làm gì [test: packages/web-kit/src/ui/kit/person-select-logic.test.ts » lỗi 2: người đang chọn không nằm trong trang đã tải, ô tìm trống: chưa có dòng sáng, Enter không làm gì]
 - Kịch bản: khi tìm chuỗi không có ai rồi Enter thì người cũ vẫn được giữ [test: e2e/cr196/person-pick.spec.ts » tìm chuỗi không có ai rồi Enter: không bỏ chọn, người cũ vẫn còn sau khi đóng]
-- Kịch bản: khi danh sách tải chậm thì dòng sáng là người đang chọn [test: e2e/cr196/person-pick.spec.ts » danh sách tải chậm sau lúc mở: dòng sáng là người đang chọn, Enter giữ nguyên người đó]
 
 ## Việc còn lại
 - Chưa chạy e2e (máy thiếu RAM): `person-pick.spec.ts` và các e2e đã đổi vai trò cần điều phối chạy cuối đợt. Cuộn chuột/cảm ứng trong Dialog chưa kiểm bằng trình duyệt thật.

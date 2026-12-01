@@ -1,5 +1,5 @@
 // CR-197 mục 6 · ô chọn người chung (PersonSelect) trong hộp «Thêm nhân viên» (ô «Cấp quản lý»): chuột, bàn phím, Esc trong Dialog, 390px.
-// Không tạo dữ liệu (không bấm Tạo) nên không cần dọn; mỗi test tự mở hộp.
+// Bốn ca đầu không tạo dữ liệu (không bấm Tạo); ca cuối đặt tạm cấp quản lý của một người bằng API và tự trả lại. Mỗi test tự mở hộp.
 import { expect, type Page, test } from "@playwright/test";
 import { api, CO, goCompany, loginAs, newPage, userIdOf, WHO } from "./_cr196-kit";
 
@@ -91,8 +91,7 @@ test("390px: danh sách nằm trong màn hình, dòng cao ≥ 44px, trang không
   await page.context().close();
 });
 
-// Lỗi người chọn nhầm (CR-197): dùng ô «Cấp quản lý mới» của hộp Chuyển phòng ban. Không dùng ô «Cấp quản lý» của hộp Thêm
-// (nguồn của ô đó đổi sang danh sách trưởng phòng). Dữ liệu: đặt cấp quản lý của `quan` = `binh` bằng API, trả lại như cũ ở cuối.
+// Lỗi bỏ chọn nhầm (CR-197): dùng ô «Cấp quản lý mới» của hộp Chuyển phòng ban. Dữ liệu: đặt cấp quản lý của `quan` = `binh` bằng API, trả lại như cũ ở cuối.
 test.describe("không đổi nhầm người khi Enter", () => {
   test.describe.configure({ mode: "serial" });
   let quanId = "";
@@ -104,12 +103,16 @@ test.describe("không đổi nhầm người khi Enter", () => {
     };
     oldManager = j.items.find((x) => x.user_id === quanId)?.manager?.user_id ?? null;
     const binhId = await userIdOf(CO.slice, WHO.binh);
-    await api(CO.slice, WHO.an, "PATCH", `/admin/company/staff/${quanId}`, { manager_id: binhId });
+    const r = await api(CO.slice, WHO.an, "PATCH", `/admin/company/staff/${quanId}`, {
+      manager_id: binhId,
+    });
+    expect(r.status, "đặt cấp quản lý thử").toBe(200);
   });
   test.afterAll(async () => {
-    await api(CO.slice, WHO.an, "PATCH", `/admin/company/staff/${quanId}`, {
+    const r = await api(CO.slice, WHO.an, "PATCH", `/admin/company/staff/${quanId}`, {
       manager_id: oldManager,
     });
+    expect(r.status, "trả lại cấp quản lý cũ").toBe(200);
   });
 
   async function openMove(page: Page) {
@@ -132,25 +135,6 @@ test.describe("không đổi nhầm người khi Enter", () => {
     await page.keyboard.press("Enter");
     await expect(page.getByRole("listbox")).toBeVisible(); // Enter không chọn gì, danh sách còn mở
     await page.keyboard.press("Escape");
-    await expect(box).toContainText(MANAGER);
-  });
-
-  test("danh sách tải chậm sau lúc mở: dòng sáng là người đang chọn, Enter giữ nguyên người đó", async ({
-    page,
-  }) => {
-    // Trang mới + route làm chậm ⇒ chưa có cache của danh sách (cache 30 giây sẽ làm ca này xanh giả).
-    await page.route("**/admin/org/members*", async (route) => {
-      await new Promise((r) => setTimeout(r, 2000));
-      await route.continue();
-    });
-    const { box } = await openMove(page);
-    await box.click();
-    await expect(page.getByText("Đang tải…")).toBeVisible();
-    const row = page.getByRole("option", { name: new RegExp(`^${MANAGER}`) });
-    await expect(row).toBeVisible({ timeout: 15_000 });
-    await expect(row).toHaveAttribute("data-active", "true");
-    await page.keyboard.press("Enter");
-    await expect(page.getByRole("listbox")).toHaveCount(0);
     await expect(box).toContainText(MANAGER);
   });
 });
