@@ -98,3 +98,83 @@ test("Tin nhắn CR-197: thẻ người, vòng tải và «Ảnh & tệp»", asy
   await ctxT.close();
   await ctxB.close();
 });
+
+// Các ca dưới dùng cuộc trò chuyện đã tạo ở ca trên (chạy nối tiếp).
+test.describe.configure({ mode: "serial" });
+
+const inside = (b: { x: number; y: number; width: number; height: number }, w: number, h: number) =>
+  b.x >= 0 && b.y >= 0 && b.x + b.width <= w && b.y + b.height <= h;
+const overlap = (
+  a: { x: number; y: number; width: number; height: number },
+  b: { x: number; y: number; width: number; height: number },
+) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+for (const vp of [
+  { width: 1280, height: 800 },
+  { width: 640, height: 700 },
+]) {
+  test(`Tin nhắn CR-197: thẻ người không che dòng và nằm trong màn hình ở ${vp.width}px bằng chuột`, async ({
+    browser,
+  }) => {
+    test.setTimeout(120_000);
+    const ctx = await browser.newContext({ viewport: vp, hasTouch: false });
+    const b = await ctx.newPage();
+    await loginCw(b, E, U.director);
+    await b.goto("/contracts/messages");
+    const row = b.getByTestId("conv-row").filter({ hasText: PEER });
+    await row.getByTestId("conv-avatar").hover();
+    const tip = b.getByTestId("person-tip");
+    await expect(tip).toBeVisible({ timeout: 5000 });
+    const [t, r] = [await tip.boundingBox(), await row.boundingBox()];
+    expect(t && r && !overlap(t, r)).toBe(true);
+    expect(t && inside(t, vp.width, vp.height)).toBe(true);
+    await ctx.close();
+  });
+}
+
+test("Tin nhắn CR-197: bàn phím hiện thẻ người, Esc ẩn, focus ở nguyên dòng", async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const b = await ctx.newPage();
+  await loginCw(b, E, U.director);
+  await b.goto("/contracts/messages");
+  const row = b.getByTestId("conv-row").filter({ hasText: PEER });
+  await row.focus();
+  await b.keyboard.press("Shift+Tab");
+  await b.keyboard.press("Tab"); // vào dòng bằng Tab ⇒ focus-visible
+  await expect(row).toBeFocused();
+  const tip = b.getByTestId("person-tip");
+  await expect(tip).toBeVisible({ timeout: 5000 });
+  const id = await tip.getAttribute("id");
+  await expect(row).toHaveAttribute("aria-describedby", id ?? "");
+  await expect(row).toBeFocused();
+  await b.keyboard.press("Escape");
+  await expect(tip).toHaveCount(0);
+  await expect(row).not.toHaveAttribute("aria-describedby", /.+/);
+  await expect(row).toBeFocused();
+  await ctx.close();
+});
+
+test("Tin nhắn CR-197: rê chuột lên danh sách khi đang gõ không đổi focus và nội dung đang gõ", async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const b = await ctx.newPage();
+  await loginCw(b, E, U.director);
+  await b.goto("/contracts/messages");
+  const row = b.getByTestId("conv-row").filter({ hasText: PEER });
+  await row.click();
+  const box = b.getByTestId("msg-list");
+  await expect(box).toBeVisible({ timeout: 15_000 });
+  const input = b.getByRole("textbox").last();
+  await input.click();
+  await input.fill("đang gõ dở");
+  await row.getByTestId("conv-avatar").hover();
+  await expect(b.getByTestId("person-tip")).toBeVisible({ timeout: 5000 });
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue("đang gõ dở");
+  await ctx.close();
+});

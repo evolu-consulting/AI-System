@@ -24,7 +24,8 @@ Không máy chủ, API, contract, web-kit, company, community. Khung chờ ở d
 
 ## Quyết định trong lúc làm
 - Dòng người: tên là chữ cắt thường, KHÔNG dùng `TruncText` (tooltip của nó và thẻ người không hiện cùng lúc; thẻ cho đọc đủ tên, xuống tối đa 2 dòng). Dòng nhóm giữ `TruncText`.
-- Vị trí thẻ: ngay dưới ô neo (phần ảnh/tên hoặc nút dòng), lật lên khi sát đáy; kích thước thẻ cố định 240×80 để tính vị trí.
+- Vị trí thẻ: neo là CẢ DÒNG (`closest("[data-row-key]")`), đo lại lúc hết 600 ms; phía chọn bằng hàm thuần `tipSide` (phải → trái → dưới → trên; không phía nào vừa ⇒ phía nhiều chỗ nhất). Thẻ rộng 240px, cao ước tính 96px (chưa đo được lúc chọn). Radix lo lật/dịch tiếp; Popover của kit vì `messages-web` không có `react-dom`.
+- Icon tệp: `KindIcon` của `@ai/web-kit/ui/attach-parts` (đã export, `aria-hidden`), hình khác nhau theo loại.
 - Lỗi tải: màn đã có `ChatError` + «Thử lại» (ChatView), giữ nguyên; cổng chỉ bỏ qua thời gian chờ khi lỗi.
 - Hiện nội dung: chỉ đổi độ mờ (không dịch chuyển) nên không làm sai vị trí cuộn; bỏ khi `prefers-reduced-motion`. Chỉ chạy khi trước đó có vòng tải.
 - `Tooltip` lấy thẳng từ `@ai/web-kit` như `EmojiButton`; icon vẽ thêm trong `icons.tsx` của gói (không đổi web-kit).
@@ -36,7 +37,7 @@ Trạng thái gộp: chưa gộp
 
 ### MODIFIED pack-contracts/tin-nhan-giao-dien.md
 #### Yêu cầu: Ảnh & tệp của cuộc
-Hai tab «Ảnh» và «Tệp» rộng bằng nhau, có icon; tab đang chọn đậm và gạch chân màu chính. Mỗi tệp có icon loại, tên, dung lượng · người gửi · ngày; Xem, Tải về, Đến tin nhắn là nút icon có tooltip và nhãn kèm tên tệp, ≥ 44px ở điện thoại; tên dài không đẩy nút ra ngoài.
+Hai tab «Ảnh» và «Tệp» rộng bằng nhau, có icon; tab đang chọn đậm và gạch chân màu chính. Mỗi tệp có icon theo loại (PDF, Word, Excel, ảnh, nén, khác), tên, dung lượng · người gửi · ngày; Xem, Tải về, Đến tin nhắn là nút icon có tooltip và nhãn kèm tên tệp, ≥ 44px ở điện thoại; tên dài không đẩy nút ra ngoài.
 - Kịch bản: khi mở «Ảnh & tệp» và chọn tab Tệp thì hai tab rộng bằng nhau, tab chọn có `aria-selected`, ba nút nằm trong khung ở 1280 và 390 [test: e2e/cr179/cr197-tin-nhan.spec.ts » Tin nhắn CR-197: thẻ người, vòng tải và «Ảnh & tệp»]
 
 #### Yêu cầu: Khung chat — theo ngày, gửi, thu hồi, «Đã xem», quyền theo vai
@@ -45,11 +46,13 @@ Mở cuộc chưa có đủ dữ liệu ⇒ vòng tải ở giữa (không khung
 - Kịch bản: khi có đủ cache lúc mở, lỗi một query, tải nhanh hơn hoặc lâu hơn 400 ms thì cổng hiện nội dung đúng [test: packages/messages-web/src/lib/timing.test.ts » đã có đủ cache lúc mở ⇒ hiện ngay, không vòng tải]
 
 #### Yêu cầu: Màn «Tin nhắn» toàn màn, menu có số chưa đọc
-Thẻ người (ảnh, tên, phòng ban, chức vụ) chỉ hiện sau khi rê chuột hoặc focus bàn phím đủ 600 ms; rời chuột, cuộn, bấm, Esc thì ẩn ngay; chạm trên điện thoại không hiện; thẻ không đổi bố cục và tự lật theo mép màn hình (Popover của kit).
+Thẻ người (ảnh, tên, phòng ban, chức vụ) chỉ hiện sau khi rê chuột hoặc focus bàn phím đủ 600 ms; rời chuột, cuộn, bấm, Esc thì ẩn ngay; chạm trên điện thoại không hiện; thẻ đặt cạnh cả dòng (phải, trái, dưới, trên theo chỗ trống) nên không che dòng đang xem, không đổi bố cục, nằm trong màn hình.
 - Kịch bản: khi rê vào ảnh người thì chưa có thẻ ở 200 ms, sau đó có thẻ, rời chuột thì ẩn [test: e2e/cr179/cr197-tin-nhan.spec.ts » Tin nhắn CR-197: thẻ người, vòng tải và «Ảnh & tệp»]
+- Kịch bản: khi chọn phía đặt thẻ thì phải, trái, dưới, trên theo chỗ trống, không vừa thì chọn phía nhiều chỗ nhất [test: packages/messages-web/src/lib/timing.test.ts » không phía nào vừa ⇒ chọn phía còn nhiều chỗ nhất]
+- Kịch bản: khi focus bằng Tab thì thẻ hiện, `aria-describedby` trỏ thẻ, Esc ẩn, focus giữ nguyên [test: e2e/cr179/cr197-tin-nhan.spec.ts » Tin nhắn CR-197: bàn phím hiện thẻ người, Esc ẩn, focus ở nguyên dòng]
+- Kịch bản: khi rê chuột lúc đang gõ thì focus và nội dung giữ nguyên [test: e2e/cr179/cr197-tin-nhan.spec.ts » Tin nhắn CR-197: rê chuột lên danh sách khi đang gõ không đổi focus và nội dung đang gõ]
 - Kịch bản: khi hẹn 600 ms thì chưa tới chưa hiện, tới thì hiện [test: packages/messages-web/src/lib/timing.test.ts » chưa tới 600 ms chưa hiện, tới 600 ms hiện]
 - Kịch bản: khi rời chuột, cuộn hoặc bấm thì ẩn ngay và huỷ hẹn giờ [test: packages/messages-web/src/lib/timing.test.ts » ẩn ngay huỷ hẹn giờ, không còn timer chờ]
 
 ## Việc còn lại
-- Quyết định thêm: thẻ người dùng Popover của kit (portal + tự lật/dịch theo mép) thay cho hàm tính vị trí tự viết, vì `messages-web` không có `react-dom` và không được thêm thư viện; vì vậy KHÔNG có unit cho «vị trí ở mép màn hình» (do Radix tính). Nếu cần khoá bằng test: thêm ca e2e sát mép.
 - Chưa chạy e2e, chưa soát UI bằng mắt (sáng/tối, 390px); điều phối chạy cuối đợt.

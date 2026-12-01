@@ -15,10 +15,16 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { createDelay, realTimers, TIP_DELAY_MS } from "../lib/timing";
+import { createDelay, realTimers, type Side, TIP_DELAY_MS, tipSide } from "../lib/timing";
 
 /** Ô neo ảo: chữ nhật của phần ảnh/tên (hoặc nút dòng) lúc bắt đầu chờ. */
-export type TipAnchor = { current: { getBoundingClientRect: () => DOMRect } };
+export type TipAnchor = {
+  ref: { current: { getBoundingClientRect: () => DOMRect } };
+  side: Side;
+};
+
+/** Neo là CẢ DÒNG (không chỉ phần ảnh/tên đang rê) để thẻ không che dòng đang xem. */
+const rowOf = (el: Element): Element => el.closest("[data-row-key]") ?? el;
 
 const keyboardFocus = (el: Element): boolean => {
   try {
@@ -33,11 +39,15 @@ export function usePersonTip() {
   const [pos, setPos] = useState<TipAnchor | null>(null);
   const [watch, setWatch] = useState(false);
   const delay = useRef<ReturnType<typeof createDelay> | null>(null);
-  const anchor = useRef<DOMRect | null>(null);
+  const anchor = useRef<Element | null>(null);
   if (!delay.current)
     delay.current = createDelay(TIP_DELAY_MS, realTimers, () => {
-      const a = anchor.current;
-      if (a) setPos({ current: { getBoundingClientRect: () => a } });
+      // Đo lại lúc sắp hiện (danh sách có thể đã xếp lại); dòng không còn trong trang ⇒ không hiện.
+      const el = anchor.current;
+      if (!el?.isConnected) return;
+      const r = el.getBoundingClientRect();
+      const side = tipSide(r, { w: innerWidth, h: innerHeight });
+      setPos({ ref: { current: { getBoundingClientRect: () => r } }, side });
     });
   const hide = useRef(() => {});
   hide.current = () => {
@@ -46,7 +56,7 @@ export function usePersonTip() {
     setWatch(false);
   };
   const request = (el: Element) => {
-    anchor.current = el.getBoundingClientRect();
+    anchor.current = rowOf(el);
     setWatch(true);
     delay.current?.start();
   };
@@ -115,12 +125,12 @@ export function PersonTip({
   const keep = (e: Event) => e.preventDefault();
   return (
     <Popover open>
-      <PopoverAnchor virtualRef={anchor} />
+      <PopoverAnchor virtualRef={anchor.ref} />
       <PopoverContent
         id={id}
         role="tooltip"
         data-testid="person-tip"
-        side="bottom"
+        side={anchor.side}
         align="start"
         sideOffset={6}
         collisionPadding={8}

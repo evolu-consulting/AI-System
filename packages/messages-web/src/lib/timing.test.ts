@@ -1,6 +1,6 @@
 // CR-197 · mục 13, 14 · hẹn giờ thẻ người (600 ms), mốc 400 ms của vòng tải — đồng hồ giả, không ngủ thật.
 import { describe, expect, test } from "bun:test";
-import { createDelay, GATE_MS, gateOpen, TIP_DELAY_MS, type Timers } from "./timing";
+import { createDelay, GATE_MS, gateOpen, TIP_DELAY_MS, type Timers, tipSide } from "./timing";
 
 function fakeClock() {
   let now = 0;
@@ -113,5 +113,32 @@ describe("đổi cuộc A→B→A và gỡ component", () => {
     d.start();
     d.cancel();
     expect(c.pending()).toBe(0);
+  });
+});
+
+describe("tipSide (thẻ không che dòng đang xem)", () => {
+  const vp = { w: 1280, h: 800 };
+  const row = (left: number, right: number, top = 300, bottom = 360) => ({
+    left,
+    right,
+    top,
+    bottom,
+  });
+  test("bên phải đủ chỗ ⇒ phải", () => {
+    expect(tipSide(row(0, 380), vp)).toBe("right");
+  });
+  test("bên phải thiếu, bên trái đủ ⇒ trái", () => {
+    expect(tipSide(row(300, 1270), vp)).toBe("left");
+  });
+  test("hai bên thiếu, phía dưới đủ ⇒ dưới", () => {
+    expect(tipSide(row(100, 1180), vp)).toBe("bottom");
+  });
+  test("hai bên và phía dưới thiếu, phía trên đủ ⇒ trên", () => {
+    expect(tipSide(row(100, 1180, 700, 790), vp)).toBe("top");
+  });
+  test("không phía nào vừa ⇒ chọn phía còn nhiều chỗ nhất", () => {
+    const small = { w: 300, h: 100 };
+    expect(tipSide({ left: 40, right: 100, top: 0, bottom: 100 }, small)).toBe("right");
+    expect(tipSide({ left: 200, right: 260, top: 0, bottom: 100 }, small)).toBe("left");
   });
 });

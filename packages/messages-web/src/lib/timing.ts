@@ -38,3 +38,24 @@ export function gateOpen(i: {
 }): boolean {
   return i.startedWithData || i.isError || (i.hasData && i.timerDone);
 }
+
+export type Side = "right" | "left" | "bottom" | "top";
+export type Rect = { left: number; top: number; right: number; bottom: number };
+/** Thẻ rộng 240px (w-60); cao chưa đo được lúc chọn phía ⇒ ước tính an toàn 96px (ảnh 44px + 3 dòng chữ + lề). */
+export const TIP_BOX = { w: 240, h: 96 };
+const TIP_GAP = 6;
+const TIP_MARGIN = 8;
+
+/** Chọn phía đặt thẻ quanh cả dòng để không che dòng: phải → trái → dưới → trên; không phía nào vừa ⇒ phía còn nhiều chỗ nhất. */
+export function tipSide(row: Rect, vp: { w: number; h: number }, box = TIP_BOX): Side {
+  const pad = TIP_GAP + TIP_MARGIN;
+  const room: Record<Side, number> = {
+    right: vp.w - row.right - pad - box.w,
+    left: row.left - pad - box.w,
+    bottom: vp.h - row.bottom - pad - box.h,
+    top: row.top - pad - box.h,
+  };
+  const order: Side[] = ["right", "left", "bottom", "top"];
+  const fit = order.find((s) => room[s] >= 0);
+  return fit ?? order.reduce((best, s) => (room[s] > room[best] ? s : best));
+}

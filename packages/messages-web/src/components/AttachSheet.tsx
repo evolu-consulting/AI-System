@@ -2,6 +2,7 @@
 // tải dần. Mỗi tệp: icon loại · tên · dung lượng · người gửi · ngày; ba nút icon (có tooltip + aria-label): Xem (ảnh, PDF) · Tải về · Đến tin nhắn.
 // CR-197 · mục 12: hai tab rộng bằng nhau có icon, tab đang chọn đậm + gạch chân màu chính; tên dài không đẩy nút ra ngoài.
 import type { MsgAttachKind, MsgAttachment } from "@ai/contracts/pack-contracts";
+import { KindIcon } from "@ai/web-kit/ui/attach-parts";
 import { EmptyState } from "@ai/web-kit/ui/EmptyState";
 import { Input } from "@ai/web-kit/ui/kit/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@ai/web-kit/ui/kit/sheet";
@@ -169,7 +170,9 @@ function FileRow({
       data-testid="attach-file"
       className="flex items-center gap-3 border-b border-rule-soft py-2.5"
     >
-      <IconFile width={22} height={22} className="shrink-0 text-dim" />
+      <span className="shrink-0 text-dim">
+        <KindIcon mime={it.file.mime} name={name} />
+      </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate text-[13.5px] font-semibold" title={name}>
           {midTruncate(name)}
