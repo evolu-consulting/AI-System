@@ -3,11 +3,9 @@
 import type { StaffRow } from "@ai/contracts/company";
 import { Button } from "@ai/web-kit/ui/kit/button";
 import { ICONS } from "@ai/web-kit/ui/kit/icons";
-import { Skeleton } from "@ai/web-kit/ui/kit/skeleton";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSession } from "~/features/auth/hooks/use-session";
-import { Pager } from "~/features/table";
 import { useIsMobile } from "~/shared/ui/use-is-mobile";
 import { showViewOnly } from "../lib/company-levels";
 import { useCompanyLevels } from "../lib/use-company-levels";
@@ -18,8 +16,8 @@ import { AccountConfirm } from "./AccountConfirm";
 import { AddStaffDialog } from "./AddStaffDialog";
 import { MoveDialog } from "./MoveDialog";
 import { OffboardDialog } from "./OffboardDialog";
-import { StaffFilters } from "./StaffFilters";
-import { StaffList } from "./StaffList";
+import { StaffChips, StaffFilters } from "./StaffFilters";
+import { StaffPanel } from "./StaffPanel";
 import { type Chip, chipStatus, type MenuAction, showEmailCol } from "./staff.lib";
 import { type TempPassword, TempPasswordDialog } from "./TempPasswordDialog";
 import { useDepartments, useReloadStaff, useStaffList } from "./use-staff";
@@ -63,7 +61,6 @@ export function StaffTab() {
   const roles = useRoles();
   const titles = useTitles();
   const suggestRoles = useSuggestRoles();
-  const rows = list.data?.items ?? [];
   const total = list.data?.total ?? 0;
   const ctx = {
     canAdmin: lv.canStaffAdmin,
@@ -83,14 +80,18 @@ export function StaffTab() {
   };
   const Add = ICONS.add;
   const filtered = q || dept || role || chip !== "all";
+  const viewOnly = showViewOnly(lv.canStaffAdmin || lv.canPermAdmin, lv.loading);
   return (
     <section className="flex flex-col gap-4" data-testid="company-staff-tab">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="m-0 text-sm text-dim">
-          {showViewOnly(lv.canStaffAdmin || lv.canPermAdmin, lv.loading)
-            ? t("company.common.viewOnly")
-            : ""}
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <StaffChips
+          chip={chip}
+          setChip={(c) => {
+            setChip(c);
+            setPage(1);
+          }}
+          counts={list.data?.counts}
+        />
         {lv.canStaffAdmin && (
           <Button data-testid="staff-add" onClick={() => setAdding(true)}>
             <Add aria-hidden="true" />
@@ -98,13 +99,8 @@ export function StaffTab() {
           </Button>
         )}
       </div>
+      {viewOnly && <p className="m-0 text-sm text-dim">{t("company.common.viewOnly")}</p>}
       <StaffFilters
-        chip={chip}
-        setChip={(c) => {
-          setChip(c);
-          setPage(1);
-        }}
-        counts={list.data?.counts}
         departments={depts.map((d) => ({ id: d.group_id, name: d.name }))}
         dept={dept}
         setDept={(v) => {
@@ -123,46 +119,28 @@ export function StaffTab() {
         q={qRaw}
         setQ={setQRaw}
       />
-      <div className="overflow-x-auto rounded-lg border border-rule bg-panel max-sm:overflow-x-hidden">
-        {list.isPending && (
-          <Skeleton className="m-3 h-24" aria-label={t("company.common.loading")} />
-        )}
-        {list.isError && (
-          <div className="flex items-center gap-3 p-4" role="alert">
-            <span>{t("company.common.loadError")}</span>
-            <Button variant="outline" size="sm" onClick={() => list.refetch()}>
-              {t("company.common.retry")}
-            </Button>
-          </div>
-        )}
-        {list.isSuccess && rows.length > 0 && (
-          <StaffList
-            rows={rows}
-            ctx={ctx}
-            showEmail={showEmailCol(lv.canStaffAdmin)}
-            mobile={mobile}
-            onAction={onAction}
-          />
-        )}
-        {list.isSuccess && rows.length === 0 && (
-          <p className="m-0 px-3 py-4 text-body text-dim">
-            {filtered ? t("company.staff.emptyFiltered") : t("company.staff.empty")}
-          </p>
-        )}
-        <Pager
-          t={{
-            page,
-            pages: Math.max(1, Math.ceil(total / pageSize)),
-            setPage,
-            total,
-            pageSize,
-            setPageSize: (n) => {
-              setPageSize(n);
-              setPage(1);
-            },
-          }}
-        />
-      </div>
+      <StaffPanel
+        state={list.isPending ? "pending" : list.isError ? "error" : "success"}
+        data={list.data}
+        onRetry={() => list.refetch()}
+        ctx={ctx}
+        showEmail={showEmailCol(lv.canStaffAdmin)}
+        mobile={mobile}
+        filtered={Boolean(filtered)}
+        resetKey={`${chip}|${dept}|${role}|${q}|${page}|${pageSize}`}
+        onAction={onAction}
+        pager={{
+          page,
+          pages: Math.max(1, Math.ceil(total / pageSize)),
+          setPage,
+          total,
+          pageSize,
+          setPageSize: (n) => {
+            setPageSize(n);
+            setPage(1);
+          },
+        }}
+      />
       <AddStaffDialog
         open={adding}
         onOpenChange={setAdding}

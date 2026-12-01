@@ -90,6 +90,7 @@ export function TitleDialog(p: {
     <Dialog open={p.open} onOpenChange={onOpenChange}>
       <DialogContent closeLabel={t("company.common.close")}>
         <form
+          className="flex min-h-0 flex-1 flex-col gap-4"
           onSubmit={(e) => {
             e.preventDefault();
             save.mutate();

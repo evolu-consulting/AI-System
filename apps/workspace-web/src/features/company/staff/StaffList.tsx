@@ -13,8 +13,10 @@ type Props = {
   mobile: boolean;
   onAction: (a: MenuAction, row: StaffRow) => void;
 };
-const th = "px-3 py-2 text-left text-sm font-medium text-dim";
-const td = "px-3 py-2";
+// CR-197 mục 3–4: tiêu đề dính (nền đục + viền dưới, dùng border-separate để viền dính theo), ô căn giữa dọc, chữ trái.
+const th =
+  "sticky top-0 z-10 border-b border-rule bg-panel px-3 py-2 text-left align-middle text-sm font-medium text-dim";
+const td = "border-b border-rule px-3 py-2 align-middle";
 const dash = "—";
 
 export function StaffList(p: Props) {
@@ -58,7 +60,10 @@ export function StaffList(p: Props) {
       </ul>
     );
   return (
-    <table className="w-full border-collapse text-body" data-testid="staff-table">
+    <table
+      className="w-full border-separate border-spacing-0 text-body [&_tbody_tr:last-child_td]:border-b-0"
+      data-testid="staff-table"
+    >
       <thead>
         <tr>
           <th className={th}>{t("company.staff.col.person")}</th>
@@ -75,11 +80,7 @@ export function StaffList(p: Props) {
       </thead>
       <tbody>
         {p.rows.map((r) => (
-          <tr
-            key={r.user_id}
-            className="border-t border-rule align-top"
-            data-testid={`staff-row-${r.username}`}
-          >
+          <tr key={r.user_id} className="align-middle" data-testid={`staff-row-${r.username}`}>
             <td className={td}>
               <PersonCell r={r} you={r.user_id === p.ctx.selfId} />
             </td>

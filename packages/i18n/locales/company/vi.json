@@ -105,6 +105,7 @@
       },
       "empty": "Chưa có nhân viên nào.",
       "emptyFiltered": "Không có nhân viên khớp bộ lọc.",
+      "tableRegion": "Bảng nhân viên",
       "titleEmpty": "Chưa có chức danh",
       "titlePick": "Chọn chức danh",
       "extraPrefix": "Kiêm {{names}}",
@@ -190,8 +191,7 @@
         "staff_not_left": "Tài khoản này chưa nghỉ việc.",
         "manager_cycle": "Cấp quản lý này tạo vòng: người đó đang là cấp dưới.",
         "manager_not_head": "Cấp quản lý chỉ chọn được trưởng phòng. Chọn một trưởng phòng hoặc để trống."
-      },
-      "levelsLine": "Hợp đồng {{contracts}} · Nhân viên {{staff}} · Phân quyền {{perm}} · Việc {{task}}"
+      }
     },
     "offboard": {
       "title": "Cho nghỉ việc",

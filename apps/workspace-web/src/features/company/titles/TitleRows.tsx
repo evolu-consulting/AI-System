@@ -10,10 +10,12 @@ import {
   TableHeader,
   TableRow,
 } from "@ai/web-kit/ui/kit/table";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@ai/web-kit/ui/kit/tooltip";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { localName } from "./titles-logic";
 
-type Props = {
+export type Props = {
   items: readonly JobTitle[];
   roles: CompanyRole[] | null;
   canEdit: boolean;
@@ -21,31 +23,54 @@ type Props = {
   onDelete: (x: JobTitle) => void;
 };
 
-function Actions({ x, p }: { x: JobTitle; p: Props }) {
+function IconAction(p: {
+  label: string;
+  name: string;
+  variant: "quiet" | "danger";
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          size="icon"
+          variant={p.variant}
+          onClick={p.onClick}
+          aria-label={`${p.label} ${p.name}`}
+        >
+          {p.children}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>{p.label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+/** CR-197 mục 8: chỉ icon (tooltip + aria-label kèm tên); điện thoại ≥ 44px nhờ kit `size="icon"`. */
+export function TitleActions({ x, p }: { x: JobTitle; p: Props }) {
   const { t } = useTranslation();
   const Edit = ICONS.edit;
   const Remove = ICONS.remove;
   if (!p.canEdit) return null;
   return (
-    <div className="flex gap-2">
-      <Button
-        size="sm"
+    <div className="flex justify-end gap-2 max-sm:justify-start">
+      <IconAction
+        label={t("company.common.edit")}
+        name={x.name}
         variant="quiet"
         onClick={() => p.onEdit(x)}
-        aria-label={`${t("company.common.edit")} ${x.name}`}
       >
         <Edit aria-hidden="true" className="size-4" />
-        {t("company.common.edit")}
-      </Button>
-      <Button
-        size="sm"
+      </IconAction>
+      <IconAction
+        label={t("company.common.delete")}
+        name={x.name}
         variant="danger"
         onClick={() => p.onDelete(x)}
-        aria-label={`${t("company.common.delete")} ${x.name}`}
       >
         <Remove aria-hidden="true" className="size-4" />
-        {t("company.common.delete")}
-      </Button>
+      </IconAction>
     </div>
   );
 }
@@ -66,7 +91,9 @@ export function TitleRows(p: Props) {
               <TableHead>{t("company.titles.col.name")}</TableHead>
               <TableHead>{t("company.titles.col.usage")}</TableHead>
               {p.roles && <TableHead>{t("company.titles.col.suggestedRole")}</TableHead>}
-              {p.canEdit && <TableHead>{t("company.titles.col.actions")}</TableHead>}
+              {p.canEdit && (
+                <TableHead className="text-right">{t("company.titles.col.actions")}</TableHead>
+              )}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -77,7 +104,7 @@ export function TitleRows(p: Props) {
                 {p.roles && <TableCell>{roleOf(x)}</TableCell>}
                 {p.canEdit && (
                   <TableCell>
-                    <Actions x={x} p={p} />
+                    <TitleActions x={x} p={p} />
                   </TableCell>
                 )}
               </TableRow>
@@ -93,7 +120,7 @@ export function TitleRows(p: Props) {
               {t("company.titles.usage", { count: x.holder_count })}
             </span>
             {p.roles && <span className="text-sm text-muted-foreground">{roleOf(x)}</span>}
-            <Actions x={x} p={p} />
+            <TitleActions x={x} p={p} />
           </li>
         ))}
       </ul>

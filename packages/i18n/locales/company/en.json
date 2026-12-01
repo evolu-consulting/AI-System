@@ -105,6 +105,7 @@
       },
       "empty": "No staff yet.",
       "emptyFiltered": "No staff match the filter.",
+      "tableRegion": "Staff table",
       "titleEmpty": "No job title",
       "titlePick": "Choose a title",
       "extraPrefix": "Also {{names}}",
@@ -190,8 +191,7 @@
         "staff_not_left": "This account has not left.",
         "manager_cycle": "That manager would create a loop: they report to this person.",
         "manager_not_head": "A manager must be a department head. Pick a department head or leave it empty."
-      },
-      "levelsLine": "Contracts {{contracts}} · Staff {{staff}} · Permissions {{perm}} · Tasks {{task}}"
+      }
     },
     "offboard": {
       "title": "Offboard",

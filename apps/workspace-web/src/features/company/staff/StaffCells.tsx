@@ -70,35 +70,20 @@ export function TitleCol({ r, c }: { r: StaffRow; c: CellCtx }) {
   );
 }
 
-/** Nhóm quyền + một dòng mức 4 khu vực của nhóm đó. */
+/** Nhóm quyền (CR-197 mục 4: không còn dòng mức quyền; mức xem ở màn Nhóm quyền). */
 export function RoleCol({ r, c }: { r: StaffRow; c: CellCtx }) {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const roles = useRoles();
   const role = roles.data?.items.find((x) => x.id === r.role?.id);
-  const lv = role?.levels;
-  const lvl = (a: "contracts" | "staff" | "perm" | "task") =>
-    lv ? t(`company.levels.${a}.${lv[a]}`) : "";
   return (
-    <div className="flex min-w-0 flex-col gap-1">
-      <RoleSelect
-        userId={r.user_id}
-        personName={r.display_name}
-        roleId={r.role?.id ?? null}
-        roleName={r.role ? localName(role?.name ?? r.role.name, i18n.language) : null}
-        canEdit={c.canPerm && r.status !== "left"}
-        isSelf={r.user_id === c.selfId}
-        onChanged={c.reload}
-      />
-      {lv && (
-        <span className="text-xs text-dim">
-          {t("company.staff.levelsLine", {
-            contracts: lvl("contracts"),
-            staff: lvl("staff"),
-            perm: lvl("perm"),
-            task: lvl("task"),
-          })}
-        </span>
-      )}
-    </div>
+    <RoleSelect
+      userId={r.user_id}
+      personName={r.display_name}
+      roleId={r.role?.id ?? null}
+      roleName={r.role ? localName(role?.name ?? r.role.name, i18n.language) : null}
+      canEdit={c.canPerm && r.status !== "left"}
+      isSelf={r.user_id === c.selfId}
+      onChanged={c.reload}
+    />
   );
 }
