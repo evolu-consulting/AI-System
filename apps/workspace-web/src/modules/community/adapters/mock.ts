@@ -77,7 +77,8 @@ export function createMockApi(): { api: CommunityApi; setPersona: (id: string) =
     const own = p.authorOrgId === me.orgId;
     const out: PostAction[] = [];
     if (own) {
-      out.push("edit", p.status === "active" ? "archive" : "unarchive");
+      if (p.authorName === me.name) out.push("edit"); // CR-198: chỉ người đăng sửa
+      out.push(p.status === "active" ? "archive" : "unarchive");
       if (p.status === "active" && p.type !== "note") out.push("done");
       out.push("delete");
     } else if (isHost(me)) {

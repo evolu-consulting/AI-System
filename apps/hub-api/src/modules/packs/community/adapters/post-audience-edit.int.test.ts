@@ -20,6 +20,7 @@ let db: Db;
 let c: Cast;
 let app: Hono<PackGuardVars>;
 let uB2: string;
+let uA2: string; // đồng nghiệp cùng công ty A (CR-198)
 let moderationOn = false; // bật chỉ ở ca «đã duyệt»: bài mới sẽ chờ duyệt, đối tác chưa thấy
 /** Kho byte giả theo tenant (như community-files.int.test.ts). */
 const store = new Map<string, Uint8Array>();
@@ -49,7 +50,7 @@ const download = async (who: Who, fileId: string): Promise<number> =>
   (await app.request(`/files/${fileId}`, { headers: { "x-who": who } })).status;
 
 const F = { read: "pae-r", write: "pae-w", admin: "pae-a", addon: "pae-ad" };
-type Who = "hA" | "hM" | "hB" | "s1a" | "b1";
+type Who = "hA" | "hM" | "hB" | "s1a" | "b1" | "uA2";
 
 const tenantOf = (w: Who): string => (w === "hB" ? c.B : c.A);
 const ORG: Partial<Record<Who, keyof Cast>> = { s1a: "S1", b1: "B1" };
@@ -77,6 +78,7 @@ const view = (): PackAccessView => ({
       [c.hM]: c.roles.editor,
       [c.hB]: c.rolesB.owner,
       [uB2]: c.rolesB.editor,
+      [uA2]: c.roles.editor,
     };
     return {
       tenantId: id === c.hB || id === uB2 ? c.B : c.A,
@@ -139,6 +141,7 @@ beforeAll(async () => {
   own = openOwner(2);
   c = await seedCast(own, 59);
   [uB2] = (await users(own, c.B, 1, { from: 5992 })) as [string];
+  [uA2] = (await users(own, c.A, 1, { from: 5993 })) as [string];
   await own`insert into hub.partner_links (from_tenant, to_tenant, accepted_at)
     values (${c.A}, ${c.B}, now()), (${c.B}, ${c.A}, now())`;
   await own`insert into admin.feature_entitlements (feature_id, tenant_id)
@@ -150,7 +153,7 @@ beforeAll(async () => {
     const who = ctx.req.header("x-who") as Who;
     const org = ORG[who];
     ctx.set("user", {
-      userId: c[who],
+      userId: who === "uA2" ? uA2 : c[who],
       tenantId: tenantOf(who),
       role: who === "hA" || who === "hB" ? "tenant_admin" : "member",
       ...(org ? { userKind: "external", extOrgId: c[org] } : { userKind: "internal" }),
@@ -200,7 +203,7 @@ async function seedOpenPost(title: string) {
 describe("CR-197 · sửa «Ai thấy bài»: công ty bị bỏ ra", () => {
   it("thu hẹp «Tất cả» sang «Nhà cung cấp»: khách hàng và công ty kết nối mất bài + bình luận, nhà cung cấp và nhân viên còn", async () => {
     const { id } = await seedOpenPost("Thu hẹp sang NCC");
-    const up = await patchAud("hA", id, aud("suppliers")); // người sửa (quản trị) khác người đăng (hM)
+    const up = await patchAud("hM", id, aud("suppliers")); // CR-198: chỉ người đăng (hM) sửa
     expect(up.status).toBe(200);
     expect(await inFeed("s1a", id)).toBe(true);
     expect(await readsComments("s1a", id)).toBe(true);
@@ -216,7 +219,7 @@ describe("CR-197 · sửa «Ai thấy bài»: công ty bị bỏ ra", () => {
 
   it("thu hẹp: người bị bỏ ra (đối tác cộng đồng và công ty kết nối) không tải được tệp của bài (404), nhà cung cấp vẫn tải được", async () => {
     const { id, fileId } = await seedOpenPost("Thu hẹp, tệp");
-    expect((await patchAud("hA", id, aud("suppliers"))).status).toBe(200);
+    expect((await patchAud("hM", id, aud("suppliers"))).status).toBe(200);
     expect(await download("s1a", fileId)).toBe(200);
     expect(await download("b1", fileId)).toBe(404);
     expect(await download("hB", fileId)).toBe(404);
@@ -266,7 +269,7 @@ describe("CR-197 · người được nhắc khi thu hẹp", () => {
       expect(await inFeed(who, id)).toBe(true);
       expect(await readsComments(who, id)).toBe(true); // TRƯỚC khi thu hẹp
     }
-    expect((await patchAud("hA", id, aud("companies", { companies: [c.S1] }))).status).toBe(200);
+    expect((await patchAud("hM", id, aud("companies", { companies: [c.S1] }))).status).toBe(200);
     expect(await rows()).toEqual([c.b1]); // hB (công ty kết nối) bị xoá; b1 (cùng tenant) còn tên
     expect(await inFeed("b1", id)).toBe(false); // tên còn trong danh sách nhắc KHÔNG cho quyền xem
     expect(await readsComments("b1", id)).toBe(false);
@@ -281,12 +284,12 @@ describe("CR-197 · chỉ đổi audience không duyệt lại", () => {
     await own`update community.posts set moderation = 'approved', mod_task_id = null where id = ${id}::uuid`;
     moderationOn = true; // duyệt bài đang bật
     try {
-      expect((await patchAud("hA", id, aud("all"))).status).toBe(200); // mở rộng
+      expect((await patchAud("hM", id, aud("all"))).status).toBe(200); // mở rộng
       expect(await dbRow(id)).toMatchObject({ moderation: "approved", task: null });
-      expect((await patchAud("hA", id, aud("suppliers"))).status).toBe(200); // thu hẹp
+      expect((await patchAud("hM", id, aud("suppliers"))).status).toBe(200); // thu hẹp
       expect(await dbRow(id)).toMatchObject({ moderation: "approved", task: null, edited: true });
       // chứng minh duyệt bài đang bật: sửa NỘI DUNG thì bài chờ duyệt lại
-      expect((await call("hA", "PATCH", `/posts/${id}`, { body: "Đổi nội dung" })).status).toBe(
+      expect((await call("hM", "PATCH", `/posts/${id}`, { body: "Đổi nội dung" })).status).toBe(
         200,
       );
       expect((await dbRow(id))?.moderation).toBe("pending");
@@ -296,13 +299,28 @@ describe("CR-197 · chỉ đổi audience không duyệt lại", () => {
   });
 });
 
-describe("CR-197 · quyền sửa theo luật hiện có", () => {
-  it("nhân viên và quản trị nội bộ sửa được bài của nhau, đối tác không sửa được bài chủ quản", async () => {
-    const byM = await mk("Bài của hM", aud("all"), {}, "hM");
-    expect((await patchAud("hA", byM, aud("internal"))).status).toBe(200); // quản trị sửa bài nhân viên
-    const byA = await mk("Bài của hA", aud("all"), {}, "hA");
-    expect((await patchAud("hM", byA, aud("internal"))).status).toBe(200); // nhân viên sửa bài quản trị
-    expect([403, 404, 422]).toContain((await patchAud("s1a", byM, aud("all"))).status);
-    expect([403, 404, 422]).toContain((await patchAud("hB", byM, aud("all"))).status);
+describe("CR-198 · chỉ người đăng sửa bài công ty mình", () => {
+  it("đồng nghiệp (uA2) và quản trị (hA) không sửa bài của hM: không có `edit`, PATCH title/audience/media 404, bài không đổi; hM sửa được; lưu trữ và xoá vẫn có", async () => {
+    const id = await mk("Bài của hM", aud("all"), {}, "hM");
+    const fileId = await uploadPdf("hM");
+    const read = async (who: Who) =>
+      (await call(who, "GET", "/feed")).json.items.find((x: { id: string }) => x.id === id);
+    const before = await read("hM");
+    expect(before.actions).toContain("edit");
+    for (const who of ["uA2", "hA"] as const) {
+      const seen = await read(who);
+      expect(seen.actions).not.toContain("edit");
+      expect(seen.actions).toEqual(expect.arrayContaining(["archive", "delete"]));
+      expect((await call(who, "PATCH", `/posts/${id}`, { title: "Đổi" })).status).toBe(404);
+      expect((await patchAud(who, id, aud("internal"))).status).toBe(404);
+      const m = [{ id: "x", kind: "file", label: "", fileId }];
+      expect((await call(who, "PATCH", `/posts/${id}`, { media: m })).status).toBe(404);
+    }
+    expect(await read("hM")).toEqual(before);
+    expect((await call("hM", "PATCH", `/posts/${id}`, { title: "Đã đổi" })).status).toBe(200);
+    // lưu trữ vẫn làm được bởi đồng nghiệp
+    expect((await call("uA2", "POST", `/posts/${id}/actions`, { action: "archive" })).status).toBe(
+      200,
+    );
   });
 });

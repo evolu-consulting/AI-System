@@ -176,3 +176,16 @@ describe("mock · khớp contract zod (strict)", () => {
     }
   });
 });
+
+describe("mock · CR-198 chỉ người đăng sửa bài", () => {
+  test("bài chủ quản: chỉ người đăng có `edit`; đồng nghiệp vẫn lưu trữ/xoá", async () => {
+    const an = await feed("an");
+    const cuong = await feed("cuong");
+    expect(an.find((p) => p.id === "p1")?.actions).not.toContain("edit");
+    expect(an.find((p) => p.id === "p1")?.actions).toContain("archive");
+    expect(an.find((p) => p.id === "p2")?.actions).toContain("edit");
+    expect(cuong.find((p) => p.id === "p1")?.actions).toContain("edit");
+    expect(cuong.find((p) => p.id === "p2")?.actions).not.toContain("edit");
+    expect(cuong.find((p) => p.id === "p2")?.actions).toContain("delete");
+  });
+});

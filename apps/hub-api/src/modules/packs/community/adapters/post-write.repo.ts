@@ -77,7 +77,7 @@ export type EditableRow = {
   author_user_id: string;
 };
 
-/** Bài của bên mình để sửa (khoá hàng). Bài bên khác / không thấy ⇒ null. */
+/** Bài của chính người đăng để sửa (khoá hàng; CR-198: đồng nghiệp, quản trị, người duyệt đều không). Bài người khác / không thấy ⇒ null. */
 export async function editable(
   tx: Tx,
   id: string,
@@ -86,7 +86,7 @@ export async function editable(
   const rows = await tx.execute<EditableRow>(sql`
     select type, author_org, fields_raw, title_raw, body_raw, author_user_id::text as author_user_id
     from community.posts where id = ${id}::uuid and author_org is not distinct from ${org}::uuid
-      and (author_org is null or author_user_id = ${userId}::uuid) for update`);
+      and author_user_id = ${userId}::uuid for update`);
   return rows[0] ?? null;
 }
 

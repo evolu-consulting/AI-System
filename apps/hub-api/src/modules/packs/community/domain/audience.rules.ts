@@ -124,7 +124,7 @@ export type ActionPost = {
 
 /**
  * Việc người xem được làm (server tính, UI chỉ hiện). Bài của bên mình (cùng công ty / cùng phía chủ quản): sửa, lưu trữ/bỏ
- * lưu trữ, đã xong, xoá. Chủ quản trên bài đối tác: ẩn/bỏ ẩn + Lưu báo giá (chỉ Cần bán). Đối tác KHÔNG BAO GIỜ có
+ * lưu trữ, đã xong, xoá. «Sửa» chỉ còn khi viewer là người đăng (CR-198; `views.ts` lọc tiếp). Chủ quản trên bài đối tác: ẩn/bỏ ẩn + Lưu báo giá (chỉ Cần bán). Đối tác KHÔNG BAO GIỜ có
  * `saveQuote`/`hide` (HT-64).
  */
 export function postActions(p: ActionPost, v: Pick<Viewer, "org">): PostAction[] {

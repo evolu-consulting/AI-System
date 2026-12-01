@@ -242,11 +242,11 @@ describe("CR-191 · «@» người công ty đã kết nối", () => {
       )[0]?.n;
     expect(await n()).toBe(1);
     // sửa chữ, giữ «Ai thấy bài» (không gửi audience) ⇒ lời nhắc còn
-    expect((await call("hM", "PATCH", `/posts/${r.json.id}`, { body: "Đã sửa chữ" })).status).toBe(
+    expect((await call("hA", "PATCH", `/posts/${r.json.id}`, { body: "Đã sửa chữ" })).status).toBe(
       200,
     );
     expect(await n()).toBe(1);
-    const up = await call("hM", "PATCH", `/posts/${r.json.id}`, { audience: aud("internal") });
+    const up = await call("hA", "PATCH", `/posts/${r.json.id}`, { audience: aud("internal") });
     expect(up.status).toBe(200);
     expect(await n()).toBe(0);
   });

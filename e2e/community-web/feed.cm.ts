@@ -136,3 +136,15 @@ for (const scheme of ["light", "dark"] as const) {
     expect(comp?.y ?? 9999).toBeLessThan(200);
   });
 }
+
+// CR-198 · chỉ người đăng sửa bài: đồng nghiệp cùng công ty không thấy «Sửa bài» (viết, điều phối chạy cuối đợt).
+test("đồng nghiệp cùng công ty không thấy «Sửa bài» ở bài người khác đăng", async ({ page }) => {
+  await page.goto("/community");
+  await as(page, "cuong"); // bài p2 do Nguyễn Văn An đăng
+  const card = page.locator('[data-post-id="p2"]');
+  await expect(card).toBeVisible();
+  const more = card.getByTestId("post-more");
+  if (await more.isVisible()) await more.click();
+  await expect(page.getByRole("button", { name: "Sửa bài" })).toHaveCount(0);
+  await expect(page.getByRole("menuitem", { name: "Sửa bài" })).toHaveCount(0);
+});
