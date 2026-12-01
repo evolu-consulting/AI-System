@@ -20,7 +20,13 @@ const dash = "—";
 export function StaffList(p: Props) {
   const { t } = useTranslation();
   const menu = (r: StaffRow) => (
-    <StaffMenu row={r} canAdmin={p.ctx.canAdmin} selfId={p.ctx.selfId} onAction={p.onAction} />
+    <StaffMenu
+      row={r}
+      canAdmin={p.ctx.canAdmin}
+      canPerm={p.ctx.canPerm}
+      selfId={p.ctx.selfId}
+      onAction={p.onAction}
+    />
   );
   if (p.mobile)
     return (

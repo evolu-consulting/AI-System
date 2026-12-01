@@ -27,10 +27,22 @@ type Props = {
   canPerm: boolean;
   mgr: { id: string; name: string };
   setMgr: (m: { id: string; name: string }) => void;
+  /** Nhóm đang chọn có Phân quyền: Quản trị và người gọi đổi được nhóm ⇒ cảnh báo (CR-197 mục 2). */
+  adminWarn: boolean;
   fe: (k: string) => string | undefined;
 };
 
-export function AddStaffFields({ f, set, username, roleId, canPerm, mgr, setMgr, fe }: Props) {
+export function AddStaffFields({
+  f,
+  set,
+  username,
+  roleId,
+  canPerm,
+  mgr,
+  setMgr,
+  adminWarn,
+  fe,
+}: Props) {
   const { t, i18n } = useTranslation();
   const depts = useDepartments();
   const titles = useTitles().data?.items ?? [];
@@ -54,10 +66,10 @@ export function AddStaffFields({ f, set, username, roleId, canPerm, mgr, setMgr,
           autoCapitalize="none"
         />
       </Field>
-      <Field id="st-email" label={t("company.staff.create.email")} error={fe("email")}>
+      <Field id="st-email" label={t("company.staff.create.email")} error={fe("email")} required>
         <Input type="email" value={f.email} onChange={(e) => set({ email: e.target.value })} />
       </Field>
-      <Field id="st-dept" label={t("company.staff.create.department")}>
+      <Field id="st-dept" label={t("company.staff.create.department")} error={fe("dept")}>
         <OptionSelect value={f.dept} onValueChange={(v) => set({ dept: v })}>
           <option value="">{t("company.staff.create.departmentNone")}</option>
           {depts.map((d) => (
@@ -95,7 +107,16 @@ export function AddStaffFields({ f, set, username, roleId, canPerm, mgr, setMgr,
           ))}
         </OptionSelect>
       </Field>
-      <Field id="st-manager" label={t("company.staff.create.manager")}>
+      {adminWarn && (
+        <p
+          role="status"
+          data-testid="add-staff-admin-warn"
+          className="m-0 rounded-md border border-rule bg-muted px-3 py-2 text-sm text-foreground"
+        >
+          {t("company.staff.create.adminWarn")}
+        </p>
+      )}
+      <Field id="st-manager" label={t("company.staff.create.manager")} error={fe("manager")}>
         <PersonPick
           source="company-staff-manager"
           fetchPage={(q, off, s) => fetchOrgPeoplePage(q, off, s)}

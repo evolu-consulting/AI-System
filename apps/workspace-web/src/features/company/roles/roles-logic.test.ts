@@ -5,6 +5,7 @@ import {
   checkRoleName,
   levelDisabled,
   levelHelpKey,
+  needsAdminConfirm,
   roleErrorKey,
   usageOf,
 } from "./roles-logic";
@@ -40,6 +41,9 @@ describe("roleErrorKey", () => {
     expect(roleErrorKey(err(409, "VERSION_CONFLICT")).key).toBe("company.errors.VERSION_CONFLICT");
     expect(roleErrorKey(new Error("x")).key).toBe("company.errors.UNKNOWN");
   });
+  test("CR-197: thiếu email ⇒ nói thiếu email, chưa vào được nhóm này", () => {
+    expect(roleErrorKey(err(422, "EMAIL_REQUIRED")).key).toBe("company.errors.EMAIL_REQUIRED");
+  });
 });
 
 describe("usageOf / canDeleteRole / checkRoleName", () => {
@@ -56,5 +60,20 @@ describe("usageOf / canDeleteRole / checkRoleName", () => {
     expect(checkRoleName(" ").ok).toBe(false);
     expect(checkRoleName("x".repeat(65))).toMatchObject({ ok: false, max: 64 });
     expect(checkRoleName(" Kế toán ")).toEqual({ ok: true, name: "Kế toán" });
+  });
+});
+
+describe("needsAdminConfirm (CR-197 mục 2, R7)", () => {
+  const roles = [
+    { id: "a", levels: { perm: "admin" } },
+    { id: "b", levels: { perm: "none" } },
+    { id: "c", levels: { perm: "none" } },
+  ];
+  test("chỉ hỏi khi nhóm mới là quản trị và nhóm cũ chưa phải", () => {
+    expect(needsAdminConfirm(roles, "b", "a")).toBe(true);
+    expect(needsAdminConfirm(roles, null, "a")).toBe(true);
+    expect(needsAdminConfirm(roles, "a", "a")).toBe(false);
+    expect(needsAdminConfirm(roles, "a", "b")).toBe(false);
+    expect(needsAdminConfirm(roles, "b", "c")).toBe(false);
   });
 });

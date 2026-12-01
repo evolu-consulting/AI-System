@@ -82,12 +82,16 @@ describe("staff.lib", () => {
     expect(menuActions(row({ ...R }), false, "u1")).toEqual([]);
   });
   test("hộp Thêm: kiểm tra từng ô", () => {
-    const ok = { name: "Trang Phạm", username: "trang.pham", email: "", roleId: "r" };
+    const ok = { name: "Trang Phạm", username: "trang.pham", email: "trang@a.vn", roleId: "r" };
     expect(checkCreate(ok)).toEqual({ ok: true });
     expect(checkCreate({ ...ok, name: " " })).toMatchObject({ field: "name" });
     expect(checkCreate({ ...ok, username: "Trang Pham" })).toMatchObject({ field: "username" });
     expect(checkCreate({ ...ok, email: "a@" })).toMatchObject({ field: "email" });
     expect(checkCreate({ ...ok, roleId: "" })).toMatchObject({ field: "roleId" });
+    expect(checkCreate({ ...ok, email: " " })).toMatchObject({
+      field: "email",
+      key: "company.staff.create.emailRequired",
+    });
     expect(checkCreate({ ...ok, username: "TRANG.pham" })).toEqual({ ok: true });
   });
   test("nhóm quyền tự điền theo gợi ý chức danh, không thì nhóm staff", () => {

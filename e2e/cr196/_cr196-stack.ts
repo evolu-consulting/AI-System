@@ -53,11 +53,13 @@ async function main(): Promise<void> {
   await must(CO.slice, "POST", "/admin/company/staff", {
     display_name: "Mới Vào",
     username: WHO.moiVao,
+    email: `${WHO.moiVao}@e2e-cr196.test`,
     role_id: staff,
   });
   const gone = (await must(CO.slice, "POST", "/admin/company/staff", {
     display_name: "Cũ Nghỉ",
     username: WHO.cuNghi,
+    email: `${WHO.cuNghi}@e2e-cr196.test`,
     role_id: staff,
   })) as { user_id: string };
   const me = (await must(CO.slice, "GET", "/admin/company/staff?limit=100")) as {

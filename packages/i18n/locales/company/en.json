@@ -115,7 +115,8 @@
         "move": "Change department",
         "resetPassword": "Reissue temporary password",
         "offboard": "Offboard…",
-        "reopen": "Reopen account"
+        "reopen": "Reopen account",
+        "resetDenied": "This account is or was a company administrator. Ask the Evolu team."
       },
       "extras": {
         "title": "Additional titles",
@@ -127,7 +128,7 @@
         "name": "Full name",
         "username": "Username",
         "usernameHint": "Suggested from the name, you can edit it.",
-        "email": "Email (optional)",
+        "email": "Email",
         "department": "Department",
         "titlePrimary": "Main job title",
         "role": "Permission group",
@@ -149,7 +150,12 @@
         "titlePlaceholder": "Select a title",
         "departmentNone": "No department",
         "managerNone": "None",
-        "reason": "Support reason"
+        "reason": "Support reason",
+        "emailRequired": "Enter an email.",
+        "roleInvalid": "This role no longer exists. Pick another.",
+        "notFound": "The selected data no longer exists. Reload and try again.",
+        "pickInvalid": "This choice is not valid. Pick again.",
+        "adminWarn": "This person will be a company administrator. If they forget their password, Evolu staff must reset it, even after the role is changed."
       },
       "move": {
         "title": "Change department",
@@ -331,7 +337,10 @@
       "select": {
         "label": "Permission group of {{name}}",
         "self": "You cannot change your own group.",
-        "saved": "Changed {{name}}'s permission group to {{role}}."
+        "saved": "Changed {{name}}'s permission group to {{role}}.",
+        "adminConfirmTitle": "Move {{name}} to an administrator role?",
+        "adminConfirmBody": "This person will be a company administrator. If they forget their password, Evolu staff must reset it, even after the role is changed.",
+        "adminConfirmAction": "Change role"
       }
     },
     "errors": {
@@ -353,7 +362,8 @@
       "NAME_TAKEN": "This name is taken. Pick another.",
       "VERSION_CONFLICT": "Someone else just changed this. Reload and try again.",
       "FORBIDDEN": "You do not have permission to do this.",
-      "UNKNOWN": "Something went wrong. Try again later."
+      "UNKNOWN": "Something went wrong. Try again later.",
+      "EMAIL_REQUIRED": "This person has no email yet, so they cannot join this role. Add an email first."
     }
   }
 }

@@ -139,7 +139,7 @@ export async function createStaff(
   const w = { t, actorId: c.actor.userId };
   const id = await configWrite(c, "user.save", async (tx, ch) => {
     await lockAreaAdmins(tx, t);
-    const email = input.email ?? null;
+    const email: string | null = input.email;
     await assertFree(tx, t, { username: input.username, email });
     const lv = await callerLevels(tx, c, t);
     const role = await pickRole(tx, t, input, lv.perm === "admin");

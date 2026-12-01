@@ -21,15 +21,26 @@ export const STATUS_META: Record<StaffStatus, { key: string; badge: BadgeKind }>
 /** Email chỉ có khi là Nhân viên: Quản trị (API bỏ cột này với người khác). */
 export const showEmailCol = (canStaffAdmin: boolean) => canStaffAdmin;
 
-export type MenuAction = "move" | "reset" | "offboard" | "reopen";
+export type MenuAction = "move" | "reset" | "resetDenied" | "offboard" | "reopen";
 /**
  * Mục menu ⋯ của một dòng. «Cấp lại mật khẩu» và «Mở lại tài khoản» theo cờ máy chủ (BR-NV-8 Q11, BR-NV-2 Q12), không tự suy ra,
  * và không cần Nhân viên: Quản trị. Các mục khác cần Nhân viên: Quản trị. Dòng của mình không tự nghỉ.
+ * CR-197 mục 1: người xem có Phân quyền: Quản trị, dòng khác, chưa nghỉ, máy chủ không cho cấp lại ⇒ «resetDenied» (mục mờ kèm lý do).
  * Không có mục nào ⇒ mảng rỗng (không hiện nút ⋯).
  */
-export function menuActions(row: StaffRow, canStaffAdmin: boolean, selfId: string): MenuAction[] {
+export function menuActions(
+  row: StaffRow,
+  canStaffAdmin: boolean,
+  selfId: string,
+  canPerm = false,
+): MenuAction[] {
   if (row.status === "left") return row.can_reopen ? ["reopen"] : [];
-  const reset = row.can_reset_password ? (["reset"] as const) : [];
+  const denied = canPerm && row.user_id !== selfId && !row.can_reset_password;
+  const reset = row.can_reset_password
+    ? (["reset"] as const)
+    : denied
+      ? (["resetDenied"] as const)
+      : [];
   if (!canStaffAdmin) return row.user_id === selfId ? [] : [...reset];
   if (row.user_id === selfId) return ["move"];
   return ["move", ...reset, "offboard"];
@@ -42,27 +53,33 @@ export const chipStatus = (c: Chip): StaffStatus | undefined => (c === "all" ? u
 
 // ---- Hộp Thêm nhân viên ----
 export type CreateForm = { name: string; username: string; email: string; roleId: string };
-export type CreateCheck =
-  | { ok: true }
-  | { ok: false; field: keyof CreateForm; key: string; max?: number };
+export type CreateFieldErr = { field: keyof CreateForm; key: string; max?: number };
+export type CreateCheck = { ok: true } | ({ ok: false } & CreateFieldErr);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-export function checkCreate(f: CreateForm): CreateCheck {
+/** CR-197 mục 7: mọi ô sai cùng lúc, theo thứ tự trên form. */
+export function checkCreateAll(f: CreateForm): CreateFieldErr[] {
+  const out: CreateFieldErr[] = [];
   const name = f.name.trim();
-  if (!name) return { ok: false, field: "name", key: "company.staff.create.nameRequired" };
-  if (name.length > STAFF_NAME_MAX)
-    return {
-      ok: false,
-      field: "name",
-      key: "company.staff.create.nameTooLong",
-      max: STAFF_NAME_MAX,
-    };
+  if (!name) out.push({ field: "name", key: "company.staff.create.nameRequired" });
+  else if (name.length > STAFF_NAME_MAX)
+    out.push({ field: "name", key: "company.staff.create.nameTooLong", max: STAFF_NAME_MAX });
   if (!STAFF_USERNAME_RE.test(f.username.trim().toLowerCase()))
-    return { ok: false, field: "username", key: "company.staff.create.usernameInvalid" };
-  if (f.email.trim() && !EMAIL_RE.test(f.email.trim()))
-    return { ok: false, field: "email", key: "company.staff.create.emailInvalid" };
-  if (!f.roleId) return { ok: false, field: "roleId", key: "company.staff.create.roleRequired" };
-  return { ok: true };
+    out.push({ field: "username", key: "company.staff.create.usernameInvalid" });
+  const email = f.email.trim();
+  if (!email) out.push({ field: "email", key: "company.staff.create.emailRequired" });
+  else if (!EMAIL_RE.test(email))
+    out.push({ field: "email", key: "company.staff.create.emailInvalid" });
+  if (!f.roleId) out.push({ field: "roleId", key: "company.staff.create.roleRequired" });
+  return out;
 }
+export function checkCreate(f: CreateForm): CreateCheck {
+  const [first] = checkCreateAll(f);
+  return first ? { ok: false, ...first } : { ok: true };
+}
+
+/** Nhóm quyền có Phân quyền: Quản trị (CR-197 mục 2, R7). */
+export const isAdminRole = (r: { levels: { perm: string } } | undefined) =>
+  r?.levels.perm === "admin";
 
 /** Tên đăng nhập hiển thị: người dùng đã sửa thì giữ chữ họ gõ, chưa sửa thì theo gợi ý từ họ tên. */
 export const pickUsername = (touched: boolean, typed: string, suggested: string | undefined) =>
@@ -116,6 +133,72 @@ export function staffErrorKey(e: unknown): StaffErr {
   if (code === "VERSION_CONFLICT") return { key: "company.errors.VERSION_CONFLICT" };
   if (e.status === 403 || code === "FORBIDDEN") return { key: "company.errors.FORBIDDEN" };
   return { key: "company.errors.UNKNOWN" };
+}
+
+export type FormField = "name" | "username" | "email" | "dept" | "roleId" | "manager";
+export type StaffFormErrs = {
+  fields: Partial<Record<FormField, string>>;
+  alert?: string;
+  leftUserId?: string;
+};
+const ISSUE_FIELD: Record<string, FormField> = {
+  display_name: "name",
+  username: "username",
+  email: "email",
+  role_id: "roleId",
+  department_id: "dept",
+  manager_id: "manager",
+};
+const REASON_FIELD: Record<string, FormField> = {
+  manager_cycle: "manager",
+  member_is_head: "dept",
+};
+const ISSUE_KEY: Record<FormField, (code: string) => string> = {
+  name: (c) =>
+    c === "too_big" ? "company.staff.create.nameTooLong" : "company.staff.create.nameRequired",
+  username: () => "company.staff.create.usernameInvalid",
+  email: (c) =>
+    c === "invalid_type"
+      ? "company.staff.create.emailRequired"
+      : "company.staff.create.emailInvalid",
+  roleId: () => "company.staff.create.roleRequired",
+  dept: () => "company.staff.create.pickInvalid",
+  manager: () => "company.staff.create.pickInvalid",
+};
+type FormDetails = {
+  issues?: { path?: (string | number)[]; code?: string }[];
+  reason?: string;
+  field?: string;
+};
+const UNKNOWN_ERR: StaffFormErrs = { fields: {}, alert: "company.errors.UNKNOWN" };
+const NOT_FOUND_ERR: StaffFormErrs = { fields: {}, alert: "company.staff.create.notFound" };
+/** VALIDATION_ERROR: `reason` ⇒ ô theo lý do; `issues` có tên ô ⇒ dưới ô; có ô không rõ ⇒ alert. */
+function validationFields(d: FormDetails): StaffFormErrs {
+  const rf = d.reason ? REASON_FIELD[d.reason] : undefined;
+  if (rf) return { fields: { [rf]: `company.staff.err.${d.reason}` } };
+  const fields: Partial<Record<FormField, string>> = {};
+  let rest = false;
+  for (const i of d.issues ?? []) {
+    const f = ISSUE_FIELD[String(i.path?.[0])];
+    if (!f) rest = true;
+    else fields[f] ??= ISSUE_KEY[f](i.code ?? "");
+  }
+  return !rest && Object.keys(fields).length > 0 ? { fields } : UNKNOWN_ERR;
+}
+/** CR-197 mục 7, R2: lỗi máy chủ khi tạo ⇒ dưới từng ô; không rõ ô ⇒ khối alert (dữ liệu đã nhập giữ nguyên). */
+export function staffFormErrors(e: unknown): StaffFormErrs {
+  if (!(e instanceof ApiError)) return UNKNOWN_ERR;
+  const code = String(e.code);
+  const d = (e.details ?? {}) as FormDetails;
+  if (code === "VALIDATION_ERROR") return validationFields(d);
+  if (code === "EMAIL_REQUIRED") return { fields: { email: "company.staff.create.emailRequired" } };
+  if (code === "INVALID_REFERENCE" && d.field === "role_id")
+    return { fields: { roleId: "company.staff.create.roleInvalid" } };
+  if (code === "INVALID_REFERENCE" || code === "NOT_FOUND") return NOT_FOUND_ERR;
+  const m = staffErrorKey(e);
+  if (m.leftUserId) return { fields: {}, leftUserId: m.leftUserId };
+  if (m.field) return { fields: { [m.field]: m.key } };
+  return { fields: {}, alert: m.key };
 }
 
 // ---- Cho nghỉ việc ----

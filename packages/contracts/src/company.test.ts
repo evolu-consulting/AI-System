@@ -54,13 +54,18 @@ describe("CR-196 · company DTO", () => {
     expect(CompanyRoleUpdateSchema.safeParse({ levels }).success).toBe(false);
   });
 
-  test("Nhân viên: username không có '@', hạ chữ thường; email tuỳ chọn", () => {
-    const base = { display_name: "Phạm Trang", role_id: U(1) };
+  test("Nhân viên: username không có '@', hạ chữ thường, email bắt buộc (CR-197 Q1)", () => {
+    const base = { display_name: "Phạm Trang", role_id: U(1), email: "trang@a.vn" };
     expect(StaffCreateSchema.parse({ ...base, username: "Trang.Pham" }).username).toBe(
       "trang.pham",
     );
     expect(StaffCreateSchema.safeParse({ ...base, username: "a@b" }).success).toBe(false);
     expect(StaffCreateSchema.safeParse({ ...base, username: "trang", email: "x" }).success).toBe(
+      false,
+    );
+    const { email: _e, ...noEmail } = base;
+    expect(StaffCreateSchema.safeParse({ ...noEmail, username: "trang" }).success).toBe(false);
+    expect(StaffCreateSchema.safeParse({ ...base, username: "trang", email: null }).success).toBe(
       false,
     );
   });

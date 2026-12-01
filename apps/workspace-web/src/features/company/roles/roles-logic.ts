@@ -62,6 +62,7 @@ const KNOWN = [
   "DEFAULT_ROLE_PROTECTED",
   "ABOVE_CEILING",
   "SELF_ROLE_CHANGE",
+  "EMAIL_REQUIRED",
   "NAME_TAKEN",
 ] as const;
 
@@ -99,3 +100,13 @@ export const usageOf = (memberCount: number, activeCount: number) => ({
 /** Nhóm mặc định hiển thị theo khoá dịch; nhóm công ty tạo theo tên hai ngôn ngữ. */
 export const canDeleteRole = (r: { is_default: boolean; member_count: number }) =>
   !r.is_default && r.member_count === 0;
+
+/** CR-197 mục 2, R7: đổi sang nhóm có Phân quyền: Quản trị khi nhóm cũ chưa phải ⇒ hỏi xác nhận trước. */
+export function needsAdminConfirm(
+  roles: readonly { id: string; levels: { perm: string } }[],
+  currentId: string | null,
+  nextId: string,
+): boolean {
+  const isAdmin = (id: string | null) => roles.find((r) => r.id === id)?.levels.perm === "admin";
+  return isAdmin(nextId) && !isAdmin(currentId);
+}

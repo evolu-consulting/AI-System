@@ -86,7 +86,7 @@ async function createStaff(
     display_name: p.name,
     username: p.u,
     role_id: role,
-    ...(email ? { email } : {}),
+    email: email ?? mail(p), // CR-197 Q1: email bắt buộc khi thêm nhân viên
   });
   if (r.status !== 201 && r.status !== 200) throw new Error(`tạo ${p.u} → ${r.status}`);
   return String(r.json.temp_password);
@@ -279,13 +279,18 @@ test("CR-196 Q5 · cấp lại mật khẩu tạm cho người ĐÃ đăng nhậ
   await again.context().close();
 });
 
-test("CR-196 Q11 · BR-NV-8 · quản trị công ty không thấy mục «Cấp lại mật khẩu tạm» ở dòng của mình và của quản trị công ty khác", async () => {
-  for (const u of [P.op.u, WHO.an]) {
-    await menuOf(op, u).click();
-    await expect(item(op, "Chuyển phòng ban")).toBeVisible(); // menu đã mở (không phải kiểm rỗng)
-    await expect(item(op, resetItem)).toHaveCount(0);
-    await op.keyboard.press("Escape");
-  }
+test("CR-197 mục 1 · BR-NV-8 · dòng của mình không có mục «Cấp lại mật khẩu tạm», dòng quản trị công ty khác: mục mờ kèm lý do «Nhờ đội Evolu»", async () => {
+  await menuOf(op, P.op.u).click();
+  await expect(item(op, "Chuyển phòng ban")).toBeVisible(); // menu đã mở (không phải kiểm rỗng)
+  await expect(item(op, resetItem)).toHaveCount(0);
+  await op.keyboard.press("Escape");
+  await menuOf(op, WHO.an).click();
+  const dim = item(op, resetItem);
+  await expect(dim).toHaveAttribute("aria-disabled", "true");
+  await expect(dim).toContainText("Nhờ đội Evolu");
+  await dim.click({ force: true }); // bấm không làm gì: không mở hộp xác nhận
+  await expect(op.getByTestId("account-confirm")).toHaveCount(0);
+  await op.keyboard.press("Escape");
 });
 
 test("CR-196 Q11 · người có mức Việc cao hơn nay CÓ mục «Cấp lại mật khẩu tạm»", async () => {
@@ -364,7 +369,7 @@ test("CR-196 Q11 · cờ cũ: đối tượng bị nâng lên quản trị công
   await expect(async () => {
     await menuOf(op, P.co.u).click();
     await expect(item(op, "Chuyển phòng ban")).toBeVisible({ timeout: 2_000 });
-    await expect(item(op, resetItem)).toHaveCount(0, { timeout: 2_000 });
+    await expect(item(op, resetItem)).toHaveAttribute("aria-disabled", "true", { timeout: 2_000 });
   }).toPass({ timeout: 20_000 });
   await op.keyboard.press("Escape");
 });

@@ -14,6 +14,7 @@ import { type MenuAction, menuActions } from "./staff.lib";
 const LABEL: Record<MenuAction, string> = {
   move: "company.staff.menu.move",
   reset: "company.staff.menu.resetPassword",
+  resetDenied: "company.staff.menu.resetPassword",
   offboard: "company.staff.menu.offboard",
   reopen: "company.staff.menu.reopen",
 };
@@ -21,11 +22,13 @@ const LABEL: Record<MenuAction, string> = {
 export function StaffMenu(p: {
   row: StaffRow;
   canAdmin: boolean;
+  /** Có Phân quyền: Quản trị ⇒ thấy mục «Cấp lại mật khẩu» mờ kèm lý do khi không cấp được. */
+  canPerm?: boolean;
   selfId: string;
   onAction: (a: MenuAction, row: StaffRow) => void;
 }) {
   const { t } = useTranslation();
-  const actions = menuActions(p.row, p.canAdmin, p.selfId);
+  const actions = menuActions(p.row, p.canAdmin, p.selfId, p.canPerm ?? false);
   if (actions.length === 0) return null;
   const More = ICONS.moreActions;
   return (
@@ -41,11 +44,36 @@ export function StaffMenu(p: {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        {actions.map((a) => (
-          <DropdownMenuItem key={a} danger={a === "offboard"} onSelect={() => p.onAction(a, p.row)}>
-            {t(LABEL[a])}
-          </DropdownMenuItem>
-        ))}
+        {actions.map((a) =>
+          a === "resetDenied" ? (
+            // aria-disabled (không dùng disabled của Radix) để bàn phím vẫn tới được và đọc được lý do.
+            <DropdownMenuItem
+              key={a}
+              aria-disabled="true"
+              aria-describedby={`reset-denied-${p.row.user_id}`}
+              data-testid={`staff-reset-denied-${p.row.username}`}
+              className="h-auto flex-col items-start gap-0.5 opacity-60"
+              onSelect={(e) => e.preventDefault()}
+            >
+              <span>{t(LABEL[a])}</span>
+              <span
+                aria-hidden="true"
+                id={`reset-denied-${p.row.user_id}`}
+                className="whitespace-normal text-xs text-dim"
+              >
+                {t("company.staff.menu.resetDenied")}
+              </span>
+            </DropdownMenuItem>
+          ) : (
+            <DropdownMenuItem
+              key={a}
+              danger={a === "offboard"}
+              onSelect={() => p.onAction(a, p.row)}
+            >
+              {t(LABEL[a])}
+            </DropdownMenuItem>
+          ),
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

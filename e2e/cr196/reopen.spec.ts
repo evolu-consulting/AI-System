@@ -68,7 +68,7 @@ async function createStaff(
     display_name: p.name,
     username: p.u,
     role_id: role,
-    ...(email ? { email } : {}),
+    email: email ?? mailOf(p), // CR-197 Q1: email bắt buộc khi thêm nhân viên
   });
   if (r.status !== 201 && r.status !== 200)
     throw new Error(`tạo ${p.u} → ${r.status} ${errCode(r.json)}`);
@@ -268,6 +268,7 @@ test("CR-196 Q12 · BR-NV-2 · hộp Thêm nhân viên trùng người đã ngh�
   const dlg = page.getByRole("dialog", { name: "Thêm nhân viên" });
   await dlg.getByRole("textbox", { name: "Họ và tên" }).fill(P.trung.name);
   await dlg.getByRole("textbox", { name: "Tên đăng nhập" }).fill(P.trung.u);
+  await dlg.getByRole("textbox", { name: /^Email/ }).fill(mailOf(P.trung));
   await dlg.getByRole("button", { name: "Tạo tài khoản" }).click();
   await expect(
     dlg.getByText("Tài khoản này đã nghỉ việc. Nhờ quản trị công ty mở lại tài khoản."),
@@ -285,6 +286,7 @@ test("CR-196 Q12 · BR-NV-2 · hộp Thêm nhân viên trùng người đã ngh�
   const dlg = page.getByRole("dialog", { name: "Thêm nhân viên" });
   await dlg.getByRole("textbox", { name: "Họ và tên" }).fill(P.trung.name);
   await dlg.getByRole("textbox", { name: "Tên đăng nhập" }).fill(P.trung.u);
+  await dlg.getByRole("textbox", { name: /^Email/ }).fill(mailOf(P.trung));
   await dlg.getByRole("button", { name: "Tạo tài khoản" }).click();
   await expect(dlg.getByText("Tài khoản này đã nghỉ việc. Mở lại tài khoản cũ?")).toBeVisible();
   await expect(dlg.getByRole("button", { name: REOPEN })).toBeVisible();
@@ -310,6 +312,7 @@ async function submitAdd(page: Page, p: { u: string; name: string }) {
   const dlg = page.getByRole("dialog", { name: "Thêm nhân viên" });
   await dlg.getByRole("textbox", { name: "Họ và tên" }).fill(p.name);
   await dlg.getByRole("textbox", { name: "Tên đăng nhập" }).fill(p.u);
+  await dlg.getByRole("textbox", { name: /^Email/ }).fill(mailOf(p));
   await watchStale(page);
   const resp = page.waitForResponse(
     (r) => r.request().method() === "POST" && /\/admin\/company\/staff$/.test(r.url()),
@@ -501,7 +504,11 @@ test("CR-196 Q13 · BR-NV-8 · người đang làm từng là quản trị, nay 
   await expect(page.getByTestId(`staff-row-${P.ha.u}`)).toBeVisible();
   await menuOf(page, P.ha.u).click();
   await expect(page.getByRole("menuitem", { name: "Chuyển phòng ban" })).toBeVisible();
-  await expect(page.getByRole("menuitem", { name: "Cấp lại mật khẩu tạm" })).toHaveCount(0);
+  // CR-197 mục 1: nay hiện mờ kèm lý do thay vì ẩn.
+  await expect(page.getByRole("menuitem", { name: "Cấp lại mật khẩu tạm" })).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
   await page.keyboard.press("Escape");
   const id = await userIdOf(CO.off, P.ha.u);
   expect((await rowOf(P.ha.u))?.role?.name).toBe(ROLE.low);

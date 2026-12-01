@@ -115,7 +115,8 @@
         "move": "Chuyển phòng ban",
         "resetPassword": "Cấp lại mật khẩu tạm",
         "offboard": "Cho nghỉ việc…",
-        "reopen": "Mở lại tài khoản"
+        "reopen": "Mở lại tài khoản",
+        "resetDenied": "Tài khoản này đang hoặc từng là quản trị công ty. Nhờ đội Evolu."
       },
       "extras": {
         "title": "Kiêm nhiệm",
@@ -127,7 +128,7 @@
         "name": "Họ và tên",
         "username": "Tên đăng nhập",
         "usernameHint": "Gợi ý từ họ tên, bạn có thể sửa.",
-        "email": "Email (không bắt buộc)",
+        "email": "Email",
         "department": "Phòng ban",
         "titlePrimary": "Chức danh chính",
         "role": "Nhóm quyền",
@@ -149,7 +150,12 @@
         "titlePlaceholder": "Chọn chức danh",
         "departmentNone": "Chưa xếp phòng",
         "managerNone": "Chưa có",
-        "reason": "Lý do hỗ trợ"
+        "reason": "Lý do hỗ trợ",
+        "emailRequired": "Nhập email.",
+        "roleInvalid": "Nhóm quyền này không còn. Chọn nhóm khác.",
+        "notFound": "Dữ liệu đã chọn không còn. Tải lại rồi thử lại.",
+        "pickInvalid": "Lựa chọn này chưa đúng. Chọn lại.",
+        "adminWarn": "Người này sẽ là quản trị công ty. Nếu quên mật khẩu, phải nhờ đội Evolu, kể cả sau khi đổi nhóm."
       },
       "move": {
         "title": "Chuyển phòng ban",
@@ -331,7 +337,10 @@
       "select": {
         "label": "Nhóm quyền của {{name}}",
         "self": "Bạn không thể đổi nhóm của chính mình.",
-        "saved": "Đã đổi nhóm quyền của {{name}} sang {{role}}."
+        "saved": "Đã đổi nhóm quyền của {{name}} sang {{role}}.",
+        "adminConfirmTitle": "Đổi {{name}} sang nhóm quản trị?",
+        "adminConfirmBody": "Người này sẽ là quản trị công ty. Nếu quên mật khẩu, phải nhờ đội Evolu, kể cả sau khi đổi nhóm.",
+        "adminConfirmAction": "Đổi nhóm"
       }
     },
     "errors": {
@@ -353,7 +362,8 @@
       "NAME_TAKEN": "Tên này đã có. Chọn tên khác.",
       "VERSION_CONFLICT": "Dữ liệu vừa được người khác sửa. Tải lại rồi làm lại.",
       "FORBIDDEN": "Bạn không có quyền thực hiện thao tác này.",
-      "UNKNOWN": "Có lỗi xảy ra. Thử lại sau."
+      "UNKNOWN": "Có lỗi xảy ra. Thử lại sau.",
+      "EMAIL_REQUIRED": "Người này chưa có email nên chưa vào được nhóm này. Thêm email trước."
     }
   }
 }

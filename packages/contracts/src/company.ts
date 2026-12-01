@@ -200,7 +200,8 @@ export const STAFF_USERNAME_RE = /^[a-z0-9._-]{2,32}$/;
 export const StaffCreateSchema = z.strictObject({
   display_name: z.string().trim().min(1).max(STAFF_NAME_MAX),
   username: z.string().trim().toLowerCase().regex(STAFF_USERNAME_RE),
-  email: EmailSchema.nullable().optional(),
+  /** CR-197 Q1: bắt buộc khi thêm nhân viên ở CÔNG TY (nhân viên cũ chưa có email vẫn mở lại được). */
+  email: EmailSchema,
   role_id: Uuid,
   department_id: Uuid.nullable().optional(),
   manager_id: Uuid.nullable().optional(),

@@ -130,7 +130,12 @@ describe("CR-196 A9 · tạo, trùng, mở lại", () => {
     expect(dupU.json.error.code).toBe("USERNAME_TAKEN");
     const dupE = await call(M1, "POST", "/staff", newStaff({ username: "khac.ten" }));
     expect(dupE.json.error.code).toBe("EMAIL_TAKEN");
-    const l = await call(M1, "POST", "/staff", newStaff({ username: "gone", email: null }));
+    const l = await call(
+      M1,
+      "POST",
+      "/staff",
+      newStaff({ username: "gone", email: "gone@a.test" }),
+    );
     expect(l.status).toBe(409);
     expect(l.json.error.code).toBe("STAFF_LEFT_EXISTS");
     expect(l.json.error.details.user_id).toBe(GONE);
@@ -164,24 +169,29 @@ describe("CR-196 A9 · nhóm quyền theo chức danh, Evolu, PATCH, ROLE_DERIVE
     const t2 = (
       await call(M1, "POST", "/titles", { name: "Kiểm toán", suggested_role_id: rid.viewer })
     ).json.id;
-    const base = { email: null, role_id: rid.manager };
+    const base = { email: "hr.base@a.test", role_id: rid.manager };
     const a = await call(
       HR,
       "POST",
       "/staff",
-      newStaff({ ...base, username: "hr.a", titles: { primary: t2, extras: [] } }),
+      newStaff({
+        ...base,
+        email: "hr.a@a.test",
+        username: "hr.a",
+        titles: { primary: t2, extras: [] },
+      }),
     );
     expect((await rowOf(M1, a.json.user_id)).role.id).toBe(rid.viewer);
     const b = await call(
       HR,
       "POST",
       "/staff",
-      newStaff({ ...base, username: "hr.b", titles: undefined }),
+      newStaff({ ...base, email: "hr.b@a.test", username: "hr.b", titles: undefined }),
     );
     expect((await rowOf(M1, b.json.user_id)).role.id).toBe(rid.staff);
   });
   test("người Evolu ghi mà không có lý do ⇒ 422 REASON_REQUIRED; có lý do ⇒ tạo được", async () => {
-    const body = newStaff({ username: "evolu.a", email: null, manager_id: undefined });
+    const body = newStaff({ username: "evolu.a", email: "evolu.a@a.test", manager_id: undefined });
     const path = `/staff?tenant_id=${A}`;
     const no = await client.asEvolu({ method: "POST", path, body });
     expect(no.status).toBe(422);
@@ -247,7 +257,7 @@ describe("CR-196 A9 fix · Nhân viên: Quản trị không nâng quyền (Q4)",
       HR,
       "POST",
       "/staff",
-      newStaff({ username: "b3", email: null, titles: { primary: tm.json.id, extras: [] } }),
+      newStaff({ username: "b3", email: "b3@a.test", titles: { primary: tm.json.id, extras: [] } }),
     );
     expect((await rowOf(M1, r.json.user_id)).role.id).toBe(rid.staff);
   });
@@ -308,13 +318,16 @@ describe("CR-196 A9 fix 2 · M1-R16 quản trị phải có email", () => {
   test("gán nhóm perm=admin cho người không có email, tạo nhân viên với nhóm đó không email, nâng perm của nhóm có người không email ⇒ EMAIL_REQUIRED", async () => {
     const assign = await call(M1, "PUT", `/members/${S2}/role`, { role_id: rid.manager });
     expect(assign.json.error.code).toBe("EMAIL_REQUIRED");
-    const mk = await call(
-      M1,
-      "POST",
-      "/staff",
-      newStaff({ username: "noemail", email: null, role_id: rid.manager }),
-    );
-    expect(mk.json.error.code).toBe("EMAIL_REQUIRED");
+    const mk = await call(M1, "POST", "/staff", {
+      ...newStaff({ username: "noemail", role_id: rid.manager }),
+      email: undefined,
+    });
+    // CR-197 Q1: email bắt buộc ngay ở hợp đồng ⇒ 400 VALIDATION_ERROR, path ["email"] (không còn tới service)
+    expect(mk.status).toBe(400);
+    expect(mk.json.error.code).toBe("VALIDATION_ERROR");
+    expect(
+      mk.json.error.details.issues.some((i: { path: string[] }) => i.path[0] === "email"),
+    ).toBe(true);
     const lv = { contracts: "read", staff: "view", perm: "none", task: "own" };
     const role = (await call(M1, "POST", "/roles", { name: { vi: "Nhóm thử email" }, levels: lv }))
       .json;
