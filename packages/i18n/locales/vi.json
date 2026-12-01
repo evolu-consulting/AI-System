@@ -1468,7 +1468,8 @@
       "who": "{name} ({username}) · công ty {tenant}",
       "reasonLabel": "Lý do hỗ trợ",
       "reasonHint": "Công ty xem được lý do này trong nhật ký. Tối đa {max} ký tự.",
-      "lockedByTenantHint": "Công ty đang khoá người này",
+      "lockedByTenantHint": "Công ty đang bị khoá. Mở khoá công ty trước.",
+      "menuReset": "Cấp lại mật khẩu tạm",
       "reopened": "Đã mở lại tài khoản {username}",
       "reopen": {
         "title": "Mở lại tài khoản {username}?",
@@ -1480,7 +1481,7 @@
         }
       },
       "reset": {
-        "title": "Cấp lại mật khẩu cho {username}?",
+        "title": "Cấp lại mật khẩu tạm cho {username}?",
         "submit": "Cấp lại mật khẩu",
         "point": {
           "a": "Mật khẩu cũ không dùng được nữa. Hệ thống tạo mật khẩu tạm mới, chỉ hiện một lần."
@@ -1489,8 +1490,12 @@
       "err": {
         "reasonRequired": "Nhập lý do hỗ trợ.",
         "reasonTooLong": "Lý do tối đa {max} ký tự.",
-        "useReopen": "Tài khoản này đã nghỉ việc. Hãy dùng «Mở lại tài khoản». Danh sách đã được tải lại.",
-        "denied": "Hệ thống không cho thực hiện thao tác này với người này.",
+        "useReopen": "Tài khoản này đã nghỉ hoặc bị khoá. Hãy dùng «Mở lại tài khoản». Danh sách đã được tải lại.",
+        "denied": {
+          "protected": "Tài khoản này đang hoặc từng là quản trị công ty.",
+          "was_admin": "Người này là hoặc từng là quản trị công ty.",
+          "other": "Hệ thống không cho thực hiện thao tác này với người này."
+        },
         "notFound": "Không tìm thấy người này. Danh sách đã được tải lại.",
         "conflict": "Trạng thái tài khoản vừa thay đổi. Danh sách đã được tải lại, hãy kiểm tra rồi làm lại."
       }

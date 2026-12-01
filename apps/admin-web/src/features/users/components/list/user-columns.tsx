@@ -59,6 +59,7 @@ function RowMenu({
       <DropdownMenuTrigger asChild>
         <Button
           ref={trigger}
+          data-row-menu={user.id}
           variant="quiet"
           size="icon"
           className="max-sm:min-h-11 max-sm:min-w-11"
@@ -71,7 +72,7 @@ function RowMenu({
         <DropdownMenuItem onSelect={() => onEdit(user)}>{t("users.menu.edit")}</DropdownMenuItem>
         {a.resetPassword ? (
           <DropdownMenuItem onSelect={() => onAction("reset", user, trigger.current)}>
-            {t("users.menu.resetPassword")}
+            {t(isTarget ? "users.support.menuReset" : "users.menu.resetPassword")}
           </DropdownMenuItem>
         ) : null}
         {a.reopen ? (

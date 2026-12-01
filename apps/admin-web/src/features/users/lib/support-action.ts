@@ -77,14 +77,18 @@ export function takeTemp<T>(res: T, onTemp?: (password: string) => void): unknow
 
 export type SupportErrorView = { key: string; field?: boolean; reload?: boolean };
 
-type ErrLike = { code?: string; status?: number };
+type ErrLike = { code?: string; status?: number; details?: unknown };
 
 /** Lỗi nghiệp vụ của hai hành động hỗ trợ; `null` ⇒ để nơi gọi dùng cách mô tả chung. */
 export function describeSupportError(err: ErrLike): SupportErrorView | null {
   if (err.code === "REASON_REQUIRED")
     return { key: "users.support.err.reasonRequired", field: true };
   if (err.code === "USE_REOPEN") return { key: "users.support.err.useReopen", reload: true };
-  if (err.code === "ACCOUNT_ACTION_DENIED") return { key: "users.support.err.denied" };
+  if (err.code === "ACCOUNT_ACTION_DENIED") {
+    const reason = (err.details as { reason?: unknown } | null | undefined)?.reason;
+    const known = reason === "protected" || reason === "was_admin";
+    return { key: `users.support.err.denied.${known ? reason : "other"}` };
+  }
   if (err.status === 404) return { key: "users.support.err.notFound", reload: true };
   if (err.status === 409) return { key: "users.support.err.conflict", reload: true };
   return null;

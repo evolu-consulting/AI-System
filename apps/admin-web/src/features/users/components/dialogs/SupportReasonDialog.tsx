@@ -15,7 +15,7 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { checkReason, REASON_MAX } from "../../lib/support-action";
 
-export type SupportAsk = { kind: "reopen" | "reset"; user: User; returnFocus?: HTMLElement | null };
+export type SupportAsk = { kind: "reopen" | "reset"; user: User };
 
 /** `field` = lỗi gắn vào ô lý do; còn lại là lời báo chung trong hộp. `text` đã dịch. */
 export type SubmitError = { text: string; field: boolean };
@@ -73,12 +73,8 @@ export function SupportReasonDialog({ ask, onSubmit, onClose }: Props) {
           e.preventDefault();
           area.current?.focus();
         }}
-        onCloseAutoFocus={(e) => {
-          if (ask.returnFocus?.isConnected) {
-            e.preventDefault();
-            ask.returnFocus.focus();
-          }
-        }}
+        // Focus do nơi gọi trả (sau khi hộp mật khẩu đóng); hộp này không kéo focus về nút ⋯ khi hộp mật khẩu đang mở.
+        onCloseAutoFocus={(e) => e.preventDefault()}
       >
         <DialogHeader>
           <DialogTitle>{t(`users.support.${kind}.title`, params)}</DialogTitle>

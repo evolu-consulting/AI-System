@@ -113,7 +113,19 @@ export function useUserActions(): {
   const [open, setOpen] = useState(false);
   const [ask, setAsk] = useState<SupportAsk | null>(null);
   const [reset, setReset] = useState<TempShown | null>(null);
-  const focusBack = useRef<HTMLElement | null>(null);
+  const focusBack = useRef<{ el: HTMLElement | null; id: string } | null>(null);
+  /** Trả focus về nút ⋯ của hàng (tìm lại theo hàng nếu nút cũ đã bị gỡ khi danh sách tải lại). */
+  const restoreFocus = useCallback(() => {
+    const back = focusBack.current;
+    focusBack.current = null;
+    if (!back) return;
+    requestAnimationFrame(() => {
+      const el = back.el?.isConnected
+        ? back.el
+        : document.querySelector<HTMLElement>(`[data-row-menu="${back.id}"]`);
+      el?.focus();
+    });
+  }, []);
   const run = useRunUserAction(setReset);
   const runSupport = useRunSupport(setReset);
 
@@ -124,13 +136,13 @@ export function useUserActions(): {
 
   const onAction = useCallback(
     (kind: UserActionKind, user: User, returnFocus?: HTMLElement | null) => {
-      focusBack.current = returnFocus ?? null;
+      focusBack.current = { el: returnFocus ?? null, id: user.id };
       if (kind === "unlock") {
         void run(kind, user);
         return;
       }
       if (kind === "reopen" || (kind === "reset" && isTarget(user))) {
-        setAsk({ kind, user, returnFocus });
+        setAsk({ kind, user });
         return;
       }
       setPending({ kind, user });
@@ -150,7 +162,10 @@ export function useUserActions(): {
       {ask ? (
         <SupportReasonDialog
           ask={ask}
-          onClose={() => setAsk(null)}
+          onClose={() => {
+            setAsk(null);
+            restoreFocus();
+          }}
           onSubmit={async (reason) => {
             const err = await runSupport(ask, reason);
             if (!err) setAsk(null);
@@ -164,7 +179,7 @@ export function useUserActions(): {
           title={reset.title}
           onClose={() => {
             setReset(null);
-            requestAnimationFrame(() => focusBack.current?.focus());
+            restoreFocus();
           }}
         />
       ) : null}

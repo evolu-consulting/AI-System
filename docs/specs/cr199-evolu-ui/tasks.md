@@ -15,7 +15,7 @@ CR-199 phần B (#321), giao diện Admin cho đội Evolu. Luật: `docs/specs/
 - [x] `lib/status.ts`: `rowActions(..., target)` thêm `reopen`; đối tượng `active=false` chỉ còn «Mở lại tài khoản».
 - [x] `components/dialogs/SupportReasonDialog.tsx`, `hooks/use-user-actions.tsx`, `api.ts`, `user-columns.tsx`, `UserTable.tsx`, `UsersPage.tsx`; i18n `users.menu.reopen`, `users.support.*` (vi + en).
 - [x] Sửa `useUserAction`: đường cũ `reset-password` cũng không để mật khẩu trong `data`/cache.
-- [x] e2e `e2e/cr199-evolu-support.spec.ts` (chỉ viết, điều phối chạy).
+- [x] e2e `e2e/cr199-evolu-support.spec.ts` (chỉ viết, điều phối chạy): nhật ký công ty, chỉ-bị-khoá, từng-là-quản-trị, nhân viên Evolu, focus, giao diện sáng/tối thật. Ca đối tác: không dựng được ở e2e, phủ bằng unit.
 
 ## Không làm / Chạm
 Không đụng `apps/admin-api`, `packages/contracts`, `tools`, `packages/db`. Hộp «Tạo user» còn giữ mật khẩu tạm ở kết quả mutation `useCreateUser`: ngoài phạm vi, báo.
@@ -24,7 +24,9 @@ Không đụng `apps/admin-api`, `packages/contracts`, `tools`, `packages/db`. H
 Unit `apps/admin-web/src/features/users/lib/*.test.ts`; e2e nhóm cấu hình gốc `playwright.config.ts` (admin-web + admin-api thật).
 
 ## Quyết định trong lúc làm
-- Mục «Mở lại tài khoản» khi công ty đang khoá: hiện mờ kèm dòng «Công ty đang khoá người này».
+- Mục «Mở lại tài khoản» khi công ty đang bị khoá (`locked_by_tenant`): hiện mờ kèm dòng «Công ty đang bị khoá. Mở khoá công ty trước.».
+- Đối tượng hỗ trợ dùng tên như màn CÔNG TY: «Cấp lại mật khẩu tạm». Lỗi `ACCOUNT_ACTION_DENIED` nêu lý do theo `details.reason`.
+- Focus: hộp lý do không tự trả focus; nơi gọi trả về nút ⋯ (tìm lại theo `data-row-menu`) sau khi hộp mật khẩu đóng hoặc khi Huỷ.
 - Mã lỗi (`USE_REOPEN`, `REASON_REQUIRED`...) so theo chuỗi `ApiError.code`/`status`, không thêm vào contract.
 - Spec cũ sửa theo Q14: `e2e/users.spec.ts` ca «khoá lan … mở khoá» (nay «Mở lại tài khoản» có lý do) và ca «reset mật khẩu lan» (nay hộp có lý do).
 
@@ -46,7 +48,7 @@ Với đối tượng hỗ trợ đang hoạt động, «Cấp lại mật khẩ
 - Kịch bản: khi người không phải đối tượng thì giữ nguyên Mở khoá và Cấp lại mật khẩu [test: apps/admin-web/src/features/users/lib/status.test.ts » không phải đối tượng: giữ nguyên Mở khoá cho người active=false]
 - Kịch bản: khi tạm khoá do sai mật khẩu thì vẫn Mở khoá như cũ [test: apps/admin-web/src/features/users/lib/status.test.ts » tạm khoá sai mật khẩu (active): vẫn Mở khoá và Cấp lại mật khẩu]
 - Kịch bản: khi xác định đối tượng thì chỉ platform_admin với nội bộ khác công ty [test: apps/admin-web/src/features/users/lib/support-action.test.ts » đối tác, nhân viên Evolu, người đăng nhập không phải Evolu ⇒ không]
-- Kịch bản: khi thiếu lý do thì báo tại ô, có lý do thì ra mật khẩu tạm [test: e2e/cr199-evolu-support.spec.ts » CR-199 B (b) · cấp lại mật khẩu cho người đang hoạt động phải có lý do]
+- Kịch bản: khi thiếu lý do thì báo tại ô, có lý do thì ra mật khẩu tạm [test: e2e/cr199-evolu-support.spec.ts » CR-199 B (b) · cấp lại mật khẩu tạm cho người đang hoạt động phải có lý do, lý do vào nhật ký công ty]
 - Kịch bản: khi lỗi nghiệp vụ thì hiện câu dễ hiểu, không lộ mã [test: apps/admin-web/src/features/users/lib/support-action.test.ts » mã nghiệp vụ thành khoá chữ, không lộ mã]
 - Kịch bản: khi mật khẩu tạm trả về thì không nằm trong cache mutation [test: apps/admin-web/src/features/users/lib/support-action.test.ts » takeTemp: mật khẩu đến onTemp, cache và data không có]
-- Kịch bản: khi màn 390px thì không tràn, nút ≥ 44px, sáng và tối đọc được [test: e2e/cr199-evolu-support.spec.ts » CR-199 B (e) · 390px: hộp «Mở lại tài khoản» không tràn, nút ≥ 44px, sáng và tối đều đọc được]
+- Kịch bản: khi màn 390px thì không tràn, nút ≥ 44px, sáng và tối đọc được [test: e2e/cr199-evolu-support.spec.ts » CR-199 B (e) · 390px, giao diện light thật (ai.theme): hộp «Mở lại tài khoản» không tràn, nút ≥ 44px]

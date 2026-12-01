@@ -63,8 +63,13 @@ describe("CR-199 B · ánh xạ lỗi", () => {
     });
     expect(describeSupportError({ code: "USE_REOPEN", status: 409 })?.reload).toBe(true);
     expect(describeSupportError({ code: "ACCOUNT_ACTION_DENIED", status: 403 })?.key).toBe(
-      "users.support.err.denied",
+      "users.support.err.denied.other",
     );
+    const d = (reason: string) =>
+      describeSupportError({ code: "ACCOUNT_ACTION_DENIED", status: 403, details: { reason } });
+    expect(d("was_admin")?.key).toBe("users.support.err.denied.was_admin");
+    expect(d("protected")?.key).toBe("users.support.err.denied.protected");
+    expect(d("lạ")?.key).toBe("users.support.err.denied.other");
     expect(describeSupportError({ status: 404 })?.key).toBe("users.support.err.notFound");
     expect(describeSupportError({ code: "HTTP_ERROR", status: 409 })?.key).toBe(
       "users.support.err.conflict",

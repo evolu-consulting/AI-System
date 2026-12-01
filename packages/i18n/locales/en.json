@@ -1468,7 +1468,8 @@
       "who": "{name} ({username}) · company {tenant}",
       "reasonLabel": "Support reason",
       "reasonHint": "The company can see this reason in its activity log. Up to {max} characters.",
-      "lockedByTenantHint": "The company has locked this person",
+      "lockedByTenantHint": "The company is locked. Unlock the company first.",
+      "menuReset": "Reissue temporary password",
       "reopened": "Reopened account {username}",
       "reopen": {
         "title": "Reopen account {username}?",
@@ -1480,7 +1481,7 @@
         }
       },
       "reset": {
-        "title": "Reissue password for {username}?",
+        "title": "Reissue temporary password for {username}?",
         "submit": "Reissue password",
         "point": {
           "a": "The old password stops working. A new temporary password is created and shown once."
@@ -1489,8 +1490,12 @@
       "err": {
         "reasonRequired": "Enter a support reason.",
         "reasonTooLong": "The reason can be up to {max} characters.",
-        "useReopen": "This account has left. Use “Reopen account”. The list was reloaded.",
-        "denied": "The system does not allow this action for this person.",
+        "useReopen": "This account has left or is locked. Use “Reopen account”. The list was reloaded.",
+        "denied": {
+          "protected": "This account is or was a company admin.",
+          "was_admin": "This person is or was a company admin.",
+          "other": "The system does not allow this action for this person."
+        },
         "notFound": "Person not found. The list was reloaded.",
         "conflict": "The account status just changed. The list was reloaded; check and try again."
       }
