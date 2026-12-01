@@ -38,4 +38,16 @@ describe("CR-199 B · chặn rời trang khi còn mật khẩu tạm", () => {
     ).toBe(false);
     expect(shouldBlockLeave(false, at("/users"), at("/tenants"))).toBe(false);
   });
+  test("tab=members: thiếu view và view=users là một, view khác vẫn chặn", () => {
+    const a = at("/tenants/x", { tab: "members" });
+    const b = at("/tenants/x", { tab: "members", view: "users" });
+    expect(shouldBlockLeave(true, a, b)).toBe(false);
+    expect(shouldBlockLeave(true, b, a)).toBe(false);
+    expect(shouldBlockLeave(true, a, at("/tenants/x", { tab: "members", view: "groups" }))).toBe(
+      true,
+    );
+    expect(shouldBlockLeave(true, b, at("/tenants/x", { tab: "members", view: "partners" }))).toBe(
+      true,
+    );
+  });
 });

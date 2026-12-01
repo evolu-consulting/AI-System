@@ -4,6 +4,7 @@ import {
   buildActionRequest,
   checkReason,
   describeMenuError,
+  describeNonApiFailure,
   describeSupportError,
   isEvoluTarget,
   takeTemp,
@@ -179,5 +180,26 @@ describe("CR-199 B · mất kết nối và lỗi 5xx: chưa rõ kết quả hay
   });
   test("4xx khác không bị coi là chưa rõ kết quả", () => {
     expect(k({ code: "HTTP_ERROR", status: 400 })).toBeNull();
+  });
+});
+
+describe("CR-199 B · lỗi không phải ApiError (200 bị đứt, JSON hỏng)", () => {
+  test("TypeError và SyntaxError ⇒ chưa rõ kết quả theo đúng kiểu thao tác, tải lại, không gửi lại", () => {
+    for (const err of [
+      new TypeError("Failed to fetch"),
+      new SyntaxError("Unexpected end of JSON"),
+    ]) {
+      expect(err).toBeInstanceOf(Error);
+      expect(describeNonApiFailure("reopen")).toEqual({
+        key: "users.support.err.unknown",
+        reload: true,
+        stale: true,
+      });
+      expect(describeNonApiFailure("reset")).toEqual({
+        key: "users.support.err.unknownReset",
+        reload: true,
+        stale: true,
+      });
+    }
   });
 });

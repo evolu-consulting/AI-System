@@ -23,6 +23,7 @@ import { type PendingAction, UserActionDialog } from "../components/dialogs/User
 import type { UserActionKind } from "../lib/status";
 import {
   describeMenuError,
+  describeNonApiFailure,
   describeSupportError,
   isEvoluTarget,
   type SupportAction,
@@ -110,7 +111,8 @@ function useRunSupport(onTemp: (r: TempShown) => void) {
       } catch (err) {
         if (err instanceof ApiError && err.code === "UNAUTHORIZED")
           return { text: "", field: false };
-        const view = err instanceof ApiError ? describeSupportError(err, kind) : null;
+        const view =
+          err instanceof ApiError ? describeSupportError(err, kind) : describeNonApiFailure(kind);
         if (view?.reload) reload();
         if (view) return { text: tr(view.key), field: view.field === true, stale: view.stale };
         const spec = describeError(err);

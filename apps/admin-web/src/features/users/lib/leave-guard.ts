@@ -8,8 +8,14 @@ const pick = (l: Loc, k: "tab" | "view"): unknown =>
  * Chặn khi đổi trang, hoặc đổi `tab`/`view` (Users nhúng trong trang công ty bị gỡ khi hai tham số này đổi).
  * Đổi bộ lọc, tìm kiếm, phân trang ở `/users` không chặn.
  */
+/** Ở `tab=members`, thiếu `view` = `users` (mặc định ở `TenantDetailPage`). */
+const viewOf = (l: Loc): unknown => {
+  const v = pick(l, "view");
+  return v === undefined && pick(l, "tab") === "members" ? "users" : v;
+};
+
 export function shouldBlockLeave(active: boolean, current: Loc, next: Loc): boolean {
   if (!active) return false;
   if (current.pathname !== next.pathname) return true;
-  return pick(current, "tab") !== pick(next, "tab") || pick(current, "view") !== pick(next, "view");
+  return pick(current, "tab") !== pick(next, "tab") || viewOf(current) !== viewOf(next);
 }

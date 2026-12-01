@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@ai/web-kit/ui/kit/dialog";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { TempPasswordPanel } from "@/components/shared/TempPasswordPanel";
 import { UncopiedConfirm } from "../drawer/UncopiedConfirm";
@@ -24,6 +24,10 @@ export function ResetPasswordDialog({ result, title, hidden, onClose }: Props) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   const [asking, setAsking] = useState(false);
+  // Cảnh báo rời trang hiện lên thì hộp xác nhận «chưa sao chép» cũng phải ẩn (không để hai hộp chồng nhau).
+  useEffect(() => {
+    if (hidden) setAsking(false);
+  }, [hidden]);
   const requestClose = () => (copied ? onClose() : setAsking(true));
   return (
     <>

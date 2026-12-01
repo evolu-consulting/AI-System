@@ -102,6 +102,14 @@ function outcomeView(err: ErrLike, kind: "reopen" | "reset"): SupportErrorView |
   return null;
 }
 
+/**
+ * Lỗi KHÔNG phải `ApiError` (phản hồi 200 bị đứt, JSON hỏng: TypeError, SyntaxError…): máy chủ có thể đã ghi ⇒ chưa rõ kết quả,
+ * tải lại danh sách, không cho gửi lại. Không đưa nội dung lỗi/phản hồi vào câu (có thể chứa mật khẩu).
+ */
+export function describeNonApiFailure(kind: "reopen" | "reset"): SupportErrorView {
+  return { key: `${E}.${kind === "reset" ? "unknownReset" : "unknown"}`, ...STALE };
+}
+
 /** Lỗi nghiệp vụ của các hành động hỗ trợ; `null` ⇒ để nơi gọi dùng cách mô tả chung. */
 export function describeSupportError(
   err: ErrLike,
