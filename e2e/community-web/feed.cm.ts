@@ -137,24 +137,20 @@ for (const scheme of ["light", "dark"] as const) {
   });
 }
 
-// CR-198 · chỉ người đăng sửa bài: đồng nghiệp cùng công ty không thấy «Sửa bài» (viết, điều phối chạy cuối đợt).
+// CR-198 · chỉ người đăng sửa bài: đồng nghiệp cùng công ty không thấy «Sửa bài». Mọi bước kiểm đều trong đúng thẻ p2
+// (trang còn bài p1 do Cường đăng, có nút Sửa thật) và ở cỡ máy tính (thao tác hiện thành nút trên thẻ).
 test("đồng nghiệp cùng công ty không thấy «Sửa bài» ở bài người khác đăng", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/community");
   await as(page, "cuong"); // bài p2 do Nguyễn Văn An đăng
   const card = page.locator('[data-post-id="p2"]');
-  await expect(card).toBeVisible();
-  const open = async () => {
-    const more = card.getByTestId("post-more"); // điện thoại: thao tác nằm trong menu «Thao tác khác»
-    if ((page.viewportSize()?.width ?? 1280) < 600) await more.click();
-  };
-  await open();
-  const item = (name: string) =>
-    page.getByRole("button", { name }).or(page.getByRole("menuitem", { name })).first();
-  await expect(item("Xoá bài")).toBeVisible(); // vùng thao tác đã hiện
-  await expect(page.getByRole("button", { name: "Sửa bài" })).toHaveCount(0);
-  await expect(page.getByRole("menuitem", { name: "Sửa bài" })).toHaveCount(0);
-  // đối chứng: người đăng (An) thấy «Sửa bài»
+  await expect(card.getByTestId("post-delete")).toBeVisible(); // vùng thao tác đã hiện
+  await expect(card.getByTestId("post-edit")).toHaveCount(0);
+  // đối chứng: Cường sửa được bài của mình (p1), An sửa được p2 nhưng không sửa được p1
+  const p1 = page.locator('[data-post-id="p1"]');
+  await expect(p1.getByTestId("post-edit")).toBeVisible();
   await as(page, "an");
-  await open();
-  await expect(item("Sửa bài")).toBeVisible();
+  await expect(card.getByTestId("post-edit")).toBeVisible();
+  await expect(p1.getByTestId("post-delete")).toBeVisible();
+  await expect(p1.getByTestId("post-edit")).toHaveCount(0);
 });
