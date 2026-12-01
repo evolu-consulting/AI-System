@@ -171,72 +171,99 @@ test("390px cảm ứng: vuốt trong danh sách người cuộn danh sách, th�
   await page.route(/\/admin\/org(\?.*)?$/, (route) =>
     route.fulfill({ json: { members, departments } }),
   );
-  const dlg = await openAdd(page);
   const cdp = await ctx.newCDPSession(page);
-  const swipe = async (x: number, y: number) => {
-    await cdp.send("Input.synthesizeScrollGesture", {
-      x,
-      y,
-      yDistance: -250,
+  type Pt = { x: number; y: number };
+  // Hai cách vuốt lên: (g) cử chỉ tổng hợp của Chromium, (t) chuỗi touchStart/Move/End thật.
+  const gesture = (c: Pt) =>
+    cdp.send("Input.synthesizeScrollGesture", {
+      x: Math.round(c.x),
+      y: Math.round(c.y),
+      yDistance: -120,
       gestureSourceType: "touch",
-      speed: 800,
+      speed: 600,
     });
+  const touches = async (c: Pt) => {
+    const at = (dy: number) => [{ x: Math.round(c.x), y: Math.round(c.y + dy) }];
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: at(50) });
+    for (let dy = 40; dy >= -70; dy -= 10)
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: at(dy) });
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   };
-  const top = (sel: string) =>
-    page.evaluate((s) => (document.querySelector(s) as HTMLElement).scrollTop, sel);
-  const centre = async (loc: ReturnType<Page["locator"]>) => {
-    const b = await loc.boundingBox();
-    if (!b) throw new Error("không có khung");
-    return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  const res: Record<string, number> = {};
+  // Vuốt giữa `loc` bằng cả hai cách (về đầu trước mỗi lần), ghi scrollTop lớn nhất đạt được.
+  const probe = async (key: string, loc: ReturnType<Page["locator"]>) => {
+    res[`${key}.room`] = await loc.evaluate((e) => e.scrollHeight - e.clientHeight);
+    for (const [how, swipe] of [
+      ["g", gesture],
+      ["t", touches],
+    ] as const) {
+      await loc.evaluate((e) => {
+        e.scrollTop = 0;
+        (e as HTMLElement & { __max?: number }).__max = 0;
+        e.addEventListener("scroll", () => {
+          const n = e as HTMLElement & { __max?: number };
+          n.__max = Math.max(n.__max ?? 0, n.scrollTop);
+        });
+      });
+      const b = await loc.boundingBox();
+      if (!b) throw new Error(`không có khung: ${key}`);
+      const bottom = Math.min(b.y + b.height, 844);
+      await swipe({ x: b.x + b.width / 2, y: (Math.max(b.y, 0) + bottom) / 2 });
+      await page.evaluate(
+        () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+      );
+      res[`${key}.${how}`] = await loc.evaluate(
+        (e) => (e as HTMLElement & { __max?: number }).__max ?? 0,
+      );
+    }
   };
-  // Đối chứng: cùng kiểu vuốt làm thân hộp cuộn được (không có thì cách vuốt sai, chưa kết luận gì).
-  // Thêm khối cao 1200px vào hộp, rồi tìm phần tử CUỘN ĐƯỢC của hộp (thân hộp hay chính hộp, tuỳ khuôn) làm đối chứng.
-  const scroller = await dlg.evaluate((root) => {
-    const pad = document.createElement("div");
-    pad.id = "e2e-pad";
-    pad.style.height = "1200px";
-    pad.style.flexShrink = "0"; // thân hộp là flex cột: không có dòng này khối bị co về 0
-    (root.querySelector('[data-slot="dialog-body"]') ?? root).append(pad);
-    const all = [root, ...Array.from(root.querySelectorAll<HTMLElement>("*"))];
-    const el = all.find((e) => {
-      const o = getComputedStyle(e).overflowY;
-      return (o === "auto" || o === "scroll") && e.scrollHeight > e.clientHeight;
+  const pad = (loc: ReturnType<Page["locator"]>) =>
+    loc.evaluate((e) => {
+      const d = document.createElement("div");
+      d.dataset.e2ePad = "1";
+      d.style.cssText = "height:1500px;flex-shrink:0";
+      e.append(d);
     });
-    el?.setAttribute("data-e2e-scroller", "1");
-    return el ? el.tagName + (el.getAttribute("data-slot") ?? "") : null;
+
+  // Đối chứng 1: trang thường (chưa có hộp nào mở).
+  await loginAs(page, CO.slice, WHO.an);
+  await goCompany(page, "/company/staff?tab=members");
+  const main = page.locator("main[data-scroll-restoration-id=main-scroll]");
+  await pad(main);
+  await probe("trang", main);
+  await main.evaluate((e) => {
+    e.querySelector("[data-e2e-pad]")?.remove();
+    e.scrollTop = 0;
   });
-  expect(scroller, "hộp phải có một vùng cuộn được để làm đối chứng").not.toBeNull();
-  const sel = '[data-e2e-scroller="1"]';
-  const bc = await centre(page.locator(sel));
-  await swipe(bc.x, bc.y);
-  await expect.poll(() => top(sel), { message: `đối chứng (${scroller})` }).toBeGreaterThan(0);
-  await page.evaluate((s) => {
-    document.getElementById("e2e-pad")?.remove();
-    (document.querySelector(s) as HTMLElement).scrollTop = 0;
-  }, sel);
-  // Danh sách người.
+  // Đối chứng 2: thân hộp thoại.
+  await page.getByRole("button", { name: "Thêm nhân viên" }).click();
+  const dlg = page.getByRole("dialog", { name: "Thêm nhân viên" });
+  const body = dlg.locator('[data-slot="dialog-body"]');
+  await expect(body).toBeVisible();
+  await pad(body);
+  await probe("hop", body);
+  await body.evaluate((e) => {
+    e.querySelector("[data-e2e-pad]")?.remove();
+    e.scrollTop = 0;
+  });
+  // Cần kiểm: danh sách người trong hộp.
   await dlg.getByRole("combobox", { name: "Cấp quản lý" }).click();
   const list = page.getByTestId("person-pick-list");
   await expect(list.getByRole("option")).toHaveCount(16); // «Chưa có» + 15
-  const room = await list.evaluate((e) => e.scrollHeight - e.clientHeight);
-  expect(room, "danh sách phải tràn khung").toBeGreaterThan(0);
-  const lc = await centre(list);
-  await swipe(lc.x, lc.y);
-  try {
-    await expect
-      .poll(() => top('[data-testid="person-pick-list"]'), { timeout: 3000 })
-      .toBeGreaterThan(0);
-  } catch {
-    // không cuộn: vẫn đọc số liệu bên dưới để báo
-  }
-  const after = {
-    list: await top('[data-testid="person-pick-list"]'),
-    body: await top(sel),
-    page: await page.evaluate(() => window.scrollY),
-  };
-  test.info().annotations.push({ type: "scrollTop sau vuốt", description: JSON.stringify(after) });
-  expect(after.list, `scrollTop danh sách ${JSON.stringify(after)}`).toBeGreaterThan(0);
-  expect(after.body).toBe(0);
-  expect(after.page).toBe(0);
+  const bodyTop = await body.evaluate((e) => e.scrollTop); // Playwright có thể đã cuộn tới ô khi bấm
+  await probe("danhsach", list);
+  res["hop.sau"] = (await body.evaluate((e) => e.scrollTop)) - bodyTop;
+  res["trang.sau"] = await main.evaluate((e) => e.scrollTop);
+  const info = JSON.stringify(res);
+  test.info().annotations.push({ type: "L11", description: info });
+  console.log(`[L11] ${info}`);
+
+  for (const k of ["trang", "hop", "danhsach"]) expect(res[`${k}.room`], info).toBeGreaterThan(0);
+  const moved = (k: string) => Math.max(res[`${k}.g`] ?? 0, res[`${k}.t`] ?? 0);
+  expect(moved("trang"), `cách vuốt sai, chưa kết luận được: ${info}`).toBeGreaterThan(0);
+  expect(moved("hop"), `thân hộp không vuốt được: ${info}`).toBeGreaterThan(0);
+  expect(moved("danhsach"), `danh sách không vuốt được: ${info}`).toBeGreaterThan(0);
+  expect(res["hop.sau"], info).toBe(0);
+  expect(res["trang.sau"], info).toBe(0);
   await ctx.close();
 });
