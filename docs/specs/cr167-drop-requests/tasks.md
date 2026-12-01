@@ -24,6 +24,6 @@ Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 
 #### Yêu cầu: Menu Sổ Hợp Tác không có mục «Yêu cầu» (CR-167)
 Mục «Yêu cầu» không hiện ở menu trái và thanh «Thêm» trên mobile; trang `/contracts/requests` vẫn mở được bằng địa chỉ. Bộ quy trình của công ty chỉ gồm «Duyệt hợp đồng gửi đi» và «Nhận hợp đồng từ đối tác».
-- Kịch bản: thành viên có gói Sổ Hợp Tác thấy 7 mục, không có «Yêu cầu» [test: thủ công — luật đã được cr196-a13-company-shell thay (menu có nhóm CÔNG TY, 8 mục, xem e2e/N1/shell.n1.ts)]
-- Kịch bản: menu desktop đúng thứ tự nhãn và đường dẫn, không «Yêu cầu» [test: thủ công — luật đã được cr196-a13-company-shell thay (menu có nhóm CÔNG TY đứng đầu, 8 mục, xem e2e/N1/shell.n1.ts)]
+- Kịch bản: thành viên có gói Sổ Hợp Tác thấy 7 mục, không có «Yêu cầu» [test: apps/workspace-web/src/shell/nav.test.ts » thành viên/chủ sở hữu có cả hai gói: Sổ Hợp Tác trước, Community sau, đủ 8 + 2 mục] ⚠ Đã đổi tiếp (cr196-a13-company-shell): nay 8 mục vì thêm nhóm CÔNG TY, vẫn không có «Yêu cầu»
+- Kịch bản: menu desktop đúng thứ tự nhãn và đường dẫn, không «Yêu cầu» [test: e2e/N1/shell.n1.ts » PK-FR-10 · nav-v2 · menu chính 8 mục (CR-132 thêm Tin nhắn, CR-167 gỡ Yêu cầu] ⚠ Đã đổi tiếp (cr196-a13-company-shell): nay 8 mục vì thêm nhóm CÔNG TY, vẫn không có «Yêu cầu»
 - Kịch bản: script không tạo quy trình phiếu cho công ty nào [test: tools/scripts/src/tenant-flows.int.test.ts » lần 1: đủ số quy trình, đang Bật + đã áp dụng, không có phiếu «Đề nghị mua hàng / thanh toán» (CR-167)]

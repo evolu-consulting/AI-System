@@ -105,9 +105,9 @@ Nút ghim chọn tệp (≤ 20 MB, ≤ 10 tệp/tin), tải lên ngay thành chi
 #### Yêu cầu: Cột trái liệt kê «Nhóm» và «Thành viên» (nguồn: chat-directory)
 Cột trái có hai mục: «Nhóm» (nhóm mình là thành viên) và «Thành viên» (đồng nghiệp còn dùng được cùng công ty; ô tìm lọc cả hai). Bấm thành viên chưa có hội thoại ⇒ mở/tạo 1-1 và vào khung chat; đã có 1-1 thì dòng đó mang xem trước/chưa đọc (1-1 không hiện lần hai). Danh bạ do `GET /pack/contracts/messages/people` (guard read, đối tác 403, chỉ công ty mình, trừ mình và người bị khoá); «Nhắn tin mới»/«Thêm người» dùng chung nguồn này (thay `/assignees`, vốn cần quyền write).
 ⚠ Chờ gộp: cr148-messages (danh bạ/tin nhắn). ⚠ Đã đổi tiếp (cr190-msg-directory-api, cr190-msg-list-ui, đã gộp): cột trái là danh bạ nhóm (từng công ty đối tác, «Nhóm chat», «Nội bộ»), xem «Danh bạ nhóm trang Tin nhắn» cuối file và `tin-nhan-giao-dien.md`.
-- Kịch bản: khi mở Tin nhắn thì nhóm riêng, thành viên có 1-1 lên trước, lọc không dấu [test: thủ công — luật đã được cr190-msg-list-ui thay (cột trái là danh bạ nhóm: công ty đối tác, Nhóm chat, Nội bộ, commit aafd63ee4)] ⚠ Đã đổi tiếp (cr190-msg-list-ui)
+- Kịch bản: khi mở Tin nhắn thì nhóm riêng, thành viên có 1-1 lên trước, lọc không dấu [test: thủ công — phần thứ tự đã được cr190-msg-list-ui thay (pack-contracts/tin-nhan-giao-dien.md:18), phần lọc không dấu của danh bạ chưa có test tự động] ⚠ Đã đổi tiếp (cr190-msg-list-ui)
 - Kịch bản: khi tải danh bạ thì đúng công ty, không lộ công ty khác/đối tác [test: apps/hub-api/src/modules/packs/contracts/messages/messages.int.test.ts » danh bạ «Thành viên»]
-- Kịch bản: khi bấm thành viên thì nhắn ngay [test: thủ công — luật đã được cr190-msg-list-ui thay (danh bạ nhóm, chọn người qua «Nhắn tin mới», commit aafd63ee4)] ⚠ Đã đổi tiếp (cr190-msg-list-ui)
+- Kịch bản: khi bấm thành viên thì nhắn ngay [test: thủ công — test gốc e2e/cr127/j20-tin-nhan-danh-ba.spec.ts với tiêu đề «Bấm thành viên» đã đổi ở CR-190, chưa có test cho bấm dòng người trong danh bạ] ⚠ Chưa rõ: luật «bấm thành viên thì nhắn ngay» còn áp ở danh bạ nhóm không
 
 ## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d2) — lát: cr148-messages, fix-review-r1
 
@@ -122,14 +122,14 @@ Danh bạ (`GET /messages/people`: `cursor`, `q`, `limit` ≤ 50, mặc định 
 #### Yêu cầu: Danh bạ chia nhóm theo phòng ban, thu gọn hoặc mở (nguồn: cr148-messages)
 «Thành viên» chia nhóm theo phòng ban (sắp theo tên), người không thuộc phòng nào vào nhóm «Chưa có phòng» ở cuối. Bấm tiêu đề nhóm để thu gọn/mở; trạng thái nhớ trong phiên (đóng tab thì quên). Đang tìm thì mọi nhóm mở.
 ⚠ Đã đổi tiếp (cr190-msg-directory-api, cr190-msg-list-ui, đã gộp): nhóm theo công ty đối tác / «Nhóm chat» / «Nội bộ», không còn theo phòng ban; nhóm có chưa đọc mở sẵn, mở/thu nhớ trên máy (localStorage).
-- Kịch bản: khi có nhiều phòng thì nhóm theo tên phòng, «Chưa có phòng» cuối [test: thủ công — luật đã được cr190-msg-list-ui thay (danh bạ nhóm theo công ty đối tác, Nhóm chat, Nội bộ, commit aafd63ee4)] ⚠ Đã đổi tiếp (cr190-msg-list-ui)
-- Kịch bản: khi lọc tên thì nhóm rỗng biến mất [test: thủ công — luật đã được cr190-msg-list-ui thay (danh bạ nhóm theo công ty đối tác, Nhóm chat, Nội bộ, commit aafd63ee4)] ⚠ Đã đổi tiếp (cr190-msg-list-ui)
-- Kịch bản: khi thu gọn nhóm thì nhớ trong phiên [test: thủ công — luật đã được cr190-msg-list-ui thay (mở/thu nhớ trên máy, packages/messages-web/src/lib/collapse.ts)] ⚠ Đã đổi tiếp (cr190-msg-list-ui)
-- Kịch bản: khi nhân viên mở Tin nhắn thì thấy danh bạ chia nhóm, thu gọn được, rê chuột lên tên hiện thẻ phòng ban + chức vụ [test: thủ công — luật đã được cr190-msg-list-ui thay (danh bạ nhóm theo công ty đối tác, Nhóm chat, Nội bộ, commit aafd63ee4)] ⚠ Đã đổi tiếp (cr190-msg-list-ui)
+- Kịch bản: khi có nhiều phòng thì nhóm theo tên phòng, «Chưa có phòng» cuối [test: packages/messages-web/src/lib/cr178.test.ts » gom theo phòng ban: A→Z, «Chưa có phòng» cuối] ⚠ Đã đổi tiếp (cr190-msg-list-ui): gom theo phòng nay nằm ở hộp «Nhắn tin mới», danh sách bên trái không còn danh bạ phòng ban (pack-contracts/tin-nhan-giao-dien.md:7)
+- Kịch bản: khi lọc tên thì nhóm rỗng biến mất [test: thủ công — chưa tìm thấy test tự động cho lọc tên làm nhóm rỗng biến mất, test gốc directory.test.ts đã bị gỡ ở b1eea7e02] ⚠ Chưa rõ: luật còn áp cho hộp «Nhắn tin mới» hay đã bỏ
+- Kịch bản: khi thu gọn nhóm thì nhớ trong phiên [test: packages/messages-web/src/lib/collapse.test.ts » ghi rồi đọc lại, setOpen không sửa bản cũ] ⚠ Đã đổi tiếp (cr190-msg-list-ui): nhớ trên máy (localStorage), không chỉ trong phiên
+- Kịch bản: khi nhân viên mở Tin nhắn thì thấy danh bạ chia nhóm, thu gọn được, rê chuột lên tên hiện thẻ phòng ban + chức vụ [test: thủ công — phần danh bạ theo phòng ban đã được cr190-msg-list-ui thay, xem pack-contracts/tin-nhan-giao-dien.md:7; packages/messages-web/src/lib/timing.test.ts » chưa tới 600 ms chưa hiện, tới 600 ms hiện] ⚠ Đã đổi tiếp (cr190-msg-list-ui)
 
 #### Yêu cầu: Thẻ người khi rê chuột hoặc focus (nguồn: cr148-messages)
 Rê chuột (hoặc focus bàn phím) lên ảnh đại diện hoặc tên ⇒ thẻ nhỏ gồm ảnh đại diện, tên, phòng ban, chức vụ; Esc đóng. Dữ liệu đọc theo lô cho cả trang (hub `GET /people?ids=`, ≤ 50 id mỗi lời gọi), không gọi từng người. Mọi avatar trong Tin nhắn dùng `PersonAvatar`.
-- Kịch bản: khi người của 1-1 chưa tải ở trang danh bạ thì phòng lấy từ thẻ, thiếu thẻ ⇒ «Chưa có phòng» [test: thủ công — luật đã được cr190-msg-list-ui thay (danh bạ nhóm theo công ty đối tác, Nhóm chat, Nội bộ, commit aafd63ee4)] ⚠ Đã đổi tiếp (cr190-msg-list-ui)
+- Kịch bản: khi người của 1-1 chưa tải ở trang danh bạ thì phòng lấy từ thẻ, thiếu thẻ ⇒ «Chưa có phòng» [test: thủ công — luật đã được cr190-msg-list-ui thay (danh bạ theo phòng ban không còn ở danh sách, xem pack-contracts/tin-nhan-giao-dien.md:7)] ⚠ Đã đổi tiếp (cr190-msg-list-ui)
 
 #### Yêu cầu: Con trỏ danh bạ vừa tên phòng và tên người dài nhất (nguồn: fix-review-r1)
 Con trỏ trang danh bạ chứa tên phòng + tên người nên trần 1024 ký tự (không còn 300).
@@ -144,7 +144,7 @@ Cache thẻ người (avatar, phòng, chức vụ) gắn với tenant + người
 
 #### Yêu cầu: Dải «Mình giữ hẹn với đối tác này» (nguồn: cr166-ui-fix)
 Dải nói rõ là mức công ty mình giữ hẹn (thanh toán, giao hàng…) trong 90 ngày qua.
-- Kịch bản: khi mở trang Đối tác thì thấy vùng «Mình giữ hẹn với đối tác này» nhắc đến mốc [test: e2e/deployed/02-contracts-pages.deployed.ts » Đối tác: dải 'Mình giữ hẹn với các đối tác' (C10) trên danh sách]
+- Kịch bản: khi mở trang Đối tác thì thấy vùng «Mình giữ hẹn với đối tác này» nhắc đến mốc [test: e2e/deployed/02-contracts-pages.deployed.ts » Đối tác: dải 'Mình giữ hẹn với các đối tác' (C10) trên danh sách] ⚠ Lệch: nhãn hiện hành «Mình giữ hẹn với các đối tác» (commit 5b9c25328, 7af946066), Kịch bản ghi nhãn cũ
 
 #### Yêu cầu: Nhắn 1-1 với người của công ty đã kết nối (nguồn: CR-169)
 Ngoài 1-1/nhóm trong công ty, nhân viên nội bộ có quyền Sổ Hợp Tác nhắn 1-1 với nhân viên của công ty đang kết nối (CR-161); cùng màn, cùng khung chat, đính kèm, thu hồi, «Đã xem», realtime như tin nội bộ. Không chuông, không email. Nhóm nhiều công ty không có.
@@ -171,7 +171,7 @@ Danh sách cuộc gần đây trước; chip Tất cả / công ty mình / từn
 #### Yêu cầu: Xem Bảng tin công ty kết nối trong Tin nhắn (nguồn: CR-169)
 Khi lọc theo một công ty đã kết nối, nút «Bảng tin <Công ty>» mở bài công khai của công ty đó (bản đã che, chỉ đọc) cho mọi nhân viên nội bộ; ngắt kết nối ⇒ mất ngay.
 ⚠ Đã đổi: tin-nhan-giao-dien.md (CR-178/179, hiện hành) ghi «không còn nút «Bảng tin <Công ty>»» — file đó thắng mục này.
-- Kịch bản: khi Vy bấm «Bảng tin Preschool» thì thấy bài công khai còn hạn, đã che liên hệ [test: thủ công — luật đã được CR-191 thay (gỡ «Bảng tin công ty», bài công ty kết nối nằm ở bảng tin gộp)] ⚠ Đã đổi tiếp (cr191-feed-ui)
+- Kịch bản: khi Vy bấm «Bảng tin Preschool» thì thấy bài công khai còn hạn, đã che liên hệ [test: thủ công — luật đã được CR-178/179 thay (không còn nút «Bảng tin <Công ty>», xem pack-contracts/tin-nhan-giao-dien.md:15)] ⚠ Đã đổi tiếp (CR-178/179)
 
 #### Yêu cầu: Tin nhắn trong ứng dụng Chat AI, trợ lý AI không truy cập (nguồn: CR-169)
 Ứng dụng Chat AI có mục «Tin nhắn» (khi người dùng có quyền Sổ Hợp Tác) cùng dữ liệu và cùng màn với Sổ Hợp Tác. Trợ lý AI không đọc, không gửi, không tóm tắt tin nhắn ở bất kỳ app nào.

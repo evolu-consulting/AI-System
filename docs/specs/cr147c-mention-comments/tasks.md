@@ -24,7 +24,7 @@ Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 ### MODIFIED community/nghiep-vu.md
 
 #### Yêu cầu: Bảng tin trả kèm 2 bình luận mới nhất và tổng số
-- Kịch bản: khi lấy bảng tin thì mỗi bài có 2 bình luận mới nhất người xem được và tổng số, không lộ bình luận riêng tư [test: thủ công — luật đã được cr186-composer thay (bảng tin trả 3 bình luận mới nhất thay vì 2)]
+- Kịch bản: khi lấy bảng tin thì mỗi bài có 2 bình luận mới nhất người xem được và tổng số, không lộ bình luận riêng tư [test: thủ công — số 2 bình luận mới nhất đã được cr186-composer thay bằng 3 (community/nghiep-vu.md:303); apps/hub-api/src/modules/packs/community/adapters/comments.routes.int.test.ts » recentComments = 3 cuối của danh sách người xem được] ⚠ Đã đổi tiếp (cr186-composer): 3 bình luận
 - Kịch bản: khi bấm Xem thêm thì tải bình luận cũ hơn theo trang [test: apps/hub-api/src/modules/packs/community/adapters/comments.routes.int.test.ts » GET /comments?dir=desc&before=<id>]
 
 #### Yêu cầu: Gợi ý người Nhắc tên tải dần

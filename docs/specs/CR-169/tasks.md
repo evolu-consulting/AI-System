@@ -128,7 +128,7 @@ Danh sách cuộc gần đây trước; chip Tất cả / công ty mình / từn
 
 #### Yêu cầu: Xem Bảng tin công ty kết nối trong Tin nhắn
 Khi lọc theo một công ty đã kết nối, nút «Bảng tin <Công ty>» mở bài công khai của công ty đó (bản đã che, chỉ đọc) cho mọi nhân viên nội bộ; ngắt kết nối ⇒ mất ngay.
-- Kịch bản: khi Vy bấm «Bảng tin Preschool» thì thấy bài công khai còn hạn, đã che liên hệ [test: thủ công — luật đã được CR-191 thay (gỡ «Bảng tin công ty», bài công ty kết nối nằm ở bảng tin gộp)]
+- Kịch bản: khi Vy bấm «Bảng tin Preschool» thì thấy bài công khai còn hạn, đã che liên hệ [test: thủ công — luật đã được CR-178/179 thay (không còn nút «Bảng tin <Công ty>», xem pack-contracts/tin-nhan-giao-dien.md:15)] ⚠ Đã đổi tiếp (CR-178/179)
 
 #### Yêu cầu: Tin nhắn trong ứng dụng Chat AI, trợ lý AI không truy cập
 Ứng dụng Chat AI có mục «Tin nhắn» (khi người dùng có quyền Sổ Hợp Tác) cùng dữ liệu và cùng màn với Sổ Hợp Tác. Trợ lý AI không đọc, không gửi, không tóm tắt tin nhắn ở bất kỳ app nào.
@@ -143,7 +143,7 @@ Ngắt kết nối như CR-161 (mất gửi HĐ đi thẳng, mất xem bài); m�
 ### MODIFIED community/nghiep-vu.md
 #### Yêu cầu: Công ty đã kết nối xem bài công khai của nhau (CR-169)
 Như CR-161 nhưng mọi nhân viên nội bộ có quyền Sổ Hợp Tác (không chỉ Toàn quyền) xem được, và xem trong «Tin nhắn» thay vì trang đối tác.
-- Kịch bản: khi nhân viên thường gọi xem bài công ty đã kết nối thì 200 bản đã che; user external thì 403 [test: thủ công — luật đã được CR-191 thay (đường /connect/posts đã gỡ, bài công ty kết nối nằm ở bảng tin gộp)]
+- Kịch bản: khi nhân viên thường xem bài công ty đã kết nối thì thấy bản đã che, user external bị chặn (42501 ở feed_connected) [test: apps/hub-api/src/modules/packs/community/adapters/connected-posts.int.test.ts » che trường nội bộ; apps/hub-api/src/modules/packs/community/adapters/connected-posts.int.test.ts » người dùng ngoài ⇒ 42501] ⚠ Thiếu test: ánh xạ 42501 ⇒ HTTP 403 ở route bảng tin gộp chưa có test
 
 ### ADDED sht/trang-doi-tac.md
 #### Yêu cầu: Trang chi tiết đối tác chỉ còn ba tab

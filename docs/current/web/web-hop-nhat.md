@@ -85,7 +85,7 @@ Một component nút (`Btn`) cho mọi thanh hành động: các nút đứng c�
 - Kịch bản: cùng hàng cùng cỡ — md là `.btn`, sm thêm `.btn-sm` [test: apps/workspace-web/src/components/ui/Btn.test.tsx » cỡ: md = .btn (40px), sm thêm .btn-sm (36px), icon không có btn-sm]
 - Kịch bản: tải lại có dữ liệu cũ ⇒ giữ dữ liệu + chỉ báo [test: apps/workspace-web/src/lib/load-phase.test.ts » có dữ liệu + đang tải lại ⇒ refreshing, xong ⇒ idle]
 - Kịch bản: chỉ báo tải lại và khung xương lần đầu [test: apps/workspace-web/src/components/shared/Refreshing.test.tsx » fetching ⇒ thanh chỉ báo + aria-busy, giữ nội dung cũ]
-- Kịch bản: chữ dài cắt «…» kèm tooltip [test: apps/workspace-web/src/components/shared/TruncText.test.tsx » chuỗi ⇒ có truncate, hiện đủ chữ]
+- Kịch bản: chữ dài cắt «…» kèm tooltip [test: apps/workspace-web/src/components/shared/TruncText.test.tsx » chuỗi ⇒ có truncate, hiện đủ chữ; packages/web-kit/src/ui/kit/trunc-text.test.tsx » isOverflowing; e2e/contracts-web/cr179-trunc-tooltip.cw.ts » CR179 · danh sách HĐ: tên HĐ dài bị cắt, rê chuột hiện to] ⚠ Đã đổi tiếp (CR-179): tooltip chỉ hiện khi chữ bị cắt (web/chu-cat-tooltip.md:8)
 - Kịch bản: toast lỗi tự tắt 3 giây, lỗi có nút hành động ở lại [test: packages/web-kit/src/ui/toast.test.ts » lỗi có nút hành động ở lại tới khi bấm (không mất nút sau 3s)]
 
 #### Yêu cầu: Đầu trang HĐ nháp gọn (CR-135 Q2) (nguồn: cr135a-head)

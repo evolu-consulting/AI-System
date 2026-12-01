@@ -14,14 +14,14 @@ Danh bạ (`GET /messages/people`: `cursor`, `q`, `limit` ≤ 50, mặc định 
 
 #### Yêu cầu: Danh bạ chia nhóm theo phòng ban, thu gọn hoặc mở
 «Thành viên» chia nhóm theo phòng ban (sắp theo tên), người không thuộc phòng nào vào nhóm «Chưa có phòng» ở cuối. Bấm tiêu đề nhóm để thu gọn/mở; trạng thái nhớ trong phiên (đóng tab thì quên). Đang tìm thì mọi nhóm mở.
-- Kịch bản: khi có nhiều phòng thì nhóm theo tên phòng, «Chưa có phòng» cuối [test: thủ công — luật đã được cr190-msg-list-ui thay (danh bạ nhóm theo công ty đối tác, Nhóm chat, Nội bộ, commit aafd63ee4)]
-- Kịch bản: khi lọc tên thì nhóm rỗng biến mất [test: thủ công — luật đã được cr190-msg-list-ui thay (danh bạ nhóm theo công ty đối tác, Nhóm chat, Nội bộ, commit aafd63ee4)]
-- Kịch bản: khi thu gọn nhóm thì nhớ trong phiên [test: thủ công — luật đã được cr190-msg-list-ui thay (mở/thu nhớ trên máy, packages/messages-web/src/lib/collapse.ts)]
-- Kịch bản: khi nhân viên mở Tin nhắn thì thấy danh bạ chia nhóm, thu gọn được, rê chuột lên tên hiện thẻ phòng ban + chức vụ [test: thủ công — luật đã được cr190-msg-list-ui thay (danh bạ nhóm theo công ty đối tác, Nhóm chat, Nội bộ, commit aafd63ee4)]
+- Kịch bản: khi có nhiều phòng thì nhóm theo tên phòng, «Chưa có phòng» cuối [test: packages/messages-web/src/lib/cr178.test.ts » gom theo phòng ban: A→Z, «Chưa có phòng» cuối] ⚠ Đã đổi tiếp (cr190-msg-list-ui): gom theo phòng nay nằm ở hộp «Nhắn tin mới», danh sách bên trái không còn danh bạ phòng ban (pack-contracts/tin-nhan-giao-dien.md:7)
+- Kịch bản: khi lọc tên thì nhóm rỗng biến mất [test: thủ công — chưa tìm thấy test tự động cho lọc tên làm nhóm rỗng biến mất, test gốc directory.test.ts đã bị gỡ ở b1eea7e02] ⚠ Chưa rõ: luật còn áp cho hộp «Nhắn tin mới» hay đã bỏ
+- Kịch bản: khi thu gọn nhóm thì nhớ trong phiên [test: packages/messages-web/src/lib/collapse.test.ts » ghi rồi đọc lại, setOpen không sửa bản cũ] ⚠ Đã đổi tiếp (cr190-msg-list-ui): nhớ trên máy (localStorage), không chỉ trong phiên
+- Kịch bản: khi nhân viên mở Tin nhắn thì thấy danh bạ chia nhóm, thu gọn được, rê chuột lên tên hiện thẻ phòng ban + chức vụ [test: thủ công — phần danh bạ theo phòng ban đã được cr190-msg-list-ui thay, xem pack-contracts/tin-nhan-giao-dien.md:7; packages/messages-web/src/lib/timing.test.ts » chưa tới 600 ms chưa hiện, tới 600 ms hiện] ⚠ Đã đổi tiếp (cr190-msg-list-ui)
 
 #### Yêu cầu: Thẻ người khi rê chuột hoặc focus
 Rê chuột (hoặc focus bàn phím) lên ảnh đại diện hoặc tên ⇒ thẻ nhỏ gồm ảnh đại diện, tên, phòng ban, chức vụ; Esc đóng. Dữ liệu đọc theo lô cho cả trang (hub `GET /people?ids=`, ≤ 50 id mỗi lời gọi), không gọi từng người. Mọi avatar trong Tin nhắn dùng `PersonAvatar`.
-- Kịch bản: khi người của 1-1 chưa tải ở trang danh bạ thì phòng lấy từ thẻ, thiếu thẻ ⇒ «Chưa có phòng» [test: thủ công — luật đã được cr190-msg-list-ui thay (danh bạ nhóm theo công ty đối tác, Nhóm chat, Nội bộ, commit aafd63ee4)]
+- Kịch bản: khi người của 1-1 chưa tải ở trang danh bạ thì phòng lấy từ thẻ, thiếu thẻ ⇒ «Chưa có phòng» [test: thủ công — luật đã được cr190-msg-list-ui thay (danh bạ theo phòng ban không còn ở danh sách, xem pack-contracts/tin-nhan-giao-dien.md:7)] ⚠ Đã đổi tiếp (cr190-msg-list-ui)
 
 ## Quyết định trong lúc làm
 - Đổi hợp đồng `/messages/people`: mảng đầy đủ ⇒ trang `{items,next_cursor}` kèm `department` (thay hẳn, G1; client duy nhất là Tin nhắn). `MSG_PAGE_DEFAULT` 50 ⇒ 30.

@@ -35,7 +35,7 @@ Khối ảnh/tệp của bài nằm giữa thẻ, lề hai bên cùng chữ củ
 ### MODIFIED pack-contracts/tin-nhan.md
 #### Yêu cầu: Dải «Mình giữ hẹn với đối tác này»
 Dải nói rõ là mức công ty mình giữ hẹn (thanh toán, giao hàng…) trong 90 ngày qua.
-- Kịch bản: khi mở trang Đối tác thì thấy vùng «Mình giữ hẹn với đối tác này» nhắc đến mốc [test: e2e/deployed/02-contracts-pages.deployed.ts » Đối tác: dải 'Mình giữ hẹn với các đối tác' (C10) trên danh sách]
+- Kịch bản: khi mở trang Đối tác thì thấy vùng «Mình giữ hẹn với đối tác này» nhắc đến mốc [test: e2e/deployed/02-contracts-pages.deployed.ts » Đối tác: dải 'Mình giữ hẹn với các đối tác' (C10) trên danh sách] ⚠ Lệch: nhãn hiện hành «Mình giữ hẹn với các đối tác» (commit 5b9c25328, 7af946066), Kịch bản ghi nhãn cũ
 
 ### MODIFIED contracts/partner-pick.md
 #### Yêu cầu: Menu «⋯» không bị khung che

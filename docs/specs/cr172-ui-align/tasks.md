@@ -7,7 +7,7 @@ Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 
 #### Yêu cầu: Bảng tin — ô đăng bài thẳng mép với cột (CR-172)
 Ô đăng bài không có đệm ngang riêng của khối dính: mép trái/phải trùng thanh tab và thẻ bài cùng cột (thẳng hàng với khối «Bộ lọc» bên phải).
-- Kịch bản: ô đăng bài và thanh tab có cùng mép trái/phải [test: thủ công — luật đã được cr191-feed-ui thay (lọc nằm trong sheet, không còn thanh tab, xem e2e/community-web/composer.cm.ts)]
+- Kịch bản: ô đăng bài và thanh tab có cùng mép trái/phải [test: e2e/community-web/composer.cm.ts » CR172 · ô đăng bài thẳng mép trái/phải với thẻ bài đầu của bảng tin] ⚠ Đã đổi tiếp (cr191-feed-ui): không còn thanh tab, ô đăng thẳng mép với thẻ bài đầu (community/hien-thi.md:288)
 
 ### MODIFIED web/trang-thai-trong.md
 

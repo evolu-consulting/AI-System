@@ -34,7 +34,7 @@ Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-link)
 - Kịch bản: khi ô đăng mở thì nút thu gọn cùng hàng, cùng cao, căn giữa dọc [test: thủ công — luật đã được cr186-composer thay (ô đăng là dòng «Viết bài…» mở hộp thoại soạn, không còn nút thu gọn)]
 
 #### Yêu cầu: Bình luận mặc định hiện 2 mới nhất
-- Kịch bản: khi bài có > 2 bình luận thì hiện 2 mới nhất và nút «Xem thêm N bình luận» mở phần còn lại [test: thủ công — luật đã được cr186-composer thay (hiện 3 bình luận mới nhất thay vì 2)]
+- Kịch bản: khi bài có > 2 bình luận thì hiện 2 mới nhất và nút «Xem thêm N bình luận» mở phần còn lại [test: thủ công — số 2 bình luận mới nhất đã được cr186-composer thay bằng 3 (community/nghiep-vu.md:303); e2e/community-web/cr186-composer.cm.ts » 3 bình luận mới nhất: bài 4 bình luận hiện 3 + «Xem thêm 1 bình luận»] ⚠ Đã đổi tiếp (cr186-composer): 3 bình luận
 - Kịch bản: khi cắt danh sách thì giữ 2 cuối, ≤ 2 hiện hết [test: thủ công — luật đã được cr186-composer thay (cắt giữ 3 bình luận cuối thay vì 2)]
 
 ### MODIFIED community/nghiep-vu.md

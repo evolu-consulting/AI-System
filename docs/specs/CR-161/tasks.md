@@ -135,7 +135,7 @@ Mỗi cặp công ty một luồng chung trong tab «Trò chuyện» của trang
 - Kịch bản: khi gửi lặp cùng mã thì chỉ có một tin và một chuông [test: apps/hub-api/src/modules/packs/contracts/messages/pmsg-partner-api.int.test.ts » gửi lặp cùng client_id]
 - Kịch bản: khi công ty thứ ba hoặc nhân viên thường đọc, gửi, tải tệp của luồng thì 404/403 và không thấy dòng nào [test: apps/hub-api/src/modules/packs/contracts/messages/pmsg-partner-api.int.test.ts » Lan (đồng nghiệp ngoài cuộc), Dũng; apps/hub-api/src/modules/packs/contracts/messages/pmsg-partner-api.int.test.ts » external và người không có quyền Sổ Hợp Tác ⇒ 403 PACK_FORBIDDEN]
 - Kịch bản: khi đã ngắt kết nối thì vẫn đọc được tin cũ, không gửi/tải lên được [test: apps/hub-api/src/modules/packs/contracts/messages/pmsg-partner-api.int.test.ts » sau ngắt: đọc trang tin + chi tiết read_only OK; e2e/cr169/tin-nhan-cong-ty.spec.ts » CR169-J8 · Tiên (người mời)]
-- Kịch bản: khi luồng có 100.000 tin thì trang 50 tin p95 ≤ 20 ms và gửi tin p95 ≤ 40 ms [test: thủ công — luật đã được CR-169 lát 3b thay (trò chuyện CR-161 đã gỡ, số đo trang tin ở docs/current/sht/trang-doi-tac.md:23)]
+- Kịch bản: khi luồng có 100.000 tin thì trang 50 tin p95 ≤ 20 ms và gửi tin p95 ≤ 40 ms [test: apps/hub-api/src/modules/packs/contracts/messages/pmsg.perf.int.test.ts » trang 50 tin của cuộc 100.000 tin; apps/hub-api/src/modules/packs/contracts/messages/pmsg.perf.int.test.ts » gửi tin: 1 câu SQL repo]
 
 ### MODIFIED community/nghiep-vu.md
 #### Yêu cầu: Công ty đã kết nối xem bài công khai của nhau (CR-161)

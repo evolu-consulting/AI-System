@@ -3,11 +3,11 @@
 Cập nhật: 2026-12-01 · Nguồn: cr196-a6-area-guard (đợt gop-2026-12-01-d8).
 
 #### Yêu cầu: Gác theo khu vực đọc mức quyền từ DB ở mỗi request (nguồn: cr196-a6-area-guard)
-Mỗi route gác bằng khu vực và mức tối thiểu; mức lấy từ nhóm quyền hiện tại của người dùng, nên đổi nhóm có hiệu lực ở thao tác kế. Người ngoài, người đã nghỉ, người chưa có nhóm bị từ chối; Evolu (platform_admin) đi qua và được gắn cờ hỗ trợ.
+Mỗi route gác bằng khu vực và mức tối thiểu; mức lấy từ nhóm quyền hiện tại của người dùng, nên đổi nhóm có hiệu lực ở thao tác kế. Người ngoài và người chưa có nhóm bị 403; người đã nghỉ hoặc bị khoá (token còn hạn) bị 401 như middleware đăng nhập; Evolu (platform_admin) đi qua và được gắn cờ hỗ trợ.
 - Kịch bản: khi người được người khác gán nhóm Nhân viên thì vào được Nhân viên: Xem nhưng không vào Nhân viên: Quản trị và Phân quyền [test: apps/admin-api/src/lib/area-guard.int.test.ts » người được người khác gán nhóm]
 - Kịch bản: khi người chưa có nhóm quyền gọi thì bị 403 [test: apps/admin-api/src/lib/area-guard.int.test.ts » người chưa có nhóm quyền bị 403]
 - Kịch bản: khi platform_admin gọi thì qua và gắn cờ support [test: apps/admin-api/src/lib/area-guard.int.test.ts » platform_admin qua và gắn cờ support]
-- Kịch bản: khi người ngoài hoặc người đã nghỉ gọi thì bị 403 [test: thủ công — luật đã được cr196-a9-staff-api thay (người đã nghỉ/bị khoá ⇒ 401, người ngoài vẫn 403, commit 4d9b82679, apps/admin-api/src/lib/area-guard.int.test.ts)] ⚠ Đã đổi tiếp (cr196-a9-staff-api)
+- Kịch bản: khi người ngoài hoặc người chưa có nhóm gọi thì bị 403, người đã nghỉ hoặc bị khoá thì bị 401 như middleware đăng nhập [test: apps/admin-api/src/lib/area-guard.int.test.ts » người ngoài ⇒ 403; apps/admin-api/src/lib/area-guard.int.test.ts » người đã nghỉ/bị khoá (token còn hạn) ⇒ 401 như middleware đăng nhập] (đã đổi bởi 4d9b82679: người đã nghỉ hoặc bị khoá ⇒ 401, sửa lỗi có chủ ý của A9)
 - Kịch bản: khi đổi nhóm của một người thì request kế dùng mức mới, không cần token mới [test: apps/admin-api/src/lib/area-guard.int.test.ts » đổi mức có hiệu lực ở request kế]
 - Kịch bản: khi so mức trong một khu vực thì theo thứ tự cố định của khu vực đó [test: apps/admin-api/src/modules/company/company.rules.test.ts » meetsLevel · đủ mức tối thiểu]
 
