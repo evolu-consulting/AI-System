@@ -263,10 +263,10 @@ f82f740daf7e327b604e7f76f367859202b2d87beabfeb4c9e8004fcf1203b39  e2e/contracts-
 5c3d5bd767587ebc0da3e814f40049d78af6f0230aacdde0198567ca42116ec8  e2e/contracts-web/baseline/linux/s01-login-light.png
 03c961085fa6c559facf6c0bc8bbefaa82dc272a668e9e013ac916f14aec2baf  e2e/contracts-web/baseline/linux/s01-login-mobile.json
 c36a637c0ec7adb3d134b5bac24e500ad784ec66ecfcbf0244239482b0c6d936  e2e/contracts-web/baseline/linux/s01-login-mobile.png
-f4688f957f606c025e88dee256c0b8c7507284b93166a04794c0d850c3a53013  e2e/contracts-web/baseline/linux/s03-list-dark.json
-edb6768dc81853716e4666d70f72c4e0b4600600f88921acc9c663e67789e3c8  e2e/contracts-web/baseline/linux/s03-list-dark.png
-f4688f957f606c025e88dee256c0b8c7507284b93166a04794c0d850c3a53013  e2e/contracts-web/baseline/linux/s03-list-light.json
-b6d41eb312deba8e8e8041ea027d304a587a2337a42a0480a5242ae508d8ef4e  e2e/contracts-web/baseline/linux/s03-list-light.png
+a17a02125f42fc344f55fa3e30dbcb4e733c67ccaa00f0cae8bc339667c704e8  e2e/contracts-web/baseline/linux/s03-list-dark.json
+ab5a69d5254d592d56dd518b46a89e4bfa1d93d8dea695fc7037df1e372b4a26  e2e/contracts-web/baseline/linux/s03-list-dark.png
+a17a02125f42fc344f55fa3e30dbcb4e733c67ccaa00f0cae8bc339667c704e8  e2e/contracts-web/baseline/linux/s03-list-light.json
+93927ee3b1580740f0489a446e3d6d2d0b219f8bcdd1df8fa65bd08d79f0bea5  e2e/contracts-web/baseline/linux/s03-list-light.png
 9693f5b8d1c3b577edd518ab2b8c506305ed17e0e19fa84da2fd1f73a9cf225c  e2e/contracts-web/baseline/linux/s03-list-mobile.json
 8121d3a92e69fe9781a5c55d0c188e880e2a300b3de3200dec040dd2dce0a9f2  e2e/contracts-web/baseline/linux/s03-list-mobile.png
 ef6777739d94e32e6e83a042af63ca5e5ab6c87d4e3cce05a305786b1c5c9bc1  e2e/contracts-web/baseline/linux/s04-new-dark.json
@@ -314,7 +314,7 @@ e5272dbcf3e54562e8e1c7693b2f2db72858f573e62b865418c5f5963ddace75  e2e/contracts-
 a1fc6e72b087447633b0e50cdada7c4d16a348348956bc902cfd8f57582dfd0f  e2e/contracts-web/baseline/linux/s16-bell-light.json
 9bf54f6b1e2f1d6cd2a0b4d5e6e3b6c63055cf61b6b6dd466ab955b5812730eb  e2e/contracts-web/baseline/linux/s16-bell-light.png
 9792a7c11102d9b71cd61e4d55babf5b348815f2c4352086236e206f9af0657b  e2e/contracts-web/baseline/linux/shell-account-menu.json
-d7b515d61685b817748d428ec64291a8614ef8e3f9b9934f13ae1875e2fc0b8d  e2e/contracts-web/baseline/linux/shell-account-menu.png
+7f59218c53f2c087aff939785cf1454be010145480e3e73a21057872f62b459c  e2e/contracts-web/baseline/linux/shell-account-menu.png
 94e1cac892b55b4b8be303ae2360a991b466f1be58492c58d91653204cff2be6  e2e/contracts-web/baseline/linux/shell-dark.json
 ca4e68968141517dc0036e5582dbacfa62bb6d8b1b391db82430d878ea648ae5  e2e/contracts-web/baseline/linux/shell-dark.png
 94e1cac892b55b4b8be303ae2360a991b466f1be58492c58d91653204cff2be6  e2e/contracts-web/baseline/linux/shell-light.json
