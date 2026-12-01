@@ -14,7 +14,8 @@ export function noSecretArtifacts(): void {
   test.beforeEach(() => {
     process.env.PLAYWRIGHT_NO_COPY_PROMPT = "1";
   });
-  test.afterEach((_fixtures, testInfo) => {
-    for (const e of testInfo.errors) delete (e as { errorContext?: string }).errorContext;
+  // Không khai tham số: Playwright bắt tham số đầu của hook phải là destructuring.
+  test.afterEach(() => {
+    for (const e of test.info().errors) delete (e as { errorContext?: string }).errorContext;
   });
 }
