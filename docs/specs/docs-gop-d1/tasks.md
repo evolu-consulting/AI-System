@@ -40,6 +40,8 @@ Không sửa code, test, `STATE/TECH-DEBT/CODEMAP/PRODUCTION-NOTES/RELEASES`. Ch
 - Dòng `[test: …]` hỏng đánh dấu `⚠ Test:` ngay tại Kịch bản trong `docs/current`, không bịa đường dẫn mới.
 - Bẫy: file đích `docs/current/engine/duyet-cung-luc.md` ghép «Nhánh cùng duyệt chỉ trưởng phòng» từ cr140-parallel-head (đã archive từ trước), cr140-purchase và cr140-parallel-head2 vào một mục.
 
+- Điều phối soát: khôi phục 4 Kịch bản cũ và câu «Người khác chỉ thấy dòng bước» ở `engine/flow-web.md` (mục form). Delta mới không bỏ chúng, test vẫn còn. Từ đợt sau: MODIFIED giữ Kịch bản cũ nếu Delta không mâu thuẫn.
+
 ## Delta (so với docs/current)
 Trạng thái gộp: chưa gộp
 
