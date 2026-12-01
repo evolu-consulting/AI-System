@@ -37,3 +37,25 @@ describe("buildEditInput", () => {
     expect("mentionUserIds" in out).toBe(false);
   });
 });
+
+describe("bài cũ mức cats (nối sameAudience → buildEditInput)", () => {
+  test("cats không đổi, kể cả đảo thứ tự id ⇒ dữ liệu gửi không có khoá audience", async () => {
+    const { audienceToSend } = await import("./edit-guard");
+    const cats = (c: string[]): PostAudience => ({
+      mode: "cats",
+      cats: c,
+      companies: [],
+      tenants: [],
+    });
+    const r = audienceToSend({
+      snap: cats(["a", "b"]),
+      latest: cats(["a", "b"]),
+      current: cats(["b", "a"]),
+    });
+    const out = buildEditInput(post("sell"), draft({ product: "Gạo" }), {
+      media: undefined,
+      audience: r.send,
+    });
+    expect("audience" in out).toBe(false);
+  });
+});

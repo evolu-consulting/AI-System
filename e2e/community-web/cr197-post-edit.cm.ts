@@ -1,5 +1,5 @@
 // CR-197 mục 10, 11 (viết, điều phối chạy cuối đợt) · sửa bài: «Ai thấy bài», ảnh/tệp. Adapter mock.
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { openComposer } from "./_composer";
 
 const png = (name: string) => ({
@@ -48,18 +48,47 @@ test("bài của công ty mình: có ô «Ai thấy bài», thu hẹp ⇒ hỏi 
   await expect(card.getByRole("combobox", { name: "Ai thấy bài" })).toContainText("Chỉ nội bộ");
 });
 
-test("mở rộng «Ai thấy bài» hoặc không đổi ⇒ lưu thẳng, không hỏi", async ({ page }) => {
+test("không đổi «Ai thấy bài» ⇒ lưu thẳng, không hỏi", async ({ page }) => {
   const card = await postWithImage(page, "Bài không hỏi");
   await card.getByRole("button", { name: "Lưu thay đổi" }).click(); // không đổi «Ai thấy bài»
   await expect(confirmBox(page)).toHaveCount(0);
   await expect(card.getByTestId("audience-field")).toHaveCount(0);
 });
 
+test("mở rộng từ «Chỉ nội bộ» sang «Tất cả đối tác» ⇒ lưu thẳng, không hỏi, có đổi", async ({
+  page,
+}) => {
+  const card = await postWithImage(page, "Bài mở rộng");
+  const pickMode = async (name: string) => {
+    await card.getByRole("combobox", { name: "Ai thấy bài" }).click();
+    await page.getByRole("option", { name }).click();
+  };
+  await pickMode("Chỉ nội bộ");
+  await card.getByRole("button", { name: "Lưu thay đổi" }).click();
+  await confirmBox(page).getByRole("button", { name: "Lưu thay đổi" }).click();
+  await card.getByRole("button", { name: "Sửa bài" }).click();
+  await pickMode("Tất cả đối tác");
+  await card.getByRole("button", { name: "Lưu thay đổi" }).click();
+  await expect(confirmBox(page)).toHaveCount(0); // mở rộng ⇒ không hỏi
+  await expect(card.getByTestId("audience-field")).toHaveCount(0); // đã lưu, form đóng
+  await card.getByRole("button", { name: "Sửa bài" }).click();
+  await expect(card.getByRole("combobox", { name: "Ai thấy bài" })).toContainText("Tất cả đối tác");
+});
+
+/** Ảnh THẬT đã vẽ (không phải ô thay thế): <img> có kích thước tự nhiên. */
+const realImages = async (card: Locator, n: number) => {
+  const imgs = card.getByTestId("edit-attach-image").locator("img");
+  await expect(imgs).toHaveCount(n);
+  await expect
+    .poll(() => imgs.evaluateAll((l) => l.every((i) => (i as HTMLImageElement).naturalWidth > 0)))
+    .toBe(true);
+};
+
 test("sửa bài: ảnh hiện đúng một lần, gỡ và thêm ảnh, 📎 cùng hàng Huỷ / Lưu, không viền", async ({
   page,
 }) => {
   const card = await postWithImage(page, "Bài ảnh sửa");
-  await expect(card.getByTestId("edit-attach-image")).toHaveCount(1);
+  await realImages(card, 1);
   await expect(card.getByTestId("post-media")).toHaveCount(0); // phần xem của thẻ ẩn khi sửa
   const pick = card.getByTestId("edit-attach-btn");
   const cancel = card.getByRole("button", { name: "Huỷ" });
@@ -71,7 +100,7 @@ test("sửa bài: ảnh hiện đúng một lần, gỡ và thêm ảnh, 📎 c�
   await card.getByTestId("edit-attach-remove").click();
   await expect(card.getByTestId("edit-attach-image")).toHaveCount(0);
   await card.getByTestId("edit-attach-input").setInputFiles(png("b.png"));
-  await expect(card.getByTestId("edit-attach-image")).toHaveCount(1);
+  await realImages(card, 1);
   await cancel.click(); // Huỷ ⇒ không đổi gì
   await expect(card.getByTestId("post-media")).toHaveCount(1);
 });

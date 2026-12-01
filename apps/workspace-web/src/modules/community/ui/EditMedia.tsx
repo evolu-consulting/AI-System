@@ -41,7 +41,15 @@ function useImageUrl(fileId: string | undefined): { url: string | null; failed: 
 
 const X_BTN = { minWidth: 44, minHeight: 44 } as const;
 
-function RemoveBtn({ m, onRemove }: { m: MediaItem; onRemove: (id: string) => void }) {
+function RemoveBtn({
+  m,
+  onRemove,
+  locked,
+}: {
+  m: MediaItem;
+  onRemove: (id: string) => void;
+  locked: boolean;
+}) {
   const name = m.name ?? m.label;
   const label = t("community.post.editRemoveMedia", { name });
   return (
@@ -52,6 +60,7 @@ function RemoveBtn({ m, onRemove }: { m: MediaItem; onRemove: (id: string) => vo
       aria-label={label}
       title={label}
       style={X_BTN}
+      disabled={locked}
       onClick={() => onRemove(m.id)}
     >
       <X size={14} aria-hidden="true" />
@@ -59,7 +68,9 @@ function RemoveBtn({ m, onRemove }: { m: MediaItem; onRemove: (id: string) => vo
   );
 }
 
-function ImageItem({ m, onRemove }: { m: MediaItem; onRemove: (id: string) => void }) {
+type ItemProps = { m: MediaItem; onRemove: (id: string) => void; locked: boolean };
+
+function ImageItem({ m, onRemove, locked }: ItemProps) {
   const { url, failed } = useImageUrl(m.fileId);
   const name = m.name ?? m.label;
   return (
@@ -72,17 +83,17 @@ function ImageItem({ m, onRemove }: { m: MediaItem; onRemove: (id: string) => vo
           <small>{failed ? `${t("community.post.editImageFailed")} · ${name}` : name}</small>
         </span>
       )}
-      <RemoveBtn m={m} onRemove={onRemove} />
+      <RemoveBtn m={m} onRemove={onRemove} locked={locked} />
     </li>
   );
 }
 
-function FileItem({ m, onRemove }: { m: MediaItem; onRemove: (id: string) => void }) {
+function FileItem({ m, onRemove, locked }: ItemProps) {
   return (
     <li className="editmedia-file" data-testid="edit-attach-file">
       <FileText size={16} aria-hidden="true" />
       <span className="nm">{m.name ?? m.label}</span>
-      <RemoveBtn m={m} onRemove={onRemove} />
+      <RemoveBtn m={m} onRemove={onRemove} locked={locked} />
     </li>
   );
 }
@@ -91,10 +102,12 @@ function FileItem({ m, onRemove }: { m: MediaItem; onRemove: (id: string) => voi
 export function EditMediaList({
   media,
   busy,
+  locked,
   onChange,
 }: {
   media: MediaItem[];
   busy: boolean;
+  locked: boolean;
   onChange: (m: MediaItem[]) => void;
 }) {
   if (media.length === 0 && !busy) return null;
@@ -104,9 +117,9 @@ export function EditMediaList({
       <ul className="editmedia" data-testid="edit-attach-list">
         {media.map((m) =>
           m.kind === "image" && m.fileId ? (
-            <ImageItem key={m.id} m={m} onRemove={remove} />
+            <ImageItem key={m.id} m={m} onRemove={remove} locked={locked} />
           ) : (
-            <FileItem key={m.id} m={m} onRemove={remove} />
+            <FileItem key={m.id} m={m} onRemove={remove} locked={locked} />
           ),
         )}
       </ul>
@@ -123,13 +136,16 @@ export function EditMediaList({
 export function EditAttachPick({
   media,
   busy,
+  locked,
   onBusy,
-  onChange,
+  onUploaded,
 }: {
   media: MediaItem[];
   busy: boolean;
+  locked: boolean;
   onBusy: (b: boolean) => void;
-  onChange: (m: MediaItem[]) => void;
+  /** `before` = danh sách lúc bấm tải; `after` = kết quả tính trên danh sách đó (cha ghép vào danh sách mới nhất). */
+  onUploaded: (before: MediaItem[], after: MediaItem[]) => void;
 }) {
   const { api, toast } = useApp();
   const add = async (files: File[]) => {
@@ -139,7 +155,7 @@ export function EditAttachPick({
       const r = await uploadFiles(api, files, media);
       for (const n of r.notices)
         toast(t(n.key, n.params) + (n.retry ? ` ${t(n.retry.key, n.retry.params)}` : ""));
-      onChange(r.media);
+      onUploaded(media, r.media);
     } finally {
       onBusy(false);
     }
@@ -151,7 +167,7 @@ export function EditAttachPick({
       className="editmedia-pick"
       testId="edit-attach-btn"
       inputTestId="edit-attach-input"
-      disabled={busy}
+      disabled={busy || locked}
       onFiles={(files) => void add(files)}
     />
   );

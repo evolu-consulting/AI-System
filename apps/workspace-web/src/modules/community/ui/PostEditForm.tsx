@@ -1,110 +1,114 @@
 // Form sửa bài (tách khỏi PostCard): nội dung, «Ai thấy bài» (CR-197 Q2), ảnh/tệp (CR-147, CR-197 mục 11).
-// Chỉ gửi `media` / `audience` khi người dùng đổi; không gửi `mentionUserIds` (máy chủ giữ danh sách nhắc, R4).
+// Chỉ gửi `media` / `audience` khi người dùng đổi so với bản chụp lúc mở; không gửi `mentionUserIds` (máy chủ giữ danh sách nhắc, R4).
 
 import type { MediaItem, PostAudience, PostView } from "@ai/contracts/community";
 import { Button } from "@ai/web-kit/ui/kit/button";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { confirmDialog } from "~/components/shared/dialog-bus";
 import { useApp } from "../application/ctx";
 import { audienceError, audienceSummary } from "../domain/audience";
-import { needsNarrowConfirm, sameAudience } from "../domain/audience-edit";
 import { draftFromFields } from "../domain/compose";
+import { audienceToSend } from "../domain/edit-guard";
 import { buildEditInput } from "../domain/edit-input";
+import { mediaChanged, mergeUpload } from "../domain/edit-media";
 import { t } from "../i18n";
 import { AudienceField } from "./AudienceField";
 import { DraftFields } from "./DraftFields";
 import { EditAttachPick, EditMediaList } from "./EditMedia";
 import { has } from "./PostActions";
+import { useEditSource } from "./useEditSource";
 
 /** Mục media giữ lại khi sửa: tệp tải lên ⇒ chỉ cần `fileId` (server điền lại, bỏ `url`); mục ngoài (url) giữ nguyên. */
 export const keepRef = (m: MediaItem): MediaItem =>
   m.fileId ? { id: m.id, kind: m.kind, label: m.label, fileId: m.fileId } : m;
 
+const ask = (kind: "narrow" | "concurrent") => {
+  const k = kind === "narrow" ? "audienceConfirm" : "audienceConcurrent";
+  return confirmDialog({
+    title: t(`community.post.${k}Title`),
+    body: t(`community.post.${k}Body`),
+    confirmLabel: t("community.post.saveChanges"),
+    cancelLabel: t("community.common.cancel"),
+  });
+};
+
 export function PostEditForm({ p, onClose }: { p: PostView; onClose: () => void }) {
   const { api, bump, toast, isHostViewer } = useApp();
   const [d, setD] = useState(() => draftFromFields(p.type, p.body, p.fields, p.cats));
-  const edited = useRef(false); // người dùng đã sửa ⇒ bản gốc về muộn không được ghi đè
-  const [media, setMedia] = useState<MediaItem[]>(() => p.media.map(keepRef));
-  const [mediaDirty, setMediaDirty] = useState(false);
+  const snapMedia = useRef(p.media.map(keepRef)); // bản chụp lúc mở form
+  const [media, setMedia] = useState<MediaItem[]>(snapMedia.current);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const lock = useRef(false); // khoá chống gửi hai lần: bật TRƯỚC khi hỏi xác nhận
   const [error, setError] = useState<string | null>(null);
-  // «Ai thấy bài»: chỉ bài của công ty mình (chủ quản), không phải bài đối tác / công ty kết nối, người xem có quyền sửa.
-  const orig = p.audience;
+  const snapAud = useRef(p.audience); // bản chụp lúc mở form; `p.audience` = giá trị mới nhất
+  const snap = snapAud.current;
   const showAud =
-    isHostViewer && p.authorSide === "host" && p.source !== "connected" && !!orig && has(p, "edit");
-  const [aud, setAud] = useState<PostAudience | undefined>(orig);
-  const audDirty = showAud && !!orig && !!aud && !sameAudience(orig, aud);
-  const audErr = audDirty && aud ? audienceError(aud) : null;
-  // HT-52: đối tác chỉ nhận bản đã che; người đăng sửa trên bản gốc (raw) — không có ⇒ giữ bản đang xem.
-  useEffect(() => {
-    let live = true;
-    api.getPostSource(p.id).then(
-      (s) => live && !edited.current && setD(draftFromFields(p.type, s.body, s.fields, p.cats)),
-      () => undefined,
-    );
-    return () => {
-      live = false;
-    };
-  }, [api, p.id, p.type, p.cats]);
-  const change = (next: typeof d) => {
-    edited.current = true;
-    setD(next);
-  };
+    isHostViewer && p.authorSide === "host" && p.source !== "connected" && !!snap && has(p, "edit");
+  const [aud, setAud] = useState<PostAudience | undefined>(snap);
+  const src = useEditSource(p, (s) => setD(draftFromFields(p.type, s.body, s.fields, p.cats)));
+  const plan =
+    showAud && snap && aud && p.audience
+      ? audienceToSend({ snap, latest: p.audience, current: aud })
+      : { send: undefined, confirm: "none" as const };
+  const audErr = plan.send ? audienceError(plan.send) : null;
+  const locked = saving || src.state !== "ready";
   const save = async () => {
-    if (saving || uploading || audErr) return;
-    if (audDirty && orig && aud && needsNarrowConfirm(orig, aud)) {
-      const ok = await confirmDialog({
-        title: t("community.post.audienceConfirmTitle"),
-        body: t("community.post.audienceConfirmBody"),
-        confirmLabel: t("community.post.saveChanges"),
-        cancelLabel: t("community.common.cancel"),
-      });
-      if (!ok) return;
-    }
+    if (lock.current || uploading || audErr || src.state !== "ready") return;
+    lock.current = true;
     setSaving(true);
-    setError(null);
     try {
-      await api.updatePost(
-        p.id,
-        buildEditInput(p, d, {
-          media: mediaDirty ? media : undefined,
-          audience: audDirty ? aud : undefined,
-        }),
-      );
+      if (plan.confirm !== "none" && !(await ask(plan.confirm))) return;
+      setError(null);
+      const media2 = mediaChanged(snapMedia.current, media) ? media : undefined;
+      await api.updatePost(p.id, buildEditInput(p, d, { media: media2, audience: plan.send }));
+      toast(t("community.post.saved"));
+      bump();
+      onClose();
     } catch {
       setError(t("community.post.saveFailed"));
+    } finally {
+      lock.current = false;
       setSaving(false);
-      return;
     }
-    toast(t("community.post.saved"));
-    bump();
-    onClose();
   };
   return (
     <div className="pbody composer">
-      <textarea
-        aria-label={t("community.post.editBodyLabel")}
-        value={d.body}
-        onChange={(e) => change({ ...d, body: e.target.value })}
-      />
-      {p.type !== "note" && <DraftFields draft={d} set={change} errors={{}} />}
-      {showAud && aud && (
-        <AudienceField
-          value={aud}
-          type={p.type}
-          cats={p.cats}
-          onChange={setAud}
-          {...(orig?.mode === "cats" ? { catsLabel: audienceSummary(orig, p.type) } : {})}
-        />
+      {src.state === "loading" && (
+        <div className="meta" role="status" data-testid="edit-source-loading">
+          {t("community.post.sourceLoading")}
+        </div>
       )}
+      {src.state === "error" && (
+        <div className="meta" role="alert" data-testid="edit-source-error">
+          {t("community.post.sourceFailed")}{" "}
+          <Button variant="outline" size="sm" data-testid="edit-source-retry" onClick={src.retry}>
+            {t("community.composer.retry")}
+          </Button>
+        </div>
+      )}
+      <fieldset className="editlock" disabled={locked}>
+        <textarea
+          aria-label={t("community.post.editBodyLabel")}
+          value={d.body}
+          onChange={(e) => setD({ ...d, body: e.target.value })}
+        />
+        {p.type !== "note" && <DraftFields draft={d} set={setD} errors={{}} />}
+        {showAud && aud && (
+          <AudienceField
+            value={aud}
+            type={p.type}
+            cats={p.cats}
+            onChange={setAud}
+            {...(snap?.mode === "cats" ? { catsLabel: audienceSummary(snap, p.type) } : {})}
+          />
+        )}
+      </fieldset>
       <EditMediaList
         media={media}
         busy={uploading}
-        onChange={(m) => {
-          setMedia(m);
-          setMediaDirty(true);
-        }}
+        locked={locked || uploading}
+        onChange={setMedia}
       />
       {error && (
         <div className="meta" role="alert" data-testid="edit-error">
@@ -115,11 +119,9 @@ export function PostEditForm({ p, onClose }: { p: PostView; onClose: () => void 
         <EditAttachPick
           media={media}
           busy={uploading}
+          locked={locked}
           onBusy={setUploading}
-          onChange={(m) => {
-            setMedia(m);
-            setMediaDirty(true);
-          }}
+          onUploaded={(before, after) => setMedia((cur) => mergeUpload(cur, before, after))}
         />
         <div className="sp" />
         <Button variant="quiet" onClick={onClose} disabled={saving}>
@@ -129,7 +131,7 @@ export function PostEditForm({ p, onClose }: { p: PostView; onClose: () => void 
           variant="primary"
           size="sm"
           onClick={() => void save()}
-          disabled={saving || uploading || !!audErr}
+          disabled={locked || uploading || !!audErr}
         >
           {saving ? t("community.post.saving") : t("community.post.saveChanges")}
         </Button>

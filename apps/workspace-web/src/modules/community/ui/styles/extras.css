@@ -281,3 +281,12 @@
 [data-mod="community"] .editmedia-pick:disabled {
   opacity: 0.5;
 }
+[data-mod="community"] fieldset.editlock {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+[data-mod="community"] .editmedia-x:disabled {
+  opacity: 0.5;
+}

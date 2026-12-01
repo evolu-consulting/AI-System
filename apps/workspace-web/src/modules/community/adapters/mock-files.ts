@@ -2,11 +2,12 @@
 import type { CommunityApi } from "../application/ports";
 
 export function fileMock(): Pick<CommunityApi, "uploadFile" | "downloadFile" | "fileObjectUrl"> {
-  const urls = new Map<string, string>();
+  // Giữ `File`; mỗi lần tạo URL mới (như bản thật: bộ hiển thị thu hồi URL khi gỡ ảnh).
+  const files = new Map<string, File>();
   return {
     uploadFile: async (file) => {
       const id = crypto.randomUUID();
-      urls.set(id, URL.createObjectURL(file));
+      files.set(id, file);
       return {
         id,
         name: file.name,
@@ -15,13 +16,13 @@ export function fileMock(): Pick<CommunityApi, "uploadFile" | "downloadFile" | "
       };
     },
     downloadFile: async (fileId) => {
-      const url = urls.get(fileId);
-      if (url) window.open(url, "_blank", "noopener");
+      const f = files.get(fileId);
+      if (f) window.open(URL.createObjectURL(f), "_blank", "noopener");
     },
     fileObjectUrl: async (fileId) => {
-      const url = urls.get(fileId);
-      if (!url) throw new Error("not found");
-      return url;
+      const f = files.get(fileId);
+      if (!f) throw new Error("not found");
+      return URL.createObjectURL(f);
     },
   };
 }

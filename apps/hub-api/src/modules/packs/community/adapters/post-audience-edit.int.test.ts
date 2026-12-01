@@ -12,6 +12,7 @@ import { type Cast, seedCast } from "../../../../../../../tests/acceptance/com-c
 import { mapError } from "../../../../lib/errors";
 import { pgExternalOrgResolver } from "../../kit/adapters/ext-org.pg";
 import type { PackAccessView, PackGuardVars } from "../../kit/adapters/pack-guard.middleware";
+import type { CommunityBlobs } from "../application/pack-ports";
 import { communityModule } from "../community.mount";
 
 let own: Sql;
@@ -20,6 +21,33 @@ let c: Cast;
 let app: Hono<PackGuardVars>;
 let uB2: string;
 let moderationOn = false; // bật chỉ ở ca «đã duyệt»: bài mới sẽ chờ duyệt, đối tác chưa thấy
+/** Kho byte giả theo tenant (như community-files.int.test.ts). */
+const store = new Map<string, Uint8Array>();
+let seq = 0;
+const blobs: CommunityBlobs = {
+  put: async (tenantId, _name, bytes) => {
+    const fileId = `fb-${++seq}`;
+    store.set(`${tenantId}/${fileId}`, bytes);
+    return { fileId, versionId: "v1" };
+  },
+  get: async (tenantId, fileId) => store.get(`${tenantId}/${fileId}`) ?? null,
+  drop: async (tenantId, fileId) => {
+    store.delete(`${tenantId}/${fileId}`);
+  },
+};
+const PDF = new TextEncoder().encode("%PDF-1.7\n1 0 obj << >> endobj\ntrailer\n%%EOF\n");
+const uploadPdf = async (who: Who): Promise<string> => {
+  const res = await app.request("/files", {
+    method: "POST",
+    headers: { "x-who": who, "x-filename": encodeURIComponent("bang-gia.pdf") },
+    body: PDF,
+  });
+  expect(res.status).toBe(201);
+  return ((await res.json()) as { id: string }).id;
+};
+const download = async (who: Who, fileId: string): Promise<number> =>
+  (await app.request(`/files/${fileId}`, { headers: { "x-who": who } })).status;
+
 const F = { read: "pae-r", write: "pae-w", admin: "pae-a", addon: "pae-ad" };
 type Who = "hA" | "hM" | "hB" | "s1a" | "b1";
 
@@ -141,6 +169,7 @@ beforeAll(async () => {
         moderationOn: async () => moderationOn,
         background: () => undefined,
       },
+      blobs,
     } as never),
   );
   h.onError((e, ctx) => {
@@ -156,7 +185,10 @@ afterAll(async () => {
 
 describe("CR-197 · sửa «Ai thấy bài»: công ty bị bỏ ra", () => {
   it("thu hẹp «Tất cả» sang «Nhà cung cấp»: khách hàng và công ty kết nối mất bài + bình luận, nhà cung cấp và nhân viên còn", async () => {
-    const id = await mk("Thu hẹp sang NCC", aud("all"));
+    const fileId = await uploadPdf("hM");
+    const id = await mk("Thu hẹp sang NCC", aud("all"), {
+      media: [{ id: "x", kind: "file", label: "", fileId }],
+    });
     for (const who of ["s1a", "b1", "hB"] as const) {
       expect(await inFeed(who, id)).toBe(true);
       const w = await call(who, "POST", `/posts/${id}/comments`, {
@@ -164,14 +196,18 @@ describe("CR-197 · sửa «Ai thấy bài»: công ty bị bỏ ra", () => {
         mentions: [],
       });
       expect(w.status).toBe(201);
+      expect(await readsComments(who, id)).toBe(true); // TRƯỚC khi thu hẹp
     }
+    for (const who of ["s1a", "b1"] as const) expect(await download(who, fileId)).toBe(200);
     const up = await patchAud("hA", id, aud("suppliers")); // người sửa (quản trị) khác người đăng (hM)
     expect(up.status).toBe(200);
     expect(await inFeed("s1a", id)).toBe(true);
     expect(await readsComments("s1a", id)).toBe(true);
+    expect(await download("s1a", fileId)).toBe(200);
     for (const who of ["b1", "hB"] as const) {
       expect(await inFeed(who, id)).toBe(false);
       expect(await readsComments(who, id)).toBe(false);
+      expect(await download(who, fileId)).not.toBe(200); // tệp của bài không tải được nữa
     }
     for (const who of ["hA", "hM"] as const) {
       expect(await inFeed(who, id)).toBe(true);
@@ -184,7 +220,10 @@ describe("CR-197 · sửa «Ai thấy bài»: công ty bị bỏ ra", () => {
       "Chọn công ty",
       aud("companies", { companies: [c.S1, c.B1], tenants: [c.B] }),
     );
-    for (const who of ["s1a", "b1", "hB"] as const) expect(await inFeed(who, id)).toBe(true);
+    for (const who of ["s1a", "b1", "hB"] as const) {
+      expect(await inFeed(who, id)).toBe(true);
+      expect(await readsComments(who, id)).toBe(true); // TRƯỚC khi thu hẹp
+    }
     expect(
       (await call("b1", "POST", `/posts/${id}/comments`, { text: "B1 hỏi", mentions: [] })).status,
     ).toBe(201);
@@ -214,11 +253,16 @@ describe("CR-197 · người được nhắc khi thu hẹp", () => {
         }[]
       ).map((r) => r.u);
     expect((await rows()).sort()).toEqual([c.b1, c.hB].sort());
+    for (const who of ["b1", "hB"] as const) {
+      expect(await inFeed(who, id)).toBe(true);
+      expect(await readsComments(who, id)).toBe(true); // TRƯỚC khi thu hẹp
+    }
     expect((await patchAud("hA", id, aud("companies", { companies: [c.S1] }))).status).toBe(200);
     expect(await rows()).toEqual([c.b1]); // hB (công ty kết nối) bị xoá; b1 (cùng tenant) còn tên
     expect(await inFeed("b1", id)).toBe(false); // tên còn trong danh sách nhắc KHÔNG cho quyền xem
     expect(await readsComments("b1", id)).toBe(false);
     expect(await inFeed("hB", id)).toBe(false);
+    expect(await readsComments("hB", id)).toBe(false);
   });
 });
 
@@ -227,11 +271,19 @@ describe("CR-197 · chỉ đổi audience không duyệt lại", () => {
     const id = await mk("Đã duyệt", aud("internal"));
     await own`update community.posts set moderation = 'approved', mod_task_id = null where id = ${id}::uuid`;
     moderationOn = true; // duyệt bài đang bật
-    expect((await patchAud("hA", id, aud("all"))).status).toBe(200); // mở rộng
-    expect(await dbRow(id)).toMatchObject({ moderation: "approved", task: null });
-    expect((await patchAud("hA", id, aud("suppliers"))).status).toBe(200); // thu hẹp
-    expect(await dbRow(id)).toMatchObject({ moderation: "approved", task: null, edited: true });
-    moderationOn = false;
+    try {
+      expect((await patchAud("hA", id, aud("all"))).status).toBe(200); // mở rộng
+      expect(await dbRow(id)).toMatchObject({ moderation: "approved", task: null });
+      expect((await patchAud("hA", id, aud("suppliers"))).status).toBe(200); // thu hẹp
+      expect(await dbRow(id)).toMatchObject({ moderation: "approved", task: null, edited: true });
+      // chứng minh duyệt bài đang bật: sửa NỘI DUNG thì bài chờ duyệt lại
+      expect((await call("hA", "PATCH", `/posts/${id}`, { body: "Đổi nội dung" })).status).toBe(
+        200,
+      );
+      expect((await dbRow(id))?.moderation).toBe("pending");
+    } finally {
+      moderationOn = false;
+    }
   });
 });
 
