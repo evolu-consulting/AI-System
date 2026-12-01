@@ -21,19 +21,23 @@ const noop = () => {};
 const src = (f: string) => Bun.file(`${import.meta.dir}/${f}`).text();
 
 describe("Chức danh: nút Sửa/Xoá chỉ icon", () => {
-  const out = renderToStaticMarkup(
-    <TitleActions
-      x={x}
-      p={{ items: [x], roles: null, canEdit: true, onEdit: noop, onDelete: noop }}
-    />,
-  );
+  // Render TRONG test (sau beforeAll nạp i18n), không ở thân describe: chạy riêng file vẫn có chữ tiếng Việt.
+  const render = () =>
+    renderToStaticMarkup(
+      <TitleActions
+        x={x}
+        p={{ items: [x], roles: null, canEdit: true, onEdit: noop, onDelete: noop }}
+      />,
+    );
   test("aria-label gồm hành động và tên chức danh, không có chữ hiển thị", () => {
+    const out = render();
     expect(out).toContain('aria-label="Sửa Kế toán trưởng"');
     expect(out).toContain('aria-label="Xoá Kế toán trưởng"');
     expect(out).not.toMatch(/<\/svg>\s*(Sửa|Xoá)\s*<\/button>/);
     expect(out).toContain('data-size="icon"');
   });
   test("Xoá dùng màu cảnh báo của kit", () => {
+    const out = render();
     expect(out).toMatch(/data-variant="danger"[^>]*aria-label="Xoá/);
   });
   test("không quyền sửa thì không có nút", () => {
