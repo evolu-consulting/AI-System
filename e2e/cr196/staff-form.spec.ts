@@ -214,7 +214,7 @@ test("CR-197 BR-189-5 · Cấp quản lý trong hộp Thêm chỉ có trưởng 
   const dlg = await openAdd(page);
   await dlg.getByRole("combobox", { name: "Cấp quản lý" }).click();
   // «Chưa có» hiện ngay khi đang tải ⇒ chờ đúng số trưởng phòng hiện ra rồi mới so.
-  const real = page.getByRole("option").filter({ hasNotText: /^s*Chưa cós*$/ });
+  const real = page.getByRole("option").filter({ hasNotText: /^\s*Chưa có\s*$/ });
   await expect(real).toHaveCount(headNames.length);
   const texts = (await real.allInnerTexts()).map((x) => x.trim());
   for (const t of texts) expect(headNames.some((n) => t.includes(n))).toBe(true);
