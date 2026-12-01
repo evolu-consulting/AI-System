@@ -67,7 +67,8 @@ Ca đo `e2e/cr190/menu-bam-lai.spec.ts` (bấm lại «⋯» bằng chuột th�
 | Độ trễ (ms) | 0 | 30 | 60 | 100 | 150 | 250 | Tổng |
 |---|---|---|---|---|---|---|---|
 | Hỏng / 6 trước sửa | 6 | 6 | 5 | 3 | 4 | 2 | 26/36 |
-| Hỏng / 6 sau sửa | chờ điều phối chạy | | | | | | |
+| Hỏng / 6 sau sửa | 0 | 0 | 0 | 0 | 0 | 0 | 0/36 |
+| Bấm lúc menu cũ còn gắn / 6 (sau sửa) | 6 | 6 | 6 | 4 | 3 | 2 | 27/36 |
 
 Nguyên nhân (nhật ký lượt hỏng): menu cũ còn mount vì hoạt ảnh đóng; `pointerdown` trên `conv-more` bật `open` (199 ms) rồi menu đóng ở 208 ms, trước `pointerup`. Listener «bấm ra ngoài» của lớp cũ coi `conv-more` là bên ngoài và gọi `onDismiss` (`@radix-ui/react-dismissable-layer/dist/index.mjs:54-58`; trigger bật/tắt ở `@radix-ui/react-dropdown-menu/dist/index.mjs:77-80`). Lượt đạt: menu đã unmount (679 ms) trước khi bấm lại (695 ms). `modal={false}` không gỡ listener này nên không dùng.
 
@@ -78,6 +79,6 @@ CR-197: cơ chế nằm ở Radix + hoạt ảnh `animate-out` của kit; `RowMe
 Rủi ro ngoài lát: 36 file dùng `DropdownMenuContent` (web-kit) có thể gặp cùng lỗi; chưa đo, không sửa trong lát này.
 
 ## Việc còn lại
-- Điều phối chạy nhóm `cr127` (cần `-Wave`) trên commit sửa: mong `hong` = 0 ở mọi độ trễ, `menu_con_gan` ≥ 1, ba ca mới xanh. Điền cột «sau sửa».
+- Đã đo sau sửa (điều phối, `ef0d31584`, log `20261201-152519-2524-e2e`): 0/36 hỏng, 27 lần bấm lúc menu cũ còn gắn; ca hai dòng xanh; cả nhóm 62 đạt, 1 đỏ. Ca đỏ («hành vi giữ nguyên») là lỗi test: tính toạ độ ⋯ khi danh sách tìm chưa đổi sang danh sách đầy đủ nên bấm vào tiêu đề «Nội bộ» (xem khung hình trong trace). Đã sửa cách chờ, cần chạy lại cả nhóm.
 - Ca B của ca ba (dòng thứ hai) tự ghi chú «chưa kiểm» và thoát nếu không tìm được người thứ hai khớp «e2e» ngoài giám đốc/nhân viên; unit chỉ phủ hàm thuần.
 - Chưa kiểm: giữ lâu trên màn cảm ứng (code `useRowMenu` không đổi; chỉ chạy các ca sẵn có).

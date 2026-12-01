@@ -123,7 +123,12 @@ async function startOwnConversation(browser: Browser) {
     .filter({ hasText: /giám đốc/i })
     .first();
   await expect(row).toBeVisible();
-  return { ctx, a, row, trigger: row.locator("xpath=..").getByTestId("conv-more") };
+  const trigger = row.locator("xpath=..").getByTestId("conv-more");
+  // Danh sách tìm biến mất rồi danh sách đầy đủ mới hiện, dòng dời xuống: chờ tới lúc đó, rồi `hover` chờ nút đứng yên và nhận được chuột
+  // (tính toạ độ sớm hơn thì bấm nhầm vào tiêu đề nhóm).
+  await expect(a.getByTestId("find-tab-people")).toHaveCount(0);
+  await trigger.hover();
+  return { ctx, a, row, trigger };
 }
 
 const openMenus = (a: Page) => a.locator('[role="menu"][data-state="open"]');
@@ -266,9 +271,11 @@ test("«⋯» của dòng A rồi dòng B lúc menu A đang đóng: menu B mở,
   const nameB = (await a.getByTestId("chat-title").innerText()).trim();
   await box.fill("");
   await a.getByTestId("tab-all").click();
+  await expect(a.getByTestId("find-tab-people")).toHaveCount(0);
   const rowB = a.getByTestId("conv-row").filter({ hasText: nameB }).first();
   await expect(rowB).toBeVisible();
   const triggerB = rowB.locator("xpath=..").getByTestId("conv-more");
+  await triggerB.hover(); // dòng B đứng yên rồi mới tính toạ độ
   await expect(row).toBeVisible();
 
   for (let rep = 0; rep < 3; rep++) {
