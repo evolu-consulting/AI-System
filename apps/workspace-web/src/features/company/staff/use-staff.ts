@@ -1,8 +1,9 @@
 // CR-196 A14 · react-query cho tab Nhân viên: danh sách (tìm + phân trang ở máy chủ), phòng ban (từ sơ đồ), tải lại.
 import type { StaffListQuery } from "@ai/contracts/company";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchOrg, orgFullKey } from "~/features/org/api";
+import { orgFullKey } from "~/features/org/api";
 import { fetchStaff, staffKeys } from "./api";
+import { orgOptions } from "./heads";
 
 export type StaffParams = Pick<
   StaffListQuery,
@@ -20,9 +21,7 @@ export const useStaffList = (p: StaffParams) =>
 /** Phòng ban lấy từ sơ đồ (BR-NV-1: không có danh sách thứ hai). */
 export function useDepartments() {
   const q = useQuery({
-    queryKey: orgFullKey,
-    queryFn: ({ signal }) => fetchOrg(signal),
-    staleTime: 30_000,
+    ...orgOptions(),
     retry: false,
   });
   return q.data?.departments ?? [];

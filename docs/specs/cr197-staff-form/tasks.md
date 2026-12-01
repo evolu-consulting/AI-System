@@ -70,6 +70,9 @@ Hộp Thêm nhân viên cảnh báo khi nhóm đang chọn là nhóm quản tr�
 - Kịch bản: khi gõ không dấu thì vẫn tìm được [test: apps/workspace-web/src/features/company/staff/heads.test.ts » tìm được khi gõ không dấu (tên và tên đăng nhập)]
 - Kịch bản: khi chuyển phòng thì loại chính người đó [test: apps/workspace-web/src/features/company/staff/heads.test.ts » loại chính người đang được chuyển phòng]
 - Kịch bản: khi máy chủ trả manager_not_head thì lỗi ở ô Cấp quản lý hoặc câu lỗi rõ [test: apps/workspace-web/src/features/company/staff/staff.form.test.ts » form Thêm ⇒ ô Cấp quản lý, hộp Chuyển phòng ⇒ câu lỗi rõ]
+- Kịch bản: khi ô chọn huỷ signal lúc đang tải thì truy vấn chung không bị huỷ và dữ liệu vẫn về cache [test: apps/workspace-web/src/features/company/staff/heads.source.test.ts » huỷ signal của ô chọn khi đang tải ⇒ truy vấn chung không bị huỷ và dữ liệu vẫn về cache]
+- Kịch bản: khi dữ liệu đã cũ thì tải lại, còn mới thì không [test: apps/workspace-web/src/features/company/staff/heads.source.test.ts » dữ liệu đã cũ (quá staleTime) ⇒ tải lại, còn mới ⇒ không tải lại]
+- Kịch bản: khi hai lời gọi cùng lúc thì chỉ tải một lần [test: apps/workspace-web/src/features/company/staff/heads.source.test.ts » hai lời gọi cùng lúc ⇒ chỉ tải một lần]
 - Kịch bản: khi mở ô Cấp quản lý trong hộp Thêm thì chỉ thấy trưởng phòng [test: e2e/cr196/staff-form.spec.ts » CR-197 BR-189-5 · Cấp quản lý trong hộp Thêm chỉ có trưởng phòng]
 
 #### Yêu cầu: Lỗi cũ được xoá, lỗi chung luôn nhìn thấy
@@ -87,6 +90,6 @@ Bấm Tạo lại xoá lỗi và khối alert cũ; gợi ý tên đăng nhập �
 - Kịch bản: khi EMAIL_REQUIRED có count thì báo còn N người chưa có email, không có count thì câu về một người [test: apps/workspace-web/src/features/company/roles/roles-logic.test.ts » RoleDialog: có count ⇒ khoá «còn N người chưa có email», một người (không count) ⇒ câu về một người]
 
 ## Việc còn lại
-- Lượt sửa theo điều phối (commit thứ hai): nguồn Cấp quản lý = `staff/heads.ts` (dùng chung cache `/admin/org`, `ensureQueryData` nên không trống sai); lỗi cũ xoá và alert tự cuộn nằm ở `staff/use-form-errs.tsx`.
-- e2e chưa chạy (điều phối chạy cuối đợt); chưa có e2e cho cảnh báo nhóm quản trị trong hộp và hộp xác nhận đổi nhóm trong bảng (đã có unit cho phần logic).
+- Lượt sửa theo điều phối (commit thứ hai): nguồn Cấp quản lý = `staff/heads.ts` (dùng chung truy vấn `/admin/org` qua `orgOptions` + `fetchQuery`, không truyền signal của ô chọn; không trống sai); lỗi cũ xoá và alert tự cuộn nằm ở `staff/use-form-errs.tsx`.
+- e2e chưa chạy (điều phối chạy cuối đợt).
 - Cột nhóm quyền trong bảng chỉ gọi `needsAdminConfirm` với danh sách nhóm đã tải (không thêm API theo dòng).

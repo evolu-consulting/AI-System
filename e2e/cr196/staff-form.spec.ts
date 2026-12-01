@@ -1,6 +1,6 @@
 // CR-197 mục 1, 2, 7 · hộp «Thêm nhân viên» và đổi nhóm trong bảng. Người làm: giám đốc `an` (Phân quyền: Quản trị) ở công ty `slice`.
 // KHÔNG đưa tài khoản dùng chung vào nhóm quản trị (cờ was_company_admin không tự mất): chỉ dùng tài khoản riêng của test, có email, dọn trong afterAll.
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { api, CO, goCompany, loginAs, WHO } from "./_cr196-kit";
 
 test.describe.configure({ mode: "serial" });
@@ -8,7 +8,7 @@ test.describe.configure({ mode: "serial" });
 const ADMIN_ROLE = "CR197 Quản trị thử";
 const ADMIN_TITLE = "CR197 Chức danh quản trị thử";
 const WARN = /Người này sẽ là quản trị công ty\. Nếu quên mật khẩu, phải nhờ đội Evolu/;
-const mine = { roleId: "", titleId: "", whoId: "" };
+const mine = { roleId: "", titleId: "", whoId: "", staffRoleId: "" };
 const W = { u: "cr197sf.tester", name: "CR197 Người Thử Nhóm" };
 
 async function must(
@@ -22,6 +22,7 @@ async function must(
 }
 
 test.beforeAll(async () => {
+  // Chỉ dọn phần đã tạo: mỗi id điền ngay sau khi tạo xong.
   const lv = { contracts: "none", staff: "view", perm: "admin", task: "own" };
   mine.roleId = String(
     (await must("POST", "/admin/company/roles", { name: { vi: ADMIN_ROLE }, levels: lv })).id,
@@ -37,37 +38,55 @@ test.beforeAll(async () => {
   const roles = (await must("GET", "/admin/company/roles")) as unknown as {
     items: { id: string; key: string }[];
   };
+  mine.staffRoleId = String(roles.items.find((r) => r.key === "staff")?.id);
   const made = await must("POST", "/admin/company/staff", {
     display_name: W.name,
     username: W.u,
     email: `${W.u}@e2e-cr196.test`,
-    role_id: roles.items.find((r) => r.key === "staff")?.id,
+    role_id: mine.staffRoleId,
   });
   mine.whoId = String(made.user_id);
 });
 
 test.afterAll(async () => {
-  // Dọn: cho người thử nghỉ (nhận lại: giám đốc), rồi xoá chức danh và nhóm thử. Lỗi dọn không làm hỏng kết quả test.
-  const me = (await api(CO.slice, WHO.an, "GET", "/admin/company/staff?limit=100"))
-    .json as unknown as {
-    items: { user_id: string; username: string }[];
+  // Dọn theo thứ tự: người thử về nhóm «Nhân viên» (member_count tính cả người đã nghỉ, không thì xoá nhóm ⇒ 409) → cho nghỉ → xoá chức danh → xoá nhóm.
+  // Một bước lỗi vẫn chạy các bước còn lại; cuối cùng báo lỗi gộp.
+  const failed: string[] = [];
+  const step = async (
+    label: string,
+    method: string,
+    path: string,
+    body?: unknown,
+    base: "admin" | "hub" = "admin",
+  ) => {
+    const r = await api(CO.slice, WHO.an, method, path, body, base).catch(() => ({ status: 0 }));
+    if (r.status >= 300 || r.status === 0) failed.push(`${label} → ${r.status}`);
   };
-  const an = me.items.find((x) => x.username === WHO.an)?.user_id;
-  await fetchHubOffboard(an);
-  await api(CO.slice, WHO.an, "DELETE", `/admin/company/titles/${mine.titleId}`).catch(() => null);
-  await api(CO.slice, WHO.an, "DELETE", `/admin/company/roles/${mine.roleId}`).catch(() => null);
+  if (mine.whoId) {
+    const me = (await api(CO.slice, WHO.an, "GET", "/admin/company/staff?limit=100"))
+      .json as unknown as { items: { user_id: string; username: string }[] };
+    const an = me.items.find((x) => x.username === WHO.an)?.user_id;
+    await step(
+      "đưa người thử về nhóm Nhân viên",
+      "PUT",
+      `/admin/company/members/${mine.whoId}/role`,
+      {
+        role_id: mine.staffRoleId,
+      },
+    );
+    await step(
+      "cho người thử nghỉ",
+      "POST",
+      `/company/staff/${mine.whoId}/offboard`,
+      { receiver_id: an },
+      "hub",
+    );
+  }
+  if (mine.titleId)
+    await step("xoá chức danh thử", "DELETE", `/admin/company/titles/${mine.titleId}`);
+  if (mine.roleId) await step("xoá nhóm thử", "DELETE", `/admin/company/roles/${mine.roleId}`);
+  if (failed.length > 0) throw new Error(`Dọn dữ liệu CR-197 lỗi: ${failed.join("; ")}`);
 });
-
-async function fetchHubOffboard(receiver: string | undefined) {
-  return api(
-    CO.slice,
-    WHO.an,
-    "POST",
-    `/company/staff/${mine.whoId}/offboard`,
-    { receiver_id: receiver },
-    "hub",
-  ).catch(() => null);
-}
 
 async function openAdd(page: Page) {
   await loginAs(page, CO.slice, WHO.an);
@@ -127,6 +146,15 @@ test("CR-197 mục 2 · đổi nhóm trong bảng sang nhóm quản trị: Huỷ
   expect(puts).toHaveLength(1);
 });
 
+/** Cuộn hộp lên đầu (mọi vùng cuộn bên trong) để alert ở đáy nằm ngoài vùng nhìn thấy. */
+const scrollDialogTop = (dlg: Locator) =>
+  dlg.evaluate((el) => {
+    el.scrollTop = 0;
+    for (const n of el.querySelectorAll<HTMLElement>("*"))
+      if (n.scrollHeight > n.clientHeight) n.scrollTop = 0;
+  });
+
+/** `h` đủ thấp để thân hộp phải cuộn, nên thử được thật việc tự cuộn tới alert. */
 async function alertInView(page: Page, w: number, h: number) {
   await page.setViewportSize({ width: w, height: h });
   await page.route("**/admin/company/staff", (route) =>
@@ -142,25 +170,28 @@ async function alertInView(page: Page, w: number, h: number) {
   await dlg.getByRole("textbox", { name: "Họ và tên" }).fill("Lỗi Lạ");
   await dlg.getByRole("textbox", { name: "Tên đăng nhập" }).fill("loi.la");
   await dlg.getByRole("textbox", { name: /^Email/ }).fill("loi.la@e2e-cr196.test");
-  for (let i = 0; i < 2; i++) {
-    await dlg.getByRole("button", { name: "Tạo tài khoản" }).click();
-    const alert = dlg.getByTestId("add-staff-alert");
-    await expect(alert).toContainText("Có lỗi xảy ra");
-    await expect(alert).toBeInViewport({ ratio: 1 }); // lần 2: cùng một câu báo lại vẫn phải thấy
-  }
+  const alert = dlg.getByTestId("add-staff-alert");
+  await dlg.getByRole("button", { name: "Tạo tài khoản" }).click();
+  await expect(alert).toContainText("Có lỗi xảy ra");
+  await expect(alert).toBeInViewport({ ratio: 1 });
+  // Lần hai, cùng một câu: cuộn lên đầu ⇒ alert phải ra ngoài vùng nhìn thấy, rồi bấm Tạo lại thì tự cuộn về.
+  await scrollDialogTop(dlg);
+  await expect(alert).not.toBeInViewport();
+  await dlg.getByRole("button", { name: "Tạo tài khoản" }).click();
+  await expect(alert).toBeInViewport({ ratio: 1 });
   await expect(dlg.getByRole("textbox", { name: "Họ và tên" })).toHaveValue("Lỗi Lạ");
 }
 
 test("CR-197 mục 7 · lỗi lạ của máy chủ: khối alert nằm trong vùng nhìn thấy ở 1440px, dữ liệu giữ nguyên", async ({
   page,
 }) => {
-  await alertInView(page, 1440, 900);
+  await alertInView(page, 1440, 420);
 });
 
 test("CR-197 mục 7 · lỗi lạ của máy chủ: khối alert nằm trong vùng nhìn thấy ở 390px, dữ liệu giữ nguyên", async ({
   page,
 }) => {
-  await alertInView(page, 390, 844);
+  await alertInView(page, 390, 520);
 });
 
 test("CR-197 BR-189-5 · Cấp quản lý trong hộp Thêm chỉ có trưởng phòng", async ({ page }) => {
@@ -169,17 +200,33 @@ test("CR-197 BR-189-5 · Cấp quản lý trong hộp Thêm chỉ có trưởng 
     departments: { head_user_id: string | null }[];
   };
   const heads = new Set(org.departments.flatMap((d) => (d.head_user_id ? [d.head_user_id] : [])));
-  const headNames = org.members.filter((m) => heads.has(m.user_id)).map((m) => m.display_name);
+  const headNames = [
+    ...new Set(org.members.filter((m) => heads.has(m.user_id)).map((m) => m.display_name)),
+  ];
   const other = org.members.find(
-    (m) => !heads.has(m.user_id) && !headNames.includes(m.display_name),
+    (m) =>
+      !heads.has(m.user_id) &&
+      !headNames.some((n) => n === m.display_name || n.includes(m.display_name)),
   );
+  // Dữ liệu mẫu phải có ít nhất một trưởng phòng và một người không phải trưởng phòng (không thì test xanh giả).
+  expect(headNames.length).toBeGreaterThan(0);
+  expect(other).toBeDefined();
   const dlg = await openAdd(page);
   await dlg.getByRole("combobox", { name: "Cấp quản lý" }).click();
-  const list = page.getByRole("option");
-  await expect(list.first()).toBeVisible();
-  for (const o of await list.allInnerTexts())
-    expect(o.trim() === "Chưa có" || headNames.some((n) => o.includes(n))).toBe(true);
-  if (other) await expect(page.getByRole("option", { name: other.display_name })).toHaveCount(0);
+  // «Chưa có» hiện ngay khi đang tải ⇒ chờ đúng số trưởng phòng hiện ra rồi mới so.
+  const real = page.getByRole("option").filter({ hasNotText: /^s*Chưa cós*$/ });
+  await expect(real).toHaveCount(headNames.length);
+  const texts = (await real.allInnerTexts()).map((x) => x.trim());
+  for (const t of texts) expect(headNames.some((n) => t.includes(n))).toBe(true);
+  for (const n of headNames) expect(texts.some((t) => t.includes(n))).toBe(true);
+  await expect(page.getByRole("option", { name: other?.display_name ?? "" })).toHaveCount(0);
+  // Tìm đúng tên người không phải trưởng phòng ⇒ không có kết quả.
+  await page
+    .locator("[data-radix-popper-content-wrapper] input")
+    .first()
+    .fill(other?.display_name ?? "");
+  await expect(page.getByText(/không có kết quả|không tìm thấy/i)).toBeVisible();
+  await expect(page.getByRole("option", { name: other?.display_name ?? "" })).toHaveCount(0);
 });
 
 test("CR-197 mục 7 · bấm Tạo để trống rồi nhập họ tên: lỗi tên đăng nhập tự biến mất khi gợi ý về", async ({

@@ -29,14 +29,23 @@ export function headCandidates(
   return out;
 }
 
-/** Nguồn cho `PersonPick`: đợi `/admin/org` tải xong (dùng chung cache với `useDepartments`) nên không trống sai. */
-export const headsSource = (qc: QueryClient) =>
-  async function fetchHeadsPage(q: string, offset: number, signal?: AbortSignal) {
+/** Truy vấn `/admin/org` dùng chung (`useDepartments` và nguồn Cấp quản lý): cùng khoá, cùng `staleTime`. */
+export const orgOptions = (load: (signal?: AbortSignal) => Promise<OrgResponse> = fetchOrg) => ({
+  queryKey: orgFullKey,
+  queryFn: ({ signal }: { signal: AbortSignal }) => load(signal),
+  staleTime: 30_000,
+});
+
+/**
+ * Nguồn cho `PersonPick`: đợi `/admin/org` tải xong nên không trống sai. KHÔNG truyền signal của ô chọn vào truy vấn chung
+ * (đóng ô hay gõ từ mới sẽ huỷ luôn lượt tải mà nơi khác đang dùng); dữ liệu cũ quá `staleTime` thì tải lại.
+ */
+export const headsSource = (
+  qc: QueryClient,
+  load?: (signal?: AbortSignal) => Promise<OrgResponse>,
+) =>
+  async function fetchHeadsPage(q: string, offset: number) {
     if (offset > 0) return { items: [], next: null };
-    const org = await qc.ensureQueryData({
-      queryKey: orgFullKey,
-      queryFn: ({ signal: s }) => fetchOrg(signal ?? s),
-      staleTime: 30_000,
-    });
+    const org = await qc.fetchQuery(orgOptions(load));
     return { items: headCandidates(org, q), next: null };
   };
