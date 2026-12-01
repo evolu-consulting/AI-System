@@ -25,7 +25,7 @@ Không đổi `PersonSearchSelect`, 5 màn dùng `PersonPick`, API, migration. C
 
 ## Quyết định trong lúc làm
 - Ô tìm giữ `type="search"` (role searchbox) để các e2e cũ dùng `getByRole("searchbox")` vẫn đúng; nút mở mới là combobox, danh sách là listbox.
-- Dòng sáng theo mã người, không theo số thứ tự; kết quả mới về ⇒ sáng người đầu; Enter bị chặn khi chữ gõ chưa áp dụng (chống chọn nhầm người của kết quả cũ).
+- Dòng sáng suy ra từ dữ liệu (`resolveActive`), chỉ lưu dòng người dùng đã tới; bỏ effect «đặt dòng đầu lúc mở»; mở/đóng/đổi chữ tìm ⇒ xoá dòng đã tới; Enter không chọn gì vẫn `preventDefault`; Enter bị chặn khi chữ gõ chưa áp dụng (chống chọn nhầm người của kết quả cũ).
 - Danh sách tải khi mở (`enabled: open`), trễ gõ 250 ms giữ nguyên; đóng danh sách thì xoá chữ tìm.
 - Trong Dialog: `onWheel`/`onTouchMove` của vùng cuộn chặn nổi lên để khoá cuộn của Dialog không nuốt cuộn chuột/cảm ứng (chưa thử bằng trình duyệt thật).
 - Render test đặt ở workspace-web vì `react-dom` không là phụ thuộc của web-kit (không thêm thư viện).
@@ -45,6 +45,16 @@ Trạng thái gộp: chưa gộp
 - Kịch bản: khi danh sách tải, lỗi, trống hoặc có dòng thì hiện đúng trạng thái [test: packages/web-kit/src/ui/kit/person-select-logic.test.ts » tải, lỗi, trống, có dòng]
 - Kịch bản: khi ô nằm trong Field thì id, mô tả lỗi nằm trên đúng nút mở [test: apps/workspace-web/src/shared/ui/PersonSelect.render.test.tsx » là combobox, id và mô tả lỗi nằm trên đúng nút (Field gắn nhãn/lỗi vào đây)]
 - Kịch bản: khi chưa chọn ai thì chữ gợi ý màu nhạt, không ảnh [test: apps/workspace-web/src/shared/ui/PersonSelect.render.test.tsx » chưa chọn: chữ gợi ý màu nhạt, không có avatar]
+
+#### Yêu cầu: Ô chọn người không tự đổi người (sửa sau soát)
+Enter chỉ chọn dòng người dùng đã tới hoặc dòng suy ra từ dữ liệu; không có dòng sáng thì Enter không làm gì (và không gửi form bao ngoài).
+- Kịch bản: khi danh sách không có người nào thì không có dòng sáng và Enter không bỏ chọn [test: packages/web-kit/src/ui/kit/person-select-logic.test.ts » lỗi 1: danh sách không có người nào thì không có dòng sáng, dù còn dòng «bỏ chọn»]
+- Kịch bản: khi người dùng chủ động tới «bỏ chọn» thì Enter mới bỏ chọn [test: packages/web-kit/src/ui/kit/person-select-logic.test.ts » lỗi 1: người dùng chủ động tới «bỏ chọn» thì sáng nó và Enter bỏ chọn]
+- Kịch bản: khi chưa chọn dòng nào thì ↑/↓ tính đúng vị trí, kể cả một dòng [test: packages/web-kit/src/ui/kit/person-select-logic.test.ts » lỗi 1: ↑/↓ từ «chưa có dòng sáng» tính đúng vị trí, kể cả khi chỉ có một dòng]
+- Kịch bản: khi mở ô, chưa di chuyển, ô tìm trống thì dòng sáng là người đang chọn dù dữ liệu về sau [test: packages/web-kit/src/ui/kit/person-select-logic.test.ts » lỗi 2: chưa di chuyển, ô tìm trống: sáng người đang chọn, kể cả khi dữ liệu về sau]
+- Kịch bản: khi người đang chọn không nằm trong trang đã tải thì chưa có dòng sáng và Enter không làm gì [test: packages/web-kit/src/ui/kit/person-select-logic.test.ts » lỗi 2: người đang chọn không nằm trong trang đã tải, ô tìm trống: chưa có dòng sáng, Enter không làm gì]
+- Kịch bản: khi tìm chuỗi không có ai rồi Enter thì người cũ vẫn được giữ [test: e2e/cr196/person-pick.spec.ts » tìm chuỗi không có ai rồi Enter: không bỏ chọn, người cũ vẫn còn sau khi đóng]
+- Kịch bản: khi danh sách tải chậm thì dòng sáng là người đang chọn [test: e2e/cr196/person-pick.spec.ts » danh sách tải chậm sau lúc mở: dòng sáng là người đang chọn, Enter giữ nguyên người đó]
 
 ## Việc còn lại
 - Chưa chạy e2e (máy thiếu RAM): `person-pick.spec.ts` và các e2e đã đổi vai trò cần điều phối chạy cuối đợt. Cuộn chuột/cảm ứng trong Dialog chưa kiểm bằng trình duyệt thật.

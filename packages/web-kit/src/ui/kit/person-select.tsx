@@ -10,7 +10,6 @@ import { PersonAvatar } from "./person-avatar";
 import {
   buildEntries,
   entryKey,
-  initialActiveKey,
   keyAction,
   type ListState,
   listState,
@@ -125,25 +124,14 @@ function OptionRow(p: {
 function useActiveRow(p: {
   entries: PersonEntry[];
   value: string;
-  open: boolean;
   query: string;
   optId: (key: string) => string;
 }) {
+  // Chỉ lưu dòng người dùng đã tới bằng phím/chuột; còn lại suy ra từ dữ liệu (resolveActive).
   const [activeKey, setActiveKey] = React.useState<string | null>(null);
   const byKey = React.useRef(false);
-  const activeIdx = resolveActive(p.entries, activeKey);
+  const activeIdx = resolveActive(p.entries, activeKey, p);
   const activeId = activeIdx >= 0 ? entryKey(p.entries[activeIdx] as PersonEntry) : null;
-  // Mở danh sách: sáng người đang chọn.
-  const wasOpen = React.useRef(false);
-  React.useEffect(() => {
-    if (p.open && !wasOpen.current) setActiveKey(initialActiveKey(p.entries, p.value));
-    wasOpen.current = p.open;
-  }, [p.open, p.entries, p.value]);
-  // Đổi chữ tìm ⇒ bỏ dòng sáng cũ (kết quả mới về thì sáng người đầu).
-  // biome-ignore lint/correctness/useExhaustiveDependencies: chỉ chạy khi chữ tìm đổi
-  React.useEffect(() => {
-    setActiveKey(null);
-  }, [p.query]);
   // Dòng sáng bằng phím phải nằm trong vùng nhìn thấy.
   React.useEffect(() => {
     if (!byKey.current || activeId === null) return;
@@ -207,18 +195,25 @@ export function PersonSelect(p: PersonSelectProps) {
   const { activeKey, setActiveKey, activeIdx, activeId, byKey } = useActiveRow({
     entries,
     value: p.value,
-    open: p.open,
     query: p.query,
     optId,
   });
   const state = listState({ loading: p.loading, error: p.error, count: p.options.length });
 
   const pick = (e: PersonEntry) => {
+    setActiveKey(null);
     if (e.kind === "clear") p.onSelect("", "");
     else p.onSelect(e.option.id, e.option.name);
   };
   const onInputKey = (ev: React.KeyboardEvent) => {
-    const a = keyAction({ key: ev.key, entries, activeKey, stale: p.stale });
+    const a = keyAction({
+      key: ev.key,
+      entries,
+      activeKey,
+      stale: p.stale,
+      value: p.value,
+      query: p.query,
+    });
     if (a.type === "move") {
       ev.preventDefault();
       byKey.current = true;
@@ -226,6 +221,8 @@ export function PersonSelect(p: PersonSelectProps) {
     } else if (a.type === "select") {
       ev.preventDefault();
       pick(a.entry);
+    } else if (ev.key === "Enter") {
+      ev.preventDefault(); // không chọn gì thì cũng không gửi form bao ngoài
     }
   };
   const onTriggerKey = (ev: React.KeyboardEvent) => {
@@ -238,7 +235,13 @@ export function PersonSelect(p: PersonSelectProps) {
   const shown = hasValue ? (p.options.find((o) => o.id === p.value) ?? p.selected) : undefined;
   const name = shown?.name ?? "";
   return (
-    <Popover open={p.open} onOpenChange={p.onOpenChange}>
+    <Popover
+      open={p.open}
+      onOpenChange={(o) => {
+        setActiveKey(null); // mở/đóng ⇒ bỏ dòng sáng của lần trước
+        p.onOpenChange(o);
+      }}
+    >
       <PopoverTrigger asChild>
         <button
           type="button"
@@ -294,7 +297,10 @@ export function PersonSelect(p: PersonSelectProps) {
             type="search"
             autoComplete="off"
             value={p.query}
-            onChange={(e) => p.onQueryChange(e.target.value)}
+            onChange={(e) => {
+              setActiveKey(null); // đổi chữ tìm ⇒ dòng sáng tính lại từ kết quả mới
+              p.onQueryChange(e.target.value);
+            }}
             onKeyDown={onInputKey}
             placeholder={p.labels.search}
             aria-label={p.labels.search}

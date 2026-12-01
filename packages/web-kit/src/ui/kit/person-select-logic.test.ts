@@ -2,7 +2,6 @@
 import { describe, expect, test } from "bun:test";
 import {
   buildEntries,
-  initialActiveKey,
   keyAction,
   listState,
   type PersonEntry,
@@ -19,31 +18,80 @@ const withClear = buildEntries(people, true);
 const plain = buildEntries(people, false);
 
 describe("PersonSelect · dòng và dòng đang chọn", () => {
+  const ctx = { value: "", query: "" };
   test("có «bỏ chọn» thì nó đứng đầu, id rỗng", () => {
     expect(withClear.length).toBe(4);
     expect(withClear[0]?.kind).toBe("clear");
     expect(plain.length).toBe(3);
   });
-  test("chưa có dòng sáng thì sáng người đầu tiên, không phải «bỏ chọn»", () => {
-    expect(resolveActive(withClear, null)).toBe(1);
-    expect(resolveActive(plain, null)).toBe(0);
-    expect(resolveActive([], null)).toBe(-1);
+  test("chưa chọn ai, chưa di chuyển: sáng người đầu tiên, không phải «bỏ chọn»", () => {
+    expect(resolveActive(withClear, null, ctx)).toBe(1);
+    expect(resolveActive(plain, null, ctx)).toBe(0);
+    expect(resolveActive([], null, ctx)).toBe(-1);
   });
-  test("kết quả mới về: dòng sáng theo mã người, mã không còn thì về người đầu", () => {
-    const moreRows = buildEntries([...people, { id: "d", name: "Dũng" }], false);
-    expect(resolveActive(moreRows, "b")).toBe(1);
-    expect(resolveActive(buildEntries([{ id: "x", name: "X" }], false), "b")).toBe(0);
+  test("lỗi 1: danh sách không có người nào thì không có dòng sáng, dù còn dòng «bỏ chọn»", () => {
+    const onlyClear = buildEntries([], true);
+    expect(resolveActive(onlyClear, null, { value: "b", query: "" })).toBe(-1);
+    expect(resolveActive(onlyClear, null, ctx)).toBe(-1);
+    expect(
+      keyAction({ key: "Enter", entries: onlyClear, activeKey: null, stale: false, ...ctx }),
+    ).toEqual({
+      type: "none",
+    });
   });
-  test("lúc mở: sáng người đang chọn nếu có trong danh sách", () => {
-    expect(initialActiveKey(plain, "c")).toBe("c");
-    expect(initialActiveKey(plain, "zzz")).toBeNull();
-    expect(initialActiveKey(plain, "")).toBeNull();
+  test("lỗi 1: người dùng chủ động tới «bỏ chọn» thì sáng nó và Enter bỏ chọn", () => {
+    const onlyClear = buildEntries([], true);
+    const d = keyAction({
+      key: "ArrowDown",
+      entries: onlyClear,
+      activeKey: null,
+      stale: false,
+      ...ctx,
+    });
+    expect(d).toEqual({ type: "move", key: "" });
+    expect(resolveActive(onlyClear, "", ctx)).toBe(0);
+    expect(
+      keyAction({ key: "Enter", entries: onlyClear, activeKey: "", stale: false, ...ctx }),
+    ).toEqual({ type: "select", entry: onlyClear[0] as PersonEntry });
+  });
+  test("lỗi 2: chưa di chuyển, ô tìm trống: sáng người đang chọn, kể cả khi dữ liệu về sau", () => {
+    expect(resolveActive(buildEntries([], true), null, { value: "b", query: "" })).toBe(-1);
+    expect(resolveActive(withClear, null, { value: "c", query: "" })).toBe(3);
+    expect(resolveActive(plain, null, { value: "b", query: "" })).toBe(1);
+  });
+  test("lỗi 2: người đang chọn không nằm trong trang đã tải, ô tìm trống: chưa có dòng sáng, Enter không làm gì", () => {
+    const c = { value: "zzz", query: "" };
+    expect(resolveActive(plain, null, c)).toBe(-1);
+    expect(
+      keyAction({ key: "Enter", entries: plain, activeKey: null, stale: false, ...c }),
+    ).toEqual({
+      type: "none",
+    });
+  });
+  test("đã gõ chữ tìm: sáng người đầu tiên dù đang có người được chọn", () => {
+    expect(resolveActive(plain, null, { value: "c", query: "b" })).toBe(0);
+  });
+  test("dữ liệu về muộn không ghi đè dòng sáng do phím hoặc chuột", () => {
+    expect(resolveActive(plain, "c", { value: "a", query: "" })).toBe(2);
+  });
+  test("dòng đã chọn bằng phím biến mất khỏi kết quả mới thì quay về mặc định", () => {
+    expect(resolveActive(buildEntries([{ id: "x", name: "X" }], false), "b", ctx)).toBe(0);
   });
 });
 
 describe("PersonSelect · phím", () => {
   const act = (key: string, activeKey: string | null, stale = false, e = plain) =>
-    keyAction({ key, entries: e, activeKey, stale });
+    keyAction({ key, entries: e, activeKey, stale, value: "", query: "" });
+  test("lỗi 1: ↑/↓ từ «chưa có dòng sáng» tính đúng vị trí, kể cả khi chỉ có một dòng", () => {
+    const none = { value: "zzz", query: "" };
+    const mv = (key: string, e: PersonEntry[]) =>
+      keyAction({ key, entries: e, activeKey: null, stale: false, ...none });
+    expect(mv("ArrowDown", plain)).toEqual({ type: "move", key: "a" });
+    expect(mv("ArrowUp", plain)).toEqual({ type: "move", key: "c" });
+    const one = buildEntries([{ id: "a", name: "An" }], false);
+    expect(mv("ArrowDown", one)).toEqual({ type: "move", key: "a" });
+    expect(mv("ArrowUp", one)).toEqual({ type: "move", key: "a" });
+  });
   test("↓ ↑ đi vòng tròn", () => {
     expect(act("ArrowDown", "a")).toEqual({ type: "move", key: "b" });
     expect(act("ArrowDown", "c")).toEqual({ type: "move", key: "a" });
@@ -64,7 +112,16 @@ describe("PersonSelect · phím", () => {
     expect(act("Enter", "b", true)).toEqual({ type: "none" });
   });
   test("danh sách trống hoặc phím khác: không làm gì", () => {
-    expect(keyAction({ key: "ArrowDown", entries: [], activeKey: null, stale: false })).toEqual({
+    expect(
+      keyAction({
+        key: "ArrowDown",
+        entries: [],
+        activeKey: null,
+        stale: false,
+        value: "",
+        query: "",
+      }),
+    ).toEqual({
       type: "none",
     });
     expect(act("a", "a")).toEqual({ type: "none" });
