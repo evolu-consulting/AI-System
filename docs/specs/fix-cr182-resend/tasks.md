@@ -19,7 +19,7 @@ Lỗi e2e (UAT P05): người tải lên không thấy «Gửi lại link» / «
 - Người tải lên = `contracts.created_by` (cùng nghĩa với route resend).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d5)
 
 ### ADDED pack-contracts/ky-tren-tai-lieu.md
 #### Yêu cầu: Chỉ người tải lên hoặc quản trị thấy «Gửi lại link ký» kể cả khi hợp đồng đang duyệt

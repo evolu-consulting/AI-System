@@ -6,6 +6,8 @@ Nguồn: lát cr133-attach (gộp 2026-11-12). Code: `H/adapters/contract-files*
 Hai nhóm trong một chỗ: tệp gắn thẳng vào HĐ (Word, Excel, ảnh… theo danh sách nhận được; thêm/gỡ/xem/tải) và tệp kèm các bước duyệt (chỉ đọc, ghi rõ khi nào được kèm). Không đem đi ký.
 CR-149 · Mỗi dòng (tệp gắn vào HĐ và tệp kèm bước duyệt) có MỘT nút «Xem» mở hộp xem chung: tên tệp, cỡ, lúc tải lên, «Tải về»; ảnh hiện ảnh, PDF cuộn trang + phóng to/thu nhỏ, Word .docx hiện nội dung; loại khác (Excel, .doc cũ, SVG/HTML…) hiện tên + «Tải về». File hợp đồng chính («Xem hợp đồng gốc») và hồ sơ duyệt (CR-144) dùng cùng bộ hiển thị. pdf.js và docx-preview chỉ nạp khi mở hộp (chunk `viewer-*`); worker pdf.js đóng gói cục bộ, không CDN.
 Công ty bật ký trên tài liệu thì bảng có thêm tệp chính (dòng đầu «Hợp đồng chính») và các cột Cần ký, Chỗ ký, Tình trạng; công ty tắt thì giữ như cũ.
+Khi Bên A đã ký đủ và còn chờ đối tác, mọi người xem HĐ thấy thẻ «Chờ đối tác <tên> ký» kèm trạng thái link; người ký đã ký hết ô thấy «Bạn đã ký xong» (nguồn: fix-cr182-wait).
+Khi mọi tệp cần ký đã ký đủ (cả Bên B) thì đầu trang HĐ ghi «Đã ký» thay «Đã duyệt xong» (nguồn: fix-cr182-signed-label).
 - Kịch bản: thêm .docx ⇒ hiện trong khối, có link tải, rồi gỡ [test: apps/hub-api/src/modules/packs/contracts/adapters/contract-files.int.test.ts » thêm → liệt kê hai nhóm → link tải → gỡ]
 - Kịch bản: gom hai nhóm và tính quyền gỡ từng dòng [test: apps/hub-api/src/modules/packs/contracts/domain/contract-files.rules.test.ts » hai nhóm trong một khối]
 - Kịch bản: e2e thêm .docx thấy trong khối và tải được [test: thủ công — e2e/contract-files/contract-files.spec.ts viết sẵn, chạy một lần cuối đợt]
@@ -21,6 +23,14 @@ Công ty bật ký trên tài liệu thì bảng có thêm tệp chính (dòng �
 - Kịch bản: dải người ký ghi Đã ký / n chỗ / Chưa có chỗ [test: apps/workspace-web/src/features/doc-sign/lib/contract-view.test.ts » chip: Đã ký / n chỗ / Chưa có chỗ]
 - Kịch bản: Gửi duyệt khoá kèm lý do khi thiếu tệp cần ký hoặc chỗ ký [test: apps/workspace-web/src/features/contract-review/lib/head-rule.test.ts » nút chính khoá kèm câu lý do ký]
 - Kịch bản: hành trình sale chuẩn bị chỗ ký, gửi, người khác ký rồi duyệt [test: e2e/cr181/contract-page-sign.spec.ts » người duyệt (khác người tạo): «Đạt» khoá tới khi ký đủ, không còn ô vẽ tay]
+- Kịch bản: khi người xem không phải người ký và Bên A đã ký đủ thì không hiện «Chờ người ký A» [test: apps/workspace-web/src/features/doc-sign/lib/contract-view.test.ts » sale (NOT_SIGNER) khi Bên A đã ký đủ ⇒ KHÔNG là 'other' (không «Chờ Giám đốc ký»)]
+- Kịch bản: khi Bên A chưa ký đủ thì vẫn chờ người ký A [test: apps/workspace-web/src/features/doc-sign/lib/contract-view.test.ts » A chưa ký đủ ⇒ vẫn 'other']
+- Kịch bản: khi người ký đã ký hết ô mà lượt còn mở thì báo đã ký xong [test: apps/workspace-web/src/features/doc-sign/lib/contract-view.test.ts » giám đốc đã ký hết ô mà lượt còn allowed ⇒ myProgress ready, có ô ⇒ dùng để báo «đã ký xong»]
+- Kịch bản: nhãn chờ nói đối tác khi Bên A xong, nói người ký A khi còn ô [test: apps/workspace-web/src/features/doc-sign/lib/contract-view.test.ts » nhãn chờ: có đối tác ⇒ «partner», còn người ký A ⇒ «signer»]
+- Kịch bản: khi cả Bên A và Bên B đã ký thì HĐ là «Đã ký» [test: apps/workspace-web/src/features/doc-sign/lib/contract-view.test.ts » Bên A + Bên B đã ký ⇒ true]
+- Kịch bản: khi còn chờ đối tác thì chưa là «Đã ký» [test: apps/workspace-web/src/features/doc-sign/lib/contract-view.test.ts » còn chờ đối tác ⇒ false, Bên A chưa ký ⇒ false]
+- Kịch bản: khi không có tệp cần ký hoặc công ty tắt thì nhãn như cũ [test: apps/workspace-web/src/features/doc-sign/lib/contract-view.test.ts » không có tệp cần ký, hoặc công ty tắt ⇒ false (nhãn như cũ)]
+- Kịch bản: chip trạng thái ghi «Đã ký» khi đã ký đủ, «Đã duyệt xong» khi không [test: apps/workspace-web/src/features/contract-shared/components/chips-signed.test.tsx » done + signed ⇒ «Đã ký»]
 
 #### Yêu cầu: Ai thêm/gỡ; từ chối nói rõ định dạng và số lượng
 Xem = xem được HĐ. Thêm = người có quyền sửa HĐ. Gỡ = người có quyền sửa hoặc chính người đã thêm. Định dạng ngoài danh sách bị từ chối bằng câu nêu định dạng nhận được; tối đa 20 tệp/HĐ.

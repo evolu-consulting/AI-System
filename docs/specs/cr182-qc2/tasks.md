@@ -22,7 +22,7 @@ e2e cr181, contracts-web, cr127, journey-approval.
 - `journey-dot2` còn một dòng `collectDiag` (in session của sale) để chẩn đoán lỗi `signStepOf`; gỡ khi sản phẩm sửa.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d5)
 
 Không thay đổi hành vi (lý do: lát chỉ sửa e2e)
 

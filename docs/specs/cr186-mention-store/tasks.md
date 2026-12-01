@@ -30,7 +30,7 @@ Lưu người được nhắc theo từng bình luận để bình luận hiển
 - Dùng cột jsonb có tên (không `uuid[]` thuần) vì feed/đọc không join `admin.users`; cùng cách chụp tên của `post_mentions`, nhưng không tạo bảng mới (ít RLS, một nguồn trong hàng bình luận).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d5)
 
 ### MODIFIED community/nghiep-vu.md
 #### Yêu cầu: Bình luận thường, không còn bước «Nhắn riêng» (CR-129)

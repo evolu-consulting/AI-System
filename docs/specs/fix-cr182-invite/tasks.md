@@ -24,7 +24,7 @@ Lỗi CAO trên bản test: giám đốc ký xong nhưng đối tác không nh�
 - Dữ liệu seed: liên hệ đối tác UAT cần email nhận được thật (hoặc lấy link từ log/chuông) — thuộc lát `cr182-seed`.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d5)
 
 ### ADDED pack-contracts/ky-tren-tai-lieu.md
 #### Yêu cầu: Mời đối tác ký bằng link riêng khi công ty ký xong

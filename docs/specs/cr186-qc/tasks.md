@@ -23,6 +23,6 @@ qc sửa e2e khoá bị CR-185 / CR-186 đổi hành vi hợp lệ, thêm e2e CR
 - cr181 `signers-strip` «Đã ký»: giữ (chữ trạng thái nằm cạnh avatar theo tasks cr185-avatar).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d5)
 
 Không thay đổi hành vi (lý do: lát chỉ sửa và thêm test e2e).

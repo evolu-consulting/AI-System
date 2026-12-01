@@ -28,6 +28,6 @@ Không chạy trên máy chủ. HĐ đời 17 cũ giữ nguyên.
 - Bỏ id theo ngày (đã chặn lượt thứ hai trong ngày); id theo phút, cùng phút chạy lại ⇒ cùng HĐ.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d5)
 
 Không thay đổi hành vi (lý do: seed + tài liệu UAT)

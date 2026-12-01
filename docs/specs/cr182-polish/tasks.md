@@ -34,7 +34,7 @@ unit: `event-flow-graph.rules.test.ts`, `esign-node.test.ts`, `with-roles.test.t
 - Nhập vai Ký mới: giữ trạng thái «đang gõ» ở panel để không bị tự điền vai mặc định đè lên.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d5)
 
 ### ADDED sht/cai-dat-va-quyen.md
 #### Yêu cầu: Chuông «Chưa giao người» cũng tới quản trị gói Sổ Hợp Tác

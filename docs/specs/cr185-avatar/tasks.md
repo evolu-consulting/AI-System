@@ -25,7 +25,7 @@ unit `person-avatar.test.tsx`, `touch-tip.test.ts`, `OwnerRow.test.tsx`, `Signer
 - Nút `owner-select` giữ `aria-label` «Phụ trách: tên» (nhãn đọc màn hình, không phải tooltip).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d5)
 
 ### ADDED web/person-avatar.md
 #### Yêu cầu: Avatar người dùng chung

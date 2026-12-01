@@ -34,7 +34,7 @@ unit + int các file trên; tsc hub-api / workspace-web / contracts; biome; chec
 - #6: «def của lượt» không có trong tham số hook `notLaunched` (cổng kit) ⇒ ưu tiên def đang Bật trong `company_flows` của công ty, không đổi cổng.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d5)
 
 ### ADDED pack-contracts/ky-tren-tai-lieu.md
 #### Yêu cầu: Link ký của đối tác không lộ ở log prod; người tải lên sao chép được link khi thư chưa gửi

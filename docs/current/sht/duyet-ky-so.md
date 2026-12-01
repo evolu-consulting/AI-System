@@ -378,3 +378,7 @@ Các mục CR-170/173/174 và fix-return-reason (bằng chứng khi Duyệt, vù
 ## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d4)
 
 Đạt bước duyệt có bằng chứng khi bật ký trên tài liệu, Hồ sơ duyệt có hình chữ ký / dòng bước Ký: xem [duyet-ky-so-ky-tren-tai-lieu.md](duyet-ky-so-ky-tren-tai-lieu.md). Mục «Người duyệt chỉ thấy Duyệt · Trả lại sửa · Từ chối» được sửa tại chỗ ở trên.
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d5)
+
+Yêu cầu «Gọn cấu hình bước Duyệt và bước Ký theo vai» (cr182-admin, fix-cr182-j01): xem [duyet-ky-so-ky-tren-tai-lieu.md](duyet-ky-so-ky-tren-tai-lieu.md) (file này gần 400 dòng).

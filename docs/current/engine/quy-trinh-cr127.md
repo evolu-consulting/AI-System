@@ -98,3 +98,42 @@ Bước Duyệt (kể cả nhóm cùng duyệt, chuyển cấp) và bước Ký 
 - Kịch bản: khi vai chặn chưa giao thì không mở được lượt [test: apps/hub-api/src/modules/processes/roles/roles.int.test.ts » lượt mở (tay hay từ sự kiện) mà còn vai chặn chưa giao ⇒ từ chối 422 kèm tên vai]
 - Kịch bản: khi người được giao bị khoá thì coi như chưa giao [test: apps/hub-api/src/modules/processes/roles/roles.int.test.ts » người được giao bị khoá sau khi giao ⇒ coi như chưa giao]
 - Kịch bản: khi tính ra người làm từ vai thì đúng cho duyệt, cùng duyệt, chuyển cấp, ký [test: packages/contracts/src/flow/with-roles.test.ts » review: giao nhóm ⇒ group_id, giao người ⇒ approver_user_id, bỏ mã cũ]
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d5) — lát: cr182-migrate, fix-cr182-role-save, fix-cr182-off-sign
+
+#### Yêu cầu: Chuyển quy trình hiện tại sang giao việc theo vai (nguồn: cr182-migrate)
+Khi triển khai, quy trình đang dùng được thêm vai theo nhóm/người đang chọn và quản trị giao sẵn đúng nhóm/người đó; mọi cấu hình cũ giữ nguyên, hợp đồng đang duyệt dở chạy tiếp theo ảnh chụp cũ, chạy lại không nhân đôi. Bước Ký nhiều người/nhóm không tự chuyển được nên giữ cấu hình cũ.
+- Kịch bản: khi chuyển quy trình cũ thì có vai và giao việc đúng, giữ trường cũ, không đổi mẫu của Rowan, bước Ký nhiều người và lượt đang chạy [test: apps/hub-api/src/modules/processes/roles/roles-migrate.int.test.ts » def cũ (nhóm, nhóm cùng duyệt, chuyển cấp, người duyệt, Ký 1 nhóm) ⇒ có vai + giao việc đúng, trường cũ GIỮ, mẫu dlc, Ký nhiều người, lượt đang chạy không đổi]
+- Kịch bản: khi mẫu Thư viện dùng mã nhóm thì công ty có nhóm cùng mã được giao còn công ty thiếu nhóm thì chưa giao [test: apps/hub-api/src/modules/processes/roles/roles-migrate.int.test.ts » def Thư viện theo MÃ nhóm: công ty có nhóm cùng mã ⇒ giao, công ty không có ⇒ chưa giao, bản xuất bản nhận cùng vai]
+- Kịch bản: khi chạy chuyển lần hai thì không nhân đôi và hàng quản trị đã bỏ giao không hồi sinh [test: apps/hub-api/src/modules/processes/roles/roles-migrate.int.test.ts » chạy migration LẦN HAI ⇒ không nhân đôi, không đổi gì, hàng quản trị đã bỏ giao không hồi sinh]
+
+#### Yêu cầu: Bước Ký có vai chạy theo công tắc ký trên tài liệu (nguồn: cr182-migrate)
+Công ty bật «ký trên tài liệu»: bước Ký có vai ký trên tài liệu với người ký lấy từ vai, bỏ «Ký qua» cũ. Công ty tắt: chạy như cũ («Ký qua» và người ký phía công ty). Vai chưa có người thì không gửi ký.
+- Kịch bản: khi công ty tắt thì giữ cách ký cũ còn khi bật thì ký trên tài liệu theo vai [test: apps/hub-api/src/modules/processes/roles/roles-migrate.int.test.ts » công ty TẮT ⇒ giữ provider cũ + người ký như cũ, BẬT ⇒ provider = ondoc, người ký từ vai (bỏ provider cũ)]
+- Kịch bản: khi bước Ký có vai thì tool gửi ký chạy theo công tắc và không lùi về người bắt đầu lượt [test: apps/hub-api/src/modules/packs/contracts/adapters/intake.tools.esign-node.test.ts » công ty BẬT ⇒ ký trên tài liệu với người ký giải từ vai, BỎ provider cũ (kể cả docusign / trống)]
+- Kịch bản: khi công ty tắt thì chạy như cũ và thiếu «Ký qua» thì báo lỗi rõ [test: apps/hub-api/src/modules/packs/contracts/adapters/intake.tools.esign-node.test.ts » công ty TẮT ⇒ chạy như cũ: gửi qua provider cũ, bước kiểu mới không có provider ⇒ ONDOC_NOT_ENABLED, provider ondoc ⇒ ONDOC_NOT_ENABLED]
+- Kịch bản: khi vai ký chưa giao người thì báo thiếu người ký ở cả hai chế độ [test: apps/hub-api/src/modules/packs/contracts/adapters/intake.tools.esign-node.test.ts » vai chưa giao (không có company_signers) ⇒ ESIGN_NODE_NO_SIGNER ở cả hai chế độ, không lùi về người bắt đầu lượt]
+
+#### Yêu cầu: Chuông «Chưa giao người» cho quản trị công ty (nguồn: cr182-migrate)
+Hợp đồng mở lượt không được vì vai chưa giao người thì quản trị công ty nhận chuông «Hợp đồng <tên> đang chờ: vai <nhãn> chưa giao người» kèm đường dẫn tới Cài đặt › Quy trình duyệt; gửi lại không nhân đôi.
+- Kịch bản: khi vai chưa giao thì quản trị nhận chuông đúng nội dung và đường dẫn, người thường không nhận, không nhân đôi [test: apps/hub-api/src/modules/processes/roles/roles-migrate.int.test.ts » vai chưa giao ⇒ chuông tới quản trị công ty (không tới người thường), nội dung + link đúng, gửi lại không nhân đôi, mã không phải vai ⇒ không chuông]
+
+#### Yêu cầu: Vai chưa giao mà còn cấu hình cũ thì chạy như trước (nguồn: cr182-migrate)
+Quy trình có vai mà vai chưa giao người, nhưng chỗ đó còn nhóm/người cũ (mẫu Thư viện dùng qua khe, công ty gán mẫu sau ngày chuyển, quy trình đã chuyển nhưng bỏ giao), thì chạy theo cấu hình cũ, không chặn, không chuông. Chỉ quy trình kiểu mới (không còn gì cũ) mới bị chặn khi vai chưa giao. Nhóm cùng lúc có người duyệt cụ thể thì giữ người cụ thể và không tự chuyển thành vai.
+- Kịch bản: khi công ty dùng mẫu qua khe không có dòng gán thì việc vẫn tạo đúng nhóm như trước [test: apps/hub-api/src/modules/processes/roles/roles-migrate.int.test.ts » (a) công ty dùng mẫu Thư viện qua khe (không có company_flows, không hàng giao) ⇒ việc đúng nhóm như trước]
+- Kịch bản: khi công ty được gán mẫu sau ngày chuyển thì việc vẫn tạo đúng nhóm như trước [test: apps/hub-api/src/modules/processes/roles/roles-migrate.int.test.ts » (b) công ty được gán mẫu SAU ngày migrate (có company_flows, chưa có hàng giao) ⇒ việc đúng nhóm như trước]
+- Kịch bản: khi quy trình kiểu mới chưa giao vai thì vẫn bị chặn [test: apps/hub-api/src/modules/processes/roles/roles-migrate.int.test.ts » quy trình kiểu MỚI (vai, không còn cấu hình cũ) chưa giao ⇒ vẫn chặn ROLE_UNASSIGNED]
+- Kịch bản: khi vai chưa giao mà còn cấu hình cũ thì giữ cũ và không chặn [test: packages/contracts/src/flow/with-roles.test.ts » Duyệt / cùng duyệt / Ký còn cấu hình cũ ⇒ giữ nguyên, báo không chặn, không còn gì cũ ⇒ chặn]
+- Kịch bản: khi giao nhóm mà bước còn người duyệt cụ thể thì giữ người cụ thể [test: packages/contracts/src/flow/with-roles.test.ts » giao NHÓM mà bước còn người duyệt cụ thể ⇒ giữ người cụ thể (người thắng như engine cũ)]
+- Kịch bản: khi bước có cả nhóm lẫn người duyệt cụ thể thì migration bỏ qua, không thêm vai [test: apps/hub-api/src/modules/processes/roles/roles-migrate.int.test.ts » def cũ (nhóm, nhóm cùng duyệt, chuyển cấp, người duyệt, Ký 1 nhóm) ⇒ có vai + giao việc đúng, trường cũ GIỮ, mẫu dlc, Ký nhiều người, lượt đang chạy không đổi]
+
+#### Yêu cầu: Lưu và bật quy trình có bước chỉ dùng vai (nguồn: fix-cr182-role-save)
+Bước Duyệt (kể cả nhóm cùng duyệt) chỉ khai vai, không chọn nhóm hay người, vẫn lưu và bật được; người làm do quản trị công ty giao cho vai và được giải khi mở lượt.
+- Kịch bản: khi lưu quy trình bật có bước Duyệt chỉ có vai thì lưu được rồi giao người cho vai thì lượt chạy giải ra người đó [test: apps/hub-api/src/modules/processes/defs/defs-flow.int.test.ts » bước Duyệt chỉ có `role` ⇒ lưu 2xx (không PROCESS_DEF_INCOMPLETE), rồi giao người ⇒ lượt chạy giải được vai]
+- Kịch bản: khi bước Duyệt hoặc nhóm cùng duyệt có vai thì luật đủ người làm coi là đủ [test: apps/hub-api/src/modules/processes/defs/def-group-keys.rules.test.ts » CR-182 · vai (`after.role`, nhóm cùng duyệt có `role`) tính là đã có người làm, vai rỗng/sai dạng thì không]
+- Kịch bản: khi trình soạn chọn Theo vai đã nhập nhãn thì không báo thiếu nhóm [test: apps/admin-web/src/features/processes/lib/def-form.test.ts » CR-182 · bật khi bước Duyệt chỉ có vai ⇒ không báo thiếu Group, vai chưa nhập nhãn thì vẫn báo]
+
+#### Yêu cầu: Bước Ký theo vai chỉ lưu được khi công ty bật ký trên tài liệu (nguồn: fix-cr182-off-sign)
+Bước Ký chỉ có vai (không chọn cách ký cũ) bị chặn khi lưu hoặc bật quy trình nếu công ty chưa bật ký trên tài liệu, với câu «Công ty chưa bật ký trên tài liệu (Cài đặt › Chữ ký): bước Ký cần chọn cách ký cũ hoặc bật ký trên tài liệu». Công ty tắt thì bước Ký mới giữ cách cũ.
+- Kịch bản: khi công ty tắt thì bước chỉ có vai bị chặn đúng mã còn công ty bật thì lưu được [test: apps/hub-api/src/modules/packs/sign-flow.int.test.ts » CR-182 · bước Ký chỉ có signer_role (không provider): công ty TẮT ký trên tài liệu ⇒ ONDOC_NOT_ENABLED, BẬT ⇒ lưu được, có provider cũ ⇒ vẫn lưu được, options báo cờ]
+- Kịch bản: khi công ty tắt thì trình soạn không tự gán vai, ẩn nút chuyển sang vai và cảnh báo bước chỉ có vai [test: apps/admin-web/src/features/processes/lib/esign-role-ui.test.ts » công ty TẮT: không tự gán vai, không nút chuyển, bước chỉ có vai thì cảnh báo]

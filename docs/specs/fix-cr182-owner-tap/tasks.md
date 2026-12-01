@@ -26,7 +26,7 @@ Soát UI lượt 5: ở 390px chạm avatar «Phụ trách» không hiện tên 
 - bun test không có DOM nên hành vi chạm thật chưa kiểm; qc thêm e2e 390px: chạm `owner-select` ⇒ thấy `owner-name`; có quyền ⇒ `owner-change` ⇒ `owner-option-*`.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d5)
 
 ### MODIFIED sht/chung-tu.md
 #### Yêu cầu: Điện thoại và Tổng quan (nguồn: cr125-ux-s4-contract-card)

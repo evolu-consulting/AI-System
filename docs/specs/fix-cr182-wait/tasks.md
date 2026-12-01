@@ -26,7 +26,7 @@ Chạm: `features/doc-sign/{lib/contract-view.ts,components/contract/SignBox.tsx
 - Dòng bước «Ký hợp đồng» chờ đối tác ghi ở thẻ chờ đối tác (một nơi), không thêm chuỗi vào FlowPanel.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d5)
 
 ### MODIFIED pack-contracts/tai-lieu-kem.md
 #### Yêu cầu: Một khối «Tài liệu kèm» cho mọi tệp ngoài file chính

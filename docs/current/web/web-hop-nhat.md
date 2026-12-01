@@ -100,7 +100,7 @@ Bấm tên HĐ nháp để sửa tại chỗ; chỉ nháp và chỉ người s�
 
 #### Yêu cầu: Cài đặt công ty theo quyền, màu chủ đạo mở rộng và ảnh bìa (CR-138) (nguồn: cr138-settings)
 Người không phải chủ sở hữu chỉ thấy mục «Quy trình duyệt» (chỉ xem) và Thông báo trong Cài đặt; link cũ tới mục đã ẩn mở mục đầu tiên được phép. Màu chủ đạo: 12 màu đặt sẵn + màu tự chọn `#RRGGBB` (tương phản với chữ trắng ≥ 4.5:1, không đạt thì báo, gợi ý màu gần nhất và không cho lưu). Chủ sở hữu tải ảnh bìa công ty (PNG/JPG/WebP ≤ 3 MB) cạnh logo; ảnh hiện ở đầu hồ sơ công ty chủ quản trên Bảng tin cho mọi người xem được hồ sơ (kể cả đối tác), chưa có thì nền màu chủ đạo.
-⚠ Chờ gộp: cr185-settings (đổi số mục Cài đặt, bỏ mục «Kết nối»).
+⚠ Đã đổi tiếp (cr185-settings, đã gộp): Cài đặt còn 5 mục (Công ty, Điểm uy tín, Điểm kinh doanh, Dò giá, Quy trình duyệt) cùng Chữ ký và Bảng tin; mục «Kết nối» đã bỏ.
 - Kịch bản: không phải chủ sở hữu chỉ còn mục Quy trình duyệt [test: apps/workspace-web/src/features/settings/components/SettingsNav.test.ts » CR-138 Q6 · không phải chủ sở hữu ⇒ nhóm Sổ Hợp Tác chỉ còn «Quy trình duyệt» (chỉ xem)]
 - Kịch bản: link cũ tới mục bị ẩn mở mục đầu tiên được phép [test: apps/workspace-web/src/features/settings/lib/section-key.test.ts » link cũ tới mục bị ẩn ⇒ mục đầu tiên được phép, không lỗi]
 - Kịch bản: có đủ 12 màu đặt sẵn [test: apps/workspace-web/src/features/settings/lib/accent-input.test.ts » đủ 12 màu, mỗi màu có bảng sáng + tối 5 phần tử và mã hex hợp lệ]

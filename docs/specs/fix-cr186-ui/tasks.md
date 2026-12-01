@@ -25,7 +25,7 @@ Soát UI lượt 6 báo 2 lỗi Trung ở CR-186: (1) «@» trong ô bình luậ
 - Mở sẵn bằng khối bình luận thật (không làm bản xem trước riêng) để «Xem thêm», sửa/xoá, ô viết dùng đúng một component.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d5)
 
 ### MODIFIED community/nghiep-vu.md
 #### Yêu cầu: Bảng tin trả kèm 3 bình luận mới nhất (CR-186, thay 2 của CR-147)

@@ -23,7 +23,7 @@ Soát UI lượt 6 (`docs/specs/CR-181/uat-ui-review.md`, ảnh 530) ở 390px: 
 - Nhãn gọn đi bằng hai `span` đổi theo breakpoint (CSS) thay vì đo bề rộng trong JS; chữ đầy đủ vẫn là tên truy cập nên e2e `button { name: /^Lưu/ }` và khay «Chữ ký của tôi» không đổi.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d5)
 
 ### ADDED pack-contracts/ky-tren-tai-lieu.md
 #### Yêu cầu: Thanh trên màn ký gọn trên điện thoại

@@ -22,7 +22,7 @@ e2e job cr181, contracts-web, cr127, journey-approval; int esign-node.
 - `_cr127-kit.newPage` có shim tạm cho `Element.scrollTo` (lỗi sản phẩm `PageStage.tsx:115`); gỡ khi sản phẩm sửa.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d5)
 
 Không thay đổi hành vi (lý do: lát chỉ thêm/sửa test e2e + int theo hành vi đợt 2 đã có)
 

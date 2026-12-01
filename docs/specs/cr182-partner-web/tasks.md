@@ -35,7 +35,7 @@ Không đổi contract / backend. Ô Bên A «mờ Đã ký / Chờ…» KHÔNG 
 - Nhãn kiểu tạo chữ ký giữ «Gõ họ tên | Vẽ» (nhãn sẵn của `SignatureCreator`), không «Gõ tên» như bản mẫu.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d5)
 
 ### ADDED pack-contracts/ky-tren-tai-lieu.md
 #### Yêu cầu: Trang ký công khai của đối tác không cần tài khoản

@@ -29,7 +29,7 @@ Không chạy trên máy chủ; không sửa/tắt quy trình UAT cũ.
 - Chưa kiểm chạy thật: PUT roles với `flow_id` = `flow_id` của quy trình công ty; nếu API chấp nhận id khác thì sửa ở `seed-cr181-sign.flows.ts`.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d5)
 
 Không thay đổi hành vi (lý do: seed + tài liệu UAT)
 

@@ -25,7 +25,7 @@ Không đổi nhãn, API, hình học xoè quạt. Chạm `SignWorkspace` (state
 - Không có môi trường DOM trong repo để test kéo thả thật; e2e `fan-seam-sign` (đã viết ở lát trước) kéo thả ở 1440 là kiểm chứng thật, chưa chạy.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d5)
 
 ### ADDED pack-contracts/ky-tren-tai-lieu.md
 #### Yêu cầu: Kiểu xem đã chọn không mất khi đổi cỡ cửa sổ

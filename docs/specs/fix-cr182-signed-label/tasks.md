@@ -25,7 +25,7 @@ Chạm: `contract-shared/components/Chips.tsx`, `contract-review/components/{Con
 - Chỉ nhãn chữ đổi; `data-status="done"` giữ để e2e/chức năng cũ không vỡ (thêm `data-signed="1"`).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d5)
 
 ### MODIFIED pack-contracts/tai-lieu-kem.md
 #### Yêu cầu: Một khối «Tài liệu kèm» cho mọi tệp ngoài file chính

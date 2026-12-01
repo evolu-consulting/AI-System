@@ -24,7 +24,7 @@ unit `esign-role-ui.test.ts`; tsc admin-web. e2e j01 chạy ở đợt QC (evote
 - Công tắc «Cần chữ ký số» chỉ ở chế độ vai.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d5)
 
 ### MODIFIED sht/duyet-ky-so.md
 #### Yêu cầu: Gọn cấu hình bước Duyệt và bước Ký theo vai

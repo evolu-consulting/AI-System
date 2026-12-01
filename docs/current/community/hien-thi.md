@@ -202,6 +202,11 @@ Các mục dưới thắng nội dung cũ cùng chủ đề ở trên. Chi tiế
 
 #### Yêu cầu: Thanh tab bảng tin không che bài đầu (nguồn: cr120-handson-fixes)
 Thanh tab sticky dính sát mép vùng cuộn, không đè thẻ bài đầu (dòng tác giả bài đầu luôn thấy) và không để khoảng trống lớn trên composer.
+CR-186 (nguồn: cr186-composer): Ô đăng bài + thanh tab dính đầu vùng cuộn khi ô thu gọn, nền đặc, có bóng nhẹ dưới khi đang dính (bài cuộn bên dưới không lộ phía trên). Trên điện thoại (≤ 640px) loại bài trong ô đăng mở là MỘT hàng nút cuộn ngang, cao ≥ 44px, không tràn; khi cuộn xuống (và chưa có nháp) ô thu thành một dòng «Viết bài…», bấm ⇒ cuộn về đầu và mở đầy đủ.
+⚠ Chờ gộp: cr191-composer-audience (ô soạn bài đổi tiếp; đã ghi ở mục «Chủ quản mặc định đăng loại «Thông báo»» của nghiep-vu.md).
+- Kịch bản: khi mở ô đăng ở 390px thì ba nút loại bài cùng một hàng, cao ≥ 44px, trang không cuộn ngang [test: e2e/community-web/cr186-composer.cm.ts » ô đăng mở: loại bài là một hàng nút ≥ 44px, không tràn ngang] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi cuộn xuống ở 390px thì ô đăng thành «Viết bài…» dính dưới thanh trên; bấm thì mở đầy đủ [test: e2e/community-web/cr186-composer.cm.ts » cuộn xuống: ô đăng dính dưới thanh trên, thu thành «Viết bài…», bấm ⇒ mở đầy đủ] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi mở Nhắc tên ở 390px thì dòng người cao ≥ 44px và ô lọc không tràn [test: e2e/community-web/cr186-composer.cm.ts » hộp Nhắc tên: dòng cao ≥ 44px, bộ lọc nhóm không tràn] ⚠ Test: tiêu đề không còn trong file
 
 ## CR-129/130/UAT · gộp 2026-11-12 (đợt cr132)
 Nguồn: cr130-p1, cr129-media, fix-uat-community.

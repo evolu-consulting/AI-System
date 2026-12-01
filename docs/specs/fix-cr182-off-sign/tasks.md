@@ -26,7 +26,7 @@ unit `esign-role-ui.test.ts`; int evotest `sign-flow.int.test.ts` (cờ công ty
 - Chưa biết công ty bật hay tắt (options chưa tải) ⇒ coi như tắt (giữ cách cũ).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d5)
 
 ### MODIFIED engine/quy-trinh-cr127.md
 #### Yêu cầu: Bước Ký theo vai chỉ lưu được khi công ty bật ký trên tài liệu

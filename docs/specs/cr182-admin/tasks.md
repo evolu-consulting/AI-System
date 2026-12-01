@@ -33,7 +33,7 @@ unit `role-pick.test.ts`, `esign-node.test.ts`, `esign-node.validator.test.ts`; 
 - DocuSign lọc ở `settingsOut` ⇒ nếu mặc định công ty là DocuSign thì mặc định hiệu lực chuyển sang nhà cung cấp kế.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d5)
 
 ### MODIFIED sht/duyet-ky-so.md
 #### Yêu cầu: Gọn cấu hình bước Duyệt và bước Ký theo vai

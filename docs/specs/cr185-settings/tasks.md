@@ -48,7 +48,7 @@ Cạnh còn lại (Bắt đầu → bước đầu, tiến theo cột, Đúng/Sa
 - `{{path:sign}}` trong câu hướng dẫn ký số vốn đã lỗi thời từ CR-184 (ký số dời sang «Chữ ký») ⇒ sửa trỏ `signature`.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d5)
 
 ### MODIFIED sht/cai-dat-va-quyen.md
 #### Yêu cầu: Cài đặt › Quy trình duyệt vẽ cùng nút và cạnh với trang quản trị (CR-185)

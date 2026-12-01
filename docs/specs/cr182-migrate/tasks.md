@@ -35,7 +35,7 @@ unit: `with-roles.test.ts`, `intake.tools.esign-node.test.ts`, `role-unassigned-
 - Mẫu Thư viện còn `group_key` nên `libraryDefFor` (`bindGroupKeys`) vẫn từ chối nếu công ty thiếu nhóm cùng MÃ dù đã giao vai khác nhóm — để cr182-qc/nền tảng xử lý khi sửa mẫu sang vai.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d5)
 
 ### MODIFIED engine/quy-trinh-cr127.md
 #### Yêu cầu: Chuyển quy trình hiện tại sang giao việc theo vai

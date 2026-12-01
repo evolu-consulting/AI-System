@@ -29,7 +29,7 @@ unit `flow-roles.test.ts`, `def-graph.test.ts`; e2e `cr182-assign.cw.ts` (cr182-
 - Nhánh «cùng duyệt» chỉ nhận nhóm: UI chưa chặn «Một người» (graph không nói kiểu nhánh) — server coi là chưa giao.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d5)
 
 ### MODIFIED sht/cai-dat-va-quyen.md
 #### Yêu cầu: Giao việc theo vai ở Cài đặt › Quy trình duyệt

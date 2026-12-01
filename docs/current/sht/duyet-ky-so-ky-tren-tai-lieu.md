@@ -29,3 +29,17 @@ Mỗi bước ghi người làm, bước, lúc, quyết định, ý kiến, hìn
 Hồ sơ duyệt (JSON và PDF) có mỗi bước một dòng: người ký trên tài liệu không có quyết định duyệt có dòng «Ký hợp đồng · Ký» với tên, lúc ký, hình chữ ký, loại chữ ký, số tệp. Người đã có dòng duyệt không lặp.
 - Kịch bản: khi giám đốc chỉ ký (không có quyết định duyệt) thì hồ sơ có dòng ký của giám đốc [test: apps/hub-api/src/modules/packs/contracts/domain/approval-record.sign.test.ts » người ký không có quyết định duyệt có dòng riêng «Ký hợp đồng» (ai, lúc nào, loại, số tệp, hình)]
 - Kịch bản: khi người đã có dòng duyệt thì không lặp dòng ký [test: apps/hub-api/src/modules/packs/contracts/domain/approval-record.sign.test.ts » người đã có dòng duyệt không bị lặp dòng ký, không có bản ký ⇒ không thêm dòng]
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d5) — lát: cr182-admin, fix-cr182-j01
+
+#### Yêu cầu: Gọn cấu hình bước Duyệt và bước Ký theo vai (nguồn: cr182-admin, fix-cr182-j01)
+Quản trị nền tảng soạn bước Duyệt (kể cả nhóm cùng duyệt, chuyển cấp) có thể chọn «Theo vai» và nhập tên vai; khoá vai sinh từ tên, chọn lại được vai đã có. Bước Ký chọn «Người ký» theo vai (mặc định «Người ký hợp đồng») và công tắc «Cần chữ ký số» (tắt); «Ký qua» và «Người ký phía công ty» ẩn, quy trình cũ hiện dòng «Cấu hình cũ» với nút «Chuyển sang vai». DocuSign không còn trong danh sách chọn. Cần chữ ký số mà công ty chưa bật thì báo khi lưu.
+Bổ sung (fix-cr182-j01): Công ty tắt ký trên tài liệu thì bước Ký mới dùng cách cũ («Ký qua» và «Người ký phía công ty») và không hiện ô Vai; công ty bật thì ô Vai có sẵn vai «Người ký hợp đồng». Cảnh báo khớp cách đang dùng.
+- Kịch bản: khi chọn Theo vai thì bỏ phòng và người, khi chọn lại phòng thì bỏ vai [test: apps/admin-web/src/features/processes/lib/role-pick.test.ts » chọn «Theo vai» bỏ phòng/người, chọn lại phòng thì bỏ vai]
+- Kịch bản: khi nhập tên vai thì khoá vai sinh từ tên [test: apps/admin-web/src/features/processes/lib/role-pick.test.ts » khoá vai sinh từ nhãn: bỏ dấu, đ ⇒ d, gạch ngang, ≤ 40]
+- Kịch bản: khi chuyển cấp theo vai thì ghi vai vào quy trình [test: apps/admin-web/src/features/processes/lib/role-pick.test.ts » vai chưa đủ không ghi ra def, chuyển cấp theo vai ghi role]
+- Kịch bản: khi nhiều bước dùng cùng một vai thì chỉ liệt kê một lần để chọn lại [test: apps/admin-web/src/features/processes/lib/role-pick.test.ts » gom vai đã có (Duyệt, cùng duyệt, chuyển cấp), một khoá một dòng]
+- Kịch bản: khi bước Ký có vai người ký thì hợp lệ dù không chọn Ký qua và người ký cố định [test: packages/contracts/src/pack-contracts/esign-node.test.ts » CR-182 · vai người ký thay cho người ký cố định, need_digital=false không ghi ra args]
+- Kịch bản: khi lưu bước Ký có vai thì máy chủ chấp nhận và vẫn kiểm theo công ty [test: apps/hub-api/src/modules/packs/contracts/adapters/esign-node.validator.test.ts » có signer_role (không «Ký qua», không người ký cố định) ⇒ hợp lệ, vẫn kiểm theo công ty]
+- Kịch bản: khi công ty tắt ký trên tài liệu thì bước Ký mới hiện cách cũ chứ không hiện ô Vai [test: apps/admin-web/src/features/processes/lib/esign-role-ui.test.ts » tắt hoặc chưa biết, chưa có vai ⇒ hiện «Ký qua» + người ký công ty (cách cũ)]
+- Kịch bản: khi công ty bật thì bước Ký mới có vai mặc định còn bước đã có vai giữ ô Vai [test: apps/admin-web/src/features/processes/lib/esign-role-ui.test.ts » bật ⇒ ô Vai (mặc định điền sẵn), đã có vai ⇒ ô Vai dù công ty tắt (kèm cảnh báo)]

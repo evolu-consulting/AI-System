@@ -254,8 +254,15 @@ Bài không nhận video (đã bỏ khỏi §4); tệp sai định dạng báo �
 - Kịch bản: sai định dạng ⇒ liệt kê định dạng nhận được, không có video [test: apps/workspace-web/src/modules/community/domain/media.test.ts » 415 nêu định dạng]
 
 #### Yêu cầu: Bình luận thường, không còn bước «Nhắn riêng» (CR-129)
-Chủ bài và đối tác bình luận trực tiếp; @ chọn đối tác; ai thấy bình luận: chủ bài, người viết, người được tag, bạn bè của người viết (RLS).
+Chủ bài và đối tác bình luận trực tiếp; @ nhắc NGƯỜI (xem dưới, CR-186; không còn nhắc công ty); ai thấy bình luận: chủ bài, người viết, người được tag, bạn bè của người viết (RLS).
+CR-186 (nguồn: cr186-comment-mention): «@» trong ô bình luận (hoặc nút «Nhắc tên») mở CHUNG hộp «Nhắc tên» của ô đăng bài và nhắc NGƯỜI: gửi `mentionUserIds` (≤ 10), chỉ người thấy được bài (đối tác: chỉ đồng nghiệp công ty mình), ngoài tập ⇒ 422 `MENTION_USER_NOT_ALLOWED`. Người được nhắc nhận chuông «X nhắc bạn trong một bình luận» trỏ đúng bình luận; người viết không nhận. Không còn gợi ý nhắc công ty (`GET /posts/:id/mentionables` bỏ); bình luận cũ nhắc công ty vẫn hiện như cũ (chỉ đọc).
+CR-186 (nguồn: cr186-mention-store): Bình luận lưu danh sách NGƯỜI được nhắc (`mention_people`, chụp tên lúc nhắc) và trả `mentionedUsers` như bài đăng; đối tác chỉ nhận người chủ quản hoặc công ty mình. Bình luận hiển thị «Nhắc: …» và «@Tên» tô đậm. Sửa chữ bình luận giữ lời nhắc và không gửi lại chuông. Bình luận cũ (không có danh sách) hiện như cũ.
 - Kịch bản: chủ bài bình luận không cần bước ẩn nào [test: e2e/community-web/cr129-mention.cs.ts » M1]
+- Kịch bản: khi chủ quản khác người tạo bài nhắc người thấy được bài thì 201 và người đó nhận chuông trỏ đúng bình luận [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » N2 · chủ quản KHÁC người tạo bài nhắc người thấy được bài ⇒ 201, người đó nhận chuông trỏ đúng bình luận, người viết không nhận]
+- Kịch bản: khi nhắc người ngoài quyền xem bài thì 422 và không ghi bình luận, không chuông [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » người NGOÀI quyền xem bài (khách mua, bài chỉ cho NCC) ⇒ 422 MENTION_USER_NOT_ALLOWED, không ghi bình luận, không chuông, người tenant khác ⇒ 422]
+- Kịch bản: khi gõ «@» ở ô bình luận thì mở hộp «Nhắc tên» có lọc nhóm + tìm, chọn người thì «@Tên» vào chữ [test: e2e/community-web/cr186-comment-mention.cm.ts » gõ «@» ở ô bình luận ⇒ hộp «Nhắc tên» có lọc nhóm + tìm, chọn người ⇒ «@Tên» vào chữ, gửi ⇒ bình luận hiện «@Tên»] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi chủ quản nhắc người thì chủ quản thấy đủ, đối tác chỉ thấy chủ quản và công ty mình, sửa chữ giữ lời nhắc và không chuông mới [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » lưu + đọc: người được nhắc theo bình luận, che theo người xem (đối tác chỉ thấy chủ quản + công ty mình), sửa chữ giữ lời nhắc, không chuông mới, bình luận cũ không có trường]
+- Kịch bản: khi bình luận có người được nhắc thì hiện «Nhắc: …» và «@Tên» tô đậm [test: e2e/community-web/cr186-mention-store.cm.ts » bình luận có người được nhắc hiện dòng «Nhắc: …» và «@Tên» tô đậm, bình luận cũ không có dòng này]
 
 ## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d1) — lát: cr143-ux-fixes, cr145-post-mention
 
@@ -263,11 +270,11 @@ Chủ bài và đối tác bình luận trực tiếp; @ chọn đối tác; ai 
 - Kịch bản: khi quản trị mở hai màn này thì chỉ thấy tiêu đề, còn đối tác vẫn thấy hướng dẫn gửi yêu cầu [test: packages/i18n/src/cr143-copy.test.ts » Bảng tin quản trị bỏ mô tả đầu trang, giữ hướng dẫn cho đối tác]
 
 #### Yêu cầu: Chủ quản mặc định đăng loại «Thông báo» (nguồn: cr145-post-mention)
-⚠ Chờ gộp: cr186-composer, cr191-composer-audience (ô soạn bài).
+⚠ Chờ gộp: cr191-composer-audience (ô soạn bài). cr186-composer đã gộp: loại bài một hàng, ô đăng thu gọn «Viết bài…» ở điện thoại (hien-thi.md).
 - Kịch bản: khi chủ quản mở ô soạn bài thì loại bài mặc định là «Thông báo», còn đối tác thì là loại đầu tiên công ty được phép đăng [test: apps/workspace-web/src/modules/community/domain/post-mention.test.ts » chủ quản (được đăng «Thông báo») ⇒ note]
 
 #### Yêu cầu: Nhắc tên người trong bài đăng, chỉ người xem được bài (nguồn: cr145-post-mention)
-⚠ Chờ gộp: cr186-mention-store, cr186-comment-mention.
+⚠ Đã đổi tiếp (cr186-comment-mention, cr186-mention-store, đã gộp): bình luận cũng nhắc NGƯỜI qua cùng hộp «Nhắc tên» và lưu `mention_people`; xem «Bình luận thường, không còn bước «Nhắn riêng»».
 - Kịch bản: khi chủ quản đăng bài và nhắc người thuộc nhóm xem bài thì bài đăng được và người được nhắc nhận chuông, người đăng không nhận [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » chủ quản nhắc người thấy được bài ⇒ 201]
 - Kịch bản: khi nhắc người của công ty không thuộc nhóm xem bài thì bị từ chối 422 và bài không được tạo [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » nhắc người của công ty KHÔNG thuộc nhóm người xem bài ⇒ 422 MENTION_USER_NOT_ALLOWED]
 - Kịch bản: khi đối tác nhắc người thì chỉ nhắc được đồng nghiệp công ty mình [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » đối tác chỉ nhắc đồng nghiệp công ty mình: nhắc chủ quản]
@@ -275,7 +282,6 @@ Chủ bài và đối tác bình luận trực tiếp; @ chọn đối tác; ai 
 - Kịch bản: khi người dùng tìm người để nhắc thì chỉ thấy người trong phạm vi được phép [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » gợi ý người: chủ quản thấy chủ quản]
 
 #### Yêu cầu: Chuông «X nhắc bạn trong một bài» (nguồn: cr145-post-mention)
-⚠ Chờ gộp: cr186-mention-store.
 - Kịch bản: khi sửa bài thêm người mới thì chỉ người mới nhận chuông [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » sửa bài thêm người mới ⇒ chỉ người MỚI nhận chuông]
 - Kịch bản: khi bài chờ duyệt thì chưa báo, được duyệt mới báo và người đăng không nhận [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » bài chờ duyệt: chưa báo]
 - Kịch bản: khi chuông được gửi thì chữ là «X nhắc bạn trong một bài» và bấm mở đúng bài [test: apps/hub-api/src/modules/packs/community/domain/post-mention.rules.test.ts » không tiêu đề ⇒ «X nhắc bạn trong một bài»]
@@ -287,8 +293,8 @@ Người đăng sửa bài được thêm tệp (cùng luật tải lên) và b�
 - Kịch bản: khi sửa bài, bỏ một tệp, thêm một tệp, lưu thì thẻ tệp đổi theo [test: e2e/community-web/cr147-feed.cm.ts » sửa bài: bớt một tệp, thêm một tệp, lưu ⇒ thẻ tệp đổi theo]
 - Kịch bản: khi PATCH có `media` thì thay toàn bộ, vắng `media` thì giữ nguyên [test: apps/workspace-web/src/modules/community/adapters/mock.test.ts » PATCH media thay toàn bộ]
 
-#### Yêu cầu: Bảng tin trả kèm 2 bình luận mới nhất và tổng số (nguồn: cr147c-mention-comments)
-- Kịch bản: khi lấy bảng tin thì mỗi bài có 2 bình luận mới nhất người xem được và tổng số, không lộ bình luận riêng tư [test: apps/hub-api/src/modules/packs/community/adapters/comments.routes.int.test.ts » recentComments = 2 cuối của danh sách người xem được] ⚠ Test: tiêu đề không còn trong file
+#### Yêu cầu: Bảng tin trả kèm bình luận mới nhất và tổng số (nguồn: cr147c-mention-comments; số bình luận nay là 3 — CR-186)
+⚠ Đã đổi tiếp (cr186-composer, đã gộp): số bình luận kèm bài là 3 (`post.sql.ts:122` `limit 3`), tổng số `comment_count` giữ (`feed-connected.sql.ts:59`); xem «Bảng tin trả kèm 3 bình luận mới nhất (CR-186…)» ở đợt d5 cuối file.
 - Kịch bản: khi bấm Xem thêm thì tải bình luận cũ hơn theo trang [test: apps/hub-api/src/modules/packs/community/adapters/comments.routes.int.test.ts » GET /comments?dir=desc&before=<id>]
 
 #### Yêu cầu: Gợi ý người Nhắc tên tải dần (nguồn: cr147c-mention-comments)
@@ -323,3 +329,19 @@ Như CR-161 nhưng mọi nhân viên nội bộ có quyền Sổ Hợp Tác (kh�
 - Kịch bản: khi chưa hoặc đã ngắt kết nối thì xem bài bị 404 [test: apps/hub-api/src/modules/packs/community/adapters/connected-posts.int.test.ts; apps/hub-api/src/modules/packs/contracts/connect/connect.routes.int.test.ts » R10 bài công khai; apps/hub-api/src/modules/packs/contracts/connect/connect.routes.int.test.ts » R6 ngắt kết nối + audit] ⚠ Test: tiêu đề không còn trong file
 - Kịch bản: khi bài có số điện thoại thì công ty kết nối chỉ thấy bản đã che [test: apps/hub-api/src/modules/packs/community/adapters/connected-posts.int.test.ts; apps/hub-api/src/modules/packs/contracts/connect/connect.routes.int.test.ts » R10 bài công khai] ⚠ Test: tiêu đề không còn trong file
 - Kịch bản: khi nhân viên thường gọi xem bài công ty đã kết nối thì 200 bản đã che; user external thì 403 [test: e2e/cr169/tin-nhan-cong-ty.spec.ts » CR169-J5] ⚠ Test: tiêu đề không còn trong file
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d5) — lát: cr186-composer, fix-cr186-ui, cr186-comment-mention, cr186-mention-store
+
+#### Yêu cầu: Hộp «Nhắc tên» lọc theo nhóm, tải dần (CR-186) (nguồn: cr186-composer)
+Ngoài ô tìm tên, chủ quản có ô lọc nhóm «Tất cả · Nội bộ · Đối tác · Khách hàng» (`group` ở `GET /pack/community/mentionable-people`). Nội bộ = chủ quản; Đối tác = công ty có vai nhà cung cấp (hoặc chưa có vai); Khách hàng = công ty có vai mua. Lọc chỉ thu hẹp tập người xem được bài. Mỗi dòng: avatar, họ tên, công ty (nội bộ: «Nội bộ»), cao ≥ 44px; danh sách tải dần.
+- Kịch bản: khi lọc nhóm thì chỉ người đúng nhóm, vẫn trong phạm vi người xem bài; group sai thì 400 [test: apps/hub-api/src/modules/packs/community/adapters/post-mention.int.test.ts » CR-186 · lọc nhóm: Nội bộ = chủ quản, Đối tác = công ty NCC, Khách hàng = công ty có vai mua, chỉ thu hẹp (không mở thêm quyền), group sai ⇒ 400]
+- Kịch bản: khi chọn «Khách hàng» ở hộp Nhắc tên thì chỉ hiện người công ty khách hàng [test: e2e/community-web/cr186-composer.cm.ts » Nhắc tên: lọc nhóm Tất cả · Nội bộ · Đối tác · Khách hàng + tìm tên] ⚠ Test: tiêu đề không còn trong file
+
+#### Yêu cầu: Bảng tin trả kèm 3 bình luận mới nhất (CR-186, thay 2 của CR-147) (nguồn: cr186-composer, fix-cr186-ui)
+`recentComments` = 3 bình luận mới nhất người xem được (cũ → mới); «Xem thêm» tải phần cũ hơn như CR-147.
+Tổng số bình luận (`comment_count`) vẫn trả như CR-147.
+Bổ sung (fix-cr186-ui): Thẻ bài có ≥ 1 bình luận hiển thị sẵn khối bình luận (3 bình luận mới nhất + «Xem thêm» nếu còn); bài chưa có bình luận gập, bấm «Bình luận» để mở ô viết. Bấm nút «Bình luận» ở bài đã mở sẵn thì gập lại.
+- Kịch bản: khi lấy bảng tin thì mỗi bài có đúng 3 bình luận mới nhất người xem được, bình luận riêng tư không lộ [test: apps/hub-api/src/modules/packs/community/adapters/comments.routes.int.test.ts » CR-147c · bảng tin trả kèm 3 bình luận mới nhất + tổng số, tải dần phần cũ hơn]
+- Kịch bản: khi bài có 4 bình luận thì hiện 3 + «Xem thêm 1 bình luận» [test: e2e/community-web/cr186-composer.cm.ts » 3 bình luận mới nhất: bài 4 bình luận hiện 3 + «Xem thêm 1 bình luận»]
+- Kịch bản: khi mở Bảng tin thì bài p1 hiện sẵn 3 bình luận, bấm «Bình luận» thì gập [test: e2e/community-web/fix-cr186-ui.cm.ts » bài p1 (3 bình luận) hiện sẵn cả 3, nút «Bình luận» đang mở, bấm thì gập]
+- Kịch bản: khi bài chưa có bình luận thì gập, bấm «Bình luận» mới hiện ô viết [test: e2e/community-web/fix-cr186-ui.cm.ts » bài chưa có bình luận vẫn gập, bấm «Bình luận» mới mở ô viết]

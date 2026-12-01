@@ -25,7 +25,7 @@ unit `def-group-keys.rules.test.ts`, `def-form.test.ts`; int evotest `defs-flow.
 - Vai chưa giao KHÔNG chặn lưu/bật (chỉ chặn lúc mở lượt, theo CR-182 R1); chỉ cần khai vai.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d5)
 
 ### MODIFIED engine/quy-trinh-cr127.md
 #### Yêu cầu: Lưu và bật quy trình có bước chỉ dùng vai

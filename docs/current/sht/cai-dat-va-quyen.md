@@ -68,6 +68,10 @@ Sơ đồ chỉ đọc trong Cài đặt › Quy trình duyệt do gói chung `@
 - Kịch bản: khi nhóm chuyển cấp là mặc định thì dòng chuyển cấp có chữ "(mặc định)", khi nhóm đã bị xoá thì hiện cảnh báo thay dòng chuyển cấp [test: packages/flow-canvas/src/layout/vertical.test.ts » chiều cao node theo số dòng thông tin (chuyển cấp / cảnh báo thiếu nhóm)]
 - Kịch bản: khi mở Cài đặt › Quy trình duyệt thì sơ đồ vẫn hiện đủ Bắt đầu, bước và Ghi Đã duyệt, bước bị bỏ qua theo xem trước thì mờ [test: e2e/contracts-web/approval-current.cw.ts » Cài đặt hiện quy trình đang dùng, không có form sửa]
 - Kịch bản: khi loại bước là loại lạ (DLC) hay `form` thì sơ đồ vẫn vẽ chung, không huy hiệu riêng, không lỗi [test: packages/flow-canvas/src/registry.test.ts » loại lạ (DLC) ⇒ vẽ chung, không huy hiệu]
+- Kịch bản: khi mở sơ đồ quy trình ở Cài đặt thì chữ thẻ bước giữ cỡ thật (zoom 1) và sơ đồ dài cuộn trong khung [test: apps/workspace-web/src/features/settings/lib/flow-box.test.ts » sơ đồ dài]
+- Kịch bản: khi mở `/contracts/verify` thì không bị chuyển thành `/contracts/c/verify` [test: apps/workspace-web/src/shared/kernel/legacy-routes.test.ts » quét cây route]
+- Kịch bản: khi lưu chỗ ký mà màn gặp lỗi hiển thị thì hiện câu tiếng Việt kèm «Tải lại» [test: apps/workspace-web/src/features/doc-sign/components/sign-error-boundary.test.tsx » màn thay thế]
+- Kịch bản: khi một nhóm có nhiều người ký thì mỗi avatar có tooltip đúng tên người đó [test: apps/workspace-web/src/features/doc-sign/lib/contract-view.test.ts » mỗi avatar một tooltip] ⚠ Test: tiêu đề không còn trong file
 
 #### Yêu cầu: Cài đặt › Ứng dụng & quy trình (tenant tự sửa luật chọn quy trình) (nguồn: cr118-tenant-settings)
 Quản trị công ty + chủ gói thấy mục "Ứng dụng & quy trình": mức, add-on, mỗi khe các quy trình đã gán (tên, phiên bản, sơ đồ chỉ đọc) và bộ sửa luật
@@ -131,20 +135,20 @@ Menu tài khoản đặt tên theo nơi mở (Cài đặt Sổ Hợp Tác / Cài
 
 #### Yêu cầu: Tab «Ký & đối tác» tách khỏi «Quy trình duyệt» (nguồn: settings-split)
 «Quy trình duyệt» chỉ còn quy trình đang áp dụng (chỉ xem) và «Uỷ quyền khi vắng». Ký số, Người ký HĐ + thời gian tự trả việc, Đối tác xác nhận nằm ở tab «Ký & đối tác» (`?sec=sign`, chỉ chủ sở hữu thấy); mỗi khối có một câu nói nó dùng cho bước nào của quy trình. Link cũ trỏ tới các khối này trỏ tab mới.
-⚠ Chờ gộp: cr185-settings (bỏ tab, ký số chuyển sang «Chữ ký»; code hiện còn 5 mục, không còn khoá `sign`). Tên tab đã đổi thành «Kết nối» ở mục «Tab «Ký & đối tác» đổi thành «Kết nối»» (cr146a-flow-list).
-- Kịch bản: khi mở khoá sec=sign thì vào tab Ký & đối tác và tab nằm trong 6 mục của chủ sở hữu [test: apps/workspace-web/src/features/settings/lib/section-key.test.ts » chủ sở hữu thấy đủ 6 mục] ⚠ Test: tiêu đề đổi thành «đủ 5 mục» (CR-185) — Chờ gộp: cr185-settings
+⚠ Đã đổi tiếp (cr185-settings, đã gộp): tab «Ký & đối tác» / «Kết nối» đã bỏ; `?sec=sign` mở «Quy trình duyệt»; ký số nằm ở Cài đặt › Chữ ký; Cài đặt chỉ còn 5 mục (`section-key.ts:4`, `:10`). Xem «Bỏ mục Cài đặt › Kết nối…» ở đợt d5 cuối file.
+- Kịch bản: khi mở khoá sec=sign thì vào tab Ký & đối tác và tab nằm trong 6 mục của chủ sở hữu [test: apps/workspace-web/src/features/settings/lib/section-key.test.ts » chủ sở hữu thấy đủ 6 mục] ⚠ Test: tiêu đề đổi thành «đủ 5 mục» (CR-185) — đã đổi ở cr185-settings (đã gộp)
 - Kịch bản: khi người không phải chủ sở hữu mở Cài đặt thì chỉ thấy Quy trình duyệt, không thấy Ký & đối tác [test: apps/workspace-web/src/features/settings/components/SettingsNav.test.ts » CR-138 Q6]
-- Kịch bản: khi câu hướng dẫn nhắc ký số thì đường dẫn là Cài đặt › Ký & đối tác [test: packages/i18n/src/settings-paths.test.ts » CR-138b · tab Ký & đối tác] ⚠ Test: tiêu đề không còn (CR-185 bỏ tab) — Chờ gộp: cr185-settings
+- Kịch bản: khi câu hướng dẫn nhắc ký số thì đường dẫn là Cài đặt › Ký & đối tác [test: packages/i18n/src/settings-paths.test.ts » CR-138b · tab Ký & đối tác] ⚠ Test: tiêu đề không còn (CR-185 bỏ tab) — đã đổi ở cr185-settings (đã gộp)
 - Kịch bản: khi bật công tắc ký số ở tab Ký & đối tác thì lưu và tải lại vẫn bật [test: e2e/journey-approval/cr125-s2-settings-flow.spec.ts » 3 · công tắc ký số]
 
 #### Yêu cầu: Mô tả Cài đặt «Ký & đối tác» nói đúng tác động (nguồn: cr143-ux-fixes)
-- Kịch bản: khi quản trị đọc Ký số, Nhóm Người ký HĐ, ngưỡng Quan trọng, Người phụ trách thì mỗi mục có đúng một câu mô tả đã chốt [test: packages/i18n/src/cr143-copy.test.ts » Mô tả cài đặt Ký & đối tác đúng lời đã chốt] ⚠ Test: tiêu đề nay «Mô tả cài đặt tab Kết nối…» — Chờ gộp: cr185-settings
+- Kịch bản: khi quản trị đọc Ký số, Nhóm Người ký HĐ, ngưỡng Quan trọng, Người phụ trách thì mỗi mục có đúng một câu mô tả đã chốt [test: packages/i18n/src/cr143-copy.test.ts » Mô tả cài đặt Ký & đối tác đúng lời đã chốt] ⚠ Test: tiêu đề nay «Mô tả cài đặt tab Kết nối…» — đã đổi ở cr185-settings (đã gộp)
 
 ## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d2) — lát: cr146a-flow-list, cr146b-sign-per-flow, cr151-list-paging, fix-flow-author-copy, cr159-onboard-users
 
 #### Yêu cầu: Tab «Ký & đối tác» đổi thành «Kết nối» (chỉ kết nối cấp công ty) (nguồn: cr146a-flow-list)
 Tab chỉ còn kết nối/công tắc ký số và trạng thái «Đối tác xác nhận». Khối «Người ký HĐ» và ngưỡng/người phụ trách hợp đồng nhận gỡ khỏi UI (backend gỡ ở cr146b).
-⚠ Chờ gộp: cr185-settings (bỏ/đổi tiếp mục «Kết nối»; code hiện còn 5 mục).
+⚠ Đã đổi tiếp (cr185-settings, đã gộp): mục «Kết nối» đã bỏ, điều kiện đối tác thành cảnh báo ở «Quy trình duyệt».
 ⚠ Đã đổi tiếp (cr184-connect, đã gộp): ký số qua nhà cung cấp nay nằm ở Cài đặt › Chữ ký; xem mục «Cài đặt › Kết nối chỉ còn việc gửi và nhận hợp đồng với đối tác» bên dưới.
 - Kịch bản: khi mở tab thì nhãn là «Kết nối» [test: packages/i18n/src/settings-paths.test.ts » CR-138b · tab Kết nối] ⚠ Test: tiêu đề không còn trong file
 - Kịch bản: khi bật công tắc ký số trong tab Kết nối thì lưu được [test: e2e/journey-approval/cr125-s2-settings-flow.spec.ts » 3 · công tắc ký số trong Cài đặt bật được thật (lưu, tải lại vẫn bật)]
@@ -199,12 +203,14 @@ Hộp thoại Cài đặt có thêm nhóm «Chung» với mục «Chữ ký» (k
 
 #### Yêu cầu: Cài đặt › Kết nối chỉ còn việc gửi và nhận hợp đồng với đối tác (nguồn: cr184-connect)
 Ký số qua nhà cung cấp (công tắc, nhà cung cấp mặc định, ảnh thư mời) nằm ở Cài đặt › Chữ ký, dưới thẻ «Chữ ký số»; quyền sửa giữ như cũ. «Vị trí ô ký trong văn bản hợp đồng» chỉ hiện khi có nhà cung cấp kiểu DocuSign đang bật.
+⚠ Đã đổi tiếp (cr185-settings, đã gộp): mục «Kết nối» không còn; phần gửi/nhận hợp đồng với đối tác chỉ còn là cảnh báo điều kiện ở «Quy trình duyệt» (mục «Bỏ mục Cài đặt › Kết nối…» cuối file).
 - Kịch bản: khi chỉ có nhà cung cấp Ký thử hoặc ký số tắt thì ẩn «Vị trí ô ký» [test: apps/workspace-web/src/features/contract-esign/lib/esign-view.test.ts » chỉ Ký thử/CA ⇒ ẩn]
 - Kịch bản: khi có DocuSign đang bật thì hiện «Vị trí ô ký» [test: apps/workspace-web/src/features/contract-esign/lib/esign-view.test.ts » có DocuSign (envelope) đang bật ⇒ hiện]
 - Kịch bản: công tắc ký số hiện ở Cài đặt › Chữ ký, không còn ở Kết nối [test: e2e/contracts-web/cr184-settings.cw.ts » CR-184 · Kết nối chỉ còn «Gửi và nhận hợp đồng với đối tác», Ký số nằm ở Chữ ký] ⚠ Test: tiêu đề không còn trong file
 
 #### Yêu cầu: Cài đặt › Quy trình duyệt vẽ cùng sơ đồ với trang quản trị (CR-184) (nguồn: cr184-flow)
 Sơ đồ chỉ xem của quy trình đang chọn gồm Bắt đầu → các bước → nút Nếu (nhánh Đúng / Sai) → Gửi đối tác → Kết thúc, theo đúng cạnh của định nghĩa; dùng chung code dựng đồ thị `@ai/flow-canvas` với trang quản trị. `GET /approval-flow` trả thêm `graph` (mọi stage) và `sign.provider`, các trường cũ giữ nguyên. Câu «các bước dưới đây là những bước có thể chạy» bỏ. Công tắc «Sơ đồ | Danh sách» giữ; Danh sách đi theo thứ tự sơ đồ và ghi rõ nhánh.
+⚠ Đã đổi tiếp (cr185-settings, đã gộp): sơ đồ vẽ đúng nút và cạnh của trang quản trị (ô Ký số gộp một ô, Kết thúc theo kết quả thật); xem «Cài đặt › Quy trình duyệt vẽ cùng nút và cạnh…» cuối file.
 - Kịch bản: khi nút Nếu có hai nhánh thì sơ đồ vẽ đúng hai cạnh Đúng và Sai tới bước đích [test: packages/flow-canvas/src/layout/def-graph.test.ts » node Nếu có đúng hai cạnh có nhãn Đúng / Sai tới bước đích]
 - Kịch bản: khi quy trình có Gửi đối tác và Kết thúc thì Gửi đối tác đi tiếp tới bước sau và Kết thúc là điểm cuối [test: packages/flow-canvas/src/layout/def-graph.test.ts » Gửi đối tác đi tiếp tới Ký, Ký tới Kết thúc, Kết thúc không đi tiếp]
 - Kịch bản: khi dựng sơ đồ thì có node Bắt đầu, bước, Nếu hình thoi và Kết thúc [test: packages/flow-canvas/src/layout/def-graph.test.ts » loại node: Bắt đầu / bước / Nếu / Kết thúc, bước thường đánh số]
@@ -221,3 +227,62 @@ Bước Ký hiện «Ký trên tài liệu» khi `ondoc`, «Tải lên bản đ�
 Đầu mục là ô chọn của kit «Quy trình: [Tên ▾]»; mỗi dòng trong ô chọn: tên · số bước · «Bắt đầu khi …», đúng thứ tự xét; sơ đồ / danh sách bên dưới đổi theo quy trình đang chọn; điện thoại 390px: nhãn trên ô chọn, vùng bấm ≥ 44px.
 - Kịch bản: khi mở mục thì có ô chọn Quy trình hiện tên quy trình đang chọn và không còn danh sách thẻ [test: apps/workspace-web/src/features/settings/components/FlowPicker.test.tsx » là Select của kit: vùng bấm ≥ 44px trên điện thoại, không còn danh sách thẻ]
 - Kịch bản: khi có nhiều quy trình thì nhãn Quy trình gắn với ô chọn [test: apps/workspace-web/src/features/settings/components/FlowPicker.test.tsx » có nhãn «Quy trình» gắn với ô chọn, hiện tên quy trình đang chọn]
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d5) — lát: cr182-assign, cr182-polish, fix-cr182-ui, cr185-settings
+
+#### Yêu cầu: Giao việc theo vai ở Cài đặt › Quy trình duyệt (nguồn: cr182-assign)
+Bước có vai hiện «Vai · <nhãn>» và người được giao (nhóm kèm số người, hoặc người); chưa giao thì viền vàng «⚠ Chưa giao người». Quản trị công ty bấm bước để giao nhóm hoặc một người cho vai (một vai nhiều bước giao một lần), lưu có xác nhận: bước chưa tới lượt dùng người mới, việc đang chờ giữ người cũ. Dưới sơ đồ nói còn bao nhiêu vai chưa giao. Thành viên thường chỉ xem.
+- Kịch bản: khi quản trị giao nhóm cho vai rồi lưu thì node hết viền vàng và dòng dưới sơ đồ báo mọi bước đã có người [test: e2e/contracts-web/cr182-assign.cw.ts » CR-182 · quản trị giao nhóm cho vai ⇒ Lưu giao việc ⇒ node hết viền vàng]
+- Kịch bản: khi thành viên thường bấm bước thì không mở khung giao việc và có câu «Chỉ quản trị công ty đổi được» [test: e2e/contracts-web/cr182-assign.cw.ts » CR-182 · thành viên thường chỉ xem: bấm bước không mở khung, có câu «Chỉ quản trị công ty đổi được»]
+- Kịch bản: khi xem trên điện thoại 390px thì khung giao việc là sheet và nút lưu cao ít nhất 44px [test: e2e/contracts-web/cr182-assign.cw.ts » CR-182 · điện thoại 390px: khung giao việc là sheet, nút ≥ 44px]
+- Kịch bản: khi bước có vai thì node mang vai, người được giao và dấu chọn [test: packages/flow-canvas/src/layout/def-graph.test.ts » node mang vai + người, bước đang chọn đánh dấu selected]
+- Kịch bản: khi đếm vai chưa giao thì tính theo khoá vai, một vai nhiều bước chỉ đếm một lần [test: apps/workspace-web/src/features/settings/lib/flow-roles.test.ts » một vai nhiều bước và đếm vai chưa giao theo khoá khác nhau]
+- Kịch bản: khi nháp giống bản đã lưu thì nút «Lưu giao việc» không bật [test: apps/workspace-web/src/features/settings/lib/flow-roles.test.ts » isDirty chỉ bật khi nháp khác bản đã lưu]
+
+#### Yêu cầu: Chuông «Chưa giao người» cũng tới quản trị gói Sổ Hợp Tác (nguồn: cr182-polish)
+Chuông gửi cho tenant admin VÀ người có quyền `admin` gói Sổ Hợp Tác (trực tiếp hoặc qua nhóm); người thường không nhận.
+- Kịch bản: khi vai chưa giao mà HĐ không mở được lượt thì tenant admin và quản trị gói đều có chuông, người thường không [test: apps/hub-api/src/modules/processes/roles/roles-migrate.int.test.ts » quản trị gói Sổ Hợp Tác (quyền admin gói, không phải tenant admin) CŨNG nhận chuông, người thường không]
+
+#### Yêu cầu: Quyền sửa giao việc do máy chủ quyết (can_edit) (nguồn: cr182-polish)
+`GET /pack/contracts/approval-flow` trả thêm `can_edit`: true cho quản trị công ty (tenant admin hoặc quản trị gói Sổ Hợp Tác), false cho người thường. Cài đặt › Quy trình duyệt chỉ mở khung giao việc khi `can_edit` true.
+- Kịch bản: khi người thường, quản trị gói Sổ Hợp Tác (không phải tenant admin) và tenant admin gọi GET thì `can_edit` lần lượt false, true, true [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-flow-roles.int.test.ts » GET /approval-flow: can_edit false cho người thường, true cho quản trị gói Sổ Hợp Tác (không phải tenant admin) và tenant admin]
+- Kịch bản: khi quản trị gói Sổ Hợp Tác bấm bước có vai thì khung giao việc mở ra [test: e2e/cr181/journey-dot2.spec.ts » quản trị giao vai trên sơ đồ: «Trưởng phòng duyệt» và «Người ký hợp đồng» → nhóm, hết viền vàng]
+
+#### Yêu cầu: Thành viên nhóm hiện ngay khi chọn nhóm (nguồn: cr182-polish)
+`GET /pack/contracts/groups/:id/members?offset&limit` trả thành viên dùng được của nhóm trong công ty (chỉ nhóm của công ty mình, tải dần theo `next`). Khung giao việc hiện danh sách (avatar, tên, chức vụ) ngay khi chọn nhóm, trước khi lưu, kèm «Xem thêm» khi nhóm lớn.
+- Kịch bản: khi gọi API với limit nhỏ thì trả đúng trang, `next` còn khi còn người, nhóm lạ trả 404, tham số sai trả 400 [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-flow-roles.int.test.ts » GET /groups/:id/members: người thường đọc được, tải dần theo trang (next), nhóm lạ ⇒ 404, tham số sai ⇒ 400]
+- Kịch bản: khi chọn một nhóm chưa lưu thì thấy ngay danh sách thành viên [test: thủ công — UI, e2e cr182-qc chạy cuối đợt]
+
+#### Yêu cầu: Vai của nhánh «cùng duyệt» chỉ giao cho nhóm (nguồn: cr182-polish)
+Vai dùng ở nhánh «cùng duyệt» có `group_only`; khung giao việc khoá lựa chọn «Một người» và nói lý do.
+- Kịch bản: khi một khoá vai được dùng ở nhóm «cùng duyệt» của bất kỳ bước nào thì node có `groupOnly` [test: apps/hub-api/src/modules/packs/contracts/domain/event-flow-graph.rules.test.ts » CR-182 · vai dùng ở nhánh «cùng duyệt» của bất kỳ bước nào ⇒ groupOnly (chỉ nhận nhóm)]
+- Kịch bản: khi mở khung giao việc của vai chỉ-nhóm thì nút «Một người» bị khoá kèm câu lý do [test: thủ công — UI, e2e cr182-qc chạy cuối đợt]
+
+#### Yêu cầu: Màn xem quy trình hiện bước Ký theo vai (nguồn: cr182-polish)
+Bước Ký có vai người ký hiện «Người ký: <vai> · <người được giao>» và loại «Ký trên tài liệu» (hoặc «Cần chữ ký số» khi bật công tắc); không còn «Ký qua» cũ. Quy trình cũ chưa có vai giữ cách hiện cũ.
+- Kịch bản: khi bước Ký có vai thì huy hiệu là «Ký trên tài liệu», bật công tắc thì «Cần chữ ký số» [test: apps/workspace-web/src/features/settings/lib/flow-view.test.ts » có vai ⇒ «Ký trên tài liệu» (không còn «Ký qua» cũ), «Cần chữ ký số» khi bật công tắc]
+- Kịch bản: khi xem dạng danh sách thì có dòng «Người ký: <vai> · <người được giao>» [test: apps/workspace-web/src/features/settings/lib/flow-view.test.ts » danh sách có dòng người ký kèm người được giao, node có dòng người ký]
+- Kịch bản: khi quy trình cũ chưa có vai thì giữ cách hiện theo «Ký qua» [test: apps/workspace-web/src/features/settings/lib/flow-view.test.ts » def cũ chưa có vai ⇒ giữ cách hiện cũ theo «Ký qua»]
+
+#### Yêu cầu: Bước Ký nhập được vai mới (signer_role_label) (nguồn: cr182-polish)
+Ở trình soạn quy trình, bước Ký chọn vai có sẵn hoặc nhập vai mới; nhãn lưu ở `signer_role_label` (tuỳ chọn) và là nhãn của vai trên màn giao việc và báo «chưa giao».
+- Kịch bản: khi mã hoá/giải mã cấu hình Ký thì giữ `signer_role_label`, nhãn quá 80 ký tự bị từ chối [test: packages/contracts/src/pack-contracts/esign-node.test.ts » encode và decode giữ nhãn vai mới, nhãn quá 80 ký tự bị từ chối]
+- Kịch bản: khi vai Ký chưa giao thì báo bằng nhãn `signer_role_label` thay vì tên bước [test: packages/contracts/src/flow/with-roles.test.ts » Ký: có signer_role_label ⇒ vai chưa giao báo bằng nhãn này (không phải tên bước)]
+
+#### Yêu cầu: Cài đặt › Quy trình duyệt vẽ cùng nút và cạnh với trang quản trị (CR-185) (nguồn: cr185-settings)
+Sơ đồ chỉ xem của Sổ Hợp Tác vẽ ĐÚNG các nút trang quản trị vẽ: node module nhiều bước (Ký số = Gửi ký + Chờ ký) là MỘT ô; nút Kết thúc chỉ là bước có kết quả thật, ghi «Kết thúc» + kết quả (Đã duyệt / Từ chối / Trả lại), không tự sinh nút; Từ chối / Hết hạn của ô Ký số là một cạnh nét đứt có nhãn tới Kết thúc · Từ chối. `GET /approval-flow` `graph[]` thêm `node`, `exec`, `wait_branches`, `outcome` (tuỳ chọn).
+- Kịch bản: khi cùng một định nghĩa thì sơ đồ Sổ Hợp Tác và trang quản trị ra cùng tập nút và cùng tập cạnh [test: apps/admin-web/src/features/processes/components/canvas/def-parity.test.ts » Duyệt 2 cấp: cùng một định nghĩa ra cùng tập nút và cùng tập cạnh ở hai bên]
+- Kịch bản: khi bước Gửi ký và Chờ ký liền nhau thì sơ đồ chỉ có một ô Ký số, nút Kết thúc chỉ là bước có kết quả [test: packages/flow-canvas/src/layout/def-graph.test.ts » Gửi ký + Chờ ký là MỘT ô, nút Kết thúc chỉ là stage có kết quả (không tự thêm)]
+- Kịch bản: khi Ký số bị từ chối hoặc hết hạn thì có một cạnh nét đứt có nhãn tới Kết thúc · Từ chối [test: packages/flow-canvas/src/layout/def-graph.test.ts » Từ chối · Hết hạn là MỘT cạnh nét đứt có nhãn tới Kết thúc · Từ chối, Trả lại không bị tự nối]
+- Kịch bản: khi dựng chữ sơ đồ thì nút Kết thúc ghi «Kết thúc» và kết quả thật [test: apps/workspace-web/src/features/settings/lib/flow-view.test.ts » nút Kết thúc: «Kết thúc» + kết quả thật (Đã duyệt / Từ chối / Trả lại), không tự thêm nút]
+- Kịch bản: khi đọc định nghĩa lưu thì graph có node, loại executor, nhánh chờ, mã kết quả [test: apps/hub-api/src/modules/packs/contracts/domain/event-flow-graph.rules.test.ts » CR-185 · node module + loại executor + nhánh chờ + mã kết quả của Kết thúc được trả để Sổ Hợp Tác vẽ như trang quản trị]
+- Kịch bản: khi gọi `GET /approval-flow` thì Kết thúc có `outcome` [test: apps/hub-api/src/modules/packs/contracts/adapters/approval-flow-current.int.test.ts » CR-185 · `graph` kèm mã kết quả của Kết thúc (outcome) + loại executor, để Sổ Hợp Tác vẽ nhãn Kết thúc như trang quản trị]
+
+#### Yêu cầu: Bỏ mục Cài đặt › Kết nối; điều kiện đối tác là cảnh báo ở Quy trình duyệt (CR-185) (nguồn: cr185-settings)
+Cài đặt chỉ còn các mục Công ty, Điểm uy tín, Điểm kinh doanh, Dò giá, Quy trình duyệt (+ Chữ ký, Bảng tin). Link cũ `?sec=sign` mở «Quy trình duyệt». Quy trình có bước «Gửi đối tác xác nhận» mà thiếu điều kiện (MST / hồ sơ, kênh, tính năng…) hiện dòng cảnh báo vàng «còn thiếu: … · ai sửa» trong ô chọn Quy trình và trên quy trình đang xem. Công ty đã bật tính năng đối tác mà chưa có quy trình «Nhận HĐ» thì có một dòng cảnh báo đầu mục. Chỉ quản trị công ty thấy cảnh báo.
+- Kịch bản: khi mở `?sec=sign` thì vào Quy trình duyệt [test: apps/workspace-web/src/features/settings/lib/section-key.test.ts » CR-185 · khoá cũ sign (mục «Kết nối» đã bỏ) ⇒ mục Quy trình duyệt]
+- Kịch bản: khi chủ sở hữu mở Cài đặt thì không còn mục Kết nối [test: apps/workspace-web/src/features/settings/components/SettingsNav.test.ts » cả hai gói ⇒ hai nhóm có tiêu đề]
+- Kịch bản: khi thiếu MST thì quy trình có bước Gửi đối tác có cảnh báo, quy trình khác không [test: apps/workspace-web/src/features/settings/lib/partner-warn.test.ts » thiếu MST ⇒ cảnh báo trên quy trình có bước Gửi đối tác, ghi điều thiếu + ai sửa]
+- Kịch bản: khi tính năng bật mà chưa có quy trình Nhận HĐ thì cảnh báo đầu mục [test: apps/workspace-web/src/features/settings/lib/partner-warn.test.ts » tính năng bật mà chưa có quy trình Nhận HĐ ⇒ cảnh báo đầu mục]
+- Kịch bản: khi người xem không phải quản trị thì không cảnh báo [test: apps/workspace-web/src/features/settings/lib/partner-warn.test.ts » không có dữ liệu (thành viên không phải quản trị) ⇒ không cảnh báo]
+- Kịch bản: khi quản trị mở Quy trình duyệt thì thấy cảnh báo trong ô chọn [test: thủ công — qc thêm e2e vì cần dữ liệu đối tác thật trên evotest, unit đã phủ luật chọn cảnh báo]

@@ -40,7 +40,7 @@ Không web. Không thêm tệp đính kèm vào email (transport thông báo ch�
 - `HUB_NOTIFY_MODE=off` ⇒ không có transport ⇒ link ghi ra log `partner-sign-mail-off` (khuôn CR-150) để kiểm.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d5)
 
 ### ADDED pack-contracts/ky-tren-tai-lieu.md
 #### Yêu cầu: Mời đối tác ký bằng link riêng khi công ty ký xong

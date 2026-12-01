@@ -23,6 +23,6 @@ qc sửa e2e khoá theo fix-cr186-ui (bài có bình luận mở sẵn), thêm e
 - roles.cs / cr129-mention: dùng aria-expanded để bấm «Bình luận» chỉ khi đang gập (không biết chắc seed có bình luận).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d5)
 
 Không thay đổi hành vi (lý do: lát chỉ sửa và thêm test e2e).

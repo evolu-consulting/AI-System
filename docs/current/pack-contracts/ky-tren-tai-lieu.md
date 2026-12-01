@@ -212,3 +212,111 @@ Sang kiểu xem khác thì chữ ký vẫn hiện trên trang nhưng không kéo
 Khi lượt ký có người vắng (`turn.behalf`), thanh trên màn ký hiện «Bạn đang ký thay <A> (uỷ quyền)». Quản trị đặt uỷ quyền thay vẫn cho người được giao có lượt.
 - Kịch bản: khi quản trị đặt uỷ quyền thay A thì B vẫn có lượt và bản ký ghi thay A [test: apps/hub-api/src/modules/packs/sign-delegation.int.test.ts » quản trị đặt uỷ quyền THAY A]
 - Kịch bản: khi B ký thay A thì màn ký hiện dòng «Bạn đang ký thay» [test: e2e/cr181/delegation-sign.spec.ts » kế toán được uỷ quyền: có lượt ký]
+
+## Delta gộp 2026-12-01 (đợt gop-2026-12-01-d5) — lát: cr182-annex-verify, cr182-partner-api, cr182-partner-web, fix-cr182-final, fix-cr182-fan2, fix-cr182-invite, fix-cr182-resend, fix-cr182-partner-mobile
+
+#### Yêu cầu: Phụ lục ký sau (nguồn: cr182-annex-verify)
+HĐ đã duyệt có nút «Thêm phụ lục cần ký»: tải PDF ⇒ tạo phụ lục dưới HĐ gốc (cùng đối tác, hướng, loại) với tệp chính «Cần ký», rồi chạy duyệt và ký riêng; HĐ gốc giữ nguyên và liệt kê phụ lục kèm trạng thái.
+- Kịch bản: khi người dùng tải phụ lục cho HĐ đã duyệt thì phụ lục có hướng và đối tác của HĐ gốc [test: e2e/cr181/journey-dot2.spec.ts » phụ lục cần ký: sale thêm phụ lục trên HĐ đã ký ⇒ phụ lục dưới HĐ gốc, Gửi duyệt ⇒ trưởng phòng có việc]
+
+#### Yêu cầu: Kiểm tra tệp (nguồn: cr182-annex-verify)
+Người dùng tải một tệp lên màn «Kiểm tra tệp»; máy chủ băm sha256 (không lưu tệp) và so với bản đã ký, tệp gốc cần ký của công ty mình, chỉ trong HĐ người đó thấy.
+- Kịch bản: khi tệp trùng bản đã ký thì báo khớp kèm mã kiểm tra và người ký [test: apps/hub-api/src/modules/packs/contracts/adapters/verify-file.int.test.ts » khớp bản đã ký ⇒ HĐ, mã kiểm tra, người ký, bản để mở] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi tệp trùng tệp gốc thì báo «Bản gốc» [test: apps/hub-api/src/modules/packs/contracts/adapters/verify-file.int.test.ts » khớp tệp gốc cần ký ⇒ «Bản gốc»] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi tệp bị sửa một byte thì không khớp [test: apps/hub-api/src/modules/packs/contracts/adapters/verify-file.int.test.ts » tệp sửa 1 byte ⇒ không khớp]
+- Kịch bản: khi người gọi không thấy HĐ thì không khớp và không lộ [test: apps/hub-api/src/modules/packs/contracts/adapters/verify-file.int.test.ts » người không có quyền xem HĐ ⇒ không khớp, không lộ] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi tệp thuộc công ty khác thì không khớp [test: apps/hub-api/src/modules/packs/contracts/adapters/verify-file.int.test.ts » khác công ty ⇒ không khớp (cả hai chiều)]
+- Kịch bản: khi chọn mã kiểm tra thì lấy 8 ký tự đầu viết hoa [test: apps/hub-api/src/modules/packs/contracts/domain/verify-file.rules.test.ts » bản đã ký ⇒ mã kiểm tra = 8 ký tự đầu viết hoa] ⚠ Test: tiêu đề không còn trong file
+- Kịch bản: khi khớp thì màn hiện nút Xem bản đã ký [test: e2e/contracts-web/cr182-annex-verify.cw.ts » kiểm tra tệp: khớp bản đã ký ⇒ có mã kiểm tra và nút Xem bản đã ký] ⚠ Test: file không tồn tại
+
+#### Yêu cầu: Mời đối tác ký bằng link riêng khi công ty ký xong (nguồn: cr182-partner-api, fix-cr182-invite)
+Khi bên A đã ký đủ và hợp đồng còn chỗ ký của Bên B, hệ thống tạo link riêng có hạn (mặc định 7 ngày) và gửi email «Mời ký» tới liên hệ đầu tiên của đối tác có email: tên công ty bên A, tên hợp đồng, số tệp, số chỗ ký, hạn, link `<APP_URL>/ky/<token>`. Link chỉ lưu dạng băm. Gọi lại không gửi trùng. Khi thông báo tắt (`HUB_NOTIFY_MODE=off`) link được ghi ra log để kiểm.
+Bổ sung (fix-cr182-invite): Khi thư mời không gửi được (địa chỉ không nhận được, miền dành riêng, SMTP từ chối) hệ thống vẫn giữ link, ghi log lý do và báo người tải lên bằng chuông «Chưa gửi được thư mời ký» để sửa email rồi gửi lại.
+- Kịch bản: khi bên A ký đủ thì tạo link và gửi thư mời có đủ thông tin, DB chỉ giữ băm, gọi lại không gửi trùng [test: apps/hub-api/src/modules/packs/contracts/adapters/partner-sign.int.test.ts » mời ký: mail có tên công ty, tên HĐ, số tệp, số chỗ, hạn, link /ky/<token>, DB chỉ giữ băm, gọi lại không gửi trùng]
+- Kịch bản: khi thông báo tắt thì vẫn tạo link và không lỗi [test: apps/hub-api/src/modules/packs/contracts/adapters/partner-sign.int.test.ts » HUB_NOTIFY_MODE=off: không có transport ⇒ vẫn tạo link (ghi ra log), không ném]
+- Kịch bản: khi tính hạn, trạng thái và token thì luật thuần cho đúng kết quả [test: apps/hub-api/src/modules/packs/contracts/domain/partner-sign.rules.test.ts » hạn = hạn của bước nếu còn ở tương lai, ngược lại mặc định 7 ngày]
+- Kịch bản: khi dựng thư mời thì có tên công ty, số tệp, số chỗ, hạn và link, không chèn được dòng tiêu đề [test: apps/hub-api/src/modules/packs/contracts/domain/partner-sign.rules.test.ts » ghi tên công ty A, tên HĐ, số tệp, số chỗ ký, hạn (giờ VN) và link, chặn xuống dòng trong tiêu đề]
+- Kịch bản: khi thư mời bị bỏ qua thì ghi log lý do, báo người tải lên và gửi lại được [test: apps/hub-api/src/modules/packs/contracts/adapters/partner-sign.int.test.ts » thư mời không đi được (miền dành riêng) ⇒ link vẫn được tạo nhưng KHÔNG im lặng: ghi log lý do + link, chuông cho người tải lên, gửi lại được]
+
+#### Yêu cầu: Link ký của đối tác chỉ mở được đúng hợp đồng và tệp được gửi (nguồn: cr182-partner-api)
+Link sai hoặc sai dạng trả 404; hết hạn hoặc đã thu hồi trả 410. Trang chỉ cho xem các tệp cần ký và chỗ ký của Bên B; tệp khác của hợp đồng không mở được (404). Vượt số lần mở trên một link trả 429. POST cần CSRF kép và cùng nguồn.
+- Kịch bản: khi dùng token sai, hết hạn hoặc đã thu hồi thì được 404 hoặc 410 [test: apps/hub-api/src/modules/packs/contracts/adapters/partner-sign.int.test.ts » token sai / sai dạng ⇒ 404, hết hạn ⇒ 410, đã thu hồi ⇒ 410]
+- Kịch bản: khi mở tệp kèm không được gửi thì 404, chỉ thấy ô của Bên B [test: apps/hub-api/src/modules/packs/contracts/adapters/partner-sign.int.test.ts » link chỉ đọc đúng HĐ và tệp được gửi (tệp kèm không gửi ⇒ 404), không mở được bản huỷ]
+- Kịch bản: khi mở quá số lần cho phép thì 429 kèm Retry-After [test: apps/hub-api/src/modules/packs/contracts/adapters/partner-sign.int.test.ts » giới hạn tần suất: vượt số lần mở trên một token ⇒ 429 + Retry-After]
+- Kịch bản: khi POST thiếu CSRF hoặc khác nguồn thì 403 [test: apps/hub-api/src/modules/packs/contracts/adapters/partner-sign.int.test.ts » POST không có CSRF / khác nguồn ⇒ 403]
+
+#### Yêu cầu: Đối tác ký bằng chữ ký nhanh, máy chủ in, không nhận ảnh lúc Lưu (nguồn: cr182-partner-api)
+Lần đầu đối tác tạo chữ ký nhanh (gõ tên hoặc vẽ, PNG ≤ 200 KB, kiểm magic và kích thước ảnh). Lưu chỉ gửi vị trí: máy chủ in chữ ký nhanh của link, ghi bản mới với người ký là liên hệ đối tác («Đối tác: <tên liên hệ>»), không có tài khoản. Ô của Bên A bị từ chối (403); gửi kèm ảnh bị từ chối (400); chưa có chữ ký nhanh thì 400. Được tự đặt thêm dấu. Ký đủ ô Bên B thì chốt link, hợp đồng «Đã ký», báo người tải lên (chuông) và gửi thư cho đối tác. Ký lại sau khi xong trả 409, xem vẫn được.
+- Kịch bản: khi đối tác ký đủ thì hợp đồng hoàn tất, bản ký ghi đúng người, ký lại bị 409 và vẫn xem được [test: apps/hub-api/src/modules/packs/contracts/adapters/partner-sign.int.test.ts » ký: chưa có chữ ký nhanh ⇒ 400, ô Bên A ⇒ 403, có ảnh ⇒ 400, PNG hỏng ⇒ 422, rồi ký ô Bên B + tự đặt thêm ⇒ HĐ hoàn tất, ký lại ⇒ 409, GET vẫn xem được]
+- Kịch bản: khi chọn dấu của đối tác thì chỉ ô Bên B chưa ký của đúng tệp được vào ô, dấu tự đặt thêm được [test: apps/hub-api/src/modules/packs/contracts/domain/partner-sign.rules.test.ts » ô Bên A / ô tệp khác / ô đã ký ⇒ forbidden, ô Bên B chưa ký của đúng tệp + tự đặt thêm ⇒ ok]
+- Kịch bản: khi bước Ký xét xong thì cần cả Bên A và Bên B ký đủ, Bên A đủ mà còn ô Bên B thì mời đối tác và chưa thả bước [test: apps/hub-api/src/modules/packs/sign-flow.int.test.ts » D3/C4 + CR-182 · bước Ký ondoc xong khi đủ ô Bên A VÀ ô Bên B đã ký: Bên A đủ mà còn ô Bên B ⇒ mời đối tác ký, chưa thả bước]
+
+#### Yêu cầu: Đối tác từ chối ký và công ty gửi lại link (nguồn: cr182-partner-api)
+Đối tác từ chối phải ghi lý do; link chốt «từ chối», người tải lên nhận chuông kèm lý do; từ chối hoặc ký lại sau đó trả 409. Người tải lên hoặc quản trị bấm «Gửi lại link ký»: link cũ bị thu hồi (410), link mới được gửi; người khác bị từ chối. Phiên ký và trang hợp đồng thấy trạng thái link: đã gửi lúc, mở lúc, hạn, đã ký hoặc từ chối.
+- Kịch bản: khi đối tác từ chối thì ghi lý do và báo người tải lên [test: apps/hub-api/src/modules/packs/contracts/adapters/partner-sign.int.test.ts » từ chối: ghi lý do, báo người tải lên kèm lý do, từ chối/ký lại ⇒ 409, thiếu lý do ⇒ 400]
+- Kịch bản: khi gửi lại thì link cũ hết dùng, người không phải người tải lên hay quản trị bị từ chối, trạng thái link hiện đủ [test: apps/hub-api/src/modules/packs/contracts/adapters/partner-sign.int.test.ts » gửi lại: chỉ người tải lên/quản trị, link cũ ⇒ 410, link mới mở được, trạng thái link hiện đã gửi/mở/hạn]
+- Kịch bản: khi xét ai được gửi lại thì chỉ người tải lên hoặc quản trị [test: apps/hub-api/src/modules/packs/contracts/domain/partner-sign.rules.test.ts » gửi lại: người tải lên hoặc quản trị, người khác không]
+
+#### Yêu cầu: Trả lại làm bản ký của đối tác mất hiệu lực, Lưu hỏng không để lại dữ liệu (nguồn: cr182-partner-api)
+Bản ký của đối tác thuộc cùng lượt chạy với bản của bên A: Trả lại làm void bản, mở lại ô và thu hồi link (410). Lần Lưu bị huỷ giữa chừng (link bị thu hồi lúc đang in) không ghi hàng nào và xoá tệp ra. Hai tệp Lưu song song chỉ chốt link một lần.
+- Kịch bản: khi link bị thu hồi giữa lúc in và lúc ghi thì không còn hàng nào được ghi [test: apps/hub-api/src/modules/packs/contracts/adapters/partner-sign.int.test.ts » thu hồi link giữa lúc in và lúc ghi ⇒ 410, không còn hàng nào được ghi, tệp ra bị xoá]
+- Kịch bản: khi Trả lại sau khi đối tác đã ký một tệp thì bản bị void, ô mở lại, link bị thu hồi [test: apps/hub-api/src/modules/packs/contracts/adapters/partner-sign.int.test.ts » Trả lại sau khi đối tác đã ký một tệp ⇒ bản bị void, ô mở lại, link 410, bản ký có run_id của lượt]
+- Kịch bản: khi hai tệp Lưu song song thì link chốt đúng một lần [test: apps/hub-api/src/modules/packs/contracts/adapters/partner-sign.int.test.ts » hai tệp Lưu song song ⇒ link được chốt đúng một lần, hợp đồng hoàn tất một lần]
+- Kịch bản: khi thả bước lỗi ở lần Lưu cuối thì xem trạng thái sẽ thả lại đúng lượt, không thả lặp, không thả nhầm lượt khác [test: apps/hub-api/src/modules/packs/contracts/adapters/partner-sign.int.test.ts » tự phục hồi: thả bước lỗi ở lần Lưu cuối ⇒ GET trạng thái thả bước, GET lần nữa không thả lặp, lượt khác không bị thả nhầm]
+
+#### Yêu cầu: Trang ký công khai của đối tác không cần tài khoản (nguồn: cr182-partner-web)
+Đường dẫn `/ky/<token>` mở được khi chưa đăng nhập và không có khung ứng dụng; trang không gửi Referer. Trang mời ký nói công ty nào mời ký hợp đồng nào, số tệp cần ký, số chỗ ký của đối tác và hạn ký, có «Xem và ký» và «Từ chối ký» (bắt buộc nhập lý do). Đã ký thì hiện «Bạn đã ký xong» kèm «Xem bản đã ký» và «Tải về»; đã từ chối thì ghi rõ; hết hạn hoặc thu hồi thì nói liên hệ công ty để được gửi lại; link sai thì «Không tìm thấy trang ký này».
+- Kịch bản: khi mở link thì trạng thái trang theo dữ liệu và mã lỗi của máy chủ [test: apps/workspace-web/src/features/partner-sign/partner-sign.test.tsx » link mở ⇒ mời ký, đã ký / từ chối theo state]
+- Kịch bản: khi máy chủ trả 410, 404, 429 thì trang hiện đúng trạng thái [test: apps/workspace-web/src/features/partner-sign/partner-sign.test.tsx » 410 ⇒ hết hạn/thu hồi, 404 ⇒ sai link, 429 ⇒ quá nhiều lần, khác ⇒ lỗi]
+- Kịch bản: khi thao tác lỗi thì báo bằng câu nghiệp vụ, không lộ mã kỹ thuật [test: apps/workspace-web/src/features/partner-sign/partner-sign.test.tsx » mã lỗi thao tác ⇒ khoá i18n nghiệp vụ, mã lạ ⇒ câu chung]
+- Kịch bản: khi mở trang mời ký thì thấy công ty, tên hợp đồng, số chỗ ký, hạn và hai nút [test: apps/workspace-web/src/features/partner-sign/partner-sign.test.tsx » trang mời ký: ai mời, ký gì, số tệp cần ký, chỗ ký của bạn, hạn, hai nút]
+- Kịch bản: khi đã ký thì có «Xem bản đã ký» và «Tải về» cho từng tệp [test: apps/workspace-web/src/features/partner-sign/partner-sign.test.tsx » đã ký: «Bạn đã ký xong» + «Xem bản đã ký» / «Tải về» cho từng tệp có bản]
+- Kịch bản: khi bị từ chối hoặc hết hạn thì nói rõ và chỉ cách liên hệ [test: apps/workspace-web/src/features/partner-sign/partner-sign.test.tsx » từ chối: ghi rõ + lý do, hết hạn: nói liên hệ công ty để được gửi lại]
+- Kịch bản: khi hết hạn hoặc sai link thì câu báo rõ ràng và không có nút ký [test: e2e/cr181/partner-sign-link.spec.ts » link hết hạn ⇒ câu báo rõ ràng, không có nút ký, link sai ⇒ không tìm thấy]
+- Kịch bản: khi dùng điện thoại 390px thì trang mời ký không tràn ngang [test: e2e/cr181/partner-sign-link.spec.ts » điện thoại 390px: trang mời ký dùng được, nút ≥ 44px]
+
+#### Yêu cầu: Đối tác tạo chữ ký nhanh và ký ô Bên B trên màn ký dùng chung (nguồn: cr182-partner-web)
+Lần đầu bấm «Xem và ký», đối tác tạo chữ ký của mình (gõ họ tên hoặc vẽ) rồi mới vào màn ký. Màn ký là màn ký chung của công ty ở chế độ ký: chỉ các tệp còn chỗ ký của đối tác, ô Bên B «Bấm để ký», tự đặt thêm chữ ký từ khay (cả giáp lai). Lưu chỉ gửi vị trí, không gửi ảnh; ký hết các tệp thì hiện «Bạn đã ký xong».
+- Kịch bản: khi dựng màn ký thì chỉ tệp còn chỗ ký và chỉ ô Bên B chưa ký vào màn [test: apps/workspace-web/src/features/partner-sign/partner-sign.test.tsx » đếm chỗ chưa ký và chỉ lấy tệp còn chỗ ký]
+- Kịch bản: khi dựng mục ban đầu thì ô Bên B chưa ký là ô của đối tác [test: apps/workspace-web/src/features/partner-sign/partner-sign.test.tsx » mục ban đầu: mỗi ô chưa ký là ô «mine» Bên B giữ id chỗ ký, ô đã ký không vào]
+- Kịch bản: khi bấm Lưu thì thân gửi chỉ có vị trí, không có ảnh [test: apps/workspace-web/src/features/partner-sign/partner-sign.test.tsx » body Lưu chỉ có vị trí + file_id, không ảnh, chưa ký ô nào ⇒ null]
+- Kịch bản: khi gọi API link thì token được mã hoá trong đường dẫn [test: apps/workspace-web/src/features/partner-sign/partner-sign.test.tsx » đường dẫn mã hoá token và id]
+- Kịch bản: khi hiện ngày thì theo giờ Việt Nam [test: apps/workspace-web/src/features/partner-sign/partner-sign.test.tsx » ngày theo giờ Việt Nam]
+- Kịch bản: khi đối tác mở link, tạo chữ ký nhanh và ký ô Bên B thì thấy «Bạn đã ký xong», HĐ thành «Đã ký» [test: e2e/cr181/partner-sign-link.spec.ts » đối tác (không đăng nhập): mở link → tạo chữ ký nhanh → ký ô Bên B ⇒ «Bạn đã ký xong»]
+- Kịch bản: khi đối tác ký xong thì công ty thấy HĐ «Đã ký» [test: e2e/cr181/partner-sign-link.spec.ts » công ty: HĐ «Đã ký» sau khi đối tác ký]
+
+#### Yêu cầu: Trang hợp đồng thấy trạng thái link ký và gửi lại được (nguồn: cr182-partner-web)
+Khối «Chờ đối tác ký» ở trang hợp đồng hiện đã gửi lúc, đã mở lúc (hoặc «Chưa mở»), hạn ký và, khi đối tác từ chối, cả lý do. Người tải lên hoặc quản trị bấm «Gửi lại link» để thu hồi link cũ và gửi link mới; thành công có thông báo, thất bại nói chỉ người tải lên hoặc quản trị gửi lại được. Link đã ký thì không còn nút gửi lại.
+- Kịch bản: khi link đang chờ thì hiện đã gửi lúc, chưa mở, hạn [test: apps/workspace-web/src/features/doc-sign/lib/partner-link-view.test.ts » đang chờ: đã gửi lúc, chưa mở, hạn]
+- Kịch bản: khi link đã mở hoặc không còn chờ thì hiện giờ mở và bỏ hạn [test: apps/workspace-web/src/features/doc-sign/lib/partner-link-view.test.ts » đã mở: có giờ mở, không còn chờ ⇒ không hiện hạn]
+- Kịch bản: khi xét nút gửi lại thì mọi trạng thái trừ đã ký [test: apps/workspace-web/src/features/doc-sign/lib/partner-link-view.test.ts » gửi lại: mọi trạng thái trừ «đã ký», chưa gửi link ⇒ không có nút]
+- Kịch bản: khi Bên A ký đủ thì trang HĐ chờ đối tác kèm trạng thái link và nút gửi lại [test: e2e/cr181/partner-sign-link.spec.ts » công ty: sale tạo → trưởng phòng duyệt → giám đốc ký ⇒ HĐ chờ đối tác (Bên A đủ), có link ký]
+
+#### Yêu cầu: Link ký của đối tác không lộ ở log prod; người tải lên sao chép được link khi thư chưa gửi (nguồn: fix-cr182-final)
+Khi thông báo tắt (`HUB_NOTIFY_MODE=off`) ở bản chạy thật chỉ ghi mã link, không ghi link hay email; bản dev/test vẫn ghi link để kiểm. Thư mời chưa gửi được thì trang hợp đồng báo «Chưa gửi được thư mời — sao chép link để gửi đối tác» kèm nút «Sao chép link» cho người tải lên hoặc quản trị; nút tạo link mới (cũ không còn dùng được) và chép link gốc.
+- Kịch bản: khi tắt thông báo ở prod thì log không có link, người tải lên lấy được link dùng được, người khác không lấy được [test: apps/hub-api/src/modules/packs/contracts/adapters/partner-sign-safety.int.test.ts » soát #1 · tắt thông báo ở prod: log KHÔNG có link/token, chỉ link_id, «Sao chép link» (gửi lại) trả link gốc dùng được cho người tải lên]
+- Kịch bản: khi bản chạy thật tắt thông báo thì không ghi link ra log [test: apps/hub-api/src/modules/packs/contracts/application/partner-sign-mail.test.ts » prod: chỉ ghi link_id, tuyệt không có token/link/email]
+- Kịch bản: khi link còn chờ mà chưa gửi được thì hiện nút sao chép [test: apps/workspace-web/src/features/doc-sign/lib/partner-link-view.test.ts » sao chép link: chỉ khi link còn chờ mà thư chưa gửi được]
+
+#### Yêu cầu: Bên A chưa ký đủ thì đối tác không Lưu được (không in PDF) (nguồn: fix-cr182-final)
+- Kịch bản: khi Bên A chưa ký đủ thì Lưu trả 409 ngay, không in, không ghi tệp [test: apps/hub-api/src/modules/packs/contracts/adapters/partner-sign-safety.int.test.ts » soát #7 · Bên A chưa ký đủ ⇒ 409 NGAY, không in PDF, không ghi tệp]
+
+#### Yêu cầu: Link ký không nằm trong bộ nhớ phiên trình duyệt (nguồn: fix-cr182-final)
+Ảnh chữ ký nhanh của đối tác nhớ theo băm SHA-256 của link, không theo link.
+- Kịch bản: khi nhớ ảnh thì khoá là băm, không chứa token [test: apps/workspace-web/src/features/partner-sign/lib/quick-image.test.ts » SHA-256 hex, ổn định, không chứa token]
+
+#### Yêu cầu: Kiểu xem đã chọn không mất khi đổi cỡ cửa sổ (nguồn: fix-cr182-fan2)
+Điện thoại (≤ 640px) chỉ có Từng trang; rộng lại thì trở về kiểu xem người dùng đã chọn (Xoè quạt, cùng mép và nhóm trang).
+- Kịch bản: khi cửa sổ hẹp rồi rộng lại thì Xoè quạt đã chọn được giữ nguyên [test: apps/workspace-web/src/features/doc-sign/lib/fan.test.ts » hẹp ≤ 640px ⇒ hiệu lực là «Từng trang», rộng lại ⇒ trở về Xoè quạt đã chọn, không mất mép/nhóm]
+- Kịch bản: khi thả chữ ký vào Xoè quạt thì chữ ký mang đúng kiểu xem và sửa được [test: apps/workspace-web/src/features/doc-sign/lib/fan.test.ts » thả vào Xoè quạt: chữ ký mang đúng khoá kiểu xem, sửa được, 1 phần trên trang đầu]
+
+#### Yêu cầu: Chỉ người tải lên hoặc quản trị thấy «Gửi lại link ký» kể cả khi hợp đồng đang duyệt (nguồn: fix-cr182-resend)
+Trạng thái link ký của đối tác (phiên ký và trang hợp đồng) có cờ `can_resend` do máy chủ tính bằng đúng luật của lệnh gửi lại: người tải lên hợp đồng hoặc quản trị công ty; không phụ thuộc hợp đồng đã khoá để duyệt hay chưa. Người xem thường không có.
+- Kịch bản: khi hợp đồng đang duyệt thì người tải lên và quản trị có can_resend, người xem thường không [test: apps/hub-api/src/modules/packs/contracts/adapters/partner-sign.int.test.ts » can_resend: người tải lên ⇒ true, quản trị ⇒ true, người xem thường ⇒ false, không phụ thuộc trạng thái khoá của HĐ]
+- Kịch bản: khi dựng trạng thái link thì mang đúng cờ và không lộ email hay băm [test: apps/hub-api/src/modules/packs/contracts/domain/partner-sign.rules.test.ts » statusOut mang cờ can_resend của máy chủ, không lộ email/băm]
+- Kịch bản: khi người tải lên mở thẻ chờ đối tác lúc tệp đã khoá thì vẫn thấy nút gửi lại [test: apps/workspace-web/src/features/doc-sign/lib/partner-link-view.test.ts » người tải lên lúc HĐ đã khoá (can_prep=false) vẫn thấy nút khi máy chủ báo can_resend]
+
+#### Yêu cầu: Thanh trên màn ký gọn trên điện thoại (nguồn: fix-cr182-partner-mobile)
+Ở màn hình ≤ 640px, khay chữ ký trên thanh trên của màn ký chỉ hiện ảnh chữ ký và chữ ngắn «Của tôi», không tràn khỏi ô; nút Lưu dùng nhãn gọn «Lưu · còn n» khi còn n chỗ chưa ký. Trên máy tính giữ nhãn đầy đủ «Chữ ký của tôi» và «Lưu (còn n chỗ chưa ký)».
+- Kịch bản: khi còn chỗ chưa ký thì nút Lưu có nhãn gọn cho điện thoại [test: apps/workspace-web/src/features/doc-sign/lib/save-label.test.ts » ký còn chỗ chưa ký thì có nhãn gọn cho điện thoại]
+- Kịch bản: khi ký đủ hoặc chuẩn bị chỗ ký thì giữ nhãn đã ngắn [test: apps/workspace-web/src/features/doc-sign/lib/save-label.test.ts » ký đủ hoặc chuẩn bị chỗ ký thì nhãn đã ngắn, không cần bản gọn]

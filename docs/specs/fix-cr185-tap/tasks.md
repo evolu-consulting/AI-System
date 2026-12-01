@@ -23,7 +23,7 @@ Không đổi PersonAvatar/SignersStrip (đã `interactive` đúng).
 - Chưa tái hiện được trên máy cảm ứng thật; nguyên nhân là suy từ chuỗi sự kiện, cần người thử lại ở 390px.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-2026-12-01-d5)
 
 ### ADDED web/person-avatar-cham.md
 #### Yêu cầu: Chạm avatar hiện họ tên
