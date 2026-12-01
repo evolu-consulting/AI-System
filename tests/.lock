@@ -450,6 +450,7 @@ ecbf934144efd4faabba6c0b97b0d65d1f23bd2c7bc7c6723f97032069a90074  e2e/contracts-
 e1074e68fd45c422e3050153dba084b40d9820c65ea66e4216b1f6b26b35aeb6  e2e/contracts-web/cr193-uat-partners.cw.ts
 3ccbedc28c28961eeb6756e5d68bbbb52f42a6502495deaf285a24d4a94dbfaa  e2e/contracts-web/cr193-uat-visual.cw.ts
 3c8b7f5a03139b94a2a3c47db86e85efeecbffff2d27121e0389e60cef0788a7  e2e/contracts-web/cr197-row-menu.cw.ts
+2d31535c003684a1b062b1d8a36af7e17fa5a6f83d7d892facc351ec7b111e22  e2e/contracts-web/cr198-list-pin.cw.ts
 9ab76dbe1cc70e16e4cfc2caab207b33953f52ad26ae42554e09d7be98ecbfb5  e2e/contracts-web/dataset-approval.ts
 d351d4edda7e3772462619c8cbec6e9daa497718dff44acad1d117afc4998028  e2e/contracts-web/dataset-contract.ts
 0b445d3aeeb94128fe9107461082b07a0b2807b30dfa0c8930eb762e44068d85  e2e/contracts-web/dataset-list.ts

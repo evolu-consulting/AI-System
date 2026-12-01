@@ -25,6 +25,7 @@ import { VersionBadge } from "~/features/contract-versions/components/VersionBad
 import { cn } from "~/lib/utils";
 import { COLUMN_KEYS, COLUMN_KEYS_DEAL, type ColumnKey } from "../lib/columns";
 import { shortName } from "../lib/list-model";
+import { PIN_CELL } from "../lib/pin-cell";
 import {
   DEAL_TONE,
   daysLeftOf,
@@ -257,7 +258,7 @@ export function cell(key: ColumnKey, r: ContractListRow, ctx: RowCtx): ReactNode
 /** Cột "Thao tác". */
 export function ActionsCell({ r, ctx }: { r: ContractListRow; ctx: RowCtx }) {
   return (
-    <td className="px-3 py-3 pr-5 text-right whitespace-nowrap">
+    <td className={cn("px-3 py-3 pr-5 text-right whitespace-nowrap", PIN_CELL)}>
       <RowMenu r={r} onDelete={ctx.onDelete} onVerify={ctx.onVerify} className="size-8" />
     </td>
   );

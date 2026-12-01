@@ -1,5 +1,5 @@
 // HD-FR-51 · S03 · V2-F (HD-03 · mockup NITI "Hợp đồng"): thanh tìm + lọc + chọn cột, bảng (desktop) / thẻ (điện thoại) với cột Hợp đồng,
-// Đối tác, Loại, Giá trị, Hiệu lực, Giai đoạn (+ bước hiện tại, đỏ khi quá hạn), Thao tác (Xem); bấm hàng mở HĐ. Nút "Upload hợp đồng"
+// Đối tác, Loại, Giá trị, Hiệu lực, Giai đoạn (+ bước hiện tại, đỏ khi quá hạn), Thao tác (menu ⋯: Xem, Kiểm tra tệp, Xoá; ghim mép phải khi bảng cuộn ngang); bấm hàng mở HĐ. Nút "Upload hợp đồng"
 // (cần quyền ghi; CR-097: bỏ "Thêm thủ công" — HĐ phải có văn bản đã ký). Dữ liệu phía server (HD1 list + `progress` V2-A). Nút Xoá ẩn tới V2-M (đảo sổ kho khi xoá).
 
 import { Button } from "@ai/web-kit/ui/kit/button";
@@ -48,6 +48,7 @@ import {
   parseDateSearch,
 } from "../lib/date-filter";
 import { buildRows, type DocFilter, parseDocFilter } from "../lib/doc-list";
+import { PIN_HEAD } from "../lib/pin-cell";
 
 const errText = (e: unknown, t: (k: string) => string): string =>
   (e as { status?: number } | null)?.status === 409
@@ -244,7 +245,9 @@ export function ContractsListPage() {
                         {t(`contracts.list.col.${k}`)}
                       </th>
                     ))}
-                    <th className="sticky top-0 z-10 whitespace-nowrap bg-sunk px-3 py-2.5 pr-5 text-right font-semibold">
+                    <th
+                      className={`${PIN_HEAD} whitespace-nowrap px-3 py-2.5 pr-5 text-right font-semibold`}
+                    >
                       {t("contracts.list.col.actions")}
                     </th>
                   </tr>
@@ -257,7 +260,7 @@ export function ContractsListPage() {
                         onClick={() =>
                           void nav({ to: "/contracts/c/$id", params: { id: x.item.id } })
                         }
-                        className="cursor-pointer border-b border-rule-soft align-top last:border-0 hover:bg-sunk"
+                        className="group cursor-pointer border-b border-rule-soft align-top last:border-0 hover:bg-sunk"
                       >
                         {shown.map((k) => (
                           <Fragment key={k}>{row(k, x.item)}</Fragment>
@@ -271,7 +274,7 @@ export function ContractsListPage() {
                         onClick={() =>
                           void nav({ to: "/contracts/c/$id", params: { id: x.child.id } })
                         }
-                        className="cursor-pointer border-b border-rule-soft bg-sunk/40 align-top last:border-0 hover:bg-sunk"
+                        className="group cursor-pointer border-b border-rule-soft bg-sunk/40 align-top last:border-0 hover:bg-sunk"
                       >
                         <ChildRowCells child={x.child} orphan={x.orphan} shown={shown} />
                       </tr>

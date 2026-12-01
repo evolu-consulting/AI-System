@@ -10,6 +10,7 @@ import { Tag } from "~/components/shared/tag";
 import { cn } from "~/lib/utils";
 import type { ColumnKey } from "../lib/columns";
 import type { ListFrameChild } from "../lib/doc-list";
+import { PIN_CELL_CHILD } from "../lib/pin-cell";
 
 const TD = "px-3 py-3";
 /** Nhãn loại chứng từ: HĐ nguyên tắc / Giao dịch (HĐ kinh tế không nhãn riêng, đã có Mua/Bán/Giới thiệu). */
@@ -96,7 +97,7 @@ export function ChildRowCells({
             return <td key={k} className={TD} />;
         }
       })}
-      <td className="px-3 py-2.5 pr-5 text-right whitespace-nowrap">
+      <td className={cn("px-3 py-2.5 pr-5 text-right whitespace-nowrap", PIN_CELL_CHILD)}>
         <Tooltip>
           <TooltipTrigger asChild>
             <Link
