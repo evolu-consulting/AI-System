@@ -45,6 +45,7 @@ Máy tính: bảng nhân viên cao tối đa theo màn hình, cuộn riêng mộ
 - Kịch bản: khi đổi trang thì cuộn về đầu bảng [test: e2e/cr196/staff-table.spec.ts » đổi trang thì cuộn về đầu bảng]
 - Kịch bản: khi từ khoá hoặc bộ lọc vừa đổi thì bảng không dựng lại, hộp xác nhận đổi nhóm quyền vẫn mở [test: e2e/cr196/staff-form.spec.ts » CR-197 mục 2 · đổi nhóm trong bảng sang nhóm quản trị: Huỷ ⇒ 0 PUT và ô về nhóm cũ, Xác nhận ⇒ đúng 1 PUT]
 - Kịch bản: khi xem bảng thì nhóm quyền và tiêu đề nằm trên một dòng, nút thao tác ghim trong khung bảng [test: e2e/cr196/staff-table.spec.ts » nhóm quyền và tiêu đề nằm trên một dòng, nút thao tác luôn trong khung bảng]
+- Kịch bản: khi tên phòng và email dài ở 1440px thì bảng không cuộn ngang, nhãn trạng thái không bị cột thao tác che [test: e2e/cr196/staff-table.spec.ts » tên phòng và email dài: bảng vừa khung, không cuộn ngang, nhãn trạng thái không bị che]
 - Kịch bản: khi xem trên điện thoại thì không có vùng cuộn riêng và không tràn ngang [test: e2e/cr196/staff-table.spec.ts » thẻ cuộn cả trang: không vùng cuộn riêng, chip không tràn ngang]
 - Kịch bản: khi dựng khung bảng thì có vùng cuộn, tiêu đề dính, nhãn và tabIndex [test: apps/workspace-web/src/features/company/staff/staff-table.test.tsx » một vùng cuộn có tiêu đề dính, nhãn và tabIndex]
 

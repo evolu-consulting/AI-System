@@ -149,7 +149,6 @@ export function PostEditForm({ p, onClose }: { p: PostView; onClose: () => void 
         </Button>
         <Button
           variant="primary"
-          size="sm"
           onClick={() => void save()}
           disabled={locked || uploading || !!audErr}
         >

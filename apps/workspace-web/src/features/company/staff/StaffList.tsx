@@ -88,15 +88,15 @@ export function StaffList(p: Props) {
             </td>
             {p.showEmail && (
               <td className={`${td} text-sm`}>
-                <TruncText text={r.email ?? dash} className="block max-w-48" />
+                <TruncText text={r.email ?? dash} className="block max-w-36" />
               </td>
             )}
-            <td className={`${td} text-sm`}>{r.department?.name ?? dash}</td>
+            <td className={`${td} min-w-32 text-sm`}>{r.department?.name ?? dash}</td>
             <td className={td}>
               <TitleCol r={r} c={p.ctx} />
             </td>
-            <td className={`${td} text-sm`}>{r.manager?.display_name ?? dash}</td>
-            <td className={`${td} min-w-44`}>
+            <td className={`${td} min-w-28 text-sm`}>{r.manager?.display_name ?? dash}</td>
+            <td className={`${td} min-w-40`}>
               <RoleCol r={r} c={p.ctx} />
             </td>
             <td className={td}>

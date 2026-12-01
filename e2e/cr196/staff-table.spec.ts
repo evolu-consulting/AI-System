@@ -33,8 +33,13 @@ async function realRole(): Promise<{ id: string; name: string }> {
 }
 
 /** Giả danh sách (chỉ GET, không PUT); trả đúng lát theo limit/offset và kiểm schema. */
-async function fakeList(page: Page, role: Role = null, total = TOTAL) {
-  const all = Array.from({ length: total }, (_, i) => fakeRow(i + 1, role));
+async function fakeList(
+  page: Page,
+  role: Role = null,
+  total = TOTAL,
+  extra: Partial<StaffListResponse["items"][number]> = {},
+) {
+  const all = Array.from({ length: total }, (_, i) => ({ ...fakeRow(i + 1, role), ...extra }));
   await page.route(
     (u) => u.pathname.endsWith("/admin/company/staff"),
     async (route) => {
@@ -171,6 +176,34 @@ test.describe("máy tính 1280×720", () => {
     await roles;
     await expect(page.getByTestId("staff-row-bang.1")).toContainText(role.name); // nhóm đã hiện
     await expect(page.getByText(/Hợp đồng .+ · Nhân viên .+ · Phân quyền/)).toHaveCount(0);
+  });
+});
+
+test.describe("máy tính 1440×900", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test("tên phòng và email dài: bảng vừa khung, không cuộn ngang, nhãn trạng thái không bị che", async ({
+    page,
+  }) => {
+    const role = await realRole();
+    await fakeList(page, role, 3, {
+      email: "ten-dang-nhap-rat-dai@cong-ty-mau.example.com",
+      department: { group_id: crypto.randomUUID(), name: "Phòng Kế toán – Tài chính" },
+      manager: { user_id: crypto.randomUUID(), display_name: "Hoàng Văn Em" },
+    });
+    await openStaff(page);
+    const row = page.getByTestId("staff-row-bang.1");
+    await expect(row).toContainText(role.name);
+    const region = page.getByRole("region", { name: "Bảng nhân viên" });
+    const over = await region.evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(over).toBeLessThanOrEqual(1);
+    const cells = row.getByRole("cell");
+    const box = async (i: number) =>
+      (await cells.nth(i).boundingBox()) as { x: number; width: number };
+    const n = await cells.count();
+    const [status, pinned] = [await box(n - 2), await box(n - 1)];
+    expect(status.x + status.width).toBeLessThanOrEqual(pinned.x + 1);
+    expect((await row.boundingBox())?.height ?? 999).toBeLessThanOrEqual(64); // phòng ban ≤ 2 dòng
   });
 });
 
