@@ -21,6 +21,8 @@ const td = "border-b border-rule px-2 py-2 align-middle";
 const pin = "sticky right-0 bg-panel";
 // Màn hẹp (< 1400px) không đủ chỗ cho cột Email ⇒ ẩn cột, email hiện dưới tên (nếu không, cột ghim che «Trạng thái»).
 // Tailwind v4: `max-[X]` là «nhỏ hơn X» ⇒ cùng số 1400 với `min-[1400px]` của dòng email dưới tên.
+// Cột Nhân viên nhận phần rộng CÒN LẠI (`w-full max-w-0`, tối thiểu 10rem): tên dài cắt «…» (rê chuột thấy đủ) thay vì đẩy «Trạng thái» xuống dưới cột ghim.
+const personCol = "w-full max-w-0 min-w-40";
 const emailCol = "max-[1400px]:hidden";
 const dash = "—";
 
@@ -87,7 +89,7 @@ export function StaffList(p: Props) {
       <tbody>
         {p.rows.map((r) => (
           <tr key={r.user_id} className="align-middle" data-testid={`staff-row-${r.username}`}>
-            <td className={td}>
+            <td className={`${td} ${personCol}`}>
               <PersonCell r={r} you={r.user_id === p.ctx.selfId} />
               {p.showEmail && r.email && (
                 <TruncText

@@ -190,7 +190,9 @@ for (const [width, height] of [
   }) => {
     await page.setViewportSize({ width, height });
     const role = await realRole();
+    const longName = "Nguyễn Hoàng Thảo Nguyên Phương Linh";
     await fakeList(page, role, 3, {
+      display_name: longName, // tên dài không được đẩy các cột khác (CR-199)
       email: "ten-dang-nhap-rat-dai@cong-ty-mau.example.com",
       department: { group_id: crypto.randomUUID(), name: "Phòng Kế toán – Tài chính" },
       manager: { user_id: crypto.randomUUID(), display_name: "Hoàng Văn Em" },
@@ -209,6 +211,8 @@ for (const [width, height] of [
     expect(status.x + status.width).toBeLessThanOrEqual(pinned.x + 1);
     expect((await row.boundingBox())?.height ?? 999).toBeLessThanOrEqual(72); // phòng ban ≤ 2 dòng
     await expect(row.getByText("ten-dang-nhap-rat-dai@").filter({ visible: true })).toHaveCount(1);
+    const nameBox = await row.getByText(longName).first().boundingBox();
+    expect(nameBox?.width ?? 0, "tên còn đủ chỗ để đọc").toBeGreaterThanOrEqual(90);
   });
 
 test.describe("điện thoại 390", () => {
