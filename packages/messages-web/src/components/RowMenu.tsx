@@ -10,6 +10,7 @@ import { type PointerEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconMore } from "../icons";
 import { markIsRead } from "../lib/dir-rows";
+import { isInsideTrigger } from "../lib/row-menu";
 
 export type RowMenuHandlers = {
   onPin: (id: string, pinned: boolean) => void;
@@ -76,10 +77,12 @@ export function RowMenu({
 }) {
   const { t } = useTranslation();
   const pinned = Boolean(c.pinned_at);
+  const trigger = useRef<HTMLButtonElement>(null);
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>
         <button
+          ref={trigger}
           type="button"
           aria-label={label}
           data-testid="conv-more"
@@ -88,7 +91,14 @@ export function RowMenu({
           <IconMore width={16} height={16} />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" data-testid="conv-menu">
+      <DropdownMenuContent
+        align="end"
+        data-testid="conv-menu"
+        // Menu cũ còn chạy hoạt ảnh đóng mà bấm lại «⋯» của chính dòng này: không coi là «bấm ra ngoài» (Radix sẽ đóng ngay menu vừa mở lại).
+        onPointerDownOutside={(e) => {
+          if (isInsideTrigger(trigger.current, e.detail.originalEvent.target)) e.preventDefault();
+        }}
+      >
         <DropdownMenuItem
           data-testid="conv-pin-toggle"
           onSelect={() => handlers.onPin(c.id, !pinned)}

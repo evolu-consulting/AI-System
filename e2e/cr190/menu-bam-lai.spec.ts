@@ -3,7 +3,7 @@
 // (0/30/60/100/150/250 ms), lặp mỗi độ trễ nhiều lần; ghi số lần hỏng theo độ trễ. Chờ 700 ms sau lần bấm lại là cửa sổ ĐO, không phải chờ cho xanh.
 // Nhân viên tự nhắn giám đốc ⇒ có cuộc trò chuyện riêng của nhân viên; chỉ đổi cờ đọc/chưa đọc của chính nhân viên, cuối ca trả về «đã đọc».
 
-import type { Locator, Page } from "@playwright/test";
+import type { Browser, Locator, Page } from "@playwright/test";
 import { envOf, expect, loginCw, SPEC_TENANT, U } from "../cr127/_cr127-kit";
 import { test } from "../journey-approval/_test";
 
@@ -13,7 +13,7 @@ const DELAYS = [0, 30, 60, 100, 150, 250];
 const REPS = 6;
 const MEASURE_MS = 700;
 
-type Row = { delay: number; rep: number; opened: boolean; log: string[] };
+type Row = { delay: number; rep: number; opened: boolean; mounted: boolean; log: string[] };
 
 /** Bộ ghi trong trang: sự kiện chuột (bắt + nổi bọt), thay đổi data-state / data-scroll-locked / aria-hidden / style body, số menu. Không ghi chữ của người dùng. */
 async function installRecorder(page: Page) {
@@ -95,16 +95,18 @@ const idle = (page: Page) =>
     expect(s).toEqual({ menus: 0, lock: false, pe: "" });
   }).toPass({ timeout: 10_000 });
 
-test("«⋯» bấm lại sau khi chọn một mục: đo số lần menu không mở theo độ trễ", async ({
-  browser,
-}) => {
-  test.setTimeout(300_000);
+/** Menu cũ còn gắn trong DOM (đang chạy hoạt ảnh đóng) ngay lúc pointerdown lần hai trên «⋯»: đọc từ ảnh chụp trạng thái trong nhật ký. */
+const mountedAtSecondPress = (log: string[]): boolean => {
+  const l = log.find((x) => /pointerdown:cap target=\w+#conv-more/.test(x));
+  return Boolean(l) && !l?.includes("menus=[]");
+};
+
+/** Nhân viên nhắn giám đốc ⇒ có cuộc riêng, dòng có «⋯». Trả về trang, dòng, nút «⋯» của dòng đó. */
+async function startOwnConversation(browser: Browser) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   const a = await ctx.newPage();
   await loginCw(a, E, U.employee);
   await a.goto("/contracts/messages");
-
-  // tạo cuộc trò chuyện riêng (nhân viên → giám đốc) để dòng có «⋯»
   const box = a.getByRole("searchbox", { name: "Tìm người, nhóm, công ty" });
   await box.fill("giam");
   await a.getByTestId("find-tab-people").click();
@@ -115,15 +117,22 @@ test("«⋯» bấm lại sau khi chọn một mục: đo số lần menu không
   await expect(a.getByTestId("msg-row").filter({ hasText: hello })).toBeVisible();
   await box.fill("");
   await a.getByTestId("tab-all").click();
-
   const row = a
     .locator('[data-group="internal"]')
     .getByTestId("conv-row")
     .filter({ hasText: /giám đốc/i })
     .first();
   await expect(row).toBeVisible();
-  const trigger = row.locator("xpath=..").getByTestId("conv-more");
-  const menu = a.locator('[role="menu"][data-state="open"]');
+  return { ctx, a, row, trigger: row.locator("xpath=..").getByTestId("conv-more") };
+}
+
+const openMenus = (a: Page) => a.locator('[role="menu"][data-state="open"]');
+const noAnimations = (a: Page) => a.waitForFunction(() => document.getAnimations().length === 0);
+
+test("«⋯» bấm lại sau khi chọn một mục: menu luôn mở, ở mọi độ trễ", async ({ browser }) => {
+  test.setTimeout(300_000);
+  const { ctx, a, trigger } = await startOwnConversation(browser);
+  const menu = openMenus(a);
   await installRecorder(a);
 
   const rows: Row[] = [];
@@ -134,8 +143,7 @@ test("«⋯» bấm lại sau khi chọn một mục: đo số lần menu không
       // lần 1: mở menu bằng chuột thật rồi chọn mục (đảo cờ đọc/chưa đọc)
       await press(a, at);
       await expect(menu).toHaveCount(1);
-      const item = a.locator('[role="menuitem"][data-testid^="conv-mark-"]');
-      const ip = await centre(item);
+      const ip = await centre(a.locator('[role="menuitem"][data-testid^="conv-mark-"]'));
       await a.mouse.move(ip.x, ip.y);
       await a.mouse.down();
       await installRecorder(a); // gốc thời gian = lúc bấm chọn mục
@@ -144,11 +152,10 @@ test("«⋯» bấm lại sau khi chọn một mục: đo số lần menu không
       if (delay > 0) await a.waitForTimeout(delay);
       await press(a, at);
       await a.waitForTimeout(MEASURE_MS);
-      const opened = (await a.locator('[role="menu"][data-state="open"]').count()) === 1;
+      const opened = (await menu.count()) === 1;
       const log = await a.evaluate(() => (window as unknown as { __rec: string[] }).__rec);
-      rows.push({ delay, rep, opened, log });
-      // về trạng thái yên: đóng bằng Esc nếu đang mở
-      if (opened) await a.keyboard.press("Escape");
+      rows.push({ delay, rep, opened, mounted: mountedAtSecondPress(log), log });
+      if (opened) await a.keyboard.press("Escape"); // về trạng thái yên
     }
   }
   await idle(a);
@@ -162,7 +169,12 @@ test("«⋯» bấm lại sau khi chọn một mục: đo số lần menu không
 
   const table = DELAYS.map((d) => {
     const rs = rows.filter((r) => r.delay === d);
-    return { delay_ms: d, lan: rs.length, hong: rs.filter((r) => !r.opened).length };
+    return {
+      delay_ms: d,
+      lan: rs.length,
+      hong: rs.filter((r) => !r.opened).length,
+      menu_con_gan: rs.filter((r) => r.mounted).length,
+    };
   });
   console.log(`CR198-MENU-TABLE ${JSON.stringify(table)}`);
   const bad = rows.find((r) => !r.opened);
@@ -174,7 +186,112 @@ test("«⋯» bấm lại sau khi chọn một mục: đo số lần menu không
     contentType: "application/json",
   });
 
+  // phải có ÍT NHẤT một lần bấm rơi vào lúc menu cũ còn gắn; không có ⇒ chưa kiểm đúng tình huống (máy chậm), ca phải đỏ
+  expect(rows.filter((r) => r.mounted).length, "chưa kiểm đúng tình huống").toBeGreaterThan(0);
   // bấm lại ⋯ phải mở menu ở MỌI độ trễ (đầu vào của kịch bản, không phải để chờ cho xanh)
   expect(table.filter((t) => t.hong > 0)).toEqual([]);
+  await ctx.close();
+});
+
+test("«⋯» hành vi giữ nguyên: bấm lại khi đang mở thì đóng, bấm ngoài đóng, Esc trả focus, mũi tên + Enter chọn mục", async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const { ctx, a, row, trigger } = await startOwnConversation(browser);
+  const menu = openMenus(a);
+  const at = await centre(trigger);
+
+  // menu mở ổn định ⇒ bấm lại ⋯ thì đóng và KHÔNG mở lại
+  await press(a, at);
+  await expect(menu).toHaveCount(1);
+  await noAnimations(a);
+  await press(a, at);
+  await expect(a.locator('[role="menu"]')).toHaveCount(0);
+  await a.waitForTimeout(MEASURE_MS); // cửa sổ đo: không được tự mở lại
+  await expect(a.locator('[role="menu"]')).toHaveCount(0);
+
+  // bấm ra ngoài ⇒ đóng, cuộc đang mở và địa chỉ không đổi
+  const url = a.url();
+  await press(a, at);
+  await expect(menu).toHaveCount(1);
+  await noAnimations(a);
+  await press(a, { x: 760, y: 420 });
+  await expect(a.locator('[role="menu"]')).toHaveCount(0);
+  expect(a.url()).toBe(url);
+  await expect(row).toHaveAttribute("aria-current", "true");
+  await expect(a.getByTestId("chat-title")).toBeVisible();
+
+  // Esc ⇒ đóng và trả focus đúng nút ⋯
+  await press(a, at);
+  await expect(menu).toHaveCount(1);
+  await noAnimations(a);
+  await a.keyboard.press("Escape");
+  await expect(a.locator('[role="menu"]')).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+
+  // bàn phím: mũi tên xuống + Enter chọn mục đầu (Ghim), làm hai lần để trả về như cũ
+  const pin = row.getByTestId("conv-pin");
+  await expect(pin).toHaveCount(0);
+  for (const want of [1, 0]) {
+    await trigger.focus();
+    await a.keyboard.press("Enter");
+    await expect(menu).toHaveCount(1);
+    await a.keyboard.press("ArrowDown");
+    await a.keyboard.press("Enter");
+    await expect(a.locator('[role="menu"]')).toHaveCount(0);
+    await expect(pin).toHaveCount(want);
+  }
+  await ctx.close();
+});
+
+test("«⋯» của dòng A rồi dòng B lúc menu A đang đóng: menu B mở, A đóng, không có hai menu", async ({
+  browser,
+}) => {
+  test.setTimeout(180_000);
+  const { ctx, a, row, trigger } = await startOwnConversation(browser);
+  // dòng thứ hai: nhân viên nhắn một người khác (không phải giám đốc, không phải chính mình)
+  const box = a.getByRole("searchbox", { name: "Tìm người, nhóm, công ty" });
+  await box.fill("e2e");
+  await a.getByTestId("find-tab-people").click();
+  const other = a
+    .getByTestId("conv-row")
+    .filter({ hasNotText: /giám đốc|nhân viên kinh doanh/i })
+    .first();
+  if ((await other.count()) === 0) {
+    test.info().annotations.push({
+      type: "chưa kiểm",
+      description: "không có người thứ hai để dựng dòng B",
+    });
+    await ctx.close();
+    return;
+  }
+  await other.click();
+  const hello = `Đo hai dòng ${TAG}`;
+  await a.getByRole("textbox", { name: "Nhập tin nhắn" }).fill(hello);
+  await a.getByRole("button", { name: "Gửi", exact: true }).click();
+  await expect(a.getByTestId("msg-row").filter({ hasText: hello })).toBeVisible();
+  const nameB = (await a.getByTestId("chat-title").innerText()).trim();
+  await box.fill("");
+  await a.getByTestId("tab-all").click();
+  const rowB = a.getByTestId("conv-row").filter({ hasText: nameB }).first();
+  await expect(rowB).toBeVisible();
+  const triggerB = rowB.locator("xpath=..").getByTestId("conv-more");
+  await expect(row).toBeVisible();
+
+  for (let rep = 0; rep < 3; rep++) {
+    await idle(a);
+    await press(a, await centre(trigger));
+    await expect(openMenus(a)).toHaveCount(1);
+    await noAnimations(a);
+    const ip = await centre(a.locator('[role="menuitem"][data-testid^="conv-mark-"]'));
+    await press(a, ip); // chọn mục ⇒ menu A bắt đầu đóng
+    await press(a, await centre(triggerB)); // ngay sau đó bấm ⋯ của dòng B
+    await a.waitForTimeout(MEASURE_MS);
+    await expect(openMenus(a)).toHaveCount(1);
+    await expect(a.locator('[role="menu"]')).toHaveCount(1);
+    await expect(triggerB).toHaveAttribute("data-state", "open");
+    await expect(trigger).toHaveAttribute("data-state", "closed");
+    await a.keyboard.press("Escape");
+  }
   await ctx.close();
 });
