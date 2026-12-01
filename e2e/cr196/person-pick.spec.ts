@@ -172,7 +172,6 @@ test("390px cảm ứng: vuốt trong danh sách người cuộn danh sách, th�
     route.fulfill({ json: { members, departments } }),
   );
   const dlg = await openAdd(page);
-  const body = dlg.locator('[data-slot="dialog-body"]');
   const cdp = await ctx.newCDPSession(page);
   const swipe = async (x: number, y: number) => {
     await cdp.send("Input.synthesizeScrollGesture", {
@@ -191,24 +190,29 @@ test("390px cảm ứng: vuốt trong danh sách người cuộn danh sách, th�
     return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
   };
   // Đối chứng: cùng kiểu vuốt làm thân hộp cuộn được (không có thì cách vuốt sai, chưa kết luận gì).
-  // Thân hộp 844px có thể không tràn: thêm một khối cao 1200px để nó cuộn được, xong gỡ.
-  await body.evaluate((e) => {
+  // Thêm khối cao 1200px vào hộp, rồi tìm phần tử CUỘN ĐƯỢC của hộp (thân hộp hay chính hộp, tuỳ khuôn) làm đối chứng.
+  const scroller = await dlg.evaluate((root) => {
     const pad = document.createElement("div");
     pad.id = "e2e-pad";
     pad.style.height = "1200px";
-    e.append(pad);
+    (root.querySelector('[data-slot="dialog-body"]') ?? root).append(pad);
+    const all = [root, ...Array.from(root.querySelectorAll<HTMLElement>("*"))];
+    const el = all.find((e) => {
+      const o = getComputedStyle(e).overflowY;
+      return (o === "auto" || o === "scroll") && e.scrollHeight > e.clientHeight;
+    });
+    el?.setAttribute("data-e2e-scroller", "1");
+    return el ? el.tagName + (el.getAttribute("data-slot") ?? "") : null;
   });
-  const overflow = await body.evaluate((e) => e.scrollHeight - e.clientHeight);
-  expect(overflow, "thân hộp phải tràn để làm đối chứng").toBeGreaterThan(0);
-  const bc = await centre(body);
+  expect(scroller, "hộp phải có một vùng cuộn được để làm đối chứng").not.toBeNull();
+  const sel = '[data-e2e-scroller="1"]';
+  const bc = await centre(page.locator(sel));
   await swipe(bc.x, bc.y);
-  await expect
-    .poll(() => top('[data-slot="dialog-body"]'), { message: "đối chứng" })
-    .toBeGreaterThan(0);
-  await body.evaluate((e) => {
-    e.querySelector("#e2e-pad")?.remove();
-    e.scrollTop = 0;
-  });
+  await expect.poll(() => top(sel), { message: `đối chứng (${scroller})` }).toBeGreaterThan(0);
+  await page.evaluate((s) => {
+    document.getElementById("e2e-pad")?.remove();
+    (document.querySelector(s) as HTMLElement).scrollTop = 0;
+  }, sel);
   // Danh sách người.
   await dlg.getByRole("combobox", { name: "Cấp quản lý" }).click();
   const list = page.getByTestId("person-pick-list");
@@ -226,7 +230,7 @@ test("390px cảm ứng: vuốt trong danh sách người cuộn danh sách, th�
   }
   const after = {
     list: await top('[data-testid="person-pick-list"]'),
-    body: await top('[data-slot="dialog-body"]'),
+    body: await top(sel),
     page: await page.evaluate(() => window.scrollY),
   };
   test.info().annotations.push({ type: "scrollTop sau vuốt", description: JSON.stringify(after) });
