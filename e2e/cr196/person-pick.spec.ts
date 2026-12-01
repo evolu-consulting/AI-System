@@ -191,6 +191,13 @@ test("390px cảm ứng: vuốt trong danh sách người cuộn danh sách, th�
     return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
   };
   // Đối chứng: cùng kiểu vuốt làm thân hộp cuộn được (không có thì cách vuốt sai, chưa kết luận gì).
+  // Thân hộp 844px có thể không tràn: thêm một khối cao 1200px để nó cuộn được, xong gỡ.
+  await body.evaluate((e) => {
+    const pad = document.createElement("div");
+    pad.id = "e2e-pad";
+    pad.style.height = "1200px";
+    e.append(pad);
+  });
   const overflow = await body.evaluate((e) => e.scrollHeight - e.clientHeight);
   expect(overflow, "thân hộp phải tràn để làm đối chứng").toBeGreaterThan(0);
   const bc = await centre(body);
@@ -199,6 +206,7 @@ test("390px cảm ứng: vuốt trong danh sách người cuộn danh sách, th�
     .poll(() => top('[data-slot="dialog-body"]'), { message: "đối chứng" })
     .toBeGreaterThan(0);
   await body.evaluate((e) => {
+    e.querySelector("#e2e-pad")?.remove();
     e.scrollTop = 0;
   });
   // Danh sách người.
