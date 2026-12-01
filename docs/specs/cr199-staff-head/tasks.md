@@ -36,7 +36,7 @@ Chạm: `features/company/staff`, locale `company`, `e2e/cr196`.
 - Test khoá: không sửa ca nào. Khi gộp, điều phối cập nhật `docs/current/sht/to-chuc-thanh-vien.md` và các dấu «⚠ Lệch code» ở nhánh `docs-link-fix`.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-cr199)
 
 ### MODIFIED platform/company-staff-form.md
 #### Yêu cầu: Cấp quản lý chỉ gồm trưởng phòng (BR-189-5)

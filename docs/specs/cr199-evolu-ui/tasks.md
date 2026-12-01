@@ -37,7 +37,7 @@ Unit `apps/admin-web/src/features/users/lib/*.test.ts`; e2e nhóm cấu hình g�
 - Spec cũ sửa theo Q14: `e2e/users.spec.ts` ca «khoá lan … mở khoá» (nay «Mở lại tài khoản» có lý do) và ca «reset mật khẩu lan» (nay hộp có lý do).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-cr199)
 
 ### ADDED admin/nguoi-dung-ho-tro-evolu.md
 #### Yêu cầu: Đội Evolu mở lại tài khoản nhân viên công ty khách (CR-199 B1)

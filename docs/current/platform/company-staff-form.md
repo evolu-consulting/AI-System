@@ -1,6 +1,6 @@
 # Công ty · Form thêm nhân viên: email bắt buộc, báo lỗi, cấp quản lý (CR-197)
 
-Cập nhật: 2026-12-01 · Nguồn: cr197-staff-form (đợt gop-2026-12-01-d9).
+Cập nhật: 2026-12-01 · Nguồn: cr197-staff-form (đợt gop-2026-12-01-d9); cr199-staff-head (đợt gop-cr199).
 
 #### Yêu cầu: Email bắt buộc khi thêm nhân viên ở CÔNG TY (nguồn: cr197-staff-form)
 Thêm nhân viên ở CÔNG TY phải có email, cả ở form và máy chủ. Nhân viên cũ chưa có email và «Mở lại tài khoản» giữ nguyên.
@@ -29,8 +29,8 @@ Hộp Thêm nhân viên cảnh báo khi nhóm đang chọn là nhóm quản tr�
 - Kịch bản: khi nhóm là quản trị thì nhận ra đúng [test: apps/workspace-web/src/features/company/staff/staff.form.test.ts » nhóm có Phân quyền: Quản trị]
 - Kịch bản: khi API trả EMAIL_REQUIRED lúc đổi nhóm thì báo thiếu email [test: apps/workspace-web/src/features/company/roles/roles-logic.test.ts » CR-197: thiếu email ⇒ nói thiếu email, chưa vào được nhóm này]
 
-#### Yêu cầu: Cấp quản lý chỉ gồm trưởng phòng (BR-189-5) (nguồn: cr197-staff-form)
-Ô «Cấp quản lý» ở hộp Thêm nhân viên và hộp Chuyển phòng chỉ liệt kê trưởng phòng, lấy từ dữ liệu sơ đồ đã tải (không thêm API), mỗi người một lần, tìm được khi gõ không dấu, loại người đang chuyển. Người đang có quản lý cũ không phải trưởng phòng vẫn giữ nếu không đổi. Máy chủ từ chối `manager_not_head` ⇒ dưới ô (hộp Thêm) hoặc câu lỗi rõ (hộp Chuyển phòng).
+#### Yêu cầu: Cấp quản lý chỉ gồm trưởng phòng (BR-189-5)
+Ô «Cấp quản lý» ở hộp Thêm nhân viên và hộp Chuyển phòng chỉ liệt kê trưởng phòng, lấy từ dữ liệu sơ đồ đã tải (không thêm API), mỗi người một lần, tìm được khi gõ không dấu, loại người đang sửa và cấp dưới mọi tầng của họ (chịu được dữ liệu có vòng). Gợi ý: khi ô trống và phòng đang chọn có trưởng phòng hợp lệ thì hiện nút «Gợi ý: <tên>», bấm mới gán, đổi phòng thì gợi ý đổi theo, không tự đổi giá trị đã chọn. Người đang có quản lý cũ không phải trưởng phòng được giữ nguyên, kèm cảnh báo vàng dưới ô; quản lý cũ đó không nằm trong danh sách. Máy chủ từ chối `manager_not_head` ⇒ dưới ô (hộp Thêm) hoặc câu lỗi rõ (hộp Chuyển phòng).
 - Kịch bản: khi lấy ứng viên thì chỉ trưởng phòng, không lặp [test: apps/workspace-web/src/features/company/staff/heads.test.ts » chỉ trưởng phòng, mỗi người một lần (trưởng nhiều phòng không lặp)]
 - Kịch bản: khi gõ không dấu thì vẫn tìm được [test: apps/workspace-web/src/features/company/staff/heads.test.ts » tìm được khi gõ không dấu (tên và tên đăng nhập)]
 - Kịch bản: khi chuyển phòng thì loại chính người đó [test: apps/workspace-web/src/features/company/staff/heads.test.ts » loại chính người đang được chuyển phòng]
@@ -39,6 +39,21 @@ Hộp Thêm nhân viên cảnh báo khi nhóm đang chọn là nhóm quản tr�
 - Kịch bản: khi dữ liệu đã cũ thì tải lại, còn mới thì không [test: apps/workspace-web/src/features/company/staff/heads.source.test.ts » dữ liệu đã cũ (quá staleTime) ⇒ tải lại, còn mới ⇒ không tải lại]
 - Kịch bản: khi hai lời gọi cùng lúc thì chỉ tải một lần [test: apps/workspace-web/src/features/company/staff/heads.source.test.ts » hai lời gọi cùng lúc ⇒ chỉ tải một lần]
 - Kịch bản: khi mở ô Cấp quản lý trong hộp Thêm thì chỉ thấy trưởng phòng [test: e2e/cr196/staff-form.spec.ts » CR-197 BR-189-5 · Cấp quản lý trong hộp Thêm chỉ có trưởng phòng]
+- Kịch bản: khi sửa một người thì cấp dưới nhiều tầng không nằm trong danh sách [test: apps/workspace-web/src/features/company/staff/heads.cr199.test.ts » loại chính họ và cấp dưới nhiều tầng]
+- Kịch bản: khi dữ liệu có vòng thì không treo và vẫn loại cấp dưới [test: apps/workspace-web/src/features/company/staff/heads.cr199.test.ts » dữ liệu có vòng không treo, vẫn loại cấp dưới]
+- Kịch bản: khi quản lý cũ không phải trưởng phòng thì không nằm trong danh sách [test: apps/workspace-web/src/features/company/staff/heads.cr199.test.ts » quản lý cũ không phải trưởng phòng không nằm trong danh sách]
+- Kịch bản: khi đổi phòng thì gợi ý đổi theo [test: apps/workspace-web/src/features/company/staff/heads.cr199.test.ts » đổi phòng thì gợi ý đổi theo]
+- Kịch bản: khi phòng chưa có trưởng phòng thì không gợi ý [test: apps/workspace-web/src/features/company/staff/heads.cr199.test.ts » phòng chưa có trưởng phòng hoặc chưa chọn phòng thì không gợi ý]
+- Kịch bản: khi trưởng phòng là cấp dưới của người đó thì không gợi ý [test: apps/workspace-web/src/features/company/staff/heads.cr199.test.ts » trưởng phòng là cấp dưới của người đó (sẽ tạo vòng) thì không gợi ý]
+- Kịch bản: khi quản lý không phải trưởng phòng thì cảnh báo [test: apps/workspace-web/src/features/company/staff/heads.cr199.test.ts » quản lý không phải trưởng phòng thì cảnh báo]
+- Kịch bản: khi sơ đồ đang tải hoặc lỗi thì không cảnh báo sai [test: apps/workspace-web/src/features/company/staff/heads.cr199.test.ts » org đang tải hoặc lỗi thì không cảnh báo sai]
+- Kịch bản: khi quản lý cũ không phải trưởng phòng thì hộp có cảnh báo và lưu đổi phòng vẫn giữ quản lý [test: e2e/cr196/cr199-staff-head.spec.ts » quản lý cũ không phải trưởng phòng: cảnh báo ở bảng và hộp, đổi phòng vẫn giữ quản lý]
+- Kịch bản: khi ô trống thì gợi ý trưởng phòng, bấm mới gán [test: e2e/cr196/cr199-staff-head.spec.ts » ô trống: gợi ý trưởng phòng, bấm mới gán, lưu rồi kiểm bằng API]
+- Kịch bản: khi cấp dưới là trưởng phòng thì không có trong danh sách và máy chủ chặn vòng [test: e2e/cr196/cr199-staff-head.spec.ts » cấp dưới không nằm trong danh sách và máy chủ chặn vòng]
+- Kịch bản: khi gọi thẳng API gán người không phải trưởng phòng thì 400 và không ghi [test: e2e/cr196/cr199-staff-head.spec.ts » gọi thẳng API gán người không phải trưởng phòng: 400 và không ghi]
+- Kịch bản: khi chọn phòng trong hộp Thêm thì có «Gợi ý», bấm thì ô hiện tên, Huỷ không tạo tài khoản [test: e2e/cr196/cr199-staff-head.spec.ts » hộp Thêm nhân viên: chọn phòng thì có «Gợi ý», bấm thì ô hiện tên, Huỷ không tạo tài khoản]
+- Kịch bản: khi chữ «Gợi ý» ở nền sáng thì tương phản ≥ 4,5:1 [test: e2e/cr196/cr199-staff-head.spec.ts » chữ «Gợi ý» đủ tương phản (≥ 4,5:1) ở nền sáng]
+- Kịch bản: khi chữ «Gợi ý» ở nền tối thì tương phản ≥ 4,5:1 [test: e2e/cr196/cr199-staff-head.spec.ts » chữ «Gợi ý» đủ tương phản (≥ 4,5:1) ở nền tối]
 
 #### Yêu cầu: Lỗi cũ được xoá, lỗi chung luôn nhìn thấy (nguồn: cr197-staff-form)
 Bấm Tạo lại xoá lỗi và khối alert cũ; gợi ý tên đăng nhập đổi theo họ tên xoá lỗi ô tên đăng nhập; lời hỏi mở lại chỉ hết khi tên đăng nhập hoặc email đổi, hoặc form sai. Khối alert chung tự cuộn vào vùng nhìn thấy mỗi lần báo lỗi, kể cả cùng một câu; lỗi ở ô thì focus ô đó trước.

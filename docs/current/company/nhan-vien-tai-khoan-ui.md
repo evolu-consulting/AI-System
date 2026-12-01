@@ -1,6 +1,6 @@
 # Công ty · Menu cấp lại mật khẩu tạm (CR-196, Q11-Q13)
 
-Cập nhật: 2026-12-01 · Nguồn: cr196-account-help, cr196-reset-admin-only (đợt gop-2026-12-01-d8).
+Cập nhật: 2026-12-01 · Nguồn: cr196-account-help, cr196-reset-admin-only (đợt gop-2026-12-01-d8); cr199-staff-head (đợt gop-cr199).
 
 #### Yêu cầu: Menu và xác nhận trong tab Nhân viên (nguồn: cr196-account-help)
 Menu ⋯ hiện «Cấp lại mật khẩu tạm» theo cờ máy chủ; hỏi xác nhận có tên người; huỷ không gọi API; lỗi bằng câu nghiệp vụ.
@@ -21,3 +21,9 @@ Menu ⋯ hiện «Cấp lại mật khẩu tạm» theo cờ máy chủ; hỏi x
 Người không có Nhân viên: Quản trị nhưng cờ máy chủ bật thấy menu ⋯ chỉ có «Cấp lại mật khẩu tạm»; không có mục nào thì không hiện nút ⋯; lý do lạ từ máy chủ ra câu chung.
 - Kịch bản: khi chỉ có cờ reset thì menu chỉ có «reset», dòng của mình và người đã nghỉ không có menu [test: apps/workspace-web/src/features/company/staff/staff.lib.test.ts » menu ⋯ theo cờ × trạng thái]
 - Kịch bản: khi lý do lạ hoặc mã cũ thì ra câu chung ACCOUNT_ACTION_DENIED [test: apps/workspace-web/src/features/company/staff/staff.lib.test.ts » lỗi cấp lại mật khẩu → khoá chữ nghiệp vụ]
+
+#### Yêu cầu: Mật khẩu tạm không nằm trong dữ liệu của mutation (#322)
+Khi Thêm nhân viên hoặc Mở lại thành công, mật khẩu tạm đi thẳng từ phản hồi vào hộp «hiện một lần»; dữ liệu mutation (cache) trả về không có mật khẩu. Đóng hộp thì mật khẩu bị xoá khỏi state. Không lưu vào cache, storage, log hay thông báo.
+- Kịch bản: khi mutation thành công thì cache không chứa mật khẩu, hộp vẫn nhận được và đóng hộp thì state hết [test: apps/workspace-web/src/features/company/staff/temp-password.test.ts » mutation thành công: cache không chứa mật khẩu, hộp vẫn nhận được, đóng hộp thì state hết]
+- Kịch bản: khi đối chứng cách cũ thì cache chứa mật khẩu [test: apps/workspace-web/src/features/company/staff/temp-password.test.ts » đối chứng: trả nguyên temp_password từ mutationFn thì cache CHỨA mật khẩu]
+- Kịch bản: khi Thêm hoặc Mở lại thì mật khẩu đi qua passThroughTemp [test: apps/workspace-web/src/features/company/staff/temp-password.test.ts » AddStaffDialog đưa mật khẩu qua passThroughTemp cho cả create lẫn reopen]

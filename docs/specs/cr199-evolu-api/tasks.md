@@ -33,7 +33,7 @@ Không migration, không đổi contract ngoài mã `USE_REOPEN`. Không đụng
 - Test khoá sửa (mâu thuẫn trực tiếp với Q14): `staff.reopen.int.test.ts` (Evolu unlock người đã nghỉ: 200 ⇒ 409), `staff.reset-was-admin.int.test.ts` (API cũ không lý do: 200 ⇒ 422, có lý do 200), `M1/users-isolation` ca «binh lock chi…» (Evolu unlock chi: 200 ⇒ 409, dựng lại active bằng SQL), `M1/users` ca M1-R10 zed (Evolu unlock ⇒ 409, rồi mở lại bằng luồng thật `POST /admin/company/staff/:id/reopen` kèm lý do; khẳng định `locked_by_tenant` còn và đăng nhập vẫn bị chặn, rồi các khẳng định gốc với mật khẩu tạm thay mật khẩu cũ). Chỉ thêm header cho dữ liệu chuẩn bị: `M4/audit-secrets`, `M4/totp-login`. Không nới khẳng định nào.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-cr199)
 
 ### MODIFIED company/nhan-vien-mo-lai.md
 #### Yêu cầu: «Mở lại tài khoản» chỉ cho quản trị công ty (nguồn: cr196-reopen-admin-only)

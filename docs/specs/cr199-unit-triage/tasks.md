@@ -104,7 +104,7 @@ Commit: `fix: [CR-199] sửa 16 unit đỏ của workspace-web` (hash: `git log 
 - **e2e (chỉ viết, điều phối chạy)**: `e2e/community-web/cr199-company-pick.cm.ts` (1280 và 390): `data-mod` trên hộp, `.companyrows` flex cột, `.companyrow` flex min-height 44px, ô chọn cùng dòng với tên, hàng xếp dọc. File mới nên `tests/.lock` thêm đúng 1 dòng (`test:lock:write` + `verify` OK, 1658 file). Không sửa file test khoá nào.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-01 (đợt gop-cr199)
 
 CSS, test và hạ tầng test: không thay đổi hành vi. Chỉ đổi một câu chữ nhìn thấy được:
 

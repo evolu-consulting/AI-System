@@ -1,6 +1,6 @@
 # Công ty · Bảng nhân viên cuộn riêng, chip, nút chức danh (CR-197)
 
-Cập nhật: 2026-12-01 · Nguồn: cr197-staff-table (đợt gop-2026-12-01-d9).
+Cập nhật: 2026-12-01 · Nguồn: cr197-staff-table (đợt gop-2026-12-01-d9); cr199-staff-head (đợt gop-cr199).
 
 #### Yêu cầu: Bảng nhân viên cuộn riêng (nguồn: cr197-staff-table)
 Máy tính: bảng nhân viên cao tối đa theo màn hình, cuộn riêng một vùng (dọc và ngang), tiêu đề cột dính, phân trang ngoài vùng cuộn, vùng cuộn vào được bằng bàn phím. Đổi trang, bộ lọc, từ khoá ⇒ về đầu bảng. Điện thoại: thẻ, cuộn cả trang.
@@ -30,3 +30,12 @@ Nút chỉ icon, có tooltip và `aria-label` «Sửa/Xoá <tên>», Xoá màu c
 - Kịch bản: khi xem trên điện thoại thì nút ≥ 44px và hộp Sửa có khoảng cách đúng [test: e2e/cr196/staff-table.spec.ts » nút Sửa/Xoá chức danh: icon có tên đọc được, ≥ 44px, hộp Sửa tách đầu/thân/chân]
 - Kịch bản: khi form bọc hộp thì giữ flex gap của hộp [test: apps/workspace-web/src/features/company/staff/staff-table.test.tsx » form bọc Header/Body/Footer vẫn giữ flex gap của hộp]
 - Sửa sau soát: ca «không còn dòng mức quyền» dùng nhóm quyền thật (GET roles, dòng giả chỉ GET), chờ API nhóm quyền và tên nhóm hiện; ca chức danh dùng tên riêng mỗi lượt, đòi 201, xoá trong `finally` và kiểm status.
+
+#### Yêu cầu: Cảnh báo cấp quản lý không phải trưởng phòng ở bảng và thẻ nhân viên
+Cột Cấp quản lý (bảng) và dòng Cấp quản lý (thẻ 390px) có thêm dòng cảnh báo vàng (icon + chữ «Không phải trưởng phòng» + tooltip) khi cấp quản lý không phải trưởng phòng. Dựa vào một truy vấn sơ đồ chung, tập trưởng phòng tính một lần; sơ đồ đang tải hoặc lỗi thì không cảnh báo. Không làm rộng bảng, không tràn ngang.
+- Kịch bản: khi quản lý không phải trưởng phòng thì bảng có cảnh báo [test: e2e/cr196/cr199-staff-head.spec.ts » quản lý cũ không phải trưởng phòng: cảnh báo ở bảng và hộp, đổi phòng vẫn giữ quản lý]
+- Kịch bản: khi màn 390px thì cảnh báo đọc được và không tràn ngang [test: e2e/cr196/cr199-staff-head.spec.ts » 390px: cảnh báo đọc được trên thẻ, nút gợi ý cao ≥ 44px, không tràn ngang]
+- Kịch bản: khi dòng có cảnh báo ở 1280 thì cao ≤ 72px và không cuộn ngang [test: e2e/cr196/cr199-staff-head.spec.ts » dòng có cảnh báo cao ≤ 72px và bảng không cuộn ngang ở 1280px]
+- Kịch bản: khi dòng có cảnh báo ở 1399 thì cao ≤ 72px và không cuộn ngang [test: e2e/cr196/cr199-staff-head.spec.ts » dòng có cảnh báo cao ≤ 72px và bảng không cuộn ngang ở 1399px]
+- Kịch bản: khi dòng có cảnh báo ở 1440 thì cao ≤ 72px và không cuộn ngang [test: e2e/cr196/cr199-staff-head.spec.ts » dòng có cảnh báo cao ≤ 72px và bảng không cuộn ngang ở 1440px]
+- Kịch bản: khi sơ đồ đang tải hoặc lỗi thì không cảnh báo [test: apps/workspace-web/src/features/company/staff/heads.cr199.test.ts » org đang tải hoặc lỗi thì không cảnh báo sai]
