@@ -59,6 +59,8 @@ Không sửa code/test/`CLAUDE.md`/STATE/TECH-DEBT/CODEMAP/PRODUCTION-NOTES/RELE
 
 **Lát d1–d7 đã áp nhưng chưa archive vì liên kết test:** 7 (d4) + 4 (d5: cr182-annex-verify, fix-cr182-ui, cr186-composer, cr186-comment-mention) + 8 (d6: cr187-avatar-rules, cr187-pw-and-discover, cr187-community-ui, cr189-org-members-tab, cr191-feed-ui, cr190-msg-list-ui, cr189-admin-org-ui, fix-cr190-group-open) + 1 (d7: cr194-txt-view), cộng các lát chưa gộp của d1–d3 (xem `openspec:pending`).
 
+- Điều phối soát: mục «Chưa rõ» về ô bình luận của bài «Đối tác» (`community/hien-thi.md:289`) đã rõ: BR-191-12 ở `cr191-cross-comment/tasks.md:17`, `:34` thay luật của cr191-feed-ui. Trong bảng tổng hợp, mục này coi như đã đóng.
+
 ## Delta (so với docs/current)
 Trạng thái gộp: chưa gộp
 
