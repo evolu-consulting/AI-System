@@ -158,21 +158,47 @@ test("đồng nghiệp cùng công ty không thấy «Sửa bài» ở bài ngư
 
 // CR-200 · chỉ người đăng (và quản trị công ty, kiểm ở int) lưu trữ/xoá bài: đồng nghiệp không thấy «Lưu trữ»/«Xoá bài» ở bài người khác.
 // Mock web không có vai quản trị ⇒ ca quản trị thấy nút nằm ở int (post-audience-edit.int.test.ts).
-for (const [title, width, height] of [
-  ["đồng nghiệp không thấy «Lưu trữ»/«Xoá bài» ở bài người khác đăng (1440px)", 1440, 900],
-  ["đồng nghiệp không thấy «Lưu trữ»/«Xoá bài» ở bài người khác đăng (390px)", 390, 844],
-] as const) {
-  test(title, async ({ page }) => {
-    await page.setViewportSize({ width, height });
-    await page.goto("/community");
-    await as(page, "cuong"); // bài p2 do Nguyễn Văn An đăng
-    const card = page.locator('[data-post-id="p2"]');
-    await expect(card).toBeVisible();
-    await expect(card.getByTestId("post-delete")).toHaveCount(0);
-    await expect(card.getByRole("button", { name: /Lưu trữ|Xoá bài/ })).toHaveCount(0);
-    // đối chứng: bài do chính Cường đăng (p1) vẫn có thao tác
-    const own = page.locator('[data-post-id="p1"]');
-    if (width > 640) await expect(own.getByTestId("post-delete")).toBeVisible();
-    else await expect(own.getByTestId("post-more")).toBeVisible();
-  });
-}
+const MANAGE_LABELS = ["Lưu trữ", "Bỏ lưu trữ", "Đã xong", "Đã bán hết", "Đã có hàng", "Xoá bài"];
+test("đồng nghiệp không thấy «Lưu trữ»/«Xoá bài» ở bài người khác đăng (1440px)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/community");
+  await as(page, "cuong"); // bài p2 do Nguyễn Văn An đăng, p1 do Cường đăng
+  const other = page.locator('[data-post-id="p2"]');
+  await expect(other).toBeVisible();
+  await expect(other.getByTestId("post-delete")).toHaveCount(0);
+  await expect(other.getByRole("button", { name: "Xoá bài", exact: true })).toHaveCount(0);
+  await expect(other.getByRole("button", { name: "Lưu trữ", exact: true })).toHaveCount(0);
+  // đối chứng cùng cỡ: bài của chính Cường có cả hai
+  const own = page.locator('[data-post-id="p1"]');
+  await expect(own.getByTestId("post-delete")).toBeVisible();
+  await expect(own.getByRole("button", { name: "Lưu trữ", exact: true })).toBeVisible();
+});
+
+test("đồng nghiệp không thấy «Lưu trữ»/«Xoá bài» ở bài người khác đăng (390px)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/community");
+  await as(page, "cuong");
+  const other = page.locator('[data-post-id="p2"]');
+  await expect(other).toBeVisible();
+  // đối chứng cùng cỡ: menu «Thao tác khác» bài của chính Cường CÓ «Lưu trữ» và «Xoá bài» (nếu không, ca này vô giá trị)
+  const own = page.locator('[data-post-id="p1"]');
+  await own.getByTestId("post-more").click();
+  await expect(page.getByRole("menuitem", { name: "Lưu trữ", exact: true })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Xoá bài", exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  // bài người khác: nếu có menu thì mở ra và không có thao tác quản lý bài; không có menu cũng đúng
+  const more = other.getByTestId("post-more");
+  if ((await more.count()) > 0) {
+    await more.click();
+    await expect(page.getByRole("menu")).toBeVisible();
+    for (const name of MANAGE_LABELS)
+      await expect(page.getByRole("menuitem", { name, exact: true })).toHaveCount(0);
+    await page.keyboard.press("Escape");
+  } else {
+    await expect(more).toHaveCount(0);
+  }
+});
