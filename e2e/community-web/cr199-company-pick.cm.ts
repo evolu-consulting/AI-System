@@ -24,6 +24,16 @@ const check = async (page: Page, size: Size) => {
   await expect(rows.first()).toHaveCSS("min-height", "44px");
   await expect(rows.first()).toHaveCSS("align-items", "center");
 
+  // hộp mở có hoạt ảnh phóng 0,95 → 1: chờ chiều cao hàng ổn định rồi mới đo (ngưỡng 44 giữ nguyên)
+  let prev = -1;
+  await expect
+    .poll(async () => {
+      const h = (await rows.first().boundingBox())?.height ?? 0;
+      const stable = h === prev;
+      prev = h;
+      return stable ? h : -1;
+    })
+    .toBeGreaterThanOrEqual(44);
   const box = await rows.first().boundingBox();
   const check1 = await rows.first().getByRole("checkbox").boundingBox();
   const label = await rows.first().locator("label").boundingBox();
