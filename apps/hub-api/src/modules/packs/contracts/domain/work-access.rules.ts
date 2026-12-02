@@ -46,7 +46,7 @@ export type TabFacts = {
   level: WorkLevel;
   /** Người xem đang là trưởng ít nhất một phòng (nhiều phòng: «Việc của phòng» gộp các phòng). */
   isDepartmentHead: boolean;
-  /** Người xem đã từng giao ít nhất một việc (kể cả việc đã huỷ). */
+  /** Người xem đã từng giao ít nhất một việc CHO NGƯỜI KHÁC (`isGivenByMe`; kể cả việc đã huỷ). Việc tự giao cho mình không tính. */
   hasEverAssigned: boolean;
 };
 
@@ -68,18 +68,42 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const isRealDate = (d: string): boolean =>
   DATE.test(d) && new Date(`${d}T00:00:00Z`).toISOString().slice(0, 10) === d;
 
-/** Con trỏ 20 dòng (CR-151) theo (hạn, id): không trong suốt với người dùng. */
-export const encodeWorkCursor = (c: { due: string; id: string }): string =>
-  Buffer.from(JSON.stringify([c.due, c.id])).toString("base64url");
+/**
+ * Thứ tự MỌI danh sách việc (bản mẫu: việc Xong xuống cuối): `(status = 'done')` tăng (chưa Xong trước), rồi hạn tăng, rồi id.
+ * Khớp `ORDER BY (status = 'done'), due_date, id` và 3 chỉ mục `tasks_*_list_idx` (migration 0130). Việc đã huỷ không có trong danh sách mặc định.
+ */
+export const compareWorkList = (
+  a: { status: string; due: string; id: string },
+  b: { status: string; due: string; id: string },
+): number =>
+  Number(a.status === "done") - Number(b.status === "done") ||
+  (a.due < b.due ? -1 : a.due > b.due ? 1 : 0) ||
+  (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+
+/**
+ * Tab «Tôi đã giao» KHÔNG gồm việc tự giao cho mình (G2: việc tự giao đã nằm ở «Việc được giao»). Dùng cho `hasEverAssigned`,
+ * danh sách và ô số của tab: `assigner = tôi AND assignee <> tôi` (chỉ mục từng phần `assignee_id <> assigner_id`).
+ */
+export const isGivenByMe = (
+  userId: string,
+  t: { assignerId: string; assigneeId: string },
+): boolean => t.assignerId === userId && t.assigneeId !== userId;
+
+export type WorkCursor = { done: boolean; due: string; id: string };
+
+/** Con trỏ 20 dòng (CR-151) theo `(done, hạn, id)` — keyset `(status = 'done', due_date, id) > ($1, $2, $3)`; không trong suốt với người dùng. */
+export const encodeWorkCursor = (c: WorkCursor): string =>
+  Buffer.from(JSON.stringify([c.done ? 1 : 0, c.due, c.id])).toString("base64url");
 
 /** Con trỏ hỏng / bị sửa ⇒ `null` (route trả VALIDATION, không đoán). */
-export function decodeWorkCursor(raw: string): { due: string; id: string } | null {
+export function decodeWorkCursor(raw: string): WorkCursor | null {
   try {
     const v = JSON.parse(Buffer.from(raw, "base64url").toString("utf8")) as unknown;
-    if (!Array.isArray(v) || v.length !== 2) return null;
-    const [due, id] = v as [unknown, unknown];
-    if (typeof due !== "string" || typeof id !== "string") return null;
-    return isRealDate(due) && UUID.test(id) ? { due, id } : null;
+    if (!Array.isArray(v) || v.length !== 3) return null;
+    const [done, due, id] = v as [unknown, unknown, unknown];
+    if ((done !== 0 && done !== 1) || typeof due !== "string" || typeof id !== "string")
+      return null;
+    return isRealDate(due) && UUID.test(id) ? { done: done === 1, due, id } : null;
   } catch {
     return null;
   }

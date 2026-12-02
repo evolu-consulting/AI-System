@@ -129,6 +129,8 @@ export const WorkDetailSchema = WorkSchema.extend({
   files: z.array(WorkFileSchema).max(WORK_FILES_MAX),
   events: z.array(WorkEventSchema),
   last_reminded_at: IsoDateTime.nullable(),
+  /** Người huỷ (việc Đã huỷ); `null` khi chưa huỷ. Không email. */
+  cancelled_by: WorkPersonSchema.nullable(),
   /** Nút hiện cho người đang xem, tính ở máy chủ (cùng luật kiểm lúc lưu). Người chỉ xem: mảng rỗng (BR-GV-8). */
   actions: z.array(WorkActionSchema),
 });
@@ -189,17 +191,27 @@ export const RemindWorkResponseSchema = z.strictObject({
 });
 export type RemindWorkResponse = z.infer<typeof RemindWorkResponseSchema>;
 
-/** Con trỏ không trong suốt (theo hạn + id); người dùng không đọc nội dung. */
+/**
+ * Con trỏ không trong suốt, theo thứ tự danh sách `(status = 'done', hạn, id)`: việc chưa Xong trước (hạn tăng dần), việc Xong xuống CUỐI
+ * (bản mẫu). Máy chủ mã hoá/giải mã (`encodeWorkCursor` / `decodeWorkCursor`); người dùng không đọc nội dung.
+ */
 export const WorkCursorSchema = z.string().min(1).max(200);
 
-/** Danh sách theo tab. Mặc định ẩn việc đã huỷ (BR-QV-5). Lọc theo người làm (Tôi đã giao), phòng (Việc cả công ty). */
+/**
+ * Danh sách theo tab, thứ tự `ORDER BY (status = 'done'), due_date, id`. Mặc định ẩn việc đã huỷ (BR-QV-5).
+ * Lọc theo người làm (Tôi đã giao), phòng (Việc cả công ty), trạng thái, chip «Trễ hạn» (`overdue`: chưa Xong và hạn trước `today`),
+ * ô tìm `q` theo tiêu đề (BR-GV-8: xem việc «qua link hoặc tìm kiếm»; không phân biệt hoa/thường và dấu, dùng `contracts.fold`).
+ * Tab «Tôi đã giao» KHÔNG gồm việc tự giao cho mình (`assignee <> tôi`). Giá trị query là chuỗi (`true`/`false`).
+ */
 export const ListWorkQuerySchema = z.strictObject({
   tab: WorkTabSchema,
   cursor: WorkCursorSchema.optional(),
   assignee_id: UuidSchema.optional(),
   department_id: UuidSchema.optional(),
   status: WorkStatusSchema.optional(),
-  include_cancelled: z.boolean().default(false),
+  overdue: z.stringbool().default(false),
+  include_cancelled: z.stringbool().default(false),
+  q: z.string().trim().min(1).max(100).optional(),
 });
 export type ListWorkQuery = z.infer<typeof ListWorkQuerySchema>;
 
@@ -216,6 +228,8 @@ export type WorkCounts = z.infer<typeof WorkCountsSchema>;
 export const WorkListSchema = z.strictObject({
   items: z.array(WorkSchema).max(WORK_PAGE_SIZE),
   next_cursor: WorkCursorSchema.nullable(),
+  /** Hôm nay `YYYY-MM-DD` theo giờ Việt Nam của máy chủ: giao diện tính «trễ N ngày / còn N ngày» khớp với `overdue`. */
+  today: WorkDateSchema,
   /** Chỉ có ở trang đầu (không `cursor`). */
   counts: WorkCountsSchema.nullable(),
 });

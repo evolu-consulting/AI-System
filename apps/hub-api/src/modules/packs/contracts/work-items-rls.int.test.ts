@@ -193,12 +193,11 @@ describe("CR-196 · việc · chỉ mục các tab (một câu, không N+1)", ()
        from generate_series(1, 3000) i`,
     );
     await o`analyze contracts.tasks`;
-    const [{ a, b }] =
-      (await o`select md5('x1')::uuid::text as a, md5('a1')::uuid::text as b`) as unknown as {
-        a: string;
-        b: string;
-      }[];
-    const [ASSIGNEE, ASSIGNER] = [a, b];
+    const [ids] =
+      (await o`select md5('x1')::uuid::text as a, md5('a1')::uuid::text as b`) as unknown as [
+        { a: string; b: string },
+      ];
+    const [ASSIGNEE, ASSIGNER] = [ids.a, ids.b];
     const plan = (sqlText: string, vals: unknown[]) =>
       o.begin(async (tx) => {
         await tx`set local enable_seqscan = off`;
@@ -208,34 +207,77 @@ describe("CR-196 · việc · chỉ mục các tab (một câu, không N+1)", ()
         return rows.map((r) => r["QUERY PLAN"]).join("\n");
       });
     const list = await plan(
-      "select id from contracts.tasks where tenant_id = $1 and assignee_id = $2 and status <> 'cancelled' and (due_date, id) > ($3::date, $4::uuid) order by due_date, id limit 21",
-      [T1, ASSIGNEE, "2026-12-10", "00000000-0000-0000-0000-000000000000"],
+      "select id from contracts.tasks where tenant_id = $1 and assignee_id = $2 and status <> 'cancelled' and (status = 'done', due_date, id) > ($3::boolean, $4::date, $5::uuid) order by (status = 'done'), due_date, id limit 21",
+      [T1, ASSIGNEE, false, "2026-12-10", "00000000-0000-0000-0000-000000000000"],
     );
     expect(list).toContain("tasks_assignee_list_idx");
     expect(list).not.toContain("Sort");
     const given = await plan(
-      "select id from contracts.tasks where tenant_id = $1 and assigner_id = $2 and status <> 'cancelled' order by due_date, id limit 21",
+      "select id from contracts.tasks where tenant_id = $1 and assigner_id = $2 and assignee_id <> assigner_id and status <> 'cancelled' order by (status = 'done'), due_date, id limit 21",
       [T1, ASSIGNER],
     );
     expect(given).toContain("tasks_assigner_list_idx");
+    expect(given).not.toContain("Sort");
     const company = await plan(
-      "select id from contracts.tasks where tenant_id = $1 and status <> 'cancelled' order by due_date, id limit 21",
+      "select id from contracts.tasks where tenant_id = $1 and status <> 'cancelled' order by (status = 'done'), due_date, id limit 21",
       [T1],
     );
     expect(company).toContain("tasks_list_idx");
+    expect(company).not.toContain("Sort");
     const waiting = await plan(
-      "select count(*) filter (where due_date < $3::date) from contracts.tasks where tenant_id = $1 and assigner_id = $2 and status in ('todo', 'doing')",
+      "select count(*) filter (where due_date < $3::date) from contracts.tasks where tenant_id = $1 and assigner_id = $2 and assignee_id <> assigner_id and status in ('todo', 'doing')",
       [T1, ASSIGNER, "2026-12-03"],
     );
     expect(waiting).toMatch(
       /Index (Only )?Scan using tasks_assigner(_list)?_idx|Bitmap Index Scan on tasks_assigner(_list)?_idx/,
     );
     const doneWeek = await plan(
-      "select count(*) from contracts.tasks where tenant_id = $1 and assigner_id = $2 and status = 'done' and done_at >= $3::timestamptz and done_at < $4::timestamptz",
+      "select count(*) from contracts.tasks where tenant_id = $1 and assigner_id = $2 and assignee_id <> assigner_id and status = 'done' and done_at >= $3::timestamptz and done_at < $4::timestamptz",
       [T1, ASSIGNER, "2026-11-29T17:00:00Z", "2026-12-06T17:00:00Z"],
     );
     expect(doneWeek).toContain("tasks_assigner_done_idx");
+    const ever = await plan(
+      "select exists (select 1 from contracts.tasks where tenant_id = $1 and assigner_id = $2 and assignee_id <> assigner_id)",
+      [T1, ASSIGNER],
+    );
+    expect(ever).toContain("tasks_assigner");
+    // Thứ tự thật: việc Xong chỉ xuất hiện SAU mọi việc chưa Xong; trang kế (con trỏ) tiếp đúng chỗ.
+    const rows = await asUser(
+      T1,
+      U3,
+      (tx) =>
+        tx`select id::text, status from contracts.tasks where tenant_id = ${T1} and assignee_id = ${ASSIGNEE} and status <> 'cancelled'
+          order by (status = 'done'), due_date, id`,
+    );
+    const firstDone = rows.findIndex((r) => r.status === "done");
+    expect(firstDone).toBeGreaterThan(21);
+    expect(rows.slice(firstDone).every((r) => r.status === "done")).toBe(true);
     await o`delete from contracts.tasks where title like 'N%' and tenant_id = ${T1}`;
+  });
+});
+
+describe("CR-196 · việc · việc không bị xoá (BR-QV-5)", () => {
+  it("role ứng dụng xoá việc bị từ chối (42501); chủ bảng xoá việc còn lịch sử bị FK chặn (23503)", async () => {
+    expect(await tryAs(U1, `delete from contracts.tasks where id = '${TASK_A}'`)).toBe("42501");
+    expect(await pgCode(() => o.unsafe(`delete from contracts.tasks where id = '${TASK_A}'`))).toBe(
+      "23503",
+    );
+    expect((await o`select count(*)::int n from contracts.tasks where id = ${TASK_A}`)[0]?.n).toBe(
+      1,
+    );
+  });
+
+  it("tenant-purge (chạy bằng chủ bảng, con trước cha) vẫn xoá được: lịch sử và tệp trước, việc sau", async () => {
+    const [t] =
+      await o`insert into contracts.tasks (tenant_id, title, assigner_id, assignee_id, due_date)
+      values (${T2}, 'Sẽ bị purge', ${V1}, ${V1}, '2026-12-05') returning id::text as id`;
+    const id = t?.id as string;
+    await o`insert into contracts.task_files (tenant_id, task_id, file_id, slot, added_by) values (${T2}, ${id}, ${F_T2}, 1, ${V1})`;
+    await o`insert into contracts.task_events (tenant_id, task_id, actor_id, kind) values (${T2}, ${id}, ${V1}, 'created')`;
+    await o`delete from contracts.task_files where task_id = ${id}`;
+    await o`delete from contracts.task_events where task_id = ${id}`;
+    await o`delete from contracts.tasks where id = ${id}`;
+    expect((await o`select count(*)::int n from contracts.tasks where id = ${id}`)[0]?.n).toBe(0);
   });
 });
 

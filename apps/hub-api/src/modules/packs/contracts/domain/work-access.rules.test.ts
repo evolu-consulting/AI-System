@@ -8,8 +8,10 @@ import {
   canEditWork,
   canOpenTab,
   canRemindOrCancel,
+  compareWorkList,
   decodeWorkCursor,
   encodeWorkCursor,
+  isGivenByMe,
   visibleTabs,
   workActions,
   workLevelOfDb,
@@ -134,13 +136,47 @@ describe("CR-196 · việc · tab nào hiện cho ai", () => {
   });
 });
 
-describe("CR-196 · việc · con trỏ 20 dòng", () => {
-  it("mã hoá rồi giải mã ra đúng (hạn, id); con trỏ hỏng hoặc bị sửa thì null", () => {
-    const c = { due: "2026-12-05", id: "0b5e3f1e-3c2a-4a43-9d57-8a6f1c9b2e10" };
-    expect(decodeWorkCursor(encodeWorkCursor(c))).toEqual(c);
+describe("CR-196 · việc · thứ tự danh sách và con trỏ 20 dòng", () => {
+  const id = "0b5e3f1e-3c2a-4a43-9d57-8a6f1c9b2e10";
+
+  it("mã hoá rồi giải mã ra đúng (Xong?, hạn, id); con trỏ hỏng hoặc bị sửa thì null", () => {
+    for (const done of [false, true]) {
+      const c = { done, due: "2026-12-05", id };
+      expect(decodeWorkCursor(encodeWorkCursor(c))).toEqual(c);
+    }
+    const c = { done: false, due: "2026-12-05", id };
     expect(decodeWorkCursor("khong-phai-con-tro")).toBeNull();
-    expect(decodeWorkCursor(Buffer.from('["2026-13-xx","abc"]').toString("base64url"))).toBeNull();
+    expect(
+      decodeWorkCursor(Buffer.from('[0,"2026-13-xx","abc"]').toString("base64url")),
+    ).toBeNull();
     expect(decodeWorkCursor(Buffer.from('{"due":"2026-12-05"}').toString("base64url"))).toBeNull();
+    expect(
+      decodeWorkCursor(Buffer.from(`["x","2026-12-05","${id}"]`).toString("base64url")),
+    ).toBeNull();
     expect(decodeWorkCursor(encodeWorkCursor({ ...c, due: "2026-13-45" }))).toBeNull();
+  });
+
+  it("việc Xong xếp CUỐI danh sách, rồi hạn tăng dần, rồi id (bản mẫu; chỉ mục *_list_idx)", () => {
+    const rows = [
+      { status: "done", due: "2026-11-01", id: "a" },
+      { status: "todo", due: "2026-12-09", id: "c" },
+      { status: "doing", due: "2026-12-03", id: "b" },
+      { status: "todo", due: "2026-12-03", id: "a" },
+    ] as const;
+    const sorted = [...rows].sort((x, y) => compareWorkList(x, y));
+    expect(sorted.map((r) => `${r.status}:${r.due}:${r.id}`)).toEqual([
+      "todo:2026-12-03:a",
+      "doing:2026-12-03:b",
+      "todo:2026-12-09:c",
+      "done:2026-11-01:a",
+    ]);
+  });
+});
+
+describe("CR-196 · việc · «Tôi đã giao» không gồm việc tự giao cho mình (G2)", () => {
+  it("việc tính là «đã giao» khi người giao là mình và người làm KHÁC mình", () => {
+    expect(isGivenByMe("u-quan", { assignerId: "u-quan", assigneeId: "u-khoa" })).toBe(true);
+    expect(isGivenByMe("u-tung", { assignerId: "u-tung", assigneeId: "u-tung" })).toBe(false);
+    expect(isGivenByMe("u-khoa", { assignerId: "u-quan", assigneeId: "u-khoa" })).toBe(false);
   });
 });

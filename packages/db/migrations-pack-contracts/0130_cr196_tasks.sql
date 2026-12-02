@@ -37,23 +37,26 @@ CREATE TABLE IF NOT EXISTS contracts.tasks (
 -- Lọc theo trạng thái + ô số (Đang chờ, Trễ hạn = đếm theo khoảng status/hạn) của tab «Việc được giao» và «Việc của phòng» (assignee = ANY(thành viên phòng)).
 CREATE INDEX IF NOT EXISTS tasks_assignee_idx ON contracts.tasks (tenant_id, assignee_id, status, due_date, id);
 --> statement-breakpoint
--- Như trên cho tab «Tôi đã giao» (ô số Đang chờ / Trễ hạn đếm theo khoảng, không quét cả bảng).
-CREATE INDEX IF NOT EXISTS tasks_assigner_idx ON contracts.tasks (tenant_id, assigner_id, status, due_date, id);
+-- Như trên cho tab «Tôi đã giao» — KHÔNG gồm việc tự giao cho mình (assignee <> assigner; việc tự giao đã ở «Việc được giao», G2). EXISTS «đã từng giao» cũng dùng chỉ mục này.
+CREATE INDEX IF NOT EXISTS tasks_assigner_idx ON contracts.tasks (tenant_id, assigner_id, status, due_date, id) WHERE assignee_id <> assigner_id;
 --> statement-breakpoint
 -- Tab «Việc cả công ty»: lọc theo trạng thái và ô số toàn công ty.
 CREATE INDEX IF NOT EXISTS tasks_status_idx ON contracts.tasks (tenant_id, status, due_date, id);
 --> statement-breakpoint
--- Danh sách MẶC ĐỊNH (ẩn việc đã huỷ, BR-QV-5) theo hạn + id: duyệt đúng thứ tự index, con trỏ 20 dòng không cần sắp xếp lại.
-CREATE INDEX IF NOT EXISTS tasks_assignee_list_idx ON contracts.tasks (tenant_id, assignee_id, due_date, id) WHERE status <> 'cancelled';
+-- Danh sách MẶC ĐỊNH (ẩn việc đã huỷ, BR-QV-5): ORDER BY (status = 'done'), due_date, id — việc Xong xuống CUỐI (bản mẫu), con trỏ 20 dòng (done, hạn, id) duyệt đúng thứ tự index, không Sort.
+CREATE INDEX IF NOT EXISTS tasks_assignee_list_idx ON contracts.tasks (tenant_id, assignee_id, (status = 'done'), due_date, id) WHERE status <> 'cancelled';
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS tasks_assigner_list_idx ON contracts.tasks (tenant_id, assigner_id, due_date, id) WHERE status <> 'cancelled';
+CREATE INDEX IF NOT EXISTS tasks_assigner_list_idx ON contracts.tasks (tenant_id, assigner_id, (status = 'done'), due_date, id) WHERE status <> 'cancelled' AND assignee_id <> assigner_id;
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS tasks_list_idx ON contracts.tasks (tenant_id, due_date, id) WHERE status <> 'cancelled';
+CREATE INDEX IF NOT EXISTS tasks_list_idx ON contracts.tasks (tenant_id, (status = 'done'), due_date, id) WHERE status <> 'cancelled';
 --> statement-breakpoint
 -- Ô số «Xong tuần này» của người giao: chỉ việc Xong, theo mốc xong.
-CREATE INDEX IF NOT EXISTS tasks_assigner_done_idx ON contracts.tasks (tenant_id, assigner_id, done_at) WHERE status = 'done';
+CREATE INDEX IF NOT EXISTS tasks_assigner_done_idx ON contracts.tasks (tenant_id, assigner_id, done_at) WHERE status = 'done' AND assignee_id <> assigner_id;
 --> statement-breakpoint
 SELECT packs.secure_table('contracts', 'tasks');
+--> statement-breakpoint
+-- BR-QV-5: việc đã huỷ KHÔNG xoá. Role ứng dụng không DELETE được; chủ bảng (tenant-purge) xoá lịch sử trước rồi mới xoá việc (FK RESTRICT từ task_events).
+REVOKE DELETE ON contracts.tasks FROM contracts_rw;
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS contracts.task_files (
   id uuid NOT NULL DEFAULT gen_random_uuid(),

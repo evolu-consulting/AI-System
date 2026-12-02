@@ -8,6 +8,7 @@ import {
   RemindWorkRequestSchema,
   UpdateWorkRequestSchema,
   WorkDetailSchema,
+  WorkListSchema,
   WorkPersonSchema,
 } from "./work-items";
 
@@ -71,9 +72,36 @@ describe("CR-196 · việc · yêu cầu tạo / sửa", () => {
     expect(RemindWorkRequestSchema.safeParse({ task_ids: many.slice(0, 50) }).success).toBe(true);
   });
 
-  it("danh sách theo tab: mặc định ẩn việc đã huỷ; tab lạ bị từ chối", () => {
-    expect(ListWorkQuerySchema.parse({ tab: "given" }).include_cancelled).toBe(false);
+  it("danh sách theo tab: mặc định ẩn việc đã huỷ, không lọc trễ hạn; tab lạ bị từ chối", () => {
+    const q = ListWorkQuerySchema.parse({ tab: "given" });
+    expect(q.include_cancelled).toBe(false);
+    expect(q.overdue).toBe(false);
     expect(ListWorkQuerySchema.safeParse({ tab: "all" }).success).toBe(false);
+  });
+
+  it("query là chuỗi: include_cancelled=true, overdue=1 được nhận; ô tìm q cắt khoảng trắng, rỗng hoặc > 100 ký tự bị từ chối", () => {
+    const q = ListWorkQuerySchema.parse({
+      tab: "company",
+      include_cancelled: "true",
+      overdue: "1",
+      q: "  báo giá ",
+    });
+    expect(q).toMatchObject({ include_cancelled: true, overdue: true, q: "báo giá" });
+    expect(ListWorkQuerySchema.safeParse({ tab: "given", q: "   " }).success).toBe(false);
+    expect(ListWorkQuerySchema.safeParse({ tab: "given", q: "a".repeat(101) }).success).toBe(false);
+    expect(
+      ListWorkQuerySchema.safeParse({ tab: "given", include_cancelled: "maybe" }).success,
+    ).toBe(false);
+  });
+
+  it("danh sách trả ngày hôm nay của máy chủ (giờ VN) để giao diện tính trễ/còn khớp", () => {
+    expect(
+      WorkListSchema.safeParse({ items: [], next_cursor: null, today: "2026-12-03", counts: null })
+        .success,
+    ).toBe(true);
+    expect(WorkListSchema.safeParse({ items: [], next_cursor: null, counts: null }).success).toBe(
+      false,
+    );
   });
 });
 
@@ -106,6 +134,7 @@ describe("CR-196 · việc · dữ liệu trả về không lộ email", () => {
       description: "",
       files: [],
       last_reminded_at: null,
+      cancelled_by: null,
       actions: ["reopen", "edit"],
       events: [
         {
