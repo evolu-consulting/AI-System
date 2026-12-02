@@ -31,7 +31,7 @@ export async function accessOfWho(d: SlotAccessDeps, who: PackWho): Promise<Acce
   if (!dir.user || dir.user.deactivated || dir.user.kind === "external") return null;
   const c = await packAccessInput(d.view, "contracts", who);
   const joinAdmin = checkPackAccess({ ...c, grantedGroupIds: c.grantedByAction.admin }) === "ok";
-  return { who, org: null, canWrite: ok("write"), joinAdmin, dir };
+  return { who, org: null, canWrite: ok("write"), joinAdmin, isAdmin: false, dir }; // luồng nền: không thao tác bài
 }
 
 /** Lỗi use case ⇒ kết quả FlowRuntime (404 ⇒ not_found; 403/409/422 ⇒ lỗi mã; khác ⇒ ném lại). */
