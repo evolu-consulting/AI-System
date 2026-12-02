@@ -79,12 +79,12 @@ function mergedFields(type: PostType, cur: Fields, patch: Fields | undefined): F
 }
 
 /** Việc người xem được làm trên bài (không thấy ⇒ không gì). */
-function allowedOn(st: StateRow | null, org: string | null): PostAction[] {
+function allowedOn(st: StateRow | null, a: Access): PostAction[] {
   if (!st) return [];
   const status = effectiveStatus(st.status, new Date(st.expires_at), new Date());
   return postActions(
     { type: st.type, authorOrg: st.author_org, status, hidden: st.hidden },
-    { org },
+    { org: a.org, isAuthor: st.author_user_id === a.who.userId, isAdmin: a.isAdmin },
   );
 }
 
@@ -336,7 +336,7 @@ export async function update(
 /** Thao tác một bước; xoá ⇒ null. Việc không có trong `postActions` ⇒ 404 (không lộ tồn tại). */
 export function act(uow: Uow, a: Access, id: string, action: StateAction): Promise<PostRow | null> {
   return uow.tenant(a.who, async ({ tx }) => {
-    if (!allowedOn(await postState(tx, id), a.org).includes(action)) throw appError("NOT_FOUND");
+    if (!allowedOn(await postState(tx, id), a).includes(action)) throw appError("NOT_FOUND");
     if ((await applyAction(tx, id, action)) !== 1) throw appError("NOT_FOUND");
     return action === "delete" ? null : found(await postById(tx, id));
   });

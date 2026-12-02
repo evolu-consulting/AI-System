@@ -314,7 +314,7 @@ describe("CR-198 · chỉ người đăng sửa bài công ty mình", () => {
     for (const who of ["uA2", "hA"] as const) {
       const seen = await read(who);
       expect(seen.actions).not.toContain("edit");
-      expect(seen.actions).toEqual(expect.arrayContaining(["archive", "delete"]));
+      expect(seen.actions).toEqual(who === "hA" ? ["archive", "delete"] : []); // CR-200: quản trị lưu trữ/xoá được (note: không «xong»), đồng nghiệp không gì
       expect((await call(who, "PATCH", `/posts/${id}`, { title: "Đổi" })).status).toBe(404);
       expect((await patchAud(who, id, aud("internal"))).status).toBe(404);
       const m = [{ id: "x", kind: "file", label: "", fileId }];
@@ -326,15 +326,64 @@ describe("CR-198 · chỉ người đăng sửa bài công ty mình", () => {
     expect((await call("hM", "PATCH", `/posts/${id}`, { title: "Đã đổi" })).status).toBe(200);
   });
 
-  it("đồng nghiệp (uA2) vẫn lưu trữ và xoá thật bài của hM", async () => {
-    const a = await mk("Lưu trữ bởi đồng nghiệp", aud("internal"), {}, "hM");
-    const d = await mk("Xoá bởi đồng nghiệp", aud("internal"), {}, "hM");
-    expect((await call("uA2", "POST", `/posts/${a}/actions`, { action: "archive" })).status).toBe(
-      200,
-    );
-    expect((await call("uA2", "POST", `/posts/${d}/actions`, { action: "delete" })).status).toBe(
+  it("CR-200: đồng nghiệp (uA2) KHÔNG lưu trữ/bỏ lưu trữ/xong/xoá bài của hM (404, bài không đổi, không có trong actions)", async () => {
+    const id = await mk("Bài của hM (đồng nghiệp)", aud("internal"), {}, "hM");
+    const row = async () =>
+      (await call("hM", "GET", "/feed")).json.items.find((x: { id: string }) => x.id === id);
+    const before = await row();
+    for (const action of ["archive", "unarchive", "done", "delete"]) {
+      expect((await call("uA2", "POST", `/posts/${id}/actions`, { action })).status).toBe(404);
+    }
+    expect(await row()).toEqual(before);
+    expect(await inFeed("hM", id)).toBe(true);
+  });
+
+  it("CR-200: quản trị (hA, không phải người đăng) lưu trữ, bỏ lưu trữ, đánh dấu xong và xoá bài của hM, người đăng vẫn làm được", async () => {
+    const a = await mk("Quản trị lưu trữ", aud("internal"), {}, "hM");
+    expect(
+      (await call("hA", "POST", `/posts/${a}/actions`, { action: "archive" })).json.status,
+    ).toBe("archived");
+    expect(
+      (await call("hA", "POST", `/posts/${a}/actions`, { action: "unarchive" })).json.status,
+    ).toBe("active");
+    expect((await call("hA", "POST", `/posts/${a}/actions`, { action: "delete" })).status).toBe(
       204,
     );
-    expect(await inFeed("hM", d)).toBe(false);
+    expect(await inFeed("hM", a)).toBe(false);
+    const m = await mk(
+      "Cần bán",
+      aud("internal"),
+      { type: "sell", fields: { product: "Hàng", price: null } },
+      "hM",
+    );
+    const d = await call("hA", "POST", `/posts/${m}/actions`, { action: "done" });
+    expect({ st: d.status, status: d.json.status }).toEqual({ st: 200, status: "done" });
+    const mine = await mk("Người đăng tự làm", aud("internal"), {}, "hM");
+    expect((await call("hM", "POST", `/posts/${mine}/actions`, { action: "archive" })).status).toBe(
+      200,
+    );
+    expect((await call("hM", "POST", `/posts/${mine}/actions`, { action: "delete" })).status).toBe(
+      204,
+    );
+  });
+
+  it("CR-200: người đăng đã bị khoá ⇒ quản trị công ty vẫn xoá được bài", async () => {
+    const id = await mk("Người đăng nghỉ", aud("internal"), {}, "hM");
+    await own`update admin.users set active = false, deactivated_at = now() where id = ${c.hM}::uuid`;
+    try {
+      expect((await call("hA", "POST", `/posts/${id}/actions`, { action: "delete" })).status).toBe(
+        204,
+      );
+    } finally {
+      await own`update admin.users set active = true, deactivated_at = null where id = ${c.hM}::uuid`;
+    }
+  });
+
+  it("CR-200: đối tác (s1a) và công ty kết nối (hB) không thao tác bài của hM (404)", async () => {
+    const id = await mk("Bài của hM (ngoài)", aud("all"), {}, "hM");
+    for (const who of ["s1a", "hB"] as const)
+      for (const action of ["archive", "delete"])
+        expect((await call(who, "POST", `/posts/${id}/actions`, { action })).status).toBe(404);
+    expect(await inFeed("hM", id)).toBe(true);
   });
 });

@@ -202,6 +202,15 @@ describe("com-c3 review", () => {
     });
   });
 
+  it("CR-200: đồng nghiệp cùng công ty đối tác (s1b) không lưu trữ/xoá bài của s1a: không có trong actions, 404", async () => {
+    const id = P.get("S1_post") as string;
+    const feed = await call("s1b", "GET", "/feed?mine=true");
+    const mine = (feed.json.items as { id: string; actions: string[] }[]).find((x) => x.id === id);
+    expect(mine?.actions).toEqual([]);
+    for (const action of ["archive", "delete"])
+      expect((await call("s1b", "POST", `/posts/${id}/actions`, { action })).status).toBe(404);
+  });
+
   it("CR-130 (Thấp3 cũ): hồ sơ đối tác nằm ở SHT — role community KHÔNG ghi/đọc bảng contracts (kể cả Admin chủ quản ⇒ 42501)", async () => {
     const w = (u: string) =>
       pgCode(() =>

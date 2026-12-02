@@ -1,6 +1,7 @@
 // CR-102 · com-c3 · unit luật người xem (D2) + việc trên bài + cột raw/masked (D4).
 import { describe, expect, it } from "bun:test";
 import { TRUTH } from "../../../../../../../tests/acceptance/com-c3/_support/audience-truth";
+import type { PostAction } from "./audience.rules";
 import {
   type Audience,
   audienceIncludes,
@@ -76,8 +77,8 @@ describe("việc trên bài (server tính)", () => {
     expect({
       hostOnS1Sell: postActions(p("s1"), { org: null }),
       hostOnB1Buy: postActions(p("b1", "buy"), { org: null }),
-      hostOwn: postActions(p(null, "note"), { org: null }),
-      s1Own: postActions(p("s1"), { org: "s1" }),
+      hostOwn: postActions(p(null, "note"), { org: null, isAuthor: true }),
+      s1Own: postActions(p("s1"), { org: "s1", isAuthor: true }),
       s2OnHost: postActions(p(null), { org: "s2" }),
     }).toEqual({
       hostOnS1Sell: ["hide", "saveQuote"],
@@ -88,7 +89,7 @@ describe("việc trên bài (server tính)", () => {
     });
   });
   it("bài lưu trữ/hết hạn ⇒ bỏ lưu trữ; bị ẩn ⇒ bỏ ẩn", () => {
-    expect(postActions({ ...p("s1"), status: "expired" }, { org: "s1" })).toEqual([
+    expect(postActions({ ...p("s1"), status: "expired" }, { org: "s1", isAuthor: true })).toEqual([
       "edit",
       "unarchive",
       "delete",
@@ -159,5 +160,42 @@ describe("CR-191 audienceSees · bảng chân trị dùng chung (nội bộ / đ
       false,
     );
     expect(audienceSees(legacy, "note", [], { kind: "partner", ...B1 })).toBe(true);
+  });
+});
+
+describe("CR-200 · ai lưu trữ/xoá bài", () => {
+  const p = (
+    authorOrg: string | null,
+    status: "active" | "archived" | "done" | "expired" = "active",
+    type: "sell" | "note" = "sell",
+  ) => ({
+    type,
+    authorOrg,
+    status,
+    hidden: false,
+  });
+  const MANAGE: PostAction[] = ["archive", "done", "delete"];
+  it("người đăng: sửa + lưu trữ/xong/xoá; quản trị công ty (không phải người đăng): lưu trữ/xong/xoá, KHÔNG sửa; đồng nghiệp: không gì", () => {
+    expect(postActions(p(null), { org: null, isAuthor: true })).toEqual(["edit", ...MANAGE]);
+    expect(postActions(p(null), { org: null, isAdmin: true })).toEqual(MANAGE);
+    expect(postActions(p(null), { org: null })).toEqual([]);
+  });
+  it("bài đối tác: người đăng làm được; đồng nghiệp đối tác, quản trị (không có vai) và đối tác khác: không gì; chủ quản chỉ ẩn + báo giá", () => {
+    expect(postActions(p("s1"), { org: "s1", isAuthor: true })).toEqual(["edit", ...MANAGE]);
+    expect(postActions(p("s1"), { org: "s1" })).toEqual([]);
+    expect(postActions(p("s1"), { org: "s1", isAdmin: true })).toEqual([]);
+    expect(postActions(p("s1"), { org: "s2" })).toEqual([]);
+    expect(postActions(p("s1"), { org: null, isAdmin: true })).toEqual(["hide", "saveQuote"]);
+  });
+  it("trạng thái: lưu trữ/xong/hết hạn ⇒ bỏ lưu trữ + xoá (không «xong»); loại note không có «done»", () => {
+    for (const st of ["archived", "done", "expired"] as const)
+      expect(postActions(p(null, st), { org: null, isAdmin: true })).toEqual([
+        "unarchive",
+        "delete",
+      ]);
+    expect(postActions(p(null, "active", "note"), { org: null, isAdmin: true })).toEqual([
+      "archive",
+      "delete",
+    ]);
   });
 });

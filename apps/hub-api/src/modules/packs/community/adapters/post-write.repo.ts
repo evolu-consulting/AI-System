@@ -120,6 +120,7 @@ export async function updatePost(
 export type StateRow = {
   type: PostType;
   author_org: string | null;
+  author_user_id: string | null;
   status: "active" | "archived" | "done";
   hidden: boolean;
   expires_at: string;
@@ -131,7 +132,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export async function postState(tx: Tx, id: string): Promise<StateRow | null> {
   if (typeof id !== "string" || !UUID_RE.test(id)) return null;
   const rows = await tx.execute<StateRow>(sql`
-    select type, author_org, status, hidden, expires_at from community.posts where id = ${id}::uuid`);
+    select type, author_org, author_user_id::text as author_user_id, status, hidden, expires_at from community.posts where id = ${id}::uuid`);
   return rows[0] ?? null;
 }
 

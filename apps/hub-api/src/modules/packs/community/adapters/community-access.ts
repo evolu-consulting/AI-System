@@ -24,6 +24,8 @@ export type Access = {
   canWrite: boolean;
   /** ADR-0044 (người dùng chốt B 2026-11-12): duyệt ĐƠN THAM GIA (ghi hồ sơ đối tác ở SHT) cần quyền QUẢN TRỊ gói contracts; đối tác luôn false. */
   joinAdmin: boolean;
+  /** CR-200: quản trị công ty chủ quản (tenant_admin, nội bộ) — lưu trữ/xoá bài công ty; đối tác luôn false. */
+  isAdmin: boolean;
   dir: ExtDirectory;
 };
 
@@ -72,6 +74,7 @@ export async function accessOfUser(
     who: { tenantId: u.tenantId, userId: u.userId, userKind: u.userKind, extOrgId: org },
     org,
     ...rights,
+    isAdmin: !external && u.role === "tenant_admin",
     dir,
   };
 }

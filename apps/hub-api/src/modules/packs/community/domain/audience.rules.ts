@@ -123,14 +123,21 @@ export type ActionPost = {
 };
 
 /**
- * Việc người xem được làm (server tính, UI chỉ hiện). Bài của bên mình (cùng công ty / cùng phía chủ quản): sửa, lưu trữ/bỏ
- * lưu trữ, đã xong, xoá. «Sửa» chỉ còn khi viewer là người đăng (CR-198; `views.ts` lọc tiếp). Chủ quản trên bài đối tác: ẩn/bỏ ẩn + Lưu báo giá (chỉ Cần bán). Đối tác KHÔNG BAO GIỜ có
- * `saveQuote`/`hide` (HT-64).
+ * Việc người xem được làm (server tính, UI chỉ hiện). Bài của bên mình (cùng công ty / cùng phía chủ quản): CHỈ người đăng
+ * (`isAuthor`) có «Sửa» (CR-198) và lưu trữ/bỏ lưu trữ, đã xong, xoá (CR-200); thêm quản trị công ty (`isAdmin`, tenant_admin)
+ * cho lưu trữ/xoá bài của công ty chủ quản (không có Sửa; bài đối tác: đối tác không có vai quản trị). Đồng nghiệp khác: không gì.
+ * Chủ quản trên bài đối tác: ẩn/bỏ ẩn + Lưu báo giá (chỉ Cần bán). Đối tác KHÔNG BAO GIỜ có `saveQuote`/`hide` (HT-64).
  */
-export function postActions(p: ActionPost, v: Pick<Viewer, "org">): PostAction[] {
+export function postActions(
+  p: ActionPost,
+  v: Pick<Viewer, "org"> & { isAuthor?: boolean; isAdmin?: boolean },
+): PostAction[] {
   const own = p.authorOrg === v.org;
   if (own) {
-    const out: PostAction[] = ["edit", p.status === "active" ? "archive" : "unarchive"];
+    const out: PostAction[] = [];
+    if (v.isAuthor) out.push("edit");
+    else if (!(v.isAdmin && v.org === null)) return out;
+    out.push(p.status === "active" ? "archive" : "unarchive");
     if (p.status === "active" && p.type !== "note") out.push("done");
     out.push("delete");
     return out;

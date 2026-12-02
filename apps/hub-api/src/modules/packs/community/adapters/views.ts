@@ -75,8 +75,8 @@ export function postView(a: Access, n: Names, r: PostRow, hint?: HostHint): Post
       : {}),
     actions: postActions(
       { type: r.type, authorOrg: r.author_org, status: r.status, hidden: r.hidden },
-      { org: a.org },
-    ).filter((x) => x !== "edit" || r.author_user_id === a.who.userId), // CR-198: chỉ người đăng sửa (kể cả bài công ty chủ quản)
+      { org: a.org, isAuthor: r.author_user_id === a.who.userId, isAdmin: a.isAdmin }, // CR-198/200: chỉ người đăng (+ quản trị công ty chủ quản) thao tác
+    ),
   };
   if (!host) return base;
   const hits = (r.hits ?? []) as ContentHit[];

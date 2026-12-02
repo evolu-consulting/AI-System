@@ -144,13 +144,35 @@ test("đồng nghiệp cùng công ty không thấy «Sửa bài» ở bài ngư
   await page.goto("/community");
   await as(page, "cuong"); // bài p2 do Nguyễn Văn An đăng
   const card = page.locator('[data-post-id="p2"]');
-  await expect(card.getByTestId("post-delete")).toBeVisible(); // vùng thao tác đã hiện
+  await expect(card.getByTestId("post-delete")).toHaveCount(0); // CR-200: cũng không xoá được
   await expect(card.getByTestId("post-edit")).toHaveCount(0);
   // đối chứng: Cường sửa được bài của mình (p1), An sửa được p2 nhưng không sửa được p1
   const p1 = page.locator('[data-post-id="p1"]');
   await expect(p1.getByTestId("post-edit")).toBeVisible();
+  await expect(p1.getByTestId("post-delete")).toBeVisible(); // người đăng xoá được bài mình
   await as(page, "an");
   await expect(card.getByTestId("post-edit")).toBeVisible();
-  await expect(p1.getByTestId("post-delete")).toBeVisible();
+  await expect(p1.getByTestId("post-delete")).toHaveCount(0); // CR-200
   await expect(p1.getByTestId("post-edit")).toHaveCount(0);
 });
+
+// CR-200 · chỉ người đăng (và quản trị công ty, kiểm ở int) lưu trữ/xoá bài: đồng nghiệp không thấy «Lưu trữ»/«Xoá bài» ở bài người khác.
+// Mock web không có vai quản trị ⇒ ca quản trị thấy nút nằm ở int (post-audience-edit.int.test.ts).
+for (const [title, width, height] of [
+  ["đồng nghiệp không thấy «Lưu trữ»/«Xoá bài» ở bài người khác đăng (1440px)", 1440, 900],
+  ["đồng nghiệp không thấy «Lưu trữ»/«Xoá bài» ở bài người khác đăng (390px)", 390, 844],
+] as const) {
+  test(title, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/community");
+    await as(page, "cuong"); // bài p2 do Nguyễn Văn An đăng
+    const card = page.locator('[data-post-id="p2"]');
+    await expect(card).toBeVisible();
+    await expect(card.getByTestId("post-delete")).toHaveCount(0);
+    await expect(card.getByRole("button", { name: /Lưu trữ|Xoá bài/ })).toHaveCount(0);
+    // đối chứng: bài do chính Cường đăng (p1) vẫn có thao tác
+    const own = page.locator('[data-post-id="p1"]');
+    if (width > 640) await expect(own.getByTestId("post-delete")).toBeVisible();
+    else await expect(own.getByTestId("post-more")).toBeVisible();
+  });
+}

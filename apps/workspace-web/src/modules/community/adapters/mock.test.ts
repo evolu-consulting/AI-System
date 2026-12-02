@@ -178,15 +178,15 @@ describe("mock · khớp contract zod (strict)", () => {
 });
 
 describe("mock · CR-198 chỉ người đăng sửa bài", () => {
-  test("bài chủ quản: chỉ người đăng có `edit`; đồng nghiệp vẫn lưu trữ/xoá", async () => {
+  test("bài chủ quản: chỉ người đăng có `edit` và lưu trữ/xoá, đồng nghiệp không có (CR-200)", async () => {
     const an = await feed("an");
     const cuong = await feed("cuong");
     expect(an.find((p) => p.id === "p1")?.actions).not.toContain("edit");
-    expect(an.find((p) => p.id === "p1")?.actions).toContain("archive");
+    expect(an.find((p) => p.id === "p1")?.actions).not.toContain("archive"); // CR-200
     expect(an.find((p) => p.id === "p2")?.actions).toContain("edit");
     expect(cuong.find((p) => p.id === "p1")?.actions).toContain("edit");
     expect(cuong.find((p) => p.id === "p2")?.actions).not.toContain("edit");
-    expect(cuong.find((p) => p.id === "p2")?.actions).toContain("delete");
+    expect(cuong.find((p) => p.id === "p2")?.actions).not.toContain("delete"); // CR-200
   });
 });
 
