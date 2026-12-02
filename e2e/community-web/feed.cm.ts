@@ -179,9 +179,9 @@ test("đồng nghiệp không thấy «Lưu trữ»/«Xoá bài» ở bài ngư�
 test("đồng nghiệp không thấy «Lưu trữ»/«Xoá bài» ở bài người khác đăng (390px)", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/community");
-  await as(page, "cuong");
+  await as(page, "cuong"); // chọn nhân vật ở cỡ mặc định (ở 390px thanh trên che ô chọn)
+  await page.setViewportSize({ width: 390, height: 844 });
   const other = page.locator('[data-post-id="p2"]');
   await expect(other).toBeVisible();
   // đối chứng cùng cỡ: menu «Thao tác khác» bài của chính Cường CÓ «Lưu trữ» và «Xoá bài» (nếu không, ca này vô giá trị)
