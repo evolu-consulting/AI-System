@@ -5,6 +5,7 @@ import { tenantId } from "./builders";
 import { cloneDb, openOwner, type Sql } from "./db";
 import { cksTables } from "./rls-packs-cks";
 import { one, parent, rnd, who } from "./rls-packs-helpers";
+import { taskTables } from "./rls-packs-tasks";
 import { v2IgnoreTables, v2Tables } from "./rls-packs-v2";
 import { defineRlsSuite, type RlsTable } from "./rls-suite";
 
@@ -390,6 +391,7 @@ defineRlsSuite({
         ),
     },
     ...cksTables,
+    ...taskTables,
     ...ledgerTables,
     ...sourcingTables,
     ...v2Tables,

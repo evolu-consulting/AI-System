@@ -64,3 +64,4 @@ export * from "./supplier-prices";
 export * from "./transactions";
 export * from "./versions";
 export * from "./vn-day";
+export * from "./work-items";
