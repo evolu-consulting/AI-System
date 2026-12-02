@@ -45,6 +45,6 @@ export type ExtDirectory = {
   tenantName: string;
   userName: string;
   orgs: readonly ExtOrg[];
-  /** Danh tính DB của `userId` (đối chiếu claim token — review C3 TB1); vắng user trong tenant ⇒ null. */
-  user?: { kind: UserKind; extOrgId: string | null; deactivated: boolean } | null;
+  /** Danh tính DB của `userId` (CR-200: kèm `role` từ DB) (đối chiếu claim token — review C3 TB1); vắng user trong tenant ⇒ null. */
+  user?: { kind: UserKind; extOrgId: string | null; deactivated: boolean; role?: string } | null;
 };

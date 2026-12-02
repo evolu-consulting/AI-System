@@ -74,7 +74,7 @@ export async function accessOfUser(
     who: { tenantId: u.tenantId, userId: u.userId, userKind: u.userKind, extOrgId: org },
     org,
     ...rights,
-    isAdmin: !external && u.role === "tenant_admin",
+    isAdmin: !external && db.role === "tenant_admin", // vai từ DB (cùng câu directory), không tin claim
     dir,
   };
 }

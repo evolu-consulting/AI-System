@@ -367,15 +367,49 @@ describe("CR-198 · chỉ người đăng sửa bài công ty mình", () => {
     );
   });
 
-  it("CR-200: người đăng đã bị khoá ⇒ quản trị công ty vẫn xoá được bài", async () => {
+  it("CR-200: người đăng đã bị khoá ⇒ quản trị công ty vẫn lưu trữ và xoá được bài", async () => {
     const id = await mk("Người đăng nghỉ", aud("internal"), {}, "hM");
     await own`update admin.users set active = false, deactivated_at = now() where id = ${c.hM}::uuid`;
     try {
+      expect((await call("hA", "POST", `/posts/${id}/actions`, { action: "archive" })).status).toBe(
+        200,
+      );
       expect((await call("hA", "POST", `/posts/${id}/actions`, { action: "delete" })).status).toBe(
         204,
       );
     } finally {
       await own`update admin.users set active = true, deactivated_at = null where id = ${c.hM}::uuid`;
+    }
+  });
+
+  it("CR-200: vai quản trị lấy từ DB, không từ token — token tenant_admin nhưng DB member ⇒ 404, bài không đổi", async () => {
+    const id = await mk("Vừa bị hạ quyền", aud("internal"), {}, "hM");
+    const row = async () =>
+      (await call("hM", "GET", "/feed")).json.items.find((x: { id: string }) => x.id === id);
+    const before = await row();
+    await own`update admin.users set company_role_id = null, role = 'member' where id = ${c.hA}::uuid`;
+    try {
+      const seen = (await call("hA", "GET", "/feed")).json.items.find(
+        (x: { id: string }) => x.id === id,
+      );
+      expect(seen.actions).toEqual([]);
+      for (const action of ["archive", "done", "delete"])
+        expect((await call("hA", "POST", `/posts/${id}/actions`, { action })).status).toBe(404);
+    } finally {
+      await own`update admin.users set company_role_id = null, role = 'tenant_admin' where id = ${c.hA}::uuid`;
+    }
+    expect(await row()).toEqual(before);
+  });
+
+  it("CR-200: token member nhưng DB tenant_admin (vừa được nâng quyền) ⇒ xoá được bài người khác", async () => {
+    const id = await mk("Vừa được nâng quyền", aud("internal"), {}, "hM");
+    await own`update admin.users set company_role_id = null, role = 'tenant_admin' where id = ${uA2}::uuid`;
+    try {
+      expect((await call("uA2", "POST", `/posts/${id}/actions`, { action: "delete" })).status).toBe(
+        204,
+      );
+    } finally {
+      await own`update admin.users set company_role_id = null, role = 'member' where id = ${uA2}::uuid`;
     }
   });
 
