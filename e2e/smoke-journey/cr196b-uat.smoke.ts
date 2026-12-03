@@ -389,7 +389,7 @@ test.describe("CR-196B", () => {
         await open(b, T("p1"));
         await expect(
           sheet(b)
-            .getByText(/do người làm nghỉ/)
+            .getByText(/Chuyển từ .+ sang .+ \(nghỉ việc\)/)
             .first(),
         ).toBeVisible();
         await snap(b, "12-tp-viec-chuyen");

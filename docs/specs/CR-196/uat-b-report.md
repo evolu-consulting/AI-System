@@ -29,3 +29,8 @@ Mở «Việc» 2800–3307 ms (Quân, gồm đăng nhập trang).
 2. (Nghi, chưa kết luận) B8 lượt 2b: ở 390px bấm «Bắt đầu làm» rồi bấm «Báo xong» ngay (không chờ lịch sử cập nhật) ⇒ báo «Việc vừa được người khác sửa. Đã tải lại, hãy làm lại», việc ở lại «Đang làm» (uat-b/B8.png). Trên máy tính B3 chờ lịch sử rồi mới bấm nên đạt. Có thể là bài test bấm nhanh hơn lúc giao diện nạp lại phiên bản (409), nhưng người dùng thật bấm nhanh cũng gặp: giao diện nên khoá nút trong lúc đang gửi hoặc tự dùng phiên bản mới. Nghi WorkActions.tsx (apps/workspace-web/src/features/work-items/components). Đã thêm chờ trong bài, chưa chạy lại (hết 2 lượt).
 
 Chưa kiểm: «Báo xong» ở 390px; chuông của A10 sau sửa regex; hợp đồng và bước duyệt của Quân (không dựng trong bài).
+
+## Lượt 3 (2026-12-03 23:04, bản test `256e7f821`) — ĐẠT 13/13
+Sau 2 bản sửa ở `e0d254df3`: (1) nút việc chờ tải lại xong — bấm «Bắt đầu làm» rồi «Báo xong» ngay không còn báo «người khác sửa» (B8 390px đạt; e2e mock `cr196-work-detail.cw.ts` ca «mạng chậm» đỏ trên code cũ); (2) lịch sử nghỉ việc «Chuyển từ A sang B (nghỉ việc)» theo BR-NG-2 (A10 đạt). Purge smoke-a/b sạch (`4d9ce509d`).
+Đạt: S0, B1–B8, A10, đối tác (DT), CR200-1, CR200-2. Mở «Việc» ~2,8 s (chỉ ghi, chưa tối ưu). Ảnh: `.data/smoke/20261203-230400/` (không commit).
+Chưa kiểm trong bài: A10 phần hợp đồng và bước duyệt của người nghỉ (bài chưa dựng hợp đồng cho Quân).
