@@ -702,6 +702,7 @@
           "status": "Status",
           "files": "Files"
         },
+        "offboardMove": "Moved from {{from}} to {{to}} (left the company)",
         "kind": {
           "created": "{{name}} assigned the task",
           "status": "{{name}} changed the status",

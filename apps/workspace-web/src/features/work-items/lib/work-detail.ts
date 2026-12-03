@@ -127,12 +127,31 @@ export function changeLine(
 export type EventView = { id: string; at: string; head: string; lines: string[] };
 /** Lịch sử cũ → mới, đúng thứ tự máy chủ trả (không xoá, không sắp lại). */
 export function eventViews(events: readonly WorkEvent[], t: Tr): EventView[] {
-  return events.map((e) => ({
-    id: e.id,
-    at: fmtAt(e.at),
-    head: t(`contracts.workItems.history.kind.${e.kind}`, {
-      name: e.actor.left ? t("contracts.workItems.row.left", { name: e.actor.name }) : e.actor.name,
-    }),
-    lines: e.changes.map((c) => changeLine(c, t)),
-  }));
+  return events.map((e) => {
+    const move = e.kind === "offboard" ? offboardMove(e.changes, t) : null;
+    return {
+      id: e.id,
+      at: fmtAt(e.at),
+      head:
+        move ??
+        t(`contracts.workItems.history.kind.${e.kind}`, {
+          name: e.actor.left
+            ? t("contracts.workItems.row.left", { name: e.actor.name })
+            : e.actor.name,
+        }),
+      lines: move ? [] : e.changes.map((c) => changeLine(c, t)),
+    };
+  });
+}
+
+/** BR-NG-2: «Chuyển từ A sang B (nghỉ việc)» từ dòng đổi người làm; thiếu dòng đó ⇒ null (dùng câu chung). */
+function offboardMove(changes: readonly WorkChange[], t: Tr): string | null {
+  const c = changes.find((x) => x.field === "assignee") as
+    | (WorkChange & { from_name?: string | null; to_name?: string | null })
+    | undefined;
+  if (!c) return null;
+  return t("contracts.workItems.history.offboardMove", {
+    from: c.from_name ?? c.from ?? "—",
+    to: c.to_name ?? c.to ?? "—",
+  });
 }

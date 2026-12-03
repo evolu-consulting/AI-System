@@ -46,6 +46,8 @@ Trạng thái gộp: chưa gộp
 - Kịch bản: khi hỏi huỷ việc rồi bấm «Không huỷ» thì không gửi gì [test: e2e/contracts-web/cr196-work-detail.cw.ts » Huỷ việc: hỏi lại, không huỷ khi bấm «Không huỷ»]
 - Kịch bản: khi chỉ sửa chữ hoặc hạn thì chỉ gửi trường đổi, không đổi gì thì không gửi [test: apps/workspace-web/src/features/work-items/lib/work-detail.test.ts » editPatch]
 - Kịch bản: lịch sử hiện cũ → mới (hạn dd/mm/yyyy, người làm theo tên, trạng thái theo nhãn, tệp thêm/bớt) [test: apps/workspace-web/src/features/work-items/lib/work-detail.test.ts » lịch sử cũ → mới]
+- Kịch bản: khi bấm «Bắt đầu làm» rồi «Báo xong» ngay lúc chưa tải lại xong thì nút chờ tới khi có bản mới, không báo «người khác sửa» (sửa sau UAT 2026-12-03) [test: e2e/contracts-web/cr196-work-detail.cw.ts » B3 · bấm Bắt đầu làm rồi Báo xong ngay (mạng chậm): không báo «người khác sửa», gửi đúng phiên bản]
+- Kịch bản: khi việc được chuyển do người làm nghỉ thì lịch sử ghi một dòng «Chuyển từ A sang B (nghỉ việc)» (BR-NG-2, sửa sau UAT 2026-12-03) [test: apps/workspace-web/src/features/work-items/lib/work-detail.test.ts » BR-NG-2: chuyển do nghỉ việc ⇒ một dòng «Chuyển từ A sang B (nghỉ việc)», không lặp dòng người làm]
 #### Yêu cầu: Sửa việc (kể cả việc đã Xong) và đổi người làm
 - Kịch bản: khi Quân sửa hạn việc đã Xong thì lưu được và lịch sử ghi hạn cũ → mới [test: e2e/contracts-web/cr196-work-detail.cw.ts » B4 · Quân sửa hạn việc đã Xong: lưu được, lịch sử ghi hạn cũ → mới]
 - Kịch bản: khi sửa mà không đổi gì hoặc xoá tên thì báo, không gửi [test: e2e/contracts-web/cr196-work-detail.cw.ts » B4 · sửa mà không đổi gì ⇒ báo, không gửi]

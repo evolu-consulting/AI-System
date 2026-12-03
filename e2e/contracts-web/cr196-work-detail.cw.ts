@@ -54,6 +54,8 @@ type Opts = {
   open?: string;
   /** Nhắc: lần sau bỏ qua hết (nhắc lại ngay). */
   remindTwice?: boolean;
+  /** Độ trễ (ms) máy chủ giả trả GET chi tiết — mô phỏng mạng điện thoại chậm khi tải lại sau thao tác. */
+  slowGet?: number;
 };
 async function setup(page: Page, o: Opts) {
   await installV2f(page, { role: "editor" });
@@ -147,7 +149,11 @@ async function setup(page: Page, o: Opts) {
     const hit = /^\/([0-9a-f-]{36})(\/status)?$/.exec(path);
     const t = o.tasks.find((x) => x.id === hit?.[1]);
     if (!hit || !t) return r.fallback();
-    if (m === "GET") return json(r, 200, detail(t));
+    if (m === "GET") {
+      if (!o.slowGet) return json(r, 200, detail(t));
+      const snap = detail(t);
+      return new Promise<void>((ok) => setTimeout(ok, o.slowGet)).then(() => json(r, 200, snap));
+    }
     const b = body(r) as Record<string, unknown>;
     sent.push({ path, body: b });
     apply(t, b, !!hit[2]);
@@ -201,6 +207,32 @@ test("B3 · Khoa mở link việc, Bắt đầu làm → Báo xong: lịch sử 
   ]);
   await expect(sheet(page).getByTestId("work-event")).toHaveCount(3); // giao việc + 2 lần đổi trạng thái
   await expect(sheet(page).getByRole("button", { name: "Mở lại" })).toBeVisible();
+});
+
+test("B3 · bấm Bắt đầu làm rồi Báo xong ngay (mạng chậm): không báo «người khác sửa», gửi đúng phiên bản", async ({
+  page,
+}) => {
+  // Lỗi UAT 2026-12-03 (390px): máy chủ thật trả cả start lẫn finish khi Cần làm ⇒ «Báo xong» bấm được trước khi tải lại xong.
+  const t = task(1, "todo", "2026-10-25");
+  const sent = await setup(page, {
+    me: KHOA,
+    tabs: ["assigned"],
+    tasks: [t],
+    actions: (x) =>
+      (x.status === "done" ? ["reopen", "edit"] : ["start", "finish", "edit"]).filter(
+        (a) => !(x.status === "doing" && a === "start"),
+      ),
+    open: t.id,
+    slowGet: 1500,
+  });
+  await expect(sheet(page).getByRole("heading", { name: "Việc số 1" })).toBeVisible();
+  await sheet(page).getByRole("button", { name: "Bắt đầu làm" }).click();
+  await sheet(page).getByRole("button", { name: "Báo xong" }).click();
+  await expect(sheet(page).getByText("Đang làm → Xong")).toBeVisible();
+  expect(sent.map((s) => s.body)).toEqual([
+    { version: 1, to: "doing" },
+    { version: 2, to: "done" },
+  ]);
 });
 
 test("B4 · Quân sửa hạn việc đã Xong: lưu được, lịch sử ghi hạn cũ → mới", async ({ page }) => {

@@ -16,11 +16,12 @@ export function WorkActions({ d, onEdit }: { d: WorkDetail; onEdit: () => void }
   const qc = useQueryClient();
   const [asking, setAsking] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  // Trả promise tải lại: mutation còn «đang chạy» (nút khoá) tới khi có `version` mới — bấm tiếp ngay không gửi phiên bản cũ.
   const done = (msg: string) => {
     setErr(null);
     setAsking(false);
     toast.success(msg);
-    qc.invalidateQueries({ queryKey: workKeys.all });
+    return qc.invalidateQueries({ queryKey: workKeys.all });
   };
   const fail = (x: unknown) => {
     const k = detailApiError((x as { code?: string }).code);

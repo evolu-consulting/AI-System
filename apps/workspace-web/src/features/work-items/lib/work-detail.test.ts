@@ -90,6 +90,24 @@ describe("lịch sử cũ → mới", () => {
     expect(v[1]?.head).toContain("row.left");
     expect(v[1]?.lines).toHaveLength(1);
   });
+  it("BR-NG-2: chuyển do nghỉ việc ⇒ một dòng «Chuyển từ A sang B (nghỉ việc)», không lặp dòng người làm", () => {
+    const [v] = eventViews(
+      [
+        {
+          id: "9",
+          actor: { id: "gd", name: "Giám đốc", left: false },
+          kind: "offboard",
+          changes: [
+            { field: "assignee", from: "q", to: "b", from_name: "Quân", to_name: "Bình" } as never,
+          ],
+          at: "2026-12-03T03:00:00.000Z",
+        },
+      ],
+      t,
+    );
+    expect(v?.head).toBe('contracts.workItems.history.offboardMove{"from":"Quân","to":"Bình"}');
+    expect(v?.lines).toEqual([]);
+  });
   it("giờ Việt Nam", () => expect(fmtAt("2026-10-16T03:05:00.000Z")).toBe("16/10 10:05"));
 });
 
