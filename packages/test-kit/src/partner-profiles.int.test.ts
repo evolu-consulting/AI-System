@@ -30,7 +30,8 @@ beforeAll(async () => {
   owner = openOwner(2);
   await tenants(owner, 2, 931);
   await users(owner, A, 2, { from: 931 });
-  await owner`update admin.users set role = 'tenant_admin' where id = ${U_ADMIN}`;
+  // CR-196: role suy ra từ Nhóm quyền (trigger users_derive_role) ⇒ gán nhóm «Quản lý» (perm_level admin), không ghi role thẳng.
+  await owner`update admin.users set company_role_id = (select id from admin.company_roles where tenant_id = ${A} and key = 'manager') where id = ${U_ADMIN}`;
   await owner.unsafe(`
     insert into contracts.partner_roles (tenant_id, party_key, role, name, created_from) values
       ('${A}', 'tax:111', 'supplier', 'Công ty Một', 'manual'),

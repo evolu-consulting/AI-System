@@ -166,7 +166,7 @@ describe("ops-watch · app_roles · int", () => {
     const [cr] = await o<
       { id: string }[]
     >`insert into admin.company_roles (tenant_id, key, name, perm_level)
-      values (${T6}, 'mgr', ${o.json({ vi: "Quản lý" })}, 'admin') returning id::text as id`;
+      values (${T6}, 'mgr', ${o.json({ vi: "Quản lý thử R6" })}, 'admin') returning id::text as id`;
     const u6 = userId(1306);
     await o`insert into admin.users (id, tenant_id, username, email, password_hash, display_name, role, locale, must_change_password, company_role_id)
       values (${u6}, ${T6}, 'c196-mgr', 'c196-mgr@c196.test', 'x', 'c196-mgr', 'member', 'vi', false, ${cr?.id as string})`;
@@ -184,6 +184,8 @@ describe("ops-watch · app_roles · int", () => {
     expect((await round()).value.rule6).toBe(b.value.rule6 ?? 0);
     const u6b = userId(1316);
     await user(u6b, T6, "c196-nogroup", "member");
+    // CR-196 A9: insert tự gán nhóm (trigger users_derive_role) ⇒ gỡ nhóm bằng UPDATE để tạo người thiếu Nhóm quyền (hàng cũ).
+    await o`update admin.users set company_role_id = null where id = ${u6b}`;
     expect((await round()).value.rule6).toBe((b.value.rule6 ?? 0) + 1);
     await o`update admin.users set company_role_id = ${cr?.id as string} where id = ${u6b}`;
     expect((await round()).value.rule6).toBe(b.value.rule6 ?? 0);
@@ -201,7 +203,7 @@ describe("ops-watch · app_roles · int", () => {
     const [cr] = await o<
       { id: string }[]
     >`insert into admin.company_roles (tenant_id, key, name, contracts_level, contracts_role_id)
-      values (${T6}, 'nv', ${o.json({ vi: "Nhân viên" })}, 'write', ${w?.id as string}) returning id::text as id`;
+      values (${T6}, 'nv', ${o.json({ vi: "Nhân viên thử R7" })}, 'write', ${w?.id as string}) returning id::text as id`;
     const u7 = userId(1317);
     await o`insert into admin.users (id, tenant_id, username, email, password_hash, display_name, role, locale, must_change_password, company_role_id)
       values (${u7}, ${T6}, 'c196-nv', 'c196-nv@c196.test', 'x', 'c196-nv', 'member', 'vi', false, ${cr?.id as string})`;

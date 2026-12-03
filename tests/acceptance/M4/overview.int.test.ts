@@ -43,11 +43,12 @@ describe("ui 7.2 · tổng quan tenant", () => {
   it("ADM-FR-51 · ui 7.2 · O1 · binh → kind tenant acme; active_users, groups đúng; never_logged_in ≤5, created_at giảm, chưa đăng nhập; _total đúng", async () => {
     await env.token("acme", "binh");
     const active = await n(
-      `select count(*)::int as n from admin.users where tenant_id = '${A}' and active`,
+      `select count(*)::int as n from admin.users where tenant_id = '${A}' and kind = 'internal' and active`,
     );
     const groups = await n(`select count(*)::int as n from admin.groups where tenant_id = '${A}'`);
     const never = await env.owner<{ username: string }[]>`select username from admin.users
-      where tenant_id = ${A} and active and last_login_at is null order by created_at desc, id`;
+      where tenant_id = ${A} and kind = 'internal' and active and must_change_password and last_login_at is null
+      order by created_at desc, id`; // CR-196 #8: «nhân viên»/«chưa đăng nhập» cùng định nghĩa với workspace
     const res = await binhOv();
     expect(res.status).toBe(200);
     const b = parse4("OverviewResponseSchema", res.json);

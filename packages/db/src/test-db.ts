@@ -20,7 +20,9 @@ export async function resetTestDb(url: string | undefined): Promise<void> {
   if (!name.endsWith("_test")) throw new Error("resetTestDb: tên DB phải kết thúc _test");
   const sql = postgres(url, { max: 1, onnotice: () => {} });
   try {
-    await sql`DROP SCHEMA IF EXISTS admin, hub, drizzle CASCADE`;
+    // `contracts` cũng gỡ: hàng còn lại của test gói (vd contracts.approvals mode='engine' của tenant đã mất) làm migration admin 0026
+    // (DO-block gieo entitlement theo approvals) vi phạm FK khi áp lại — lỗi phụ thuộc thứ tự file trong cùng DB (TD-339).
+    await sql`DROP SCHEMA IF EXISTS admin, hub, contracts, drizzle CASCADE`;
   } finally {
     await sql.end();
   }
@@ -86,6 +88,13 @@ export async function rollbackJournalFrom(
   // 0115 tạo policy bằng CREATE POLICY trần (không re-runnable; file đã áp không được sửa — migrate-guard): gỡ trước khi áp lại.
   if (from.some((e) => e.tag?.startsWith("0115_"))) {
     await owner.unsafe("drop policy if exists platform_settings_read on hub.platform_settings");
+  }
+  // 0155 tạo hub.sig_get_active/signature_for_stamp (cột trả về cũ) bằng CREATE OR REPLACE; 0161 đổi kiểu trả về nên DROP + CREATE (sig_create
+  // thêm tham số, CREATE trần): áp lại 0155 trên DB đã có bản 0161 ⇒ 42P13 / 42710. Gỡ ba hàm trước, 0155 + 0161 dựng lại đúng thứ tự.
+  if (from.some((e) => e.tag?.startsWith("0155_"))) {
+    await owner.unsafe(`drop function if exists hub.sig_get_active(text);
+      drop function if exists hub.sig_create(text, text, bytea, text);
+      drop function if exists hub.signature_for_stamp(uuid, uuid, text)`);
   }
   await owner.unsafe(
     `delete from drizzle.${HUB_TABLE} where created_at >= ${Math.min(...from.map((e) => e.when))}`,

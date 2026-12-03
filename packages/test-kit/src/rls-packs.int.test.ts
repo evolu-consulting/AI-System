@@ -1,12 +1,13 @@
 // TK1 · PK-NFR-04 · PK-AC01 · PK-AC03 · HD-NFR-04 · chứng minh bộ RLS theo hợp đồng trên gói `contracts` (thật) và `pkdemo` (mẫu).
 // Mỗi gói chỉ khai bảng + cách seed/insert; ca cách ly do `defineRlsSuite` sinh.
 
+import { describe, expect, it } from "bun:test";
 import { tenantId } from "./builders";
 import { cloneDb, openOwner, type Sql } from "./db";
 import { cksTables } from "./rls-packs-cks";
 import { one, parent, rnd, who } from "./rls-packs-helpers";
 import { taskTables } from "./rls-packs-tasks";
-import { v2IgnoreTables, v2Tables } from "./rls-packs-v2";
+import { rlsConfigOnlyTables, v2IgnoreTables, v2Tables } from "./rls-packs-v2";
 import { defineRlsSuite, type RlsTable } from "./rls-suite";
 
 const tenants = { a: tenantId(901), b: tenantId(902) };
@@ -507,4 +508,24 @@ defineRlsSuite({
     },
     ...frameTables("contracts").slice(1),
   ],
+});
+
+// CR-196 · TD-339: bảng CR-181/182/190/191 không đi bộ ca chéo-tenant của suite (khoá ghép/RLS «người của mình») ⇒ ít nhất phải bật + FORCE RLS và có policy.
+describe("RLS gói contracts · bảng chỉ kiểm cấu hình (CR-181/182/190/191)", () => {
+  it("mỗi bảng: ENABLE + FORCE ROW LEVEL SECURITY và có ít nhất một policy", async () => {
+    const o = await open();
+    try {
+      const rows = await o<{ relname: string; on: boolean; forced: boolean; pol: number }[]>`
+        select c.relname, c.relrowsecurity as on, c.relforcerowsecurity as forced,
+               (select count(*)::int from pg_policy p where p.polrelid = c.oid) as pol
+          from pg_class c join pg_namespace n on n.oid = c.relnamespace
+         where n.nspname = 'contracts' and c.relname = any(${[...rlsConfigOnlyTables]}::text[]) order by 1`;
+      expect(rows.map((r) => r.relname)).toEqual([...rlsConfigOnlyTables].sort());
+      expect(rows.filter((r) => !r.on || !r.forced || r.pol === 0).map((r) => r.relname)).toEqual(
+        [],
+      );
+    } finally {
+      await close(o);
+    }
+  });
 });

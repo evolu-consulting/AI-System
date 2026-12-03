@@ -98,7 +98,9 @@ describe("ADM-FR-41 · M4-R04 · phát cảnh báo", () => {
     expect(
       env.mailer.sent.filter((m) => m.subject.startsWith("[Acme Corp]")).map((m) => m.to),
     ).toEqual([[BINH]]);
-    await env.owner`update admin.users set active = true, role = 'member' where username = 'chi'`;
+    // CR-196: role suy ra từ Nhóm quyền (trigger users_derive_role) ⇒ chuyển chi sang nhóm «Nhân viên» (perm_level member).
+    await env.owner`update admin.users set active = true,
+      company_role_id = (select id from admin.company_roles where tenant_id = ${A} and key = 'staff') where username = 'chi'`;
     await insertUsage(env.owner, 200, { tenant: A });
     expect((await putQuota(env, A, [qi(null, { runs: 1000, tokens: 9_000_000 })])).status).toBe(
       200,
