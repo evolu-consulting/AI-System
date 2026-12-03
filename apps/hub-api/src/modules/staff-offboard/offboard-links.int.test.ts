@@ -102,6 +102,7 @@ describe("CR-196 A10 · giao đích danh + chuyển cấp", () => {
     expect(res.moved).toEqual([
       { kind: "review_step", count: 2 },
       { kind: "contract", count: 0 },
+      { kind: "task", count: 0 },
     ]);
     const [a] = await o`select user_id::text as u from hub.review_task_assignees
       where task_id = ${named} and user_id is not null`;
@@ -117,6 +118,7 @@ describe("CR-196 A10 · phiếu đã bỏ + hàng uỷ quyền", () => {
     expect(res.moved).toEqual([
       { kind: "review_step", count: 0 },
       { kind: "contract", count: 0 },
+      { kind: "task", count: 0 },
     ]);
     const rows = await o<{ t: string }[]>`select task_id::text as t from hub.review_task_assignees
       where user_id = ${V} order by task_id`;

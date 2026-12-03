@@ -146,8 +146,43 @@ export const reviewTasksContributor: OffboardContributor = {
   },
 };
 
-/** Thứ tự cố định; đợt B thêm cổng Việc vào đây. */
+/** Việc dở của người nghỉ (BR-NG-1/2): Cần làm / Đang làm. Giữ trạng thái và hạn; việc Xong / đã huỷ ở lại tên người nghỉ (lịch sử). */
+const OPEN_WORK = sql`t.status in ('todo', 'doing')`;
+
+/**
+ * Việc giao nhau (`contracts.tasks`). Một câu quét + một câu chuyển (đổi người làm + `version` + dòng lịch sử `offboard` «Chuyển từ A sang B» trong CÙNG câu),
+ * chạy trong giao dịch chung của dịch vụ cho nghỉ việc ⇒ lỗi ở bất kỳ cổng nào sau đó là rollback CẢ việc đã chuyển (đủ hoặc không gì cả).
+ * Việc người nghỉ ĐÃ GIAO cho người khác không đổi (vẫn chạy; giao diện hiện «A (đã nghỉ)»). Không chặn: người nhận đã kiểm đang làm ở dịch vụ.
+ */
+export const workContributor: OffboardContributor = {
+  kind: "task",
+  async scan(tx, a) {
+    const [r] = await withPackRoleInTx(tx, CONTRACTS, a.tenantId, () =>
+      tx.execute<{ n: number }>(sql`select count(*)::int as n from contracts.tasks t
+        where t.tenant_id = ${a.tenantId}::uuid and t.assignee_id = ${a.leaverId}::uuid and ${OPEN_WORK}`),
+    );
+    return { count: Number(r?.n ?? 0), blockers: [] };
+  },
+  async move(tx, a) {
+    const [r] = await withPackRoleInTx(tx, CONTRACTS, a.tenantId, () =>
+      tx.execute<{ n: number }>(sql`
+        with u as (
+          update contracts.tasks t set assignee_id = ${a.receiver.id}::uuid, version = t.version + 1, updated_at = now()
+          where t.tenant_id = ${a.tenantId}::uuid and t.assignee_id = ${a.leaverId}::uuid and ${OPEN_WORK}
+          returning t.id),
+        e as (
+          insert into contracts.task_events (tenant_id, task_id, actor_id, kind, changes)
+          select ${a.tenantId}::uuid, u.id, ${a.actorId}::uuid, 'offboard',
+            jsonb_build_array(jsonb_build_object('field', 'assignee', 'from', ${a.leaverId}::text, 'to', ${a.receiver.id}::text)) from u)
+        select count(*)::int as n from u`),
+    );
+    return Number(r?.n ?? 0);
+  },
+};
+
+/** Thứ tự cố định: bước duyệt, hợp đồng, việc. */
 export const OFFBOARD_CONTRIBUTORS: readonly OffboardContributor[] = [
   reviewTasksContributor,
   contractsContributor,
+  workContributor,
 ];

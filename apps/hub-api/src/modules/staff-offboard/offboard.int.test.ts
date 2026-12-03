@@ -88,6 +88,7 @@ describe("CR-196 A10 · kiểm người", () => {
     expect(p.items.map((i) => [i.kind, i.count])).toEqual([
       ["review_step", 1],
       ["contract", 3],
+      ["task", 0],
     ]);
   });
 });
@@ -139,6 +140,7 @@ describe("CR-196 A10 · đường chính", () => {
     expect(res.moved).toEqual([
       { kind: "review_step", count: 1 },
       { kind: "contract", count: 3 },
+      { kind: "task", count: 0 },
     ]);
     expect(await active(w.A)).toBe(false);
     expect(await owned(w.B)).toBe(3);
@@ -167,6 +169,7 @@ describe("CR-196 A10 · đường chính", () => {
       moved: [
         { kind: "review_step", count: 1 },
         { kind: "contract", count: 3 },
+        { kind: "task", count: 0 },
       ],
     });
   });

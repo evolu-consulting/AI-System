@@ -50,6 +50,7 @@ import { serviceCustomersModule } from "./contracts/service-customers.mount";
 import { sourcingModule } from "./contracts/sourcing.mount";
 import { supplierPricesModule } from "./contracts/supplier-prices.mount";
 import { type UploadMountDeps, uploadModule } from "./contracts/upload.mount";
+import { workModule } from "./contracts/work.mount";
 import { mountCoreTools, mountDlcWired } from "./core-tools.mount";
 import { type AgentHubBridge, DLC_PACK, dlcRoutes } from "./dlc/dlc.mount";
 import type { PackAccessView, PackRunsBridge, PackToolRegistry } from "./kit/public";
@@ -241,6 +242,7 @@ function mountContractsCore<E extends Env>(app: Hono<E>, cx: ContractsCtx): void
       ...(ai.myApprovals ? { approvals: ai.myApprovals } : {}), // contract-flow S3b
     }),
   ); // W1 Â· Viá»‡c cá»§a tÃ´i
+  app.route(base, workModule(db, view)); // CR-196 lát 10 · «Việc» giao nhau trong công ty
   app.route(base, sourcingModule(db, view, { timeZoneOf: tenantTz(d) })); // W1 Â· Mua hÃ ng
   app.route(base, productsModule(db, view, { timeZoneOf })); // V2-B Â· danh má»¥c SP + kho
   app.route(base, businessModule(db, view, { timeZoneOf: tenantTz(d) })); // V2-J1 Â· Ä‘iá»ƒm kinh doanh SP

@@ -91,6 +91,12 @@ export { shadowEmit } from "./adapters/shadow-emit";
 export { checkSlotContract, flowAdapterSlots } from "./adapters/slot-contract.check";
 export { slotRegistry } from "./adapters/slot-registry";
 export { pgFlowTaskSignal } from "./adapters/task-signal.pg";
+export {
+  type WorkDirFacts,
+  type WorkDirScope,
+  type WorkPersonInfo,
+  workDirectoryOf,
+} from "./adapters/work-directory";
 export type {
   ActivityRow,
   ActivitySource,
