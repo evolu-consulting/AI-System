@@ -13,6 +13,11 @@ export type RlsTable = {
   pk?: string;
   /** Role gói không có SELECT (vd `index_outbox` chỉ INSERT): bỏ ca đọc, vẫn kiểm chèn chéo + FORCE RLS. */
   writeOnly?: boolean;
+  /**
+   * SQLSTATE chặn việc A chuyển hàng của mình sang tenant B. Mặc định `42501` (RLS WITH CHECK). Bảng có trigger BEFORE UPDATE bất biến
+   * cột tenant (vd `community.comments_fixed`, 23514) chặn TRƯỚC RLS ⇒ khai đúng mã đó; vẫn là chặn (câu lệnh bị huỷ, hàng không đổi — test đếm lại bên dưới).
+   */
+  moveBlockedBy?: string;
   /** Dựng 1 hàng cho `tenant` bằng owner (bỏ RLS), trả giá trị khoá chính. Bảng cha khai TRƯỚC bảng con. */
   seed: (owner: Sql, tenant: string) => Promise<string>;
   /** Chèn 1 hàng hợp lệ mang `tenant` qua role gói; `pk` (nếu có) là khoá chính phải dùng. Ném khi bị chặn. */
@@ -137,7 +142,7 @@ function tableCases(t: RlsTable, o: Ops, pks: () => Pks): void {
     if (!t.writeOnly) expect(await o.countOf(t, o.a, idA())).toBe(1); // hàng của A còn nguyên
   });
   it("chuyển hàng sang tenant khác (UPDATE cột tenant) bị chặn: A chuyển hàng của mình sang B = 42501; B chuyển hàng của A = 0 hàng/42501", async () => {
-    expect(await o.move(t, o.a, idA(), o.b)).toBe("42501");
+    expect(await o.move(t, o.a, idA(), o.b)).toBe(t.moveBlockedBy ?? "42501");
     expect(await o.move(t, o.b, idA(), o.b)).toMatch(/^(0|42501)$/);
     if (!t.writeOnly) {
       expect(await o.countOf(t, o.a, idA())).toBe(1);

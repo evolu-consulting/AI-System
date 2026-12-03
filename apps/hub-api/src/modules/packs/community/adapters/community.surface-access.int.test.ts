@@ -136,7 +136,7 @@ describe("CR-130 p3a · ADR-0044 · mặt community theo quyền gói contracts 
       json: { joinReview: false, reports: false },
     });
   });
-  it("ẩn bình luận = CHỈ chủ bài: người nội bộ khác (kể cả tenant_admin) ⇒ 404; chủ bài ⇒ 200", async () => {
+  it("ẩn bình luận = chủ bài hoặc quản trị Sổ Hợp Tác (BR-191-12); đối tác ⇒ 404, công ty khác ⇒ 403", async () => {
     const cm = await ok(
       CommentViewSchema,
       call("s1a", "POST", `/posts/${post}/comments`, { text: "Bình luận cần ẩn" }),
@@ -144,8 +144,11 @@ describe("CR-130 p3a · ADR-0044 · mặt community theo quyền gói contracts 
     );
     const hide = (who: Who) =>
       call(who, "POST", `/posts/${post}/comments/${cm.id}/hide`, { hidden: true });
-    expect((await hide("hA")).status).toBe(404);
-    expect((await hide("hM")).status).toBe(200);
+    expect((await hide("s1a")).status).toBe(404); // đối tác (kể cả tác giả bình luận) không ẩn được
+    expect((await hide("s1b")).status).toBe(404);
+    expect((await hide("hB")).status).toBe(403); // nội bộ công ty khác: không có gói ở tenant này ⇒ bị chặn từ cổng gói
+    expect((await hide("hM")).status).toBe(200); // chủ bài
+    expect((await hide("hA")).status).toBe(200); // quản trị Sổ Hợp Tác (BR-191-12: chủ bài + quản trị ẩn bình luận trên bài mình)
   });
   it("add-on contracts-community tắt ⇒ mặt community như gói tắt (403 PACK_DISABLED, cả nội bộ lẫn đối tác); bật lại ⇒ 200", async () => {
     addonOn = false;

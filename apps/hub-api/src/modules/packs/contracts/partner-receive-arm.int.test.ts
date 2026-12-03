@@ -66,7 +66,7 @@ beforeAll(async () => {
     } as never)} where id = ${id}`;
   }
   await o`insert into hub.partner_links (from_tenant, to_tenant, requested_at, accepted_at) values (${A}, ${B}, now(), now())`;
-  await o`update admin.users set role = 'tenant_admin' where id = ${UB[0] as string}`;
+  await o`update admin.users set company_role_id = null, role = 'tenant_admin' where id = ${UB[0] as string}`;
   await o`update admin.users set locked_by_tenant = true where id = ${UB[2] as string}`;
   db = createDb(urls().hubApi, { max: 4 });
 }, 60_000);
@@ -115,7 +115,7 @@ describe("CR-124 q6 · S2 · người gây sự kiện của flow nhận (một 
     expect((await st(null)).actor).toBe(UB[0] as string);
   });
   it("không có quản trị hoạt động ⇒ null (KHÔNG lùi về thành viên bất kỳ)", async () => {
-    await o`update admin.users set role = 'member' where id = ${UB[0] as string}`;
+    await o`update admin.users set company_role_id = null, role = 'member' where id = ${UB[0] as string}`;
     expect((await st(null)).actor).toBeNull();
     expect((await st(UB[2] as string)).actor).toBeNull();
   });

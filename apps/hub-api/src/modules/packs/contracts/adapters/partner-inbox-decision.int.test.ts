@@ -84,7 +84,7 @@ beforeAll(async () => {
   [OWN, UB, MEM] = (await users(o, B, 3, { from: 1428 })) as [string, string, string];
   await o`update admin.tenants set legal_name = 'Công ty A', tax_code = '0109999998' where id = ${A}`;
   await o`update admin.tenants set legal_name = 'Công ty B', tax_code = ${TAX_B}, directory_listed = true where id = ${B}`;
-  await o`update admin.users set role = 'tenant_admin' where id in (${OWN}, ${UB})`; // CR-146b · OWN = quản trị đầu tiên ⇒ người phụ trách mặc định
+  await o`update admin.users set company_role_id = null, role = 'tenant_admin' where id in (${OWN}, ${UB})`; // CR-146b · OWN = quản trị đầu tiên ⇒ người phụ trách mặc định
   // B CHƯA có quy trình nhận (không company_flows cho contract.received) ⇒ người phụ trách = quản trị công ty (UB).
   C = await contracts(o, A, 2, { from: 1427, createdBy: UA, status: "active" });
   for (const [i, id] of C.entries()) {

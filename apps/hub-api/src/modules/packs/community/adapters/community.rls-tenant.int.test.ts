@@ -107,6 +107,7 @@ defineRlsSuite({
     },
     {
       name: "comments",
+      moveBlockedBy: "23514", // CR-191 (community 0032): trigger comments_fixed bất biến tenant_id chặn TRƯỚC RLS; hàng không đổi
       seed: (o, t) =>
         one(
           o,
