@@ -7,6 +7,14 @@
       "owner": "điều phối",
       "expires": "2026-11-20",
       "since": "2026-11-15"
+    },
+    {
+      "id": "L1 · tài khoản lạ và có thật: cùng chuỗi status, cùng body 401/423, cùng `until`; thời gian 401 cùng lớp",
+      "suite": "int",
+      "reason": "TD-339: phép so thời gian (median 401 có thật / lạ < 2, limit.int.test.ts:238) chỉ đỏ khi chạy int toàn bộ lúc máy evotest tải cao (load 17–27/12); chạy riêng xanh. Phần status/body/until vẫn kiểm. Việc: chuyển phép so thời gian sang bước perf -Exclusive hoặc tăng mẫu + so tương đối, không bỏ kiểm chống dò tài khoản.",
+      "owner": "điều phối",
+      "expires": "2026-12-18",
+      "since": "2026-12-04"
     }
   ]
 }
