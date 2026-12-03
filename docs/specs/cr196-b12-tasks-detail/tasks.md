@@ -48,12 +48,12 @@ Trạng thái gộp: chưa gộp
 - Kịch bản: lịch sử hiện cũ → mới (hạn dd/mm/yyyy, người làm theo tên, trạng thái theo nhãn, tệp thêm/bớt) [test: apps/workspace-web/src/features/work-items/lib/work-detail.test.ts » lịch sử cũ → mới]
 #### Yêu cầu: Sửa việc (kể cả việc đã Xong) và đổi người làm
 - Kịch bản: khi Quân sửa hạn việc đã Xong thì lưu được và lịch sử ghi hạn cũ → mới [test: e2e/contracts-web/cr196-work-detail.cw.ts » B4 · Quân sửa hạn việc đã Xong: lưu được, lịch sử ghi hạn cũ → mới]
-- Kịch bản: khi sửa mà không đổi gì hoặc xoá tên thì báo, không gửi [test: e2e/contracts-web/cr196-work-detail.cw.ts » B4 · sửa mà không đổi gì ⇒ báo, không gửi; xoá tên ⇒ báo lỗi]
+- Kịch bản: khi sửa mà không đổi gì hoặc xoá tên thì báo, không gửi [test: e2e/contracts-web/cr196-work-detail.cw.ts » B4 · sửa mà không đổi gì ⇒ báo, không gửi]
 - Kịch bản: khi đổi người làm thì việc về Cần làm và lịch sử ghi người cũ → mới [test: e2e/contracts-web/cr196-work-detail.cw.ts » B7 · An đổi người làm việc Bình giao: về Cần làm, lịch sử ghi người cũ → mới]
 - Kịch bản: đổi hạn về quá khứ bị chặn, giữ hạn cũ đã qua thì vẫn sửa được [test: apps/workspace-web/src/features/work-items/lib/work-detail.test.ts » editErrors]
 #### Yêu cầu: Tab «Việc của phòng» và «Việc cả công ty»
-- Kịch bản: khi trưởng phòng tick 3 việc rồi Nhắc thì gọi nhắc 3 việc, nhắc lại ngay thì bỏ qua và báo rõ [test: e2e/contracts-web/cr196-work-detail.cw.ts » B6 · Bình ở «Việc của phòng»: tick 3 việc → Nhắc; nhắc lại ngay ⇒ bỏ qua cả 3]
-- Kịch bản: khi bấm tên việc ở «Việc cả công ty» thì mở chi tiết, URL có `?task=` [test: e2e/contracts-web/cr196-work-detail.cw.ts » B6 · «Việc cả công ty» chỉ hiện cho người có tab này; bấm dòng mở chi tiết]
+- Kịch bản: khi trưởng phòng tick 3 việc rồi Nhắc thì gọi nhắc 3 việc, nhắc lại ngay thì bỏ qua và báo rõ [test: e2e/contracts-web/cr196-work-detail.cw.ts » B6 · Bình ở «Việc của phòng»: tick 3 việc → Nhắc]
+- Kịch bản: khi bấm tên việc ở «Việc cả công ty» thì mở chi tiết, URL có `?task=` [test: e2e/contracts-web/cr196-work-detail.cw.ts » B6 · «Việc cả công ty» chỉ hiện cho người có tab này]
 - Kịch bản: khi máy chủ không trả tab thì không có hai tab này [test: e2e/contracts-web/cr196-work-detail.cw.ts » B6 · không có tab «Việc của phòng» / «Việc cả công ty» khi máy chủ không trả]
 #### Yêu cầu: Tải tệp đính kèm của việc
 - Kịch bản: khi người làm (khác người tải) bấm tệp thì nhận link; tệp không gắn / công ty khác 404; đối tác 403 [test: apps/hub-api/src/modules/packs/contracts/work-files.int.test.ts » link tải tệp đính kèm]
