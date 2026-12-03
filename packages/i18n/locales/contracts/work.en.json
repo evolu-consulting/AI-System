@@ -591,6 +591,95 @@
           "terminated": "The contract was terminated early."
         }
       }
+    },
+    "workItems": {
+      "tabs": {
+        "label": "Task groups",
+        "approve": "Waiting for my approval / signature",
+        "assigned": "Assigned to me",
+        "given": "Assigned by me"
+      },
+      "assign": "+ Assign task",
+      "stats": {
+        "waiting": "Open",
+        "overdue": "Overdue",
+        "doneWeek": "Done this week"
+      },
+      "filter": {
+        "label": "Filter by status",
+        "all": "All",
+        "todo": "To do",
+        "doing": "In progress",
+        "done": "Done",
+        "overdue": "Overdue",
+        "who": "Assignee",
+        "whoAll": "Everyone"
+      },
+      "status": {
+        "todo": "To do",
+        "doing": "In progress",
+        "done": "Done",
+        "cancelled": "Cancelled"
+      },
+      "row": {
+        "assigner": "Assigned by",
+        "assignee": "Assignee",
+        "left": "{{name}} (left)",
+        "dueLate": "{{n}} days late",
+        "dueToday": "today",
+        "dueLeft": "{{n}} days left",
+        "select": "Select task {{title}}",
+        "files": "{{n}} files"
+      },
+      "empty": "No tasks yet",
+      "more": "Load more",
+      "loading": "Loading…",
+      "loadError": "Could not load tasks. Reload the page.",
+      "bulk": {
+        "selected": "{{n}} tasks selected",
+        "clear": "Clear selection",
+        "remind": "Remind ({{n}})",
+        "reminding": "Reminding…",
+        "done": "Reminded {{n}} tasks",
+        "doneSkipped": "Reminded {{n}} tasks, skipped {{skipped}} (done or reminded in the last 4 hours)",
+        "none": "Nothing reminded: tasks are done or were reminded in the last 4 hours",
+        "error": "Could not remind. Try again"
+      },
+      "dialog": {
+        "title": "Assign task",
+        "name": "Task",
+        "namePh": "E.g. Send the quote to ABC",
+        "assignee": "Assignee",
+        "assigneeLoading": "Loading people…",
+        "hintAny": "You can assign to anyone in the company.",
+        "hintOwn": "Your group can only create tasks for yourself.",
+        "due": "Due date",
+        "desc": "Description",
+        "files": "Attachments",
+        "addFile": "Choose files",
+        "fileHint": "Up to 5 files, 20 MB each.",
+        "removeFile": "Remove file {{name}}",
+        "cancel": "Cancel",
+        "submit": "Assign task",
+        "saving": "Assigning…",
+        "ok": "Task assigned to {{name}}",
+        "okSelf": "Task created for you",
+        "assigneePh": "Choose an assignee"
+      },
+      "err": {
+        "name": "Enter the task",
+        "nameLong": "Task is limited to 200 characters",
+        "assignee": "Choose an assignee",
+        "due": "Choose a due date",
+        "duePast": "Due date cannot be before today",
+        "descLong": "Description is limited to 2000 characters",
+        "fileBig": "File “{{name}}” is larger than 20 MB",
+        "fileCount": "Up to 5 files",
+        "upload": "Could not upload “{{name}}”. Try again",
+        "assigneeInvalid": "The assignee has left or is not in this company",
+        "filesInvalid": "Invalid attachments, choose them again",
+        "generic": "Could not assign the task. Try again"
+      }
     }
   }
 }

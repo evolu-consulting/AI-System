@@ -1,0 +1,56 @@
+// CR-196 · lát (11) · «Việc» giao nhau: gọi `/pack/contracts/work-items…` (Bearer + refresh do web-kit lo). Gọi API CHỈ ở file này.
+import type {
+  RemindWorkResponse,
+  WorkAssignees,
+  WorkFile,
+  WorkList,
+  WorkTab,
+  WorkViewer,
+} from "@ai/contracts/pack-contracts";
+import { api } from "@ai/web-kit/http";
+
+const BASE = "/pack/contracts/work-items";
+export type WorkFilter = { status?: string; overdue?: boolean; assignee_id?: string };
+export const workKeys = {
+  viewer: ["work-items", "viewer"] as const,
+  assignees: ["work-items", "assignees"] as const,
+  list: (tab: WorkTab, f: WorkFilter) => ["work-items", "list", tab, f] as const,
+  all: ["work-items"] as const,
+};
+
+export const fetchViewer = (signal?: AbortSignal) => api<WorkViewer>(`${BASE}/viewer`, { signal });
+export const fetchAssignees = (signal?: AbortSignal) =>
+  api<WorkAssignees>(`${BASE}/assignees`, { signal });
+
+/** Một trang 20 việc (con trỏ). Trang đầu kèm `counts` (ô số) — trang sau không. */
+export function fetchWorkPage(
+  tab: WorkTab,
+  f: WorkFilter,
+  cursor: string | undefined,
+  signal?: AbortSignal,
+) {
+  const query: Record<string, string> = { tab };
+  if (cursor) query.cursor = cursor;
+  if (f.status) query.status = f.status;
+  if (f.overdue) query.overdue = "true";
+  if (f.assignee_id) query.assignee_id = f.assignee_id;
+  return api<WorkList>(BASE, { query, signal });
+}
+
+export type NewWork = {
+  title: string;
+  description: string;
+  assignee_id: string;
+  due_date: string;
+  file_ids: string[];
+};
+export const createWork = (body: NewWork) => api<{ id: string }>(BASE, { method: "POST", body });
+export const remindWorks = (task_ids: string[]) =>
+  api<RemindWorkResponse>(`${BASE}/remind`, { method: "POST", body: { task_ids } });
+
+/** `POST …/files` (multipart `file`) ⇒ 201: tệp lưu với người tải = mình, dùng làm `file_ids`. */
+export function uploadWorkFile(file: File): Promise<WorkFile> {
+  const form = new FormData();
+  form.append("file", file);
+  return api<WorkFile>(`${BASE}/files`, { method: "POST", rawBody: form as unknown as Blob });
+}

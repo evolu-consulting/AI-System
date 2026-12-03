@@ -591,6 +591,95 @@
           "terminated": "Hợp đồng đã chấm dứt trước hạn."
         }
       }
+    },
+    "workItems": {
+      "tabs": {
+        "label": "Nhóm việc",
+        "approve": "Chờ tôi duyệt / ký",
+        "assigned": "Việc được giao",
+        "given": "Tôi đã giao"
+      },
+      "assign": "+ Giao việc",
+      "stats": {
+        "waiting": "Đang chờ",
+        "overdue": "Trễ hạn",
+        "doneWeek": "Xong tuần này"
+      },
+      "filter": {
+        "label": "Lọc theo trạng thái",
+        "all": "Tất cả",
+        "todo": "Cần làm",
+        "doing": "Đang làm",
+        "done": "Xong",
+        "overdue": "Trễ hạn",
+        "who": "Người làm",
+        "whoAll": "Mọi người làm"
+      },
+      "status": {
+        "todo": "Cần làm",
+        "doing": "Đang làm",
+        "done": "Xong",
+        "cancelled": "Đã huỷ"
+      },
+      "row": {
+        "assigner": "Người giao",
+        "assignee": "Người làm",
+        "left": "{{name}} (đã nghỉ)",
+        "dueLate": "trễ {{n}} ngày",
+        "dueToday": "hôm nay",
+        "dueLeft": "còn {{n}} ngày",
+        "select": "Chọn việc {{title}}",
+        "files": "{{n}} tệp"
+      },
+      "empty": "Chưa có việc nào",
+      "more": "Tải thêm",
+      "loading": "Đang tải…",
+      "loadError": "Không tải được danh sách việc. Thử tải lại trang.",
+      "bulk": {
+        "selected": "Đã chọn {{n}} việc",
+        "clear": "Bỏ chọn",
+        "remind": "Nhắc ({{n}})",
+        "reminding": "Đang nhắc…",
+        "done": "Đã nhắc {{n}} việc",
+        "doneSkipped": "Đã nhắc {{n}} việc, bỏ qua {{skipped}} việc (đã Xong hoặc vừa nhắc trong 4 giờ)",
+        "none": "Chưa nhắc được: việc đã Xong hoặc vừa được nhắc trong 4 giờ qua",
+        "error": "Chưa nhắc được. Thử lại"
+      },
+      "dialog": {
+        "title": "Giao việc",
+        "name": "Việc cần làm",
+        "namePh": "VD: Gửi báo giá cho khách ABC",
+        "assignee": "Người làm",
+        "assigneeLoading": "Đang tải danh sách…",
+        "hintAny": "Giao được cho bất kỳ ai trong công ty.",
+        "hintOwn": "Nhóm của bạn chỉ tạo việc cho chính mình.",
+        "due": "Hạn",
+        "desc": "Mô tả",
+        "files": "Tệp đính kèm",
+        "addFile": "Chọn tệp",
+        "fileHint": "Tối đa 5 tệp, mỗi tệp không quá 20 MB.",
+        "removeFile": "Bỏ tệp {{name}}",
+        "cancel": "Huỷ",
+        "submit": "Giao việc",
+        "saving": "Đang giao…",
+        "ok": "Đã giao việc cho {{name}}",
+        "okSelf": "Đã tạo việc cho bạn",
+        "assigneePh": "Chọn người làm"
+      },
+      "err": {
+        "name": "Nhập việc cần làm",
+        "nameLong": "Việc cần làm tối đa 200 ký tự",
+        "assignee": "Chọn người làm",
+        "due": "Chọn hạn",
+        "duePast": "Hạn không được trước hôm nay",
+        "descLong": "Mô tả tối đa 2000 ký tự",
+        "fileBig": "Tệp «{{name}}» lớn hơn 20 MB",
+        "fileCount": "Tối đa 5 tệp",
+        "upload": "Không tải được tệp «{{name}}». Thử lại",
+        "assigneeInvalid": "Người làm đã nghỉ hoặc không thuộc công ty",
+        "filesInvalid": "Tệp đính kèm không hợp lệ, hãy chọn lại",
+        "generic": "Chưa giao được việc. Thử lại"
+      }
     }
   }
 }

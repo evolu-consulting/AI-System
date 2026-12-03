@@ -1,17 +1,23 @@
 // CR-126 · «Việc của tôi» (/contracts/approvals): MỘT hộp việc — duyệt HĐ + ký (`GET /my-work`) và bước yêu cầu/quy trình/phiếu
 // (`GET /me/review-tasks`, gồm run con). Mỗi dòng: việc nào · bước nào · mở. Rỗng ⇒ nói vì sao + bước kế.
 
+import { Button } from "@ai/web-kit/ui/kit/button";
 import { PageHeader } from "@ai/web-kit/ui/kit/page-header";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@ai/web-kit/ui/kit/tabs";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Panel } from "~/components/shared/layout";
 import { Skeleton } from "~/components/ui/skeleton";
+import { AssignDialog } from "~/features/work-items/components/AssignDialog";
+import { WorkTabPanel } from "~/features/work-items/components/WorkTabPanel";
+import { useWorkViewer } from "~/features/work-items/use-work";
 import { InboxChips, InboxRowList } from "../components/InboxRowList";
 import { useInbox } from "../hooks/use-inbox";
 import { filterInbox, type InboxFilter, inboxRows } from "../lib/inbox";
 
-export function ApprovalsInboxPage() {
+/** Tab «Chờ tôi duyệt / ký»: hộp duyệt như cũ (CR-126). */
+function ApprovalsBody() {
   const { t } = useTranslation();
   const { work, requests, itemByTask, count } = useInbox();
   const [filter, setFilter] = useState<InboxFilter>("all");
@@ -27,12 +33,7 @@ export function ApprovalsInboxPage() {
   const shown = filterInbox(all, filter);
   const loading = work.isPending || requests.kind === "loading";
   return (
-    <div data-testid="approvals-inbox">
-      <PageHeader
-        className="mb-5"
-        title={t("contracts.approvalsPage.title")}
-        description={t("contracts.approvalsPage.subtitle")}
-      />
+    <>
       {loading ? (
         <Skeleton className="h-24 w-full" />
       ) : work.isError || requests.kind === "error" ? (
@@ -60,6 +61,51 @@ export function ApprovalsInboxPage() {
           <InboxRowList rows={shown} />
         </Panel>
       )}
+    </>
+  );
+}
+
+const WORK_TABS = ["assigned", "given"] as const;
+type Tab = "approve" | (typeof WORK_TABS)[number];
+
+export function ApprovalsInboxPage() {
+  const { t } = useTranslation();
+  const viewer = useWorkViewer();
+  const [tab, setTab] = useState<Tab>("approve");
+  const [assigning, setAssigning] = useState(false);
+  // Tab hiện theo người xem (máy chủ quyết); chưa biết ⇒ chỉ tab duyệt (đã có sẵn).
+  const tabs: Tab[] = ["approve", ...WORK_TABS.filter((k) => viewer.data?.tabs.includes(k))];
+  return (
+    <div data-testid="approvals-inbox">
+      <PageHeader
+        className="mb-5"
+        title={t("contracts.approvalsPage.title")}
+        description={t("contracts.approvalsPage.subtitle")}
+        primary={
+          <Button onClick={() => setAssigning(true)}>{t("contracts.workItems.assign")}</Button>
+        }
+      />
+      <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
+        <TabsList
+          aria-label={t("contracts.workItems.tabs.label")}
+          className="mb-3 self-start max-sm:w-full max-sm:flex-wrap"
+        >
+          {tabs.map((k) => (
+            <TabsTrigger key={k} value={k}>
+              {t(`contracts.workItems.tabs.${k}`)}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <TabsContent value="approve">
+          <ApprovalsBody />
+        </TabsContent>
+        {WORK_TABS.map((k) => (
+          <TabsContent key={k} value={k}>
+            <WorkTabPanel tab={k} />
+          </TabsContent>
+        ))}
+      </Tabs>
+      {assigning && <AssignDialog open onClose={() => setAssigning(false)} />}
     </div>
   );
 }
