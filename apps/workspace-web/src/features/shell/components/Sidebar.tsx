@@ -195,7 +195,7 @@ export function Sidebar({
     >
       <Link
         to={home as never}
-        className="mb-2 flex h-10 items-center gap-2.5 overflow-hidden px-1.5"
+        className="mb-2 flex h-10 shrink-0 items-center gap-2.5 overflow-hidden px-1.5"
         title={company}
         aria-label={app ?? company}
         data-testid="shell-brand"
@@ -208,17 +208,23 @@ export function Sidebar({
           </span>
         )}
       </Link>
-      {groups.map((g, i) => (
-        <Group
-          key={g.key}
-          g={g}
-          wide={pinned}
-          pathname={pathname}
-          first={i === 0}
-          badgeOf={badgeOf}
-        />
-      ))}
-      <div className="mt-auto flex flex-col gap-1 pt-2">
+      {/* Màn hình thấp: chỉ danh sách menu cuộn; khối tên công ty và tài khoản ở chân giữ nguyên cỡ (không bị ép co, cắt chữ). */}
+      <div
+        data-testid="shell-nav-scroll"
+        className="-mx-2.5 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2.5 [scrollbar-width:thin]"
+      >
+        {groups.map((g, i) => (
+          <Group
+            key={g.key}
+            g={g}
+            wide={pinned}
+            pathname={pathname}
+            first={i === 0}
+            badgeOf={badgeOf}
+          />
+        ))}
+      </div>
+      <div data-testid="shell-foot" className="flex shrink-0 flex-col gap-1 pt-2">
         <UserMenu user={user} role={role} onLogout={onLogout} side wide={pinned} />
       </div>
     </nav>

@@ -146,3 +146,39 @@ test("Community và Sổ Hợp Tác: icon menu cùng cỡ, cụm nút Header cù
   await page.getByTestId("assistant-fab").hover();
   await expect(page.getByRole("tooltip")).toHaveText("Hỏi trợ lý AI");
 });
+
+// Lỗi 03/12 · màn hình thấp: thanh trái không cuộn ⇒ khối tên công ty bị ép co, chữ bị cắt. Đúng: khối tên giữ nguyên 40 px,
+// danh sách menu tự cuộn, tài khoản ở chân vẫn thấy; đối chứng ở màn hình cao.
+test("Màn hình thấp: tên công ty không bị cắt, menu cuộn được, tài khoản ở chân vẫn thấy", async ({
+  page,
+}) => {
+  await signedIn(page);
+  for (const height of [900, 420]) {
+    await page.setViewportSize({ width: 1280, height });
+    await page.goto("/community");
+    await pickOption(page.getByLabel("Chọn nhân vật"), "an");
+    const side = page.getByTestId("shell-sidebar");
+    const brand = side.getByTestId("shell-brand");
+    await expect(brand).toBeVisible();
+    const box = await brand.evaluate((el) => {
+      const name = el.querySelector("span.truncate") as HTMLElement;
+      const r = el.getBoundingClientRect();
+      return {
+        h: Math.round(r.height),
+        top: Math.round(r.top),
+        // chữ tên công ty nằm trọn trong khối (không bị khối cắt trên/dưới)
+        clipped:
+          name.getBoundingClientRect().top < r.top - 0.5 ||
+          name.getBoundingClientRect().bottom > r.bottom + 0.5,
+      };
+    });
+    expect(box, `cao ${height}`).toEqual({ h: 40, top: 12, clipped: false });
+    const last = side.locator("[data-nav-item]").last();
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport({ ratio: 1 });
+    await expect(brand).toBeInViewport({ ratio: 1 }); // cuộn menu không đẩy khối tên ra ngoài
+    await expect(side.locator(":scope > :last-child")).toBeInViewport({ ratio: 1 }); // tài khoản ở chân vẫn thấy
+    const nav = await side.evaluate((el) => Math.round(el.getBoundingClientRect().height));
+    expect(nav).toBe(height);
+  }
+});
