@@ -1,0 +1,101 @@
+loai	nhom	file	ca
+flaky	C	apps/admin-api/src/modules/auth/limit/limit.int.test.ts	L1 · tài khoản lạ và có thật: cùng chuỗi status, cùng body 401/423, cùng `until`; thời gian 401 cùng lớp
+always	C	apps/hub-api/src/modules/ops/ops.app-roles.int.test.ts	R6 · vai lệch giá trị suy ra hoặc thiếu Nhóm quyền ⇒ crit chỉ nêu id công ty, sửa ⇒ hết
+always	C	apps/hub-api/src/modules/ops/ops.app-roles.int.test.ts	R7 · nhóm Sổ Hợp Tác lệch mức hợp đồng của Nhóm quyền ⇒ chỉ cảnh báo, khớp ⇒ hết
+flaky	C	apps/hub-api/src/modules/packs/community/adapters/community.rls-tenant.int.test.ts	chuyển hàng sang tenant khác (UPDATE cột tenant) bị chặn: A chuyển hàng của mình sang B = 42501; B chuyển hàng của A = 0 hàng/42501
+flaky	C	apps/hub-api/src/modules/packs/community/adapters/community.surface-access.int.test.ts	ẩn bình luận = CHỈ chủ bài: người nội bộ khác (kể cả tenant_admin) ⇒ 404; chủ bài ⇒ 200
+flaky	C	apps/hub-api/src/modules/packs/contracts/adapters/partner-inbox-decision.int.test.ts	#9b: HĐ nhận PROCESSING + chờ quyết; việc chỉ của người phụ trách; không lượt duyệt treo
+flaky	C	apps/hub-api/src/modules/packs/contracts/adapters/partner-inbox-decision.int.test.ts	BR-59: lọc nguồn đối tác gửi / mình tải; hàng có `source`
+flaky	C	apps/hub-api/src/modules/packs/contracts/adapters/partner-inbox-decision.int.test.ts	Q10/#11: bản sửa của A vào CÙNG HĐ nhận, chạy lại từ đầu (PROCESSING, vòng 2, chờ quyết lại)
+flaky	C	apps/hub-api/src/modules/packs/contracts/adapters/partner-inbox-decision.int.test.ts	Trả lại cần ý kiến ở route; người khác không quyết được; Trả lại ⇒ DRAFT + đối tác nhận Trả lại kèm ý kiến
+flaky	C	apps/hub-api/src/modules/packs/contracts/adapters/partner-inbox-decision.int.test.ts	chặn chéo tenant: A quyết HĐ nhận của B ⇒ not_found, không đổi gì
+flaky	C	apps/hub-api/src/modules/packs/contracts/adapters/partner-inbox-decision.int.test.ts	notLaunched contract.received (có lượt duyệt chờ) ⇒ đóng lượt + chờ người phụ trách quyết; quản trị quyết được
+flaky	C	apps/hub-api/src/modules/packs/contracts/adapters/partner-inbox-decision.int.test.ts	Đồng ý ⇒ DONE + báo bên gửi; quyết lại ⇒ INBOX_NOT_AWAITING
+flaky	C	apps/hub-api/src/modules/packs/contracts/partner-mailbox.int.test.ts	FR-07/08: bộ chuyển tạo HĐ nhận riêng của B + contract.received; mức = max(gợi ý thường, luật 600 triệu) = quan trọng; chạy lại không đôi
+flaky	C	apps/hub-api/src/modules/packs/contracts/partner-mailbox.int.test.ts	FR-17: gửi lại sau Trả lại ⇒ vòng 2, prev_id, B thấy lý do lần trước, không thêm lời mời nối
+flaky	C	apps/hub-api/src/modules/packs/contracts/partner-receive-arm.int.test.ts	người phụ trách hợp lệ ⇒ dùng người đó; bị khoá / không hoạt động / khác công ty ⇒ lùi về quản trị
+flaky	C	apps/hub-api/src/modules/packs/contracts/partner-receive-arm.int.test.ts	sẵn sàng + có quản trị ⇒ lượt duyệt FLOW_STARTING và sự kiện có người gây = quản trị
+always	B	apps/hub-api/src/modules/packs/sign-step-group.int.test.ts	Lưu khi lượt còn ở stage tool (bước chờ chưa mở) thì bước chờ mở ra là xong ngay
+always	B	apps/hub-api/src/modules/packs/sign-step-group.int.test.ts	thành viên nhóm Lưu ô Đại diện nhóm thì ô đã ký và bước Ký xong
+always	C	packages/db/src/hub-h2c.int.test.ts	DB đã có 0006 (gỡ 0007 + dòng journal) → áp 0007 (+ migration sau nó); run cũ nhận attachment_ids {}
+always	C	packages/db/src/hub-h3a.int.test.ts	DB đã có 0007 (gỡ 6 cột + dòng journal) → áp 0008 (+ migration sau nó); dữ liệu cũ giữ, cột mới NULL
+always	C	packages/db/src/hub-h3b.int.test.ts	DB đã có 0008 (gỡ phần 0009 + dòng journal) → áp 0009; dữ liệu cũ giữ
+flaky	C	packages/db/src/prepare-spread.int.test.ts	câu mới chạy trên 1 kết nối ⇒ sau idle mọi kết nối đều đã chuẩn bị; INSERT chỉ describe, không ghi
+always	C	packages/test-kit/src/partner-profiles.int.test.ts	ghi: thành viên thường 42501/0 hàng; quản trị gói (tenant_admin) và việc nền ghi được; đối tác không ghi
+always	C	packages/test-kit/src/rls-packs.int.test.ts	không có bảng quên khai (mọi bảng của schema đều khai hoặc nằm trong ignoreTables)
+always	B	tests/acceptance/CR-135/docx-esign-number.int.test.ts	tắt ký số ⇒ docx 201; bật ký số ⇒ docx 422 ESIGN_NEEDS_PDF (không tạo HĐ) còn PDF 201
+always	A	tests/acceptance/DOC-deals/deals.int.test.ts	tạo → xác nhận giao (kho) → sửa trực tiếp (lịch sử) → nâng thành HĐ (giữ id/mốc/kho, khoá)
+always	A	tests/acceptance/DOC-deals/deals.int.test.ts	đã giao / đã thanh toán ngay khi lưu (Câu 4) → xoá V2-M (chỉ owner) đảo kho
+always	A	tests/acceptance/GAP-A1/manage.int.test.ts	HĐ Giới thiệu: đổi % + event, version+1; version cũ ⇒ 409; không phải Giới thiệu ⇒ 422; viewer 403; tenant khác 404
+always	A	tests/acceptance/GAP-A1/manage.int.test.ts	giao cho người có quyền xem ghi event; người không có quyền ⇒ 422; viewer ⇒ 403; tenant khác ⇒ 404; lịch sử thấy event
+always	A	tests/acceptance/GAP-A1/manage.int.test.ts	tạo tóm tắt, ghi ai_read + usage `contracts.summary`; lần 2 ⇒ 409; AI rác ⇒ 503 không ghi; viewer 403; tenant khác 404
+flaky	C	tests/acceptance/H2b/run-limit.int.test.ts	HUB-FR-94 · A87 · HUB_MAX_CONCURRENT_RUNS=1 → server.ts lên; run thứ 2 của lan → 429 [H2b-R16]
+flaky	C	tests/acceptance/H2c/storage.int.test.ts	HUB-FR-44 · A26 · HUB_ATTACH_DIR chưa tồn tại → Hub lên (/health 200), thư mục được tạo (0700 khi không win32) [H2c-R04]
+flaky	C	tests/acceptance/H4b1/boot.int.test.ts	HUB-FR-68 · AC-H4b1-06 · A115 · HUB_SECRETS_KEY 32 byte khác master ⇒ Hub lên, /health 200; log không chứa khoá
+always	A	tests/acceptance/HD1/detail.int.test.ts	HD-FR-07 · id không phải uuid ⇒ 400 VALIDATION (không lọt vào SQL); không Group (cuc) ⇒ 403; không token ⇒ 401
+always	A	tests/acceptance/HD1/hops.int.test.ts	HD-NFR-02 · PATCH 422 (khoá lạ / sai kiểu) và 403 (viewer): 0 câu SQL — chặn trước khi chạm DB
+always	A	tests/acceptance/HD1/hops.int.test.ts	HD-NFR-04 · 403 (viewer): 0 SQL, 0 Redis, 0 FileBox
+always	A	tests/acceptance/HD1/list.int.test.ts	D-10 · /facets đọc được bởi viewer; không bị /:id nuốt; không token ⇒ 401; cuc ⇒ 403
+always	A	tests/acceptance/HD1/list.int.test.ts	HD-AC09 · viewer (tam) đọc được danh sách; user không Group (cuc) ⇒ 403 PACK_FORBIDDEN; không token ⇒ 401
+always	A	tests/acceptance/HD1/patch.int.test.ts	HD-AC09 · quyền được kiểm TRƯỚC khi đọc: viewer gửi khoá lạ vẫn 403 (không lộ 422)
+always	A	tests/acceptance/HD1/patch.int.test.ts	HD-AC09 · viewer (tam) PATCH ⇒ 403 PACK_FORBIDDEN; DB không đổi; editor (hoa) và owner (lan) được
+always	A	tests/acceptance/HD1/upload.int.test.ts	HD-AC09 · viewer (tam) và không Group (cuc) ⇒ 403 PACK_FORBIDDEN; không FileBox/hàng/quota; editor và owner được
+always	A	tests/acceptance/HD2/extract.int.test.ts	quyền · viewer ⇒ 403; id sai dạng ⇒ 400
+flaky	A	tests/acceptance/HD2/extract.int.test.ts	trạng thái · đang extracting ⇒ 409 EXTRACT_BUSY; không văn bản lẫn tệp ⇒ 422 NO_SOURCE
+always	A	tests/acceptance/HD2/manual.int.test.ts	quyền · viewer 403 (guard trước khi báo ngừng); thân rác vẫn 410 (không đọc thân)
+always	A	tests/acceptance/HD3/isolation.int.test.ts	HĐ beta: GET/POST approval + /extract từ A (acme) ⇒ 404; X (không vai gói) ⇒ 403
+always	A	tests/acceptance/HD5/hd5.int.test.ts	gỡ phụ lục cũ ⇒ 200, trả về HĐ; viewer ⇒ 403; version cũ ⇒ 409 CONTRACT_STALE
+always	A	tests/acceptance/HD5/hd5.int.test.ts	liệt kê theo tên; editor thêm ⇒ 201; trùng tên (hoa/thường) ⇒ 409; viewer thêm ⇒ 403; cách ly tenant
+always	A	tests/acceptance/HD7/access.int.test.ts	không Group: GET và ghi đều 403; owner ghi được
+always	A	tests/acceptance/HD7/access.int.test.ts	viewer: mọi GET 200; mọi ghi 403 PACK_FORBIDDEN (kể cả thân rác), không ghi gì
+always	A	tests/acceptance/HD7/money.int.test.ts	hẹn lại ⇒ về hạn cũ; nhắc ⇒ 0 lượt; đã thu ⇒ mở lại và thu lại được; dòng vẫn còn, gạch
+always	A	tests/acceptance/HD8/companies.int.test.ts	link tới máy nội bộ ⇒ «Link không hợp lệ», báo giá vẫn lưu, chưa kiểm; viewer 403
+always	A	tests/acceptance/HD8/companies.int.test.ts	tạo / trùng / MST sai / Cục Thuế chưa tra được; sửa tên ngắn ⇒ danh sách đối tác dùng tên ngắn; tra lại; quyền
+always	A	tests/acceptance/HD8/prices.int.test.ts	giá HĐ trước, báo giá NCC mới đánh dấu MỚI; báo giá mới hơn thay báo giá cũ; viewer 403; tenant khác 404
+always	A	tests/acceptance/HD8/scoring.int.test.ts	tiêu chí tự chấm ⇒ 422; PUT /partners/ratings ⇒ viewer 403, editor 410 (không ghi sổ); GET ratings vẫn đọc
+always	A	tests/acceptance/HD8/scoring.int.test.ts	điểm, mức, lý do; lọc vai; điểm chi tiết; tenant khác rỗng
+always	A	tests/acceptance/HD9/access.int.test.ts	không Group: GET và POST đều 403; editor và owner ghi được
+always	A	tests/acceptance/HD9/access.int.test.ts	viewer: mọi GET 200; mọi POST 403 PACK_FORBIDDEN (kể cả thân rác) và không ghi gì
+flaky	C	tests/acceptance/M2/concurrency.int.test.ts	ADM-FR-20 · M2-R27 · trộn mọi cặp xen kẽ ×20 vòng: không response 500, pg_stat_database.deadlocks không tăng, mỗi vòng xong < 900 ms
+always	C	tests/acceptance/M2/db-rls.int.test.ts	ADM-NFR-07 · spec M2 §4 · relrowsecurity bật đúng 23 bảng (CR-112 app_roles 0030 + CR-102 external_orgs 0028 + 8 bảng M1–M3 + audit_log, quota_alerts, tenant_quotas, user_backup_codes, user_totp của M4 + tenant_workflow_tools của P-d2 0012 + 3 bảng M1D 0014 + feedback 0017 + tenant_daily_limits 0025 + trello_config 0027); không bảng nào FORCE
+always	C	tests/acceptance/M3/db-rls.int.test.ts	ADM-NFR-07 · spec M3 §4 · relrowsecurity bật đúng 23 bảng (CR-112 app_roles 0030 + CR-102 external_orgs 0028 + M4 + P-d2 0012 + M1D 0014 + tenant_daily_limits 0025 + trello_config 0027); 7 bảng còn lại false (gồm app_catalog 0016); không bảng nào FORCE
+always	C	tests/acceptance/M3/db-schema.int.test.ts	ADM-NFR-06 · spec M3 §4 · production: {main: <journal>, dev:0}; 29 bảng admin.* (CR-102 external_orgs 0028 + M4 + P-d2 0012 + M1D 0014 + app-catalog 0016 + feedback + tenant_daily_limits 0025 + trello_config 0027), 0 bảng hub.*
+always	C	tests/acceptance/M3/db-schema.int.test.ts	ADM-NFR-06 · spec M3 §4 · đúng 29 bảng admin.* (CR-102 external_orgs 0028 + M4 + P-d2 0012 + M1D 0014 + app-catalog 0016 + feedback + tenant_daily_limits 0025 + trello_config 0027) + 3 bảng hub.* (M4 Q2a K3)
+always	C	tests/acceptance/M4/overview.int.test.ts	ADM-FR-51 · ui 7.2 · O1 · binh → kind tenant acme; active_users, groups đúng; never_logged_in ≤5, created_at giảm, chưa đăng nhập; _total đúng
+always	C	tests/acceptance/M4/quota-alerts.int.test.ts	ADM-FR-41 · M4-R05 · AL4 · chi active=false rồi chi active nhưng role member (tenant_admin luôn có email — CHECK M1) → chỉ binh nhận
+always	A	tests/acceptance/U2/redflag.int.test.ts	ghi cần lý do; cờ hiện bất kể min_events, không đổi điểm; gỡ cờ chỉ admin + lý do
+always	A	tests/acceptance/V2-A/access.int.test.ts	viewer: thêm/sửa/xoá mốc ⇒ 403, mốc không đổi; editor làm được
+always	A	tests/acceptance/V2-B/products.int.test.ts	GET /products lọc nhóm + tìm bỏ dấu; viewer đọc được; tenant khác không thấy (danh sách rỗng, chi tiết 404)
+always	A	tests/acceptance/V2-B/products.int.test.ts	thêm quy tắc ⇒ 201; trùng ⇒ 409; xoá ⇒ 204, xoá lại ⇒ 404; thành phần của SP khác ⇒ 404
+always	A	tests/acceptance/V2-B/products.int.test.ts	trùng tên (bỏ dấu, hoa thường) ⇒ 409; cách lấy hàng trái nhóm ⇒ 422; thân sai ⇒ 400; viewer ⇒ 403
+always	A	tests/acceptance/V2-C/partner-roles.int.test.ts	ghi người + lúc, mới nhất trước; người viết hoặc quản lý xoá; viewer không ghi; đầu vào sai ⇒ 400
+always	A	tests/acceptance/V2-D/access.int.test.ts	viewer xác nhận mốc giao ⇒ 403, kho và mốc không đổi
+always	A	tests/acceptance/V2-E/ratings-locks.int.test.ts	viewer 403; thân sai 400; đúng thân ⇒ 410 và không ghi gì; đọc đánh giá cũ vẫn chạy
+always	A	tests/acceptance/V2-E/scoring.int.test.ts	khoảng tính theo nhóm (hàng hoá 12 th); < 3 việc ⇒ MỚI; HĐ chưa có mốc ⇒ MỚI, chưa có điểm; vai bên trả HH
+always	A	tests/acceptance/V2-F/manual-items.int.test.ts	dòng gắn SP + thành phần ⇒ 410 MANUAL_CONTRACT_DISABLED, không tạo HĐ; viewer ⇒ 403
+always	A	tests/acceptance/V2-G/attach.int.test.ts	quyền + cô lập: viewer 403; tenant khác 404; dòng của HĐ khác / không có 404
+always	A	tests/acceptance/V2-J2/suppliers.int.test.ts	viewer không tìm/lưu (403, không gọi AI); AI hỏng ⇒ 503/502; thân lạ ⇒ 400
+always	A	tests/acceptance/W1/mywork.int.test.ts	không Group ⇒ 403 cả đọc lẫn ghi; chưa đăng nhập ⇒ 401
+always	A	tests/acceptance/W1/mywork.int.test.ts	người xem đặt được cho cái mình thấy; tenant khác ⇒ 404; không Group ⇒ 403
+always	A	tests/acceptance/W1/sourcing.int.test.ts	viewer: đọc 200; đổi nguồn 403 PACK_FORBIDDEN kể cả thân rác, không ghi gì; không Group ⇒ 403
+always	B	tests/acceptance/cf-esign/esign.int.test.ts	chỉ owner bật/tắt; viewer không gửi ký (403) nhưng xem được trạng thái
+always	B	tests/acceptance/cf-esign/esign.int.test.ts	công ty tắt ký số ⇒ 409 ESIGN_DISABLED; HĐ chưa duyệt xong ⇒ 409 ESIGN_STATE
+always	B	tests/acceptance/cf-esign/esign.int.test.ts	gửi ký → Ký ngay → webhook completed (HMAC) → Bản đã ký; webhook lặp idempotent; sai HMAC 401
+always	B	tests/acceptance/cf-esign/esign.int.test.ts	owner xoá HĐ ⇒ không còn hàng esign_envelopes của HĐ (cùng tx)
+always	B	tests/acceptance/cf-esign/esign.int.test.ts	tenant khác không xem/làm mới/gửi ký/huỷ trên HĐ của acme (404); bảng không lộ chéo
+always	B	tests/acceptance/cf-esign/esign.int.test.ts	đối tác từ chối ⇒ Làm mới trạng thái hiện lý do ⇒ gửi lại được
+always	B	tests/acceptance/esign-anchor/esign-anchor.int.test.ts	có khối chữ ký ⇒ xem trước 'text'; gửi ⇒ chỉ tài liệu HĐ + tabs theo cụm
+always	B	tests/acceptance/esign-anchor/esign-anchor.int.test.ts	không có cụm ⇒ 'page' + trang ký cuối (anchor ẩn)
+always	B	tests/acceptance/esign-multi/esign-multi.int.test.ts	default theo công ty (beta không bị acme đổi); beta không thấy/ký/làm mới envelope của acme (404)
+always	B	tests/acceptance/esign-multi/esign-multi.int.test.ts	giám đốc ký xong ở nhà cung cấp (webhook không tới) ⇒ refresh ghi signed_at và hết lượt, bấm lại trong 10 s không gọi nhà cung cấp (giữ hạn mức API)
+always	B	tests/acceptance/esign-multi/esign-multi.int.test.ts	người ký trước (đối tác) đã ký ở nhà cung cấp nhưng hub chưa biết ⇒ Ký ngay của giám đốc không bị chặn lượt (hỏi nhà cung cấp một lần)
+always	B	tests/acceptance/esign-multi/esign-multi.int.test.ts	phong bì hoàn tất ở nhà cung cấp ⇒ refresh đầu tiên chuyển hoàn tất + lưu bản đã ký, gọi lại idempotent
+always	B	tests/acceptance/esign-multi/esign-multi.int.test.ts	settings trả providers (thứ tự env) + default = khả dụng đầu tiên; owner đổi default; non-owner 403; không khả dụng 422
+always	B	tests/acceptance/esign-multi/esign-multi.int.test.ts	vắng provider ⇒ mặc định công ty; chỉ định ⇒ dùng; người ký công ty = tài khoản; trang ký HTML + anchor
+always	B	tests/acceptance/esign-multi/esign-multi.int.test.ts	đổi default sau khi gửi ⇒ envelope DocuSign cũ vẫn làm mới bằng DocuSign (provider lưu)
+always	A	tests/acceptance/gap-d1/gap-d1.int.test.ts	SP có quy cách; nhập hai lô ⇒ giá vốn BQ gia quyền; dòng sổ manual; viewer 403; tenant khác 404
+always	A	tests/acceptance/gap-d1/gap-d1.int.test.ts	thêm / liệt kê (hợp NCC đã mua + khai báo) / trùng 409 / xoá; viewer đọc được không ghi; tenant khác 404; Giới thiệu 404
+always	A	tests/acceptance/gap-d1/gap-d1.int.test.ts	ảnh/nhị phân 415 (không gọi AI); viewer 403; tenant khác 404; AI hỏng 503/502
+always	A	tests/acceptance/price-scout/price-scout.int.test.ts	cáº¥u hÃ¬nh SP: ghi Ä‘Ã¨ + káº¿ thá»«a nhÃ³m; quyá»n; tenant khÃ¡c khÃ´ng tháº¥y (API + RLS)
+always	A	tests/acceptance/price-scout/price-scout.int.test.ts	dÃ² báº¥m tay qua agent Hub: lá»‡nh há»‡ thá»‘ng cá»§a agent, lá»i nháº¯c = tÃªn SP + cáº¥u hÃ¬nh; usage feature/agent/trigger/SP
+always	A	tests/acceptance/price-scout/price-scout.int.test.ts	vÃ²ng theo lá»‹ch: chá»‰ SP tá»›i háº¡n + báº­t; lÆ°u giÃ¡ market + cáº£nh bÃ¡o vÃ o Cáº§n xá»­ lÃ½; lá»‹ch káº¿ +7 ngÃ y
