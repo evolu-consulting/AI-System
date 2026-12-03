@@ -597,7 +597,9 @@
         "label": "Task groups",
         "approve": "Waiting for my approval / signature",
         "assigned": "Assigned to me",
-        "given": "Assigned by me"
+        "given": "Assigned by me",
+        "department": "My department's tasks",
+        "company": "All company tasks"
       },
       "assign": "+ Assign task",
       "stats": {
@@ -679,6 +681,73 @@
         "assigneeInvalid": "The assignee has left or is not in this company",
         "filesInvalid": "Invalid attachments, choose them again",
         "generic": "Could not assign the task. Try again"
+      },
+      "edit": {
+        "title": "Edit task",
+        "save": "Save",
+        "ok": "Changes saved",
+        "reassignHint": "Changing the assignee sends the task back to “To do”.",
+        "logHint": "Every change is logged in History: who · when · old → new."
+      },
+      "history": {
+        "title": "Change history",
+        "change": "{{field}}: {{from}} → {{to}}",
+        "fileAdd": "Added file: {{name}}",
+        "fileDrop": "Removed file: {{name}}",
+        "field": {
+          "title": "Task",
+          "description": "Description",
+          "due_date": "Due date",
+          "assignee": "Assignee",
+          "status": "Status",
+          "files": "Files"
+        },
+        "kind": {
+          "created": "{{name}} assigned the task",
+          "status": "{{name}} changed the status",
+          "edit": "{{name}} edited the task",
+          "reassign": "{{name}} changed the assignee",
+          "remind": "{{name}} sent a reminder",
+          "cancel": "{{name}} cancelled the task",
+          "offboard": "Moved because the assignee left ({{name}})"
+        }
+      },
+      "detail": {
+        "title": "Task details",
+        "loadError": "Could not load this task. Reload the page.",
+        "viewOnly": "View only. The assigner, the assignee and the “Manage all tasks” group can edit.",
+        "cancelledBy": "Cancelled by",
+        "cancelAsk": "Cancel this task? A cancelled task cannot be reopened.",
+        "cancelYes": "Yes, cancel the task",
+        "cancelNo": "Keep it",
+        "action": {
+          "start": "Start work",
+          "finish": "Mark done",
+          "reopen": "Reopen",
+          "edit": "Edit",
+          "remind": "Remind",
+          "cancel": "Cancel task"
+        },
+        "ok": {
+          "doing": "Task is in progress",
+          "done": "Marked done, the assigner was notified",
+          "remind": "Reminded {{name}}",
+          "cancel": "Task cancelled"
+        },
+        "err": {
+          "stale": "Someone else just changed this task. It was reloaded, please try again",
+          "forbidden": "You are not allowed to do this on this task",
+          "notFound": "Task not found, or you are not allowed to view it",
+          "cancelled": "The task is cancelled and can no longer be changed",
+          "remindRejected": "Not reminded: the task is done or was reminded in the last 4 hours",
+          "assigneeInvalid": "The assignee has left or is not in this company",
+          "duePast": "Due date cannot be before today",
+          "filesInvalid": "Invalid attachments, choose them again",
+          "noChange": "Nothing changed to save",
+          "transition": "The status of this task cannot be changed",
+          "file": "Could not open the file. Try again",
+          "generic": "Could not do that. Try again"
+        }
       }
     }
   }

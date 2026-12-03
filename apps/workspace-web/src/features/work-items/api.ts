@@ -2,6 +2,7 @@
 import type {
   RemindWorkResponse,
   WorkAssignees,
+  WorkDetail,
   WorkFile,
   WorkList,
   WorkTab,
@@ -14,6 +15,7 @@ export type WorkFilter = { status?: string; overdue?: boolean; assignee_id?: str
 export const workKeys = {
   viewer: ["work-items", "viewer"] as const,
   assignees: ["work-items", "assignees"] as const,
+  detail: (id: string) => ["work-items", "detail", id] as const,
   list: (tab: WorkTab, f: WorkFilter) => ["work-items", "list", tab, f] as const,
   all: ["work-items"] as const,
 };
@@ -54,3 +56,18 @@ export function uploadWorkFile(file: File): Promise<WorkFile> {
   form.append("file", file);
   return api<WorkFile>(`${BASE}/files`, { method: "POST", rawBody: form as unknown as Blob });
 }
+
+// ── Chi tiết việc (lát 12) ──
+export const fetchWorkDetail = (id: string, signal?: AbortSignal) =>
+  api<WorkDetail>(`${BASE}/${id}`, { signal });
+export const updateWork = (id: string, body: Record<string, unknown>) =>
+  api<WorkDetail>(`${BASE}/${id}`, { method: "PATCH", body });
+export const changeWorkStatus = (id: string, version: number, to: "doing" | "done") =>
+  api<WorkDetail>(`${BASE}/${id}/status`, { method: "POST", body: { version, to } });
+export const cancelWork = (id: string, version: number) =>
+  api<WorkDetail>(`${BASE}/${id}/cancel`, { method: "POST", body: { version } });
+export const remindWork = (id: string) =>
+  api<RemindWorkResponse>(`${BASE}/${id}/remind`, { method: "POST" });
+/** Link tải ngắn hạn của tệp đính kèm (mở tab mới). */
+export const fetchWorkFileLink = (id: string, fileId: string) =>
+  api<{ url: string }>(`${BASE}/${id}/files/${fileId}/link`);

@@ -2,7 +2,14 @@
 import type { Work, WorkTab } from "@ai/contracts/pack-contracts";
 import { todayVn } from "@ai/web-kit/date-math";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { fetchAssignees, fetchViewer, fetchWorkPage, type WorkFilter, workKeys } from "./api";
+import {
+  fetchAssignees,
+  fetchViewer,
+  fetchWorkDetail,
+  fetchWorkPage,
+  type WorkFilter,
+  workKeys,
+} from "./api";
 
 export const useWorkViewer = () =>
   useQuery({ queryKey: workKeys.viewer, queryFn: ({ signal }) => fetchViewer(signal) });
@@ -32,3 +39,10 @@ export function useWorkList(tab: WorkTab, filter: WorkFilter) {
     today: pages[0]?.today ?? todayVn(),
   };
 }
+
+export const useWorkDetail = (id: string) =>
+  useQuery({
+    queryKey: workKeys.detail(id),
+    queryFn: ({ signal }) => fetchWorkDetail(id, signal),
+    retry: false,
+  });

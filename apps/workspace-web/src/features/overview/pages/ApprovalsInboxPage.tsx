@@ -4,12 +4,13 @@
 import { Button } from "@ai/web-kit/ui/kit/button";
 import { PageHeader } from "@ai/web-kit/ui/kit/page-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@ai/web-kit/ui/kit/tabs";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Panel } from "~/components/shared/layout";
 import { Skeleton } from "~/components/ui/skeleton";
 import { AssignDialog } from "~/features/work-items/components/AssignDialog";
+import { WorkDetailSheet } from "~/features/work-items/components/WorkDetailSheet";
 import { WorkTabPanel } from "~/features/work-items/components/WorkTabPanel";
 import { useWorkViewer } from "~/features/work-items/use-work";
 import { InboxChips, InboxRowList } from "../components/InboxRowList";
@@ -65,7 +66,7 @@ function ApprovalsBody() {
   );
 }
 
-const WORK_TABS = ["assigned", "given"] as const;
+const WORK_TABS = ["assigned", "given", "department", "company"] as const;
 type Tab = "approve" | (typeof WORK_TABS)[number];
 
 export function ApprovalsInboxPage() {
@@ -73,6 +74,11 @@ export function ApprovalsInboxPage() {
   const viewer = useWorkViewer();
   const [tab, setTab] = useState<Tab>("approve");
   const [assigning, setAssigning] = useState(false);
+  // Chi tiết việc theo URL `?task=<id>`: link chuông mở thẳng được, tải lại trang vẫn giữ.
+  const { task } = useSearch({ from: "/_authed/contracts/approvals" });
+  const navigate = useNavigate();
+  const openTask = (id: string | undefined) =>
+    void navigate({ to: "/contracts/approvals", search: id ? { task: id } : {} });
   // Tab hiện theo người xem (máy chủ quyết); chưa biết ⇒ chỉ tab duyệt (đã có sẵn).
   const tabs: Tab[] = ["approve", ...WORK_TABS.filter((k) => viewer.data?.tabs.includes(k))];
   return (
@@ -101,11 +107,12 @@ export function ApprovalsInboxPage() {
         </TabsContent>
         {WORK_TABS.map((k) => (
           <TabsContent key={k} value={k}>
-            <WorkTabPanel tab={k} />
+            <WorkTabPanel tab={k} onOpen={openTask} />
           </TabsContent>
         ))}
       </Tabs>
       {assigning && <AssignDialog open onClose={() => setAssigning(false)} />}
+      {task && <WorkDetailSheet id={task} onClose={() => openTask(undefined)} />}
     </div>
   );
 }

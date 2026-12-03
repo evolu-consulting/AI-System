@@ -3,7 +3,9 @@
 import { WORK_FILE_MAX_BYTES } from "@ai/contracts/pack-contracts";
 import { type Context, Hono, type MiddlewareHandler } from "hono";
 import { bodyLimit } from "hono/body-limit";
+import { z } from "zod";
 import { AppError, appError } from "../../../../lib/errors";
+import { parseWith } from "../../../../lib/http";
 import { type PackAccessView, type PackGuardVars, packEnabled } from "../../kit/public";
 import { acceptedExtensions, mimeByName } from "../domain/contract-files.rules";
 import { cleanFileName, fileNameOf } from "./upload.routes";
@@ -17,6 +19,12 @@ export type WorkFileStore = {
     w: { tenantId: string; userId: string },
     f: { name: string; mime: string; bytes: Uint8Array },
   ) => Promise<{ id: string; name: string; mime: string; size_bytes: number }>;
+  /** Link tải ngắn hạn của tệp ĐÃ GẮN vào việc (mọi nhân viên xem được việc đều tải được, BR-GV-8); không gắn / đã xoá ⇒ null. */
+  link: (
+    w: { tenantId: string; userId: string },
+    taskId: string,
+    fileId: string,
+  ) => Promise<string | null>;
 };
 
 const gate =
@@ -73,5 +81,14 @@ export function workFilesRoutes(
       );
     },
   );
+  r.get("/work-items/:id/files/:fileId/link", gate(view), async (c) => {
+    const u = c.get("user");
+    const task = parseWith(z.uuid(), c.req.param("id"));
+    const file = parseWith(z.uuid(), c.req.param("fileId"));
+    const url = await store.link({ tenantId: u.tenantId, userId: u.userId }, task, file);
+    if (!url) throw appError("NOT_FOUND");
+    c.header("cache-control", "no-store");
+    return c.json({ url });
+  });
   return r;
 }

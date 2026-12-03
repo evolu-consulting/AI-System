@@ -10,6 +10,7 @@ export function WorkRow(p: {
   who: "assigner" | "assignee";
   checked: boolean | null;
   onToggle: () => void;
+  onOpen: () => void;
 }) {
   const { t } = useTranslation();
   const { w } = p;
@@ -36,7 +37,14 @@ export function WorkRow(p: {
           <span className="size-[18px] shrink-0 max-sm:size-11" aria-hidden="true" />
         ))}
       <span className="tag shrink-0">{t(`contracts.workItems.status.${w.status}`)}</span>
-      <span className="min-w-0 flex-1 basis-48 break-words font-semibold text-ink">{w.title}</span>
+      <button
+        type="button"
+        data-testid="work-open"
+        onClick={p.onOpen}
+        className="min-w-0 flex-1 basis-48 break-words text-left font-semibold text-ink hover:underline max-sm:min-h-11"
+      >
+        {w.title}
+      </button>
       <span className="min-w-0 shrink-0 text-sm">
         <span className="block text-xs text-dim">{t(`contracts.workItems.row.${p.who}`)}</span>
         {name}

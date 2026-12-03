@@ -35,9 +35,20 @@ export function workFilesModule(
           tx.execute(sql`insert into contracts.files (id, tenant_id, org, file_id, version_id, name, mime, size_bytes, created_by)
             values (${r.id}::uuid, ${tenantId}::uuid, ${r.org}, ${r.fileId}, ${r.versionId}, ${r.name}, ${r.mime}, ${r.size}, ${r.by}::uuid)`),
       },
+      links: {
+        find: async (taskId: string, fileId: string) => {
+          const [row] = await tx.execute<{ org: string; file_id: string }>(
+            sql`select f.org, f.file_id from contracts.task_files tf
+              join contracts.files f on f.id = tf.file_id and f.tenant_id = tf.tenant_id
+              where tf.tenant_id = ${tenantId}::uuid and tf.task_id = ${taskId}::uuid
+                and tf.file_id = ${fileId}::uuid and f.deleted_at is null`,
+          );
+          return row ?? null;
+        },
+      },
     })),
   );
-  const store: WorkFileStore = {
+  const base: Omit<WorkFileStore, "link"> = {
     async add(who, f) {
       const org = orgForTenant(who.tenantId);
       const put = await filebox(org).postFile(f.name, f.bytes);
@@ -64,6 +75,13 @@ export function workFilesModule(
           throw e;
         });
       return { id, name: f.name, mime: f.mime, size_bytes: size };
+    },
+  };
+  const store: WorkFileStore = {
+    ...base,
+    async link(who, taskId, fileId) {
+      const ref = await uow.tenant(who, (r) => r.links.find(taskId, fileId));
+      return ref ? filebox(ref.org).getLink(ref.file_id) : null;
     },
   };
   const directory = workDirectoryOf(db);

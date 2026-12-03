@@ -597,7 +597,9 @@
         "label": "Nhóm việc",
         "approve": "Chờ tôi duyệt / ký",
         "assigned": "Việc được giao",
-        "given": "Tôi đã giao"
+        "given": "Tôi đã giao",
+        "department": "Việc của phòng",
+        "company": "Việc cả công ty"
       },
       "assign": "+ Giao việc",
       "stats": {
@@ -679,6 +681,73 @@
         "assigneeInvalid": "Người làm đã nghỉ hoặc không thuộc công ty",
         "filesInvalid": "Tệp đính kèm không hợp lệ, hãy chọn lại",
         "generic": "Chưa giao được việc. Thử lại"
+      },
+      "edit": {
+        "title": "Sửa việc",
+        "save": "Lưu",
+        "ok": "Đã lưu thay đổi",
+        "reassignHint": "Đổi người làm: việc quay về «Cần làm».",
+        "logHint": "Mọi thay đổi ghi vào Lịch sử: ai · lúc nào · cũ → mới."
+      },
+      "history": {
+        "title": "Lịch sử thay đổi",
+        "change": "{{field}}: {{from}} → {{to}}",
+        "fileAdd": "Thêm tệp: {{name}}",
+        "fileDrop": "Bỏ tệp: {{name}}",
+        "field": {
+          "title": "Việc cần làm",
+          "description": "Mô tả",
+          "due_date": "Hạn",
+          "assignee": "Người làm",
+          "status": "Trạng thái",
+          "files": "Tệp"
+        },
+        "kind": {
+          "created": "{{name}} giao việc",
+          "status": "{{name}} đổi trạng thái",
+          "edit": "{{name}} sửa việc",
+          "reassign": "{{name}} đổi người làm",
+          "remind": "{{name}} nhắc việc",
+          "cancel": "{{name}} huỷ việc",
+          "offboard": "Chuyển việc do người làm nghỉ ({{name}})"
+        }
+      },
+      "detail": {
+        "title": "Chi tiết việc",
+        "loadError": "Không tải được việc này. Thử tải lại trang.",
+        "viewOnly": "Bạn chỉ xem. Người giao, người làm và nhóm «Quản lý mọi việc» mới sửa được.",
+        "cancelledBy": "Người huỷ",
+        "cancelAsk": "Huỷ việc này? Việc đã huỷ không mở lại được.",
+        "cancelYes": "Đúng, huỷ việc",
+        "cancelNo": "Không huỷ",
+        "action": {
+          "start": "Bắt đầu làm",
+          "finish": "Báo xong",
+          "reopen": "Mở lại",
+          "edit": "Sửa",
+          "remind": "Nhắc",
+          "cancel": "Huỷ việc"
+        },
+        "ok": {
+          "doing": "Việc đang làm",
+          "done": "Đã báo xong, người giao nhận thông báo",
+          "remind": "Đã nhắc {{name}}",
+          "cancel": "Đã huỷ việc"
+        },
+        "err": {
+          "stale": "Việc vừa được người khác sửa. Đã tải lại, hãy làm lại",
+          "forbidden": "Bạn không có quyền làm thao tác này với việc này",
+          "notFound": "Không tìm thấy việc này, hoặc bạn không có quyền xem",
+          "cancelled": "Việc đã huỷ, không đổi được nữa",
+          "remindRejected": "Chưa nhắc được: việc đã Xong hoặc vừa được nhắc trong 4 giờ qua",
+          "assigneeInvalid": "Người làm đã nghỉ hoặc không thuộc công ty",
+          "duePast": "Hạn không được trước hôm nay",
+          "filesInvalid": "Tệp đính kèm không hợp lệ, hãy chọn lại",
+          "noChange": "Chưa có gì thay đổi để lưu",
+          "transition": "Không đổi được trạng thái việc này",
+          "file": "Không mở được tệp. Thử lại",
+          "generic": "Chưa làm được. Thử lại"
+        }
       }
     }
   }

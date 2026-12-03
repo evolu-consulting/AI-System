@@ -27,6 +27,7 @@ const fakeBox = () => ({
     if (breakPut) return { fileId: null as never, versionId: "v1" };
     return { fileId: `fb-${puts.length}-${Math.random().toString(36).slice(2)}`, versionId: "v1" };
   },
+  getLink: async (id: string) => `https://fb.test/${id}`,
   deleteFile: async (id: string) => {
     deletes.push(String(id));
     return true;
@@ -151,5 +152,25 @@ describe("CR-196 · việc · tải tệp đính kèm", () => {
     expect(
       (await app(w.T1, w.X, "external").request("/pack/contracts/work-items/assignees")).status,
     ).toBe(403);
+  });
+
+  it("link tải tệp đính kèm: người KHÁC người tải (người làm) tải được; tệp không gắn / công ty khác 404; đối tác 403", async () => {
+    const f = (await (await upload(app(w.T1, w.Q), "kem.pdf", "xyz")).json()) as { id: string };
+    const loose = (await (await upload(app(w.T1, w.Q), "roi.pdf", "xyz")).json()) as { id: string };
+    const t = await api.uc.create(who(w.T1, w.Q), {
+      title: "Có tệp",
+      description: "",
+      assignee_id: w.K,
+      due_date: "2026-12-10",
+      file_ids: [f.id],
+    });
+    const path = (tid: string, fid: string) =>
+      `/pack/contracts/work-items/${tid}/files/${fid}/link`;
+    const ok = await app(w.T1, w.K).request(path(t.id, f.id));
+    expect(ok.status).toBe(200);
+    expect(((await ok.json()) as { url: string }).url).toStartWith("https://fb.test/");
+    expect((await app(w.T1, w.K).request(path(t.id, loose.id))).status).toBe(404);
+    expect((await app(w.T2, w.V).request(path(t.id, f.id))).status).toBe(404);
+    expect((await app(w.T1, w.X, "external").request(path(t.id, f.id))).status).toBe(403);
   });
 });

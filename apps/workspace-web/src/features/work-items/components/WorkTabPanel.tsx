@@ -22,9 +22,10 @@ const filterOf = (c: Chip, who: string): WorkFilter => ({
   ...(who ? { assignee_id: who } : {}),
 });
 
-export function WorkTabPanel({ tab }: { tab: Extract<WorkTab, "assigned" | "given"> }) {
+export function WorkTabPanel({ tab, onOpen }: { tab: WorkTab; onOpen: (id: string) => void }) {
   const { t } = useTranslation();
-  const given = tab === "given";
+  // «Tôi đã giao», «Việc của phòng», «Việc cả công ty»: có ô số, lọc người làm, tick nhiều việc ⇒ Nhắc. «Việc được giao»: chỉ danh sách.
+  const given = tab !== "assigned";
   const [chip, setChip] = useState<Chip>("all");
   const [who, setWho] = useState("");
   const [sel, setSel] = useState<ReadonlySet<string>>(new Set());
@@ -116,6 +117,7 @@ export function WorkTabPanel({ tab }: { tab: Extract<WorkTab, "assigned" | "give
                   w={w}
                   today={today}
                   who={given ? "assignee" : "assigner"}
+                  onOpen={() => onOpen(w.id)}
                   checked={given ? picked.has(w.id) : null}
                   onToggle={() => setSel(toggle(picked, w.id))}
                 />
