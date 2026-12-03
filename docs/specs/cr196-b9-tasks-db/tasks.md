@@ -54,7 +54,7 @@ Nguồn nghiệp vụ: `docs/specs/CR-196/nghiep-vu.md` (Màn 3, BR-GV-1…9, BR
 21. **Kiểu danh sách bổ sung**: `include_cancelled` và `overdue` nhận chuỗi query (`z.stringbool`); `overdue` = chưa Xong và hạn trước `today`; `q` (1–100 ký tự) tìm theo tiêu đề; danh sách trả `today` (ngày VN của máy chủ); chi tiết có `cancelled_by` (người, không email). Chỉ mục cho `q`: chưa cần — lát 10 lọc `contracts.fold(title) LIKE` trong phạm vi tab (chỉ mục người làm/người giao đã thu hẹp); riêng tab «Việc cả công ty» nếu chậm thì mới thêm chỉ mục trigram `contracts.fold(title)` (không thêm lát này).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-03 (đợt cr196b)
 
 ### ADDED company/viec-du-lieu.md
 #### Yêu cầu: Dữ liệu việc cách ly theo công ty, đối tác không bao giờ thấy (BR-GV-8, Q1)

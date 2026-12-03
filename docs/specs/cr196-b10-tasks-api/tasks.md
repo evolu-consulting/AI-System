@@ -54,7 +54,7 @@ Route: `GET /work-items/viewer` · `GET /work-items?tab=…` · `GET /work-items
 17. **Chuông nhận lại việc khi cho nghỉ việc: CÓ, do dịch vụ `staff-offboard` bắn MỘT chuông gộp** (`#bell` cộng `review_step` + `task` rồi «Bạn nhận lại N việc và M hợp đồng…»); `workContributor` chủ ý KHÔNG tự bắn chuông (tránh 2 chuông). Đã có khẳng định trong `offboard-work.int.test.ts` (một chuông, «3 việc»).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-03 (đợt cr196b)
 
 ### ADDED company/viec-api.md
 #### Yêu cầu: Quyền đọc mỗi request từ DB, có hiệu lực ngay (BR-NQ-7, BR-GV-3, BR-GV-8)

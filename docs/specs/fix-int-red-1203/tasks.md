@@ -21,7 +21,7 @@ int evotest (`-Step int -Dirty`): 5 file ⇒ 71 pass, 1 fail (surface-access, do
 - Không sửa `flow-receive-state.ts` sang đọc nhóm quyền: `role` đã được trigger tính từ nhóm (một nguồn), đổi code là ngoài phạm vi.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-03 (đợt cr196b)
 
 ### MODIFIED community/nghiep-vu.md
 #### Yêu cầu: Quyền theo gói Sổ Hợp Tác, không quyền riêng

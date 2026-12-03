@@ -37,7 +37,7 @@ Không: migration, email, đổi luật quyền, đổi contract. Chạm lát 11
 9. evotest chạy qua Bash cần `PATH` có `C:\Windows\System32` (bsdtar) trước Git, nếu không ra «0 pass» giả.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-03 (đợt cr196b)
 
 ### ADDED sht/viec-giao-ui.md
 #### Yêu cầu: Chi tiết việc, thao tác trạng thái, Lịch sử

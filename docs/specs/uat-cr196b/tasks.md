@@ -21,7 +21,7 @@ smoke-journey.ps1 -Env test -Grep CR-196B: lượt 1 chạy được (B1,B2,B6,B
 Dừng sau lượt 2 (exit 2 = môi trường), không tìm đường vòng theo brief.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-03 (đợt cr196b)
 
 Không thay đổi hành vi (lý do: chỉ thêm bài UAT)
 

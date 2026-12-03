@@ -36,7 +36,7 @@ Không: chi tiết/sửa/lịch sử việc, tab «Việc của phòng»/«Việ
 8. Trần 1000 người ở danh sách Người làm (`ASSIGNEES_MAX`): công ty lớn hơn bị cắt A→Z, thêm tìm kiếm khi cần.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-03 (đợt cr196b)
 
 ### ADDED sht/viec-giao-ui.md
 #### Yêu cầu: Tab «Việc được giao» và «Tôi đã giao» trong «Việc của tôi»
