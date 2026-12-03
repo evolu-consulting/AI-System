@@ -29,6 +29,11 @@ type Row = {
   members: string[];
 };
 
+/** Nhân viên «đang làm»: còn hoạt động và không bị công ty khoá (một nguồn cho cả hai câu SQL dưới). */
+const ACTIVE = sql`(x.active and not x.locked_by_tenant)`;
+/** Trần danh sách Người làm: công ty vượt 1000 người đang làm sẽ bị cắt A→Z (chưa có công ty nào gần mức này; cần tìm kiếm khi tới). */
+const ASSIGNEES_MAX = 1000;
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const workDirectoryOf =
@@ -48,7 +53,7 @@ export const workDirectoryOf =
         (select l.task from admin.user_area_levels(${t}::uuid, ${u}::uuid) l limit 1) as level,
         exists (select 1 from admin.departments d where d.tenant_id = ${t}::uuid and d.head_user_id = ${u}::uuid) as is_head,
         coalesce((select jsonb_agg(jsonb_build_object('id', x.id, 'name', x.display_name,
-            'left', not (x.active and not x.locked_by_tenant)))
+            'left', not ${ACTIVE}))
           from admin.users x where x.tenant_id = ${t}::uuid and x.kind = 'internal' and x.id = any(${ids}::uuid[])), '[]'::jsonb) as people,
         coalesce((select array_agg(distinct gm.user_id) from admin.departments d
           join admin.group_members gm on gm.tenant_id = d.tenant_id and gm.group_id = d.group_id
@@ -79,8 +84,8 @@ export const workAssigneesOf =
           id: string;
           name: string;
         }>(sql`select x.id, x.display_name as name from admin.users x
-        where x.tenant_id = ${who.tenantId}::uuid and x.kind = 'internal' and x.active and not x.locked_by_tenant
-        order by x.display_name, x.id limit 1000`),
+        where x.tenant_id = ${who.tenantId}::uuid and x.kind = 'internal' and ${ACTIVE}
+        order by x.display_name, x.id limit ${ASSIGNEES_MAX}`),
     );
     return [...rows];
   };

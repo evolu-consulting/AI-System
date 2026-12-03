@@ -29,11 +29,24 @@ const gate =
     await next();
   };
 
-export function workFilesRoutes(view: PackAccessView, store: WorkFileStore): Hono<PackGuardVars> {
+/** `active`: người gọi còn là nhân viên ĐANG LÀM (đọc DB mỗi request, như lát 10); đã nghỉ ⇒ false. Kiểm TRƯỚC khi nhận byte. */
+export type WorkFileActive = (w: { tenantId: string; userId: string }) => Promise<boolean>;
+
+export function workFilesRoutes(
+  view: PackAccessView,
+  store: WorkFileStore,
+  active: WorkFileActive,
+): Hono<PackGuardVars> {
   const r = new Hono<PackGuardVars>();
   r.post(
     "/work-items/files",
     gate(view),
+    async (c, next) => {
+      const u = c.get("user");
+      if (!(await active({ tenantId: u.tenantId, userId: u.userId })))
+        throw new AppError("WORK_FORBIDDEN", 403, "Not allowed on this task");
+      await next();
+    },
     bodyLimit({
       maxSize: WORK_FILE_MAX_BYTES + SLACK,
       onError: () => Promise.reject(tooLarge()),

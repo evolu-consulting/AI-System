@@ -4,6 +4,7 @@
 import type { NotifyTxRepos, PackUow, PackWho, WorkDirFacts, WorkDirScope } from "../../kit/public";
 import type { Failed, WorkErrorCode, WorkRef, WorkTab, WorkViewer } from "../domain/work.types";
 import {
+  canAssignOthers,
   canOpenTab,
   decodeWorkCursor,
   encodeWorkCursor,
@@ -125,10 +126,10 @@ export function workUsecases(d: WorkDeps) {
 
   async function viewer(who: PackWho): Promise<WorkViewerOut> {
     const f = await d.directory(who, [who.userId]);
-    const v = viewerOf(who, f);
-    const ever = await d.uow.tenant(who, (r) => r.work.hasEverAssigned(who.userId));
-    const facts = { level: v.level, isDepartmentHead: f.isDepartmentHead, hasEverAssigned: ever };
-    return { level: v.level, can_assign_others: v.level !== "own", tabs: visibleTabs(facts) };
+    const { level } = viewerOf(who, f);
+    const hasEverAssigned = await d.uow.tenant(who, (r) => r.work.hasEverAssigned(who.userId));
+    const facts = { level, isDepartmentHead: f.isDepartmentHead, hasEverAssigned };
+    return { level, can_assign_others: canAssignOthers(level), tabs: visibleTabs(facts) };
   }
 
   async function list(who: PackWho, q: WorkListInput): Promise<WorkListOut> {

@@ -19,12 +19,18 @@ let w: WorkWorld;
 let api: ReturnType<typeof workApi>;
 const clock = { now: new Date("2026-12-02T03:00:00Z") };
 const puts: string[] = [];
+const deletes: string[] = [];
+let breakPut = false;
 const fakeBox = () => ({
   postFile: async (name: string) => {
     puts.push(name);
+    if (breakPut) return { fileId: null as never, versionId: "v1" };
     return { fileId: `fb-${puts.length}-${Math.random().toString(36).slice(2)}`, versionId: "v1" };
   },
-  deleteFile: async () => true,
+  deleteFile: async (id: string) => {
+    deletes.push(String(id));
+    return true;
+  },
 });
 
 beforeAll(async () => {
@@ -109,6 +115,24 @@ describe("CR-196 · việc · tải tệp đính kèm", () => {
       "WORK_FILES_INVALID",
     );
     expect(await code(api.uc.create(who(w.T1, w.Q), { ...body, assignee_id: w.K }))).toBe("ok");
+  });
+
+  it("người đã nghỉ (còn phiên) tải ⇒ 403, không nhận byte", async () => {
+    const before = puts.length;
+    const r = await upload(app(w.T1, w.Z), "a.pdf", "abc");
+    expect([r.status, ((await r.json()) as { code: string }).code]).toEqual([
+      403,
+      "WORK_FORBIDDEN",
+    ]);
+    expect(puts.length).toBe(before);
+  });
+
+  it("ghi DB lỗi ⇒ xoá byte vừa đưa lên kho, lỗi gốc vẫn ném ra", async () => {
+    breakPut = true;
+    const r = await upload(app(w.T1, w.Q), "a.pdf", "abc");
+    breakPut = false;
+    expect(r.status).toBe(500);
+    expect(deletes).toContain("null");
   });
 
   it("danh sách người làm: mức «Việc của mình» chỉ có chính mình; mức giao việc có mọi nhân viên đang làm", async () => {

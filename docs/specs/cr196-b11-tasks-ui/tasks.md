@@ -32,6 +32,9 @@ Không: chi tiết/sửa/lịch sử việc, tab «Việc của phòng»/«Việ
 5. Tệp tải lên ngay khi chọn; tệp mồ côi (bỏ chọn / huỷ hộp) để lại trong kho, chưa có dọn (ghi nợ).
 6. Tab chỉ hiện «Chờ tôi duyệt / ký» cho tới khi `viewer` tải xong; tab mặc định vẫn là duyệt (không đổi hành vi cũ).
 
+7. Soát Opus: upload kiểm người đang làm TRƯỚC khi nhận byte (đã nghỉ ⇒ 403 WORK_FORBIDDEN); dọn byte lỗi không che lỗi gốc; luật «đang làm» một đoạn SQL chung.
+8. Trần 1000 người ở danh sách Người làm (`ASSIGNEES_MAX`): công ty lớn hơn bị cắt A→Z, thêm tìm kiếm khi cần.
+
 ## Delta (so với docs/current)
 Trạng thái gộp: chưa gộp
 
@@ -51,4 +54,5 @@ Danh sách 20 việc/lần, nút «Tải thêm» theo con trỏ; «Tôi đã gia
 
 ## Việc còn lại
 - Lát 12: chi tiết việc, sửa, lịch sử, tab phòng/công ty, bấm dòng để mở.
+- Nợ TECH-DEBT (điều phối gom): «dọn tệp việc mồ côi» — tệp tải lên mà việc không được tạo / bị bỏ chọn còn trong `contracts.files` + FileBox.
 - Chưa chạy e2e (theo brief). Tệp mồ côi chưa có vòng dọn.

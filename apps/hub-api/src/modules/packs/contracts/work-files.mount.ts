@@ -10,6 +10,7 @@ import {
   type PackFileboxClient,
   type PackGuardVars,
   packTenantOnly,
+  workDirectoryOf,
 } from "../kit/public";
 import { type WorkFileStore, workFilesRoutes } from "./adapters/work-files.routes";
 
@@ -56,11 +57,19 @@ export function workFilesModule(
           }),
         )
         .catch(async (e) => {
-          await filebox(org).deleteFile(put.fileId);
+          // Dọn byte vừa đưa lên; lỗi dọn KHÔNG che lỗi gốc (tệp mồ côi: nợ «dọn tệp việc mồ côi»).
+          await filebox(org)
+            .deleteFile(put.fileId)
+            .catch((x) => console.error("work-files: không xoá được byte mồ côi", put.fileId, x));
           throw e;
         });
       return { id, name: f.name, mime: f.mime, size_bytes: size };
     },
   };
-  return workFilesRoutes(view, store);
+  const directory = workDirectoryOf(db);
+  const active = async (w: { tenantId: string; userId: string }) => {
+    const me = (await directory(w, [w.userId])).people.get(w.userId);
+    return !!me && !me.left;
+  };
+  return workFilesRoutes(view, store, active);
 }
