@@ -669,7 +669,7 @@
       "err": {
         "name": "Enter the task",
         "nameLong": "Task is limited to 200 characters",
-        "assignee": "Choose an assignee",
+        "assignee": "No assignee chosen",
         "due": "Choose a due date",
         "duePast": "Due date cannot be before today",
         "descLong": "Description is limited to 2000 characters",

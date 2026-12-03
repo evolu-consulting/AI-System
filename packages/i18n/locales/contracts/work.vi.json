@@ -669,7 +669,7 @@
       "err": {
         "name": "Nhập việc cần làm",
         "nameLong": "Việc cần làm tối đa 200 ký tự",
-        "assignee": "Chọn người làm",
+        "assignee": "Chưa chọn người làm",
         "due": "Chọn hạn",
         "duePast": "Hạn không được trước hôm nay",
         "descLong": "Mô tả tối đa 2000 ký tự",

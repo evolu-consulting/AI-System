@@ -140,8 +140,12 @@ test("B1 · thiếu việc cần làm hoặc chưa chọn người ⇒ báo lỗ
   const sent = await setup(page);
   await page.getByRole("button", { name: "+ Giao việc" }).click();
   await dialog(page).getByRole("button", { name: "Giao việc", exact: true }).click();
-  await expect(dialog(page).getByText("Nhập việc cần làm")).toBeVisible();
-  await expect(dialog(page).getByText("Chọn người làm")).toBeVisible();
+  await expect(
+    dialog(page).getByRole("alert").filter({ hasText: "Nhập việc cần làm" }),
+  ).toBeVisible();
+  await expect(
+    dialog(page).getByRole("alert").filter({ hasText: "Chưa chọn người làm" }),
+  ).toBeVisible();
   expect(sent.filter((s) => s.path === "")).toHaveLength(0);
 });
 
