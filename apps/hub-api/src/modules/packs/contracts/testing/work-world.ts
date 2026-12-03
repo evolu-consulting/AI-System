@@ -26,6 +26,8 @@ export type WorkWorld = {
   F1: string;
   F2: string;
   FT2: string;
+  /** Tệp do Q tải lên (hợp đồng mật): chỉ Q gắn được. */
+  F3: string;
 };
 export const who = (T: string, userId: string, userKind: "internal" | "external" = "internal") => ({
   tenantId: T,
@@ -84,12 +86,14 @@ export async function workWorld(o: Sql, n: number): Promise<WorkWorld> {
     values (${X}, ${T1}, ${`ext${n}`}, ${`ext${n}@kit.test`}, 'kit-placeholder-hash', 'Khách ngoài', 'member', 'external', ${ORG})`;
   const F1 = `f${n}000-0000-4000-8000-000000000001`;
   const F2 = `f${n}000-0000-4000-8000-000000000002`;
+  const F3 = `f${n}000-0000-4000-8000-000000000003`;
   const FT2 = `f${n}000-0000-4000-8000-000000000009`;
   await o`insert into contracts.files (id, tenant_id, org, file_id, name, mime, size_bytes, created_by) values
     (${F1}, ${T1}, ${`t_${T1}`}, 'fb-1', 'bao-gia.pdf', 'application/pdf', 10, ${Q}),
-    (${F2}, ${T1}, ${`t_${T1}`}, 'fb-2', 'hop-dong.pdf', 'application/pdf', 10, ${Q}),
+    (${F2}, ${T1}, ${`t_${T1}`}, 'fb-2', 'hop-dong.pdf', 'application/pdf', 10, ${K}),
+    (${F3}, ${T1}, ${`t_${T1}`}, 'fb-3', 'hop-dong-mat.pdf', 'application/pdf', 10, ${Q}),
     (${FT2}, ${T2}, ${`t_${T2}`}, 'fb-9', 'khac.pdf', 'application/pdf', 10, ${V})`;
-  return { T1, T2, Q, K, L, H, M, O, Z, X, V, D1, F1, F2, FT2 };
+  return { T1, T2, Q, K, L, H, M, O, Z, X, V, D1, F1, F2, F3, FT2 };
 }
 
 /** Use case thật trên DB thật + bộ đếm câu SQL nghiệp vụ (mỗi lời gọi repo / directory / notify.enqueue có lô = 1 câu). `clock.now` chỉnh được. */

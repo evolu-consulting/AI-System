@@ -49,6 +49,9 @@ Route: `GET /work-items/viewer` · `GET /work-items?tab=…` · `GET /work-items
 12. **Cho nghỉ việc:** `workContributor` chạy trong giao dịch chung của dịch vụ (cùng tx hub, đổi role gói trong tx) ⇒ lỗi ở cổng khác sau đó rollback cả việc đã chuyển. Một câu quét + một câu chuyển (đổi người làm + `version + 1` + dòng lịch sử `offboard` cùng câu). Chỉ Cần làm/Đang làm; việc Xong/đã huỷ ở lại tên người nghỉ. Không chặn nào. Chuông gộp «Bạn nhận lại N việc và M hợp đồng…» vẫn do dịch vụ bắn MỘT lần (đã cộng `review_step` + `task`).
 13. **`dedup_key` chuông nhắc** gồm id việc đầu tiên để hai lần nhắc cùng mili-giây (test đồng hồ cố định) không nuốt nhau.
 14. **Hạn mặc định/«hôm nay»** lấy `now` tiêm vào use case (`vnToday` của lát 9); route dùng `new Date()`.
+15. **Tệp đính kèm: chỉ gắn được tệp do CHÍNH người gắn tải lên** (`contracts.files.created_by = người gắn`), sau soát Opus. Lý do: `knownFiles` chỉ kiểm cùng công ty cho phép người mức Hợp đồng «Không» gắn tệp của hợp đồng mật rồi mọi nhân viên thấy tên/loại/cỡ. Chọn cách đơn giản hơn kiểm quyền đọc hợp đồng chứa tệp (đòi join nhiều bảng + luật thấy M1). Tệp ĐÃ gắn giữ nguyên khi người khác sửa việc (chỉ kiểm tệp MỚI thêm). Endpoint tải tệp cho việc (lát 11) phải ghi `created_by` = người tải. Int: «tệp hợp đồng mình không xem được ⇒ bị từ chối» (đỏ trước, rồi sửa).
+16. **Chi tiết việc kiểm người xem TRƯỚC khi đọc việc** (một câu quyền, rồi đọc việc, rồi một câu tên): người đã nghỉ luôn 403 kể cả id không tồn tại (không lộ id). Chi tiết = 3 câu.
+17. **Chuông nhận lại việc khi cho nghỉ việc: CÓ, do dịch vụ `staff-offboard` bắn MỘT chuông gộp** (`#bell` cộng `review_step` + `task` rồi «Bạn nhận lại N việc và M hợp đồng…»); `workContributor` chủ ý KHÔNG tự bắn chuông (tránh 2 chuông). Đã có khẳng định trong `offboard-work.int.test.ts` (một chuông, «3 việc»).
 
 ## Delta (so với docs/current)
 Trạng thái gộp: chưa gộp
@@ -80,6 +83,7 @@ Người giao, người làm, trưởng phòng của người làm, mức Quản
 - Kịch bản: đổi người làm về Cần làm, chuông người mới và cũ [test: apps/hub-api/src/modules/packs/contracts/work-api.int.test.ts » đổi người làm ⇒ về Cần làm]
 - Kịch bản: trưởng phòng sửa được, người ngoài không, mức Việc của mình chỉ chuyển cho mình [test: apps/hub-api/src/modules/packs/contracts/work-api.int.test.ts » trưởng phòng của người làm sửa được]
 - Kịch bản: không đổi gì, version cũ, hạn quá khứ bị từ chối và không ghi gì [test: apps/hub-api/src/modules/packs/contracts/work-api.int.test.ts » không đổi gì ⇒ WORK_NO_CHANGE]
+- Kịch bản: tệp hợp đồng mình không xem được (tệp của người khác tải) bị từ chối [test: apps/hub-api/src/modules/packs/contracts/work-api.int.test.ts » tệp hợp đồng mình không xem được ⇒ bị từ chối]
 - Kịch bản: tệp lấy ô trống nhỏ nhất, gỡ ghi tên, tệp công ty khác bị từ chối [test: apps/hub-api/src/modules/packs/contracts/work-api.int.test.ts » tệp: gắn lấy ô trống nhỏ nhất]
 
 #### Yêu cầu: Huỷ việc (BR-QV-5)
@@ -118,7 +122,7 @@ Việc Cần làm / Đang làm của người nghỉ sang người nhận trong 
 - Kịch bản: cổng việc không phá các phần cũ của cho nghỉ việc [test: apps/hub-api/src/modules/staff-offboard/offboard.int.test.ts » xem trước: đếm HĐ + bước duyệt]
 
 ## Việc còn lại
-- **Tải tệp lên cho việc**: chưa có endpoint nhận byte (FileBox) tạo hàng `contracts.files` cho việc; hiện API gắn/gỡ tệp ĐÃ CÓ qua `file_ids`. Lát giao diện (11/12) cần endpoint này (khuôn `contract-files.routes.ts`/`sign-upload`) hoặc dùng lại luồng tải tệp hiện có — điều phối chốt.
+- **Tải tệp lên cho việc**: chưa có endpoint nhận byte (FileBox) tạo hàng `contracts.files` (với `created_by` = người tải) cho việc; hiện API chỉ gắn/gỡ tệp do chính người gắn đã tải qua `file_ids` (quyết định 15). Lát giao diện (11/12) cần endpoint này (khuôn `contract-files.routes.ts`/`sign-upload`) hoặc dùng lại luồng tải tệp hiện có — điều phối chốt.
 - **Link chuông** `/contracts/approvals?task=<id>`: giao diện (lát 11/12) phải mở khung chi tiết theo tham số `task`; nếu chọn đường dẫn khác, đổi `WORK_BELL_LINK` ở `work.present.ts`.
 - **Chuông «Nhóm quyền của mình đổi»** (bảng Thông báo) không thuộc API việc: thuộc phần nhóm quyền (A).
 - Perf chưa đo trên dữ liệu lớn: tab «Việc của phòng» (`assignee_id = ANY(thành viên)` chưa có chỉ mục thứ tự riêng), ô «Xong tuần này» của tab phòng/công ty (thiếu chỉ mục `(tenant_id, done_at) WHERE status = 'done'`); `q` dùng `contracts.fold(title) LIKE` trong phạm vi tab (chỉ mục trigram chỉ thêm nếu tab «cả công ty» chậm). Ghi cho lát sau (cần migration, điều phối giao số).

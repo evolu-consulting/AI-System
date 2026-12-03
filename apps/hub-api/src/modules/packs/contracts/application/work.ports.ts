@@ -95,8 +95,8 @@ export interface WorkRepo {
   /** Người xem đã từng giao việc cho NGƯỜI KHÁC (kể cả việc đã huỷ). */
   hasEverAssigned(userId: string): Promise<boolean>;
   get(id: string, lock: boolean): Promise<WorkRaw | null>;
-  /** Tệp thuộc công ty, chưa xoá, trong `ids`: id → tên. */
-  knownFiles(ids: readonly string[]): Promise<Map<string, string>>;
+  /** Tệp thuộc công ty, chưa xoá, do CHÍNH `by` tải lên (không gắn được tệp hợp đồng người khác mà `by` có thể không xem được), trong `ids`: id → tên. */
+  knownFiles(ids: readonly string[], by: string): Promise<Map<string, string>>;
   insert(n: NewWork): Promise<string>;
   insertFiles(taskId: string, files: { fileId: string; slot: number }[], by: string): Promise<void>;
   removeFiles(taskId: string, fileIds: readonly string[]): Promise<void>;

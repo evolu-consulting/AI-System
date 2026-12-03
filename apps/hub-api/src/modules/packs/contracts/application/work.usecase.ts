@@ -186,10 +186,13 @@ export function workUsecases(d: WorkDeps) {
 
   async function detail(who: PackWho, id: string): Promise<WorkDetailOut> {
     const now = d.now();
+    // Người xem được kiểm TRƯỚC khi đọc việc: người đã nghỉ luôn 403, không lộ id có tồn tại.
+    const f0 = await d.directory(who, [who.userId], "headed");
+    const v = viewerOf(who, f0);
     const raw = await d.uow.tenant(who, (r) => r.work.get(id, false));
     if (!raw) throw new WorkFail("WORK_NOT_FOUND");
-    const f = await names(who, raw);
-    return toDetail(raw, f, viewerOf(who, f), now);
+    const f = await d.directory(who, peopleOfRaw(raw), "none");
+    return toDetail(raw, { ...f0, people: new Map([...f0.people, ...f.people]) }, v, now);
   }
 
   async function create(who: PackWho, b: WorkInput): Promise<WorkDetailOut> {
@@ -198,7 +201,7 @@ export function workUsecases(d: WorkDeps) {
     const v = viewerOf(who, f);
     const a = f.people.get(b.assignee_id);
     const id = await d.uow.tenant(who, async (r) => {
-      const known = await r.work.knownFiles(b.file_ids);
+      const known = await r.work.knownFiles(b.file_ids, who.userId);
       const plan = planCreateWork(
         {
           title: b.title,
@@ -257,7 +260,9 @@ export function workUsecases(d: WorkDeps) {
         dueDate: raw.row.due_date,
         files: raw.files.map((x) => ({ id: x.id, name: x.name, slot: x.slot })),
       };
-      const known = b.file_ids ? await r.work.knownFiles(b.file_ids) : new Map<string, string>();
+      const known = b.file_ids
+        ? await r.work.knownFiles(b.file_ids, who.userId)
+        : new Map<string, string>();
       const a = b.assignee_id ? f.people.get(b.assignee_id) : undefined;
       const plan = planEditWork(cur, editInputOf(b), {
         viewer: v,

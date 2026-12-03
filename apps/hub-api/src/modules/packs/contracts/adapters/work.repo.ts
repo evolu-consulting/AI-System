@@ -103,13 +103,14 @@ export function workRepo(tx: Tx, tenantId: string): WorkRepo {
         events: events.map((e) => ({ ...e, at: iso(e.at) as string })),
       };
     },
-    async knownFiles(ids) {
+    async knownFiles(ids, by) {
       if (ids.length === 0) return new Map();
       const rows = await tx.execute<{
         id: string;
         name: string;
       }>(sql`select f.id, f.name from contracts.files f
-        where f.tenant_id = ${tenantId}::uuid and f.id = any(${arr(ids)}::uuid[]) and f.deleted_at is null`);
+        where f.tenant_id = ${tenantId}::uuid and f.id = any(${arr(ids)}::uuid[]) and f.deleted_at is null
+          and f.created_by = ${by}::uuid`);
       return new Map(rows.map((r) => [r.id, r.name]));
     },
     async insert(n: NewWork) {

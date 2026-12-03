@@ -223,11 +223,33 @@ describe("CR-196 · việc · sửa kiểu Jira (BR-QV-1, QV-2)", () => {
     const slots =
       await o`select file_id::text as f, slot from contracts.task_files where task_id = ${t.id}`;
     expect(slots.map((s) => [s.f, s.slot])).toEqual([[w.F2, 2]]);
-    const h = await uc.update(as(w.K), t.id, { version: 3, file_ids: [w.F2, w.F1] });
+    const h = await uc.update(as(w.Q), t.id, { version: 3, file_ids: [w.F2, w.F1] });
     expect(h.files_count).toBe(2);
     expect((await events(t.id)).at(-1)?.changes).toEqual([
       { field: "files", from: null, to: "bao-gia.pdf" },
     ]);
+  });
+});
+
+describe("CR-196 · việc · tệp đính kèm chỉ của chính người gắn", () => {
+  it("tệp hợp đồng mình không xem được ⇒ bị từ chối: người khác không gắn tệp của Q khi tạo hay sửa, Q gắn được tệp của mình, tệp đã gắn giữ nguyên", async () => {
+    const before = await snap(o, w.T1);
+    expect(await code(make(w.K, w.K, { file_ids: [w.F3] }))).toBe("WORK_FILES_INVALID");
+    const t = await make(w.Q, w.K);
+    expect(await code(uc.update(as(w.K), t.id, { version: 1, file_ids: [w.F3] }))).toBe(
+      "WORK_FILES_INVALID",
+    );
+    expect(await code(uc.update(as(w.H), t.id, { version: 1, file_ids: [w.F3] }))).toBe(
+      "WORK_FILES_INVALID",
+    );
+    expect((await snap(o, w.T1))?.files).toBe(before?.files);
+    const q = await uc.update(as(w.Q), t.id, { version: 1, file_ids: [w.F3] });
+    expect(q.files.map((f) => f.name)).toEqual(["hop-dong-mat.pdf"]);
+    const k = await uc.update(as(w.K), t.id, { version: 2, title: "Đổi tên" }); // người khác vẫn sửa được việc, tệp đã gắn giữ nguyên
+    expect(k.files_count).toBe(1);
+    expect(
+      (await uc.update(as(w.K), t.id, { version: 3, file_ids: [w.F3, w.F2] })).files_count,
+    ).toBe(2); // giữ tệp cũ + gắn tệp của mình
   });
 });
 
@@ -289,6 +311,9 @@ describe("CR-196 · việc · quyền đọc mỗi request từ DB (BR-NQ-7, BR-
   it("người đã nghỉ không xem, không ghi được (403); việc của công ty khác ⇒ 404 WORK_NOT_FOUND", async () => {
     const t = await make(w.Q, w.K);
     expect(await code(uc.detail(as(w.Z), t.id))).toBe("WORK_FORBIDDEN");
+    expect(await code(uc.detail(as(w.Z), "00000000-0000-4000-8000-000000000000"))).toBe(
+      "WORK_FORBIDDEN",
+    ); // không lộ id có tồn tại
     expect(await code(uc.changeStatus(as(w.Z), t.id, { version: 1, to: "doing" }))).toBe(
       "WORK_FORBIDDEN",
     );
