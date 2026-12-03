@@ -132,7 +132,10 @@ describe("tenant-purge · kế hoạch", () => {
       fk("a.company_roles", "a.app_roles"),
       fk("a.app_roles", "a.groups", { del: "c" }),
     ];
-    const o = orderTables(purgeSet(tables), fks).order;
+    const plan = orderTables(purgeSet(tables), fks);
+    expect(plan.preNull).toEqual([]);
+    expect(plan.deferred).toEqual([]);
+    const o = plan.order;
     expect(o.indexOf("a.users")).toBeLessThan(o.indexOf("a.company_roles"));
     expect(o.indexOf("a.company_roles")).toBeLessThan(o.indexOf("a.app_roles"));
     expect(o.indexOf("a.app_roles")).toBeLessThan(o.indexOf("a.groups"));
