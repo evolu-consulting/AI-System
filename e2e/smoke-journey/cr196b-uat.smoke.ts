@@ -334,6 +334,7 @@ test.describe("CR-196B", () => {
           "Bắt đầu làm",
         );
         await sheet(k).getByRole("button", { name: "Bắt đầu làm" }).click();
+        await expect(sheet(k).getByText("Cần làm → Đang làm")).toBeVisible();
         await big(sheet(k).getByRole("button", { name: "Báo xong", exact: true }), "Báo xong");
         await sheet(k).getByRole("button", { name: "Báo xong" }).click();
         await expect(sheet(k).getByText("Đang làm → Xong")).toBeVisible();
