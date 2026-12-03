@@ -1,0 +1,64 @@
+// CR-196 · lát (11) · `POST /work-items/files` (multipart `file`): tải byte tệp đính kèm cho «Giao việc». Lưu `contracts.files` với `created_by` = người tải
+// (lát 10: `knownFiles` chỉ nhận tệp do chính người gắn tải lên). Chỉ nhân viên nội bộ của công ty có gói (đối tác 403); ≤ 20 MB; đuôi theo danh sách nhận của tệp kèm HĐ.
+import { WORK_FILE_MAX_BYTES } from "@ai/contracts/pack-contracts";
+import { type Context, Hono, type MiddlewareHandler } from "hono";
+import { bodyLimit } from "hono/body-limit";
+import { AppError, appError } from "../../../../lib/errors";
+import { type PackAccessView, type PackGuardVars, packEnabled } from "../../kit/public";
+import { acceptedExtensions, mimeByName } from "../domain/contract-files.rules";
+import { cleanFileName, fileNameOf } from "./upload.routes";
+
+const SLACK = 64 * 1024;
+const tooLarge = () => new AppError("FILE_TOO_LARGE", 413, "File too large");
+
+export type WorkFileStore = {
+  /** Đưa byte lên kho + ghi dòng `contracts.files`; trả dòng đã ghi. */
+  add: (
+    w: { tenantId: string; userId: string },
+    f: { name: string; mime: string; bytes: Uint8Array },
+  ) => Promise<{ id: string; name: string; mime: string; size_bytes: number }>;
+};
+
+const gate =
+  (view: PackAccessView): MiddlewareHandler<PackGuardVars> =>
+  async (c, next) => {
+    const u = c.get("user");
+    if (u.userKind === "external") throw new AppError("PACK_FORBIDDEN", 403, "Forbidden");
+    if (!(await packEnabled(view, "contracts", u.tenantId)))
+      throw new AppError("PACK_DISABLED", 403, "Pack is not enabled");
+    await next();
+  };
+
+export function workFilesRoutes(view: PackAccessView, store: WorkFileStore): Hono<PackGuardVars> {
+  const r = new Hono<PackGuardVars>();
+  r.post(
+    "/work-items/files",
+    gate(view),
+    bodyLimit({
+      maxSize: WORK_FILE_MAX_BYTES + SLACK,
+      onError: () => Promise.reject(tooLarge()),
+    }),
+    async (c: Context<PackGuardVars>) => {
+      const form = await c.req.formData().catch(() => null);
+      const file = form?.getAll("file").find((f): f is File => f instanceof Blob);
+      if (!file) throw appError("VALIDATION_ERROR");
+      if (file.size > WORK_FILE_MAX_BYTES) throw tooLarge();
+      const name = cleanFileName(fileNameOf(file));
+      const mime = mimeByName(name);
+      if (!mime)
+        throw new AppError(
+          "FILE_TYPE",
+          415,
+          `Unsupported type — accepted: ${acceptedExtensions()}`,
+        );
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (bytes.byteLength === 0) throw new AppError("FILE_TYPE", 415, "Empty file");
+      const u = c.get("user");
+      return c.json(
+        await store.add({ tenantId: u.tenantId, userId: u.userId }, { name, mime, bytes }),
+        201,
+      );
+    },
+  );
+  return r;
+}

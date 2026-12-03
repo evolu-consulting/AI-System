@@ -95,6 +95,7 @@ export {
   type WorkDirFacts,
   type WorkDirScope,
   type WorkPersonInfo,
+  workAssigneesOf,
   workDirectoryOf,
 } from "./adapters/work-directory";
 export type {

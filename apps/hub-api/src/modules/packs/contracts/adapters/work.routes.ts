@@ -58,11 +58,24 @@ const gate =
     await next();
   };
 
-export function workRoutes(view: PackAccessView, uc: WorkUsecases): Hono<PackGuardVars> {
+/** `assignees` (ô «Người làm»): vắng ⇒ route không gắn. */
+export function workRoutes(
+  view: PackAccessView,
+  uc: WorkUsecases,
+  assignees?: (w: { tenantId: string; userId: string }) => Promise<{ id: string; name: string }[]>,
+): Hono<PackGuardVars> {
   const r = new Hono<PackGuardVars>();
   const g = gate(view);
   const id = (c: Context<PackGuardVars>) => parseWith(z.uuid(), c.req.param("id"));
   r.get("/work-items/viewer", g, async (c) => c.json(await run(uc.viewer(who(c)))));
+  // B2 (BR-GV-2): mức «Việc của mình» chỉ thấy chính mình; còn lại mọi nhân viên đang làm.
+  if (assignees)
+    r.get("/work-items/assignees", g, async (c) => {
+      const w = who(c);
+      const [v, all] = await Promise.all([run(uc.viewer(w)), assignees(w)]);
+      c.header("cache-control", "no-store");
+      return c.json({ items: v.can_assign_others ? all : all.filter((p) => p.id === w.userId) });
+    });
   r.get("/work-items", g, async (c) =>
     c.json(await run(uc.list(who(c), parseQuery(c, ListWorkQuerySchema)))),
   );

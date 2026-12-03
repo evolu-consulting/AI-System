@@ -11,6 +11,7 @@ import { CONTRACTS_KEY } from "./contracts/contracts.mount";
 import { messagesModule } from "./contracts/messages/messages.mount";
 import { partnerSignModule } from "./contracts/partner-sign.mount";
 import { signDocModule } from "./contracts/sign-doc.mount";
+import { workFilesModule } from "./contracts/work-files.mount";
 import type { PackAccessView } from "./kit/public";
 import { fileboxClients, type PackFb } from "./packs.filebox";
 import { partnerSignPorts, signDocPorts, signFlowOf } from "./packs.sign-doc";
@@ -34,6 +35,7 @@ export function mountContractAttachments<E extends Env>(
     const stepFiles = (w: Parameters<typeof recordRunFiles>[1], recordId: string) =>
       recordRunFiles(db, w, { packKey: CONTRACTS_KEY, recordId });
     app.route(base, contractFilesModule(db, view, fileboxClients(fb), stepFiles)); // CR-133 (FileBox vắng ⇒ không gắn)
+    app.route(base, workFilesModule(db, view, fileboxClients(fb))); // CR-196 lát 11 · tệp đính kèm «Việc»
     app.route(base, signDocModule(db, view, fileboxClients(fb), signDocPorts(db, view, signFlow))); // CR-181 s8 · ký trên tài liệu
     // CR-182 · đối tác ký qua link riêng (cổng công khai + gửi lại + NOTIFY mời ký)
     app.route(

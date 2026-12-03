@@ -7,6 +7,7 @@ import {
   type PackAccessView,
   type PackGuardVars,
   packTenantOnly,
+  workAssigneesOf,
   workDirectoryOf,
 } from "../kit/public";
 import { workRepo } from "./adapters/work.repo";
@@ -28,5 +29,6 @@ export function workModule(
       directory: workDirectoryOf(db),
       now: d.now ?? (() => new Date()),
     }),
+    workAssigneesOf(db),
   );
 }

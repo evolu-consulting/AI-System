@@ -7,6 +7,8 @@ import { PackErrorCode } from "../packs";
 export const WORK_TITLE_MAX = 200;
 export const WORK_DESCRIPTION_MAX = 2000;
 export const WORK_FILES_MAX = 5;
+/** Mỗi tệp đính kèm việc tối đa 20 MB (hộp «Giao việc», lát 11). */
+export const WORK_FILE_MAX_BYTES = 20 * 1024 * 1024;
 /** BR-QV-6 · CR-151: danh sách tải dần 20 việc. */
 export const WORK_PAGE_SIZE = 20;
 /** BR-QV-3: mỗi việc tối đa 1 lần nhắc mỗi 4 giờ. */
@@ -274,3 +276,9 @@ type WorkOwnCode = keyof typeof WORK_ERRORS;
 const WORK_CODES = Object.keys(WORK_ERRORS) as WorkOwnCode[];
 export const WorkErrorCode = z.enum([...PackErrorCode.options, ...WORK_CODES]);
 export type WorkErrorCode = z.infer<typeof WorkErrorCode>;
+
+/** Hộp «Giao việc» · ô «Người làm»: máy chủ trả sẵn danh sách ĐƯỢC PHÉP chọn (mức «Việc của mình» chỉ có chính mình; còn lại mọi nhân viên đang làm). */
+export const WorkAssigneesSchema = z.strictObject({
+  items: z.array(z.strictObject({ id: UuidSchema, name: z.string().max(128) })).max(1000),
+});
+export type WorkAssignees = z.infer<typeof WorkAssigneesSchema>;

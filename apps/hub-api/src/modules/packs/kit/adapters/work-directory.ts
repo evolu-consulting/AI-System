@@ -66,3 +66,21 @@ export const workDirectoryOf =
       people: new Map((r?.people ?? []).map((p) => [p.id, { name: p.name, left: p.left }])),
     };
   };
+
+/** Ô «Người làm» của hộp «Giao việc»: mọi nhân viên NỘI BỘ đang làm của công ty (A→Z), tối đa 1000. Đọc mỗi request, một câu. */
+export const workAssigneesOf =
+  (db: Db) =>
+  async (who: PackWho): Promise<{ id: string; name: string }[]> => {
+    const rows = await withHubScope(
+      db,
+      { kind: "user", tenantId: who.tenantId, userId: who.userId },
+      (tx) =>
+        tx.execute<{
+          id: string;
+          name: string;
+        }>(sql`select x.id, x.display_name as name from admin.users x
+        where x.tenant_id = ${who.tenantId}::uuid and x.kind = 'internal' and x.active and not x.locked_by_tenant
+        order by x.display_name, x.id limit 1000`),
+    );
+    return [...rows];
+  };
