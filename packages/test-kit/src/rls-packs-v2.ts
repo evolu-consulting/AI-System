@@ -245,6 +245,8 @@ export const v2IgnoreTables = [
   "msg_members",
   "msg_messages",
   "msg_files",
+  // CR-190 (0126): ưu tiên hội thoại — RLS «chỉ hàng của chính người xem»; ca cách ly ở rls-packs-contracts-user.int.test.ts.
+  "msg_conv_prefs",
   // CR-133 (0106): tài liệu kèm HĐ — khoá ghép (contract_id, file_id), cách ly tenant kiểm ở adapters/contract-files.int.test.ts.
   "contract_files",
 ] as const;

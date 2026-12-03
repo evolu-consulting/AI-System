@@ -225,7 +225,7 @@ f185afa07b59b7f5b89607217b2c577c76867d1e3028eba8f469e6307d2268e7  e2e/community-
 7139e0ae7e7dee862735a6f24c008626b05fd1e2bf24aaadcc20e678e1af0655  e2e/community-web/scenes-mobile.cm.ts
 d67e871558b40225b67fd4641e586ed56ea597c6b0d6b28c075c892be4f5387c  e2e/community-web/settings.cm.ts
 0d92fbf081f879f363ce4e92c8ca1b37588733a88114721e361575ff03f922c3  e2e/community-web/shell.cm.ts
-ba27c6ec356497457f40b599b48bd6284ebeec43a0744c78914e891cc3a29cea  e2e/community-web/sidebar-one.cm.ts
+7b5fe90ed5561886e0dc2e3c1bb16c2a32dc39c189f2e3b4b2c93e8d3f129fae  e2e/community-web/sidebar-one.cm.ts
 b345899fee5f07e8231a7ee4423b624f073e12c67af2bbda3ca7e0a1bbca926b  e2e/conflict-commands.spec.ts
 050ead1589157a3c1adfd87beadfa578732e86c83ffdc94c661af3c5bc731c91  e2e/conflict-features.spec.ts
 6ff69987dc413830ebaecd7283c563cf73598ccc2ec089953fe0d685e70ea42c  e2e/conflict-groups.spec.ts
@@ -450,6 +450,8 @@ ecbf934144efd4faabba6c0b97b0d65d1f23bd2c7bc7c6723f97032069a90074  e2e/contracts-
 3acde9a4830efdff14760dfa2975a3e0fbae039352a18c519d907166e37c341a  e2e/contracts-web/cr193-scroll.cw.ts
 e1074e68fd45c422e3050153dba084b40d9820c65ea66e4216b1f6b26b35aeb6  e2e/contracts-web/cr193-uat-partners.cw.ts
 3ccbedc28c28961eeb6756e5d68bbbb52f42a6502495deaf285a24d4a94dbfaa  e2e/contracts-web/cr193-uat-visual.cw.ts
+9b3e87d2c07180493f9043716d179b6dfc8f9d2346c73b08f77f97cce3851848  e2e/contracts-web/cr196-work-detail.cw.ts
+659ee7e6af8ea84c24f43b229335ce64d5cf3f69d33e5b6288fc2ad7fdc432e4  e2e/contracts-web/cr196-work-ui.cw.ts
 3c8b7f5a03139b94a2a3c47db86e85efeecbffff2d27121e0389e60cef0788a7  e2e/contracts-web/cr197-row-menu.cw.ts
 2d31535c003684a1b062b1d8a36af7e17fa5a6f83d7d892facc351ec7b111e22  e2e/contracts-web/cr198-list-pin.cw.ts
 9ab76dbe1cc70e16e4cfc2caab207b33953f52ad26ae42554e09d7be98ecbfb5  e2e/contracts-web/dataset-approval.ts
@@ -672,6 +674,7 @@ f89dc300ac0ba1f2217418652636c650cf2b905618a9c3c3456cf07658b96be5  e2e/prod-journ
 8fdcbbbe68f17c04951377ee93b03caf5b730448237749b2dc6476f248998289  e2e/prod-journey/prod-journey.spec.ts
 d2b4a5ea412e75c211bd082ccd13abef72c2e34a4954c499a13feeef2a46aecb  e2e/secrets.spec.ts
 c112ee578cc7fec40f180eed28020d678d58de2921f60aa05a3eadc692b230cd  e2e/smoke-journey/_kit.ts
+c0bea66625f2bc67b6cdaf8d47fd554e4284e5a5aa8d54e6d81f06b66de60872  e2e/smoke-journey/cr196b-uat.smoke.ts
 b8409f2030bc0415c2912122b831fc07c210f4f2a9672e1d852cdf450fbcd296  e2e/smoke-journey/playwright.smoke.config.ts
 5f283394d30bf054ed820d98b99c37f25b319bcdff2883856e6f259219f2eb47  e2e/smoke-journey/smoke-journey.smoke.ts
 4d981c522670bcef4dda52aa84f2b194dccff6ae435d90e202cf77052ba5fdd9  e2e/smoke.spec.ts
@@ -770,7 +773,7 @@ d32175aff26de02ab6efef4411bdd215ec6d6d906b435910e7e6988591597086  tests/acceptan
 0d41256ecc3ec96b70694a40991c5cc24314aa09c6a8f45985540127e86a9d9f  tests/acceptance/CR-127/X4/penalty.int.test.ts
 f49f995bf3e1ca6198a521dae00c43924426391dd210b61ba79e41f0a5c2582f  tests/acceptance/CR-127/X4/reminders.int.test.ts
 99a5947b3cb6602def078871de733b7e21e037713be3ce29c038d7e0ce0f23ba  tests/acceptance/CR-127/X5/claim.int.test.ts
-a9dcc8b9e02ffbd4cfce63c3d2effc121634dc03550859548dae67d88689e7f6  tests/acceptance/CR-135/docx-esign-number.int.test.ts
+6d3293d80559b8c3e8d242455553c1a2f22b753d224a605e9d841a46fff7e5fc  tests/acceptance/CR-135/docx-esign-number.int.test.ts
 26b5ba108c90380ec7fdce035a8a534436bc45e9da35ce565a68f276a9ca3f4a  tests/acceptance/CR118/approval-flow-summary.perf.int.test.ts
 aff8fbafdade829813b2cba7420c706de9f862b5bd04a04c5a658ffa4b2e2061  tests/acceptance/CR118/capabilities.int.test.ts
 09f99e5ee4cebb5917a28e9798bc7b6dee96b9a0f58a8d943cc3433b7f5dc384  tests/acceptance/CR118/config-consistency.int.test.ts
@@ -996,7 +999,7 @@ c412fdb620af5ec2cbf7bde86568231b23769cc794123e665e96fe05cef0d289  tests/acceptan
 e71e9e60da4e813e67e46d738fa357c58a2e6d9b5337e2d27efe36f52325fd40  tests/acceptance/H4b2/rules/profile-step.test.ts
 04d1205fb578751250d553b9e0cae3d958be660d0da10ec3b936e7c545672c98  tests/acceptance/H4b2/rules/provider-check-rules.test.ts
 558a8306a094ea8db64931939a86948ddb0c7fcde54dac94c2c59db2bcb77221  tests/acceptance/HD1/_support/bytes.ts
-144740655c0b11d7a754f404026def1f6df7ab7557343ed0bad466601be6ffd7  tests/acceptance/HD1/_support/hd1.ts
+b4bfd61048b91406b5dcfaad7a53fb0d66fd1fec3fb40a1a5af0efc86c40fef9  tests/acceptance/HD1/_support/hd1.ts
 ba43d8c37b3f52656f125fe5552f1c3172436cd8c370d1a1cf5bb3ed4440223d  tests/acceptance/HD1/_support/hops.ts
 0b53bb5dcd10ad55f59b026627751a8853704d3b4df1fa7f7e3561d744b139d9  tests/acceptance/HD1/_support/pure.ts
 cacbd63684e0bec4dd3cb574ac916f9727ea8ba457dcf84bf643b0ea984377ad  tests/acceptance/HD1/_support/seed.ts
@@ -1017,10 +1020,10 @@ d9b155f6b8b69688ab02197453a52fe045309c0687dd372b1897465f79de038c  tests/acceptan
 583bab2224241adcd0da6958299b63ac197ae843dfe38c3a5adf47f4b10a4945  tests/acceptance/HD1/rules/fold.rules.test.ts
 231f59fcce0815a301baee59e9410d93600bb935db1fd68cd80157efe9828d9e  tests/acceptance/HD1/rules/upload.rules.test.ts
 fff691d7c23c889b7fd3d136d0f8bc5e1c3208728f1f6032ccf878821089830e  tests/acceptance/HD1/upload.int.test.ts
-0058d55793ffc26affe4f3fd14012cf4dab0c002f5e55b22aba116032a57cf14  tests/acceptance/HD2/_support/hd2.ts
+acff0cbb606c9491f0a638cd3eabfcc02b3204eff2dbeb5e1ac24324c30b8aab  tests/acceptance/HD2/_support/hd2.ts
 67c3fea71045f7ae1038c475a2c1130d34916575246e9bb4930a0832b4c29b7b  tests/acceptance/HD2/extract.int.test.ts
 0fbaf887aa268f91a7c7c89e233329551636d8f152e584d19bf99d6517d90d1a  tests/acceptance/HD2/manual.int.test.ts
-cd67d9fc018a5bc7c46970d8944c2ae16b19dd22cf45478624409a5a103186e5  tests/acceptance/HD3/_hd3.ts
+4493b3577a1ff9f1f4e7b98a491b507c0dc4ae520edb4ba63e10ac68f670802c  tests/acceptance/HD3/_hd3.ts
 1dcdb0fd33421ab1ca20a55be18f09c4bc4eeec8e690270634207594edfb4a8c  tests/acceptance/HD3/isolation.int.test.ts
 f432a614a1b25d04dc2383038bc9db6aefe37cd4c2c755983b05868e2c82933a  tests/acceptance/HD4/_support/hd4.ts
 e5649e674adbd58dcc1c46f24ac9fd43200199d0062da4d22b14b7d08412bc7a  tests/acceptance/HD4/handled.int.test.ts
@@ -1520,7 +1523,7 @@ b24a4b08a431511a0e869f5b40580d3434c7663ba5f23bfae1226b5db63aa904  tests/acceptan
 8eaf7aa7347ec95832ddfec5607c4fe77b609941bd5432192d2e1ef2dbffdf0a  tests/acceptance/V2-I/partner-contact.int.test.ts
 cc26ff38e0bcfbb21948d23c222be8a556bc9640b96f2454ef401763cfe01976  tests/acceptance/V2-I/partner-ui.int.test.ts
 ae71f1e52c409770b2862f19f83cdcfd2d9685d22b98448e2a482c428599462f  tests/acceptance/V2-J1/business.int.test.ts
-86b5fb4031ad166c23a2d1d98d68faf3727d195bf153512e57864f05154496df  tests/acceptance/V2-J2/_support/v2j2.ts
+c8420cf671d9c5b57415abdc4f28b7404ecc4a347fbfa6520576d018c9f1b75d  tests/acceptance/V2-J2/_support/v2j2.ts
 216b103294746f220af19f6e5e37c7e80ab465f0a3973c745c7c977adbf3496c  tests/acceptance/V2-J2/contract-prices.int.test.ts
 05119e8177d4309488a6ba7edcc51518e2256f9b164e927fcd97b6b9a9fcdb8d  tests/acceptance/V2-J2/suppliers.int.test.ts
 1e9896e2f9a8b00c347cdd829f62ac88905ed5913e8fbb45904b1ef369c1f284  tests/acceptance/V2-K/_support/v2k.ts
@@ -1608,8 +1611,8 @@ b99aff6d8838f02fb2590b509955602f2f4232478e65adf57e4c546c62b355d6  tests/acceptan
 bac03439f9d616e2aadf6a90ed7f315e4a0eae49f91ce1a3223229e480caeb5c  tests/acceptance/X2b2/withheld.int.test.ts
 d2bb6b38646502826d95ab8daafcd3ec3fde073b80d98dcc110cb608ecebea50  tests/acceptance/_support/flow-engine.ts
 bae5731b9aabdb8de905fcce7440fa242e2bef140e0c897e919c5b97053605cf  tests/acceptance/agents-background/background.int.test.ts
-bd711e3d6ecbb8ffa617f6ab8409e286d8ef21ec05589dedd08c05ba14d95f49  tests/acceptance/cf-esign/_support/esign.ts
-360df60b0f4fdb906309dc0cfeb6c888267b753243cf3241f0bcee54e289d96f  tests/acceptance/cf-esign/esign.int.test.ts
+33d668e4d6b64b58544a6b61aac490373b0dd7859a1a5aecc4fb8f10172abd16  tests/acceptance/cf-esign/_support/esign.ts
+8a0183450b5b6095496dc5e8fde47c0c552448d48fd8e85ba79a640488455fe7  tests/acceptance/cf-esign/esign.int.test.ts
 c04a789346baa2058f16ef5b6624b4ecb0e3650bbc24427e66617b1fae775689  tests/acceptance/cf-esign/signer-visible.int.test.ts
 71c3c3343878fd1f14e4388e8d88bab943788122b98e08614304ee530225deb2  tests/acceptance/chat-fast/default-route.int.test.ts
 58255da17b89cf9a14ecf1976834d118849b5a2602f448302d9cec1e06c9d685  tests/acceptance/chat-fast/dispatch.perf.int.test.ts
@@ -1625,12 +1628,12 @@ c184b211a00fd955cd1a128cc534b7414f84493be3f9231d599497f21d4a6142  tests/acceptan
 f2777f549d5282c0e5f42be8f356201280a38355823c76fc646d0f2e1a1c7f13  tests/acceptance/cr116-bench-hub/pgss-dump.ts
 eb2168ff30647505625751b5699ff4037758a229a9cae78896fbf1ff49da1b93  tests/acceptance/delivery-opts/delivery-opts.int.test.ts
 00a0572c72b3fe4834a19c1230290ab289a611261de216bcb53064675c8059a5  tests/acceptance/esign-anchor/esign-anchor-fix.int.test.ts
-a5834174c7ceb1028e121b8163d02345d1828eb26c6eb0be716b442e3178245e  tests/acceptance/esign-anchor/esign-anchor.int.test.ts
+cd793496d0a65c2ecfd9e0753ff93b84b5724c36c48a7265d9c8c6e3615644c0  tests/acceptance/esign-anchor/esign-anchor.int.test.ts
 8e877ab60b14fff18ac51b41b03c29cccdd7b848c8a225ac00147848fe7f0296  tests/acceptance/esign-flow/approver-guard.int.test.ts
 7989a7ccce5faa87bc98ea829ec05fcacbb3da24207b4e13d9239c6b0c019b5f  tests/acceptance/esign-flow/approver-user.int.test.ts
 0cebab4b47f698a2b918e00df4d1a55a8d6572de93006bfe3b592b554c4f9b2d  tests/acceptance/esign-flow/esign-flow-fix.int.test.ts
 a77525c071bbea8e666183afdeaa96134f2a6f68429034d9f083e74d0ff0994e  tests/acceptance/esign-flow/esign-flow.int.test.ts
-8ef2ad93b2f703f4f74525610843fbcd8802293fdbc2c1dda347ca6b7718df58  tests/acceptance/esign-multi/esign-multi.int.test.ts
+c5c0bc80adcafc1ceaecec6b6ec4cba1d41d9556fa0124f52ffe855dbf3ae42a  tests/acceptance/esign-multi/esign-multi.int.test.ts
 5757d41133f507f553e867032eda669d9a14a8f031f32ac220bf5d06674fadd4  tests/acceptance/fnr-canvas/ui-roundtrip.int.test.ts
 760eaa6149af166557e63d4594615bab590b06162dd276eb5ef54ba0edfb8761  tests/acceptance/fnr-showcase/set.int.test.ts
 e258f73ec12973f006b691a7c7e29c098f2f9c37dd6f12dc8914914f7edc4481  tests/acceptance/fnr-showcase/showcase-http.int.test.ts

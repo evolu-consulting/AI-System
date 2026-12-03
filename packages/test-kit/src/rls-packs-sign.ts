@@ -73,13 +73,13 @@ export const signTables: RlsTable[] = [
       const { c, f } = await doc(o, t);
       return one(
         o,
-        "insert into contracts.sign_fields (tenant_id, contract_id, file_id, side, signer_kind, signer_ref, parts, created_by) values ($1, $2, $3, 'A', 'user', $4, $5::jsonb, $6)",
+        "insert into contracts.sign_fields (tenant_id, contract_id, file_id, side, signer_kind, signer_ref, parts, created_by) values ($1, $2, $3, 'A', 'user', $4, $5::text::jsonb, $6)",
         [t, c, f, who, PARTS, who],
       );
     },
     insert: (tx, t, pk) =>
       tx.unsafe(
-        "insert into contracts.sign_fields (id, tenant_id, contract_id, file_id, side, signer_kind, signer_ref, parts, created_by) values ($1, $2, $3, $4, 'A', 'user', $5, $6::jsonb, $7)",
+        "insert into contracts.sign_fields (id, tenant_id, contract_id, file_id, side, signer_kind, signer_ref, parts, created_by) values ($1, $2, $3, $4, 'A', 'user', $5, $6::text::jsonb, $7)",
         [rnd(pk), t, crypto.randomUUID(), crypto.randomUUID(), who, PARTS, who],
       ),
   },
@@ -88,12 +88,12 @@ export const signTables: RlsTable[] = [
     seed: async (o, t) =>
       one(
         o,
-        "insert into contracts.sign_marks (tenant_id, version_id, signer_id, placement, parts, user_signature_id) values ($1, $2, $3, 'free', $4::jsonb, $5)",
+        "insert into contracts.sign_marks (tenant_id, version_id, signer_id, placement, parts, user_signature_id) values ($1, $2, $3, 'free', $4::text::jsonb, $5)",
         [t, await version(o, t), who, PARTS, crypto.randomUUID()],
       ),
     insert: (tx, t, pk) =>
       tx.unsafe(
-        "insert into contracts.sign_marks (id, tenant_id, version_id, signer_id, placement, parts, user_signature_id) values ($1, $2, $3, $4, 'free', $5::jsonb, $6)",
+        "insert into contracts.sign_marks (id, tenant_id, version_id, signer_id, placement, parts, user_signature_id) values ($1, $2, $3, $4, 'free', $5::text::jsonb, $6)",
         [rnd(pk), t, crypto.randomUUID(), who, PARTS, crypto.randomUUID()],
       ),
   },
