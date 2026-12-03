@@ -33,6 +33,7 @@ Không: migration, email, đổi luật quyền, đổi contract. Chạm lát 11
 6. Hạn khi Sửa chỉ bị chặn «trước hôm nay» khi người dùng ĐỔI hạn (việc Xong/trễ vẫn sửa tên/mô tả được).
 7. Tệp đã gắn đưa nguyên `id` vào `file_ids` khi sửa (quyết định 15 lát 10: không kiểm lại tệp cũ).
 8. Câu lỗi khác chữ gợi ý ô: lỗi API ở chi tiết dùng `detail.err.*`; lỗi ô dùng `err.*` như lát 11.
+10. Soát Opus: link tệp cũng kiểm người còn ĐANG LÀM (`requireActive` dùng chung với upload; đã nghỉ ⇒ 403 `WORK_FORBIDDEN`). Việc đã huỷ/Xong vẫn xem và tải được tệp (BR-GV-8: ai xem được việc thì xem được tệp; huỷ không xoá dữ liệu). Link ký do FileBox cấp mỗi lần bấm (`getLink`, hạn do FileBox quyết, ta không đặt), trả `cache-control: no-store`.
 9. evotest chạy qua Bash cần `PATH` có `C:\Windows\System32` (bsdtar) trước Git, nếu không ra «0 pass» giả.
 
 ## Delta (so với docs/current)

@@ -173,4 +173,28 @@ describe("CR-196 · việc · tải tệp đính kèm", () => {
     expect((await app(w.T2, w.V).request(path(t.id, f.id))).status).toBe(404);
     expect((await app(w.T1, w.X, "external").request(path(t.id, f.id))).status).toBe(403);
   });
+
+  it("link tệp: người đã nghỉ (còn phiên) 403; tệp hợp đồng không gắn vào việc 404; id sai dạng không 500", async () => {
+    const f = (await (await upload(app(w.T1, w.Q), "k2.pdf", "xyz")).json()) as { id: string };
+    const contractFile = (await (await upload(app(w.T1, w.Q), "hd.pdf", "xyz")).json()) as {
+      id: string;
+    };
+    const t = await api.uc.create(who(w.T1, w.Q), {
+      title: "Có tệp 2",
+      description: "",
+      assignee_id: w.K,
+      due_date: "2026-12-10",
+      file_ids: [f.id],
+    });
+    const path = (tid: string, fid: string) =>
+      `/pack/contracts/work-items/${tid}/files/${fid}/link`;
+    const left = await app(w.T1, w.Z).request(path(t.id, f.id));
+    expect([left.status, ((await left.json()) as { code: string }).code]).toEqual([
+      403,
+      "WORK_FORBIDDEN",
+    ]);
+    expect((await app(w.T1, w.K).request(path(t.id, contractFile.id))).status).toBe(404);
+    const bad = await app(w.T1, w.K).request(path("khong-phai-uuid", f.id));
+    expect([400, 404]).toContain(bad.status);
+  });
 });

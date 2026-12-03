@@ -40,6 +40,16 @@ const gate =
 /** `active`: người gọi còn là nhân viên ĐANG LÀM (đọc DB mỗi request, như lát 10); đã nghỉ ⇒ false. Kiểm TRƯỚC khi nhận byte. */
 export type WorkFileActive = (w: { tenantId: string; userId: string }) => Promise<boolean>;
 
+/** Người gọi phải còn là nhân viên ĐANG LÀM (đọc DB mỗi request); đã nghỉ (còn phiên) ⇒ 403 `WORK_FORBIDDEN`. Dùng cho tải lên và lấy link tệp. */
+const requireActive =
+  (active: WorkFileActive): MiddlewareHandler<PackGuardVars> =>
+  async (c, next) => {
+    const u = c.get("user");
+    if (!(await active({ tenantId: u.tenantId, userId: u.userId })))
+      throw new AppError("WORK_FORBIDDEN", 403, "Not allowed on this task");
+    await next();
+  };
+
 export function workFilesRoutes(
   view: PackAccessView,
   store: WorkFileStore,
@@ -49,12 +59,7 @@ export function workFilesRoutes(
   r.post(
     "/work-items/files",
     gate(view),
-    async (c, next) => {
-      const u = c.get("user");
-      if (!(await active({ tenantId: u.tenantId, userId: u.userId })))
-        throw new AppError("WORK_FORBIDDEN", 403, "Not allowed on this task");
-      await next();
-    },
+    requireActive(active),
     bodyLimit({
       maxSize: WORK_FILE_MAX_BYTES + SLACK,
       onError: () => Promise.reject(tooLarge()),
@@ -81,7 +86,7 @@ export function workFilesRoutes(
       );
     },
   );
-  r.get("/work-items/:id/files/:fileId/link", gate(view), async (c) => {
+  r.get("/work-items/:id/files/:fileId/link", gate(view), requireActive(active), async (c) => {
     const u = c.get("user");
     const task = parseWith(z.uuid(), c.req.param("id"));
     const file = parseWith(z.uuid(), c.req.param("fileId"));
