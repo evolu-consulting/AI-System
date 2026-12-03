@@ -21,6 +21,8 @@ int evotest (`-Step int -Dirty`): 5 file ⇒ 71 pass, 1 fail (surface-access, do
 - Không sửa `flow-receive-state.ts` sang đọc nhóm quyền: `role` đã được trigger tính từ nhóm (một nguồn), đổi code là ngoài phạm vi.
 
 ## Delta (so với docs/current)
+Trạng thái gộp: chưa gộp
+
 ### MODIFIED community/nghiep-vu.md
 #### Yêu cầu: Quyền theo gói Sổ Hợp Tác, không quyền riêng
 Sửa câu «chỉ người đăng bài ẩn được bình luận trên bài đó» (dòng 232) thành «người đăng bài và quản trị Sổ Hợp Tác ẩn được bình luận trên bài đó (CR-191, BR-191-12)».
