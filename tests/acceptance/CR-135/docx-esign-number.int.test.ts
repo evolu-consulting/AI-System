@@ -22,7 +22,7 @@ import { needAdr0024Accepted } from "../N1/_support/load";
 
 let c: EsignCtx;
 beforeAll(async () => {
-  c = await startEsign();
+  c = await startEsign([], { dsExplicit: true });
 }, 120_000);
 afterAll(async () => {
   await c?.stop();

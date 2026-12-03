@@ -45,20 +45,19 @@ async function setup(): Promise<string> {
 const codeOf = (r: { text: string }) => /"code"\s*:\s*"([A-Z_]+)"/.exec(r.text)?.[1] ?? r.text;
 
 describe("esign-multi · cài đặt nhà cung cấp", () => {
-  it("settings trả providers (thứ tự env) + default = khả dụng đầu tiên; owner đổi default; non-owner 403; không khả dụng 422", async () => {
+  it("settings trả providers hiển thị (DocuSign ẩn) + default = khả dụng đầu tiên; owner đổi default; non-owner 403; không khả dụng 422", async () => {
     await setup();
     const s = await c.hubCall(P.tam, "GET", SET);
     expect(s.status).toBe(200);
     expect(s.json).toMatchObject({
       configured: true,
       enabled: true,
-      default_provider: "docusign",
-      provider: "docusign",
-      providers: [
-        { key: "docusign", label: "DocuSign", kind: "envelope", available: true, legal: true },
-        { key: "selfsign", label: "Ký thử", kind: "ca", available: true, legal: false },
-      ],
+      default_provider: "selfsign",
+      provider: "selfsign",
+      // CR-182 · R3 · DocuSign ẩn khỏi danh sách chọn (adapter vẫn chạy cho phong bì cũ / chỉ định tường minh)
+      providers: [{ key: "selfsign", label: "Ký thử", kind: "ca", available: true, legal: false }],
     });
+    expect((s.json.providers as unknown[]).length).toBe(1);
     expect((await c.hubCall(P.hoa, "PUT", SET, { default_provider: "selfsign" })).status).toBe(403);
     const bad = await c.hubCall(P.lan, "PUT", SET, { default_provider: "misa" });
     expect({ s: bad.status, code: codeOf(bad) }).toEqual({
@@ -78,7 +77,10 @@ describe("esign-multi · gửi ký theo nhà cung cấp", () => {
   it("vắng provider ⇒ mặc định công ty; chỉ định ⇒ dùng; người ký công ty = tài khoản; trang ký HTML + anchor", async () => {
     const id = await setup();
     const before = c.ds.creates.length;
-    const sent = await c.hubCall(P.lan, "POST", `${CBASE}/${id}/esign`, { signers: SIGNERS });
+    const sent = await c.hubCall(P.lan, "POST", `${CBASE}/${id}/esign`, {
+      signers: SIGNERS,
+      provider: "docusign",
+    });
     expect(sent.status).toBe(201);
     expect(sent.json.envelope).toMatchObject({ provider: "docusign", provider_label: "DocuSign" });
     expect(sent.json.envelope.signers[0]).toMatchObject({
@@ -102,7 +104,7 @@ describe("esign-multi · gửi ký theo nhà cung cấp", () => {
       "\\d2\\",
     ]);
 
-    // HĐ thứ hai: chỉ định selfsign (mặc định vẫn docusign) ⇒ không gọi DocuSign
+    // HĐ thứ hai: vắng provider ⇒ mặc định công ty = selfsign (DocuSign ẩn không làm mặc định) ⇒ không gọi DocuSign
     const id2 = crypto.randomUUID();
     const f2 = crypto.randomUUID();
     const up = c.fb.put(pdf(), "hd2.pdf", `t_${T.acme}`);
@@ -117,7 +119,6 @@ describe("esign-multi · gửi ký theo nhà cung cấp", () => {
     const n = c.ds.creates.length;
     const s2 = await c.hubCall(P.lan, "POST", `${CBASE}/${id2}/esign`, {
       signers: SIGNERS,
-      provider: "selfsign",
     });
     expect(s2.status).toBe(201);
     expect(s2.json.envelope).toMatchObject({ provider: "selfsign", demo: true });
@@ -149,7 +150,12 @@ describe("esign-multi · gửi ký theo nhà cung cấp", () => {
   it("đổi default sau khi gửi ⇒ envelope DocuSign cũ vẫn làm mới bằng DocuSign (provider lưu)", async () => {
     const id = await setup();
     expect(
-      (await c.hubCall(P.lan, "POST", `${CBASE}/${id}/esign`, { signers: SIGNERS })).status,
+      (
+        await c.hubCall(P.lan, "POST", `${CBASE}/${id}/esign`, {
+          signers: SIGNERS,
+          provider: "docusign",
+        })
+      ).status,
     ).toBe(201);
     expect((await c.hubCall(P.lan, "PUT", SET, { default_provider: "selfsign" })).status).toBe(200);
     c.ds.fake.complete([...c.ds.fake.envelopes.keys()].at(-1) as string);
@@ -219,7 +225,12 @@ describe("CR-125 · quay về từ DocuSign ⇒ làm mới một lần, ghi nh�
   it("giám đốc ký xong ở nhà cung cấp (webhook không tới) ⇒ refresh ghi signed_at và hết lượt, bấm lại trong 10 s không gọi nhà cung cấp (giữ hạn mức API)", async () => {
     const id = await setup();
     expect(
-      (await c.hubCall(P.lan, "POST", `${CBASE}/${id}/esign`, { signers: SIGNERS })).status,
+      (
+        await c.hubCall(P.lan, "POST", `${CBASE}/${id}/esign`, {
+          signers: SIGNERS,
+          provider: "docusign",
+        })
+      ).status,
     ).toBe(201);
     c.ds.fake.completeSigner(lastEnv(), LAN_EMAIL);
     const r1 = await c.hubCall(P.lan, "POST", `${CBASE}/${id}/esign/refresh`);
@@ -239,7 +250,12 @@ describe("CR-125 · quay về từ DocuSign ⇒ làm mới một lần, ghi nh�
   it("phong bì hoàn tất ở nhà cung cấp ⇒ refresh đầu tiên chuyển hoàn tất + lưu bản đã ký, gọi lại idempotent", async () => {
     const id = await setup();
     expect(
-      (await c.hubCall(P.lan, "POST", `${CBASE}/${id}/esign`, { signers: SIGNERS })).status,
+      (
+        await c.hubCall(P.lan, "POST", `${CBASE}/${id}/esign`, {
+          signers: SIGNERS,
+          provider: "docusign",
+        })
+      ).status,
     ).toBe(201);
     c.ds.fake.complete(lastEnv());
     const r1 = await c.hubCall(P.lan, "POST", `${CBASE}/${id}/esign/refresh`);
@@ -253,7 +269,12 @@ describe("CR-125 · quay về từ DocuSign ⇒ làm mới một lần, ghi nh�
     const id = await setup();
     const partnerFirst = [SIGNERS[1], SIGNERS[0]];
     expect(
-      (await c.hubCall(P.lan, "POST", `${CBASE}/${id}/esign`, { signers: partnerFirst })).status,
+      (
+        await c.hubCall(P.lan, "POST", `${CBASE}/${id}/esign`, {
+          signers: partnerFirst,
+          provider: "docusign",
+        })
+      ).status,
     ).toBe(201);
     c.ds.fake.completeSigner(lastEnv(), "b@partner.test");
     const turn = await c.hubCall(P.lan, "POST", `${CBASE}/${id}/esign/sign-url`, {
@@ -272,11 +293,19 @@ describe("esign-multi · cách ly tenant", () => {
     expect(
       (await c.hubCall(P.lan, "POST", `${CBASE}/${id}/esign`, { signers: SIGNERS })).status,
     ).toBe(201);
-    const b = await c.hubCall(P.an, "GET", SET);
-    expect(b.json.default_provider).toBe("docusign");
+    // CR-182 · R3 · DocuSign ẩn ⇒ mặc định hiệu lực luôn là selfsign; cách ly kiểm trên giá trị LƯU của từng công ty
+    const stored = async (t: string) =>
+      (
+        await c.sql<
+          { d: string | null }[]
+        >`select esign_default_provider as d from contracts.approval_settings where tenant_id = ${t}`
+      )[0]?.d ?? null;
+    expect(await stored(T.beta)).toBeNull();
     expect(
       (await c.hubCall(P.an, "PUT", SET, { enabled: true, default_provider: "docusign" })).status,
     ).toBe(200);
+    expect(await stored(T.beta)).toBe("docusign");
+    expect(await stored(T.acme)).toBe("selfsign");
     expect((await c.hubCall(P.lan, "GET", SET)).json.default_provider).toBe("selfsign");
     for (const [m, p, body] of [
       ["GET", `${CBASE}/${id}/esign`, undefined],

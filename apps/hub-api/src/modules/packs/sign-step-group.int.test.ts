@@ -133,7 +133,7 @@ const save = () =>
     orgOf: (t) => `t_${t}`,
   });
 
-/** HĐ (S tạo) + tệp PDF cần ký + ô Bên A của NHÓM + ô Bên B + lượt engine đang ở bước Ký (stage chờ mở bằng engine thật). */
+/** HĐ (S tạo) + tệp PDF cần ký + ô Bên A của NHÓM + lượt engine đang ở bước Ký (stage chờ mở bằng engine thật). */
 async function world(openWait = true) {
   const d = await PDFDocument.create();
   d.addPage([595, 842]);
@@ -157,9 +157,7 @@ async function world(openWait = true) {
       (tenant_id, contract_id, file_id, side, signer_kind, signer_ref, label, parts, created_by)
     values (${w.T}, ${id}, ${fileId}, 'A', 'group', ${w.G}, 'Đại diện Người ký hợp đồng', ${o.json([PART] as never)}, ${w.S})
     returning id::text as id`;
-  await o`insert into contracts.sign_fields
-      (tenant_id, contract_id, file_id, side, signer_kind, signer_ref, label, parts, created_by)
-    values (${w.T}, ${id}, ${fileId}, 'B', 'partner', 'doi-tac@example.com', 'Đối tác', ${o.json([PART] as never)}, ${w.S})`;
+  // CR-182 · bước Ký CHỜ cả ô Bên B (đối tác) ⇒ fixture này (chỉ kiểm nhóm ký Bên A) KHÔNG tạo ô Bên B; ca đối tác ở CR-182 partner-sign.
   await o`update hub.process_runs set pack_key = 'contracts', pack_record_id = ${id},
       snapshot = jsonb_set(snapshot, '{stages}', ${o.json(stages(w.G) as never)}), current_stage_idx = ${openWait ? 2 : 1},
       status = 'running'

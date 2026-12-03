@@ -6,7 +6,7 @@ import { arrange, CBASE, insContract, insFile, P, pdf, T } from "../HD1/_support
 
 let c: EsignCtx;
 beforeAll(async () => {
-  c = await startEsign();
+  c = await startEsign([], { dsExplicit: true });
 }, 120_000);
 afterAll(async () => {
   await c?.stop();

@@ -12,6 +12,7 @@ import {
   type FakeESign,
   fakeESign,
 } from "../../../../apps/hub-api/src/modules/packs/contracts/adapters/esign.fake";
+import { selfsignProvider } from "../../../../apps/hub-api/src/modules/packs/contracts/adapters/esign.selfsign";
 import type { ESignProvider } from "../../../../apps/hub-api/src/modules/packs/contracts/application/esign.ports";
 import { startFbFake } from "../../FB1/_fbfake";
 import {
@@ -211,7 +212,13 @@ async function startHub(
 
 /** Hub có DocuSign (server giả) + hub thứ hai KHÔNG cấu hình ký số (`provider: null`). esign-multi: `extra` = nhà cung cấp song song
  *  (vd ký thử selfsign) sau DocuSign. */
-export async function startEsign(extra: ESignProvider[] = []): Promise<EsignCtx> {
+export async function startEsign(
+  extra0: ESignProvider[] = [],
+  o: { dsExplicit?: boolean } = {},
+): Promise<EsignCtx> {
+  // CR-182 · R3 · DocuSign ẩn khỏi danh sách chọn ⇒ không thể là mặc định công ty; `dsExplicit` = hub có thêm ký thử (nhà cung cấp
+  // hiển thị duy nhất, để cài đặt "đã cấu hình") và MỌI lần gửi ký không chỉ định nhà cung cấp được test gắn `provider: "docusign"`.
+  const extra = o.dsExplicit && extra0.length === 0 ? [selfsignProvider()] : extra0;
   const sql = await setupX2a();
   const k = await makeKeys();
   const fb = startFbFake();
@@ -246,11 +253,24 @@ export async function startEsign(extra: ESignProvider[] = []): Promise<EsignCtx>
     tok,
     ds,
     offHub,
-    hubCall: async (p, method, path, body) =>
-      call(hub, method, path, { token: await tok(p), body }),
+    hubCall: async (p, method, path, body) => {
+      const send = o.dsExplicit && method === "POST" && /\/esign$/.test(path);
+      const b =
+        send && body && typeof body === "object" && !("provider" in body)
+          ? { ...body, provider: "docusign" }
+          : body;
+      return call(hub, method, path, { token: await tok(p), body: b });
+    },
     enable: async (tenantId, key = CK) => {
       const r = await admin.call("PUT", packsPath(tenantId, key));
       expect({ status: r.status }).toEqual({ status: 200 });
+      // TD-339 · CR-196 A7: bật gói tự xếp người nội bộ vào Group vai theo Nhóm quyền công ty («Nhân viên» ⇒ editor ⇒ ghi được) ⇒ bỏ
+      // thành viên tự xếp để vai gói chỉ do `addToRole` (viewer đúng chỉ đọc). Một câu theo tập.
+      const keys = (["owner", "editor", "viewer"] as const).map((x) => packGroupKey(key, x));
+      await sql`delete from admin.group_members gm using admin.groups g
+        where g.id = gm.group_id and g.tenant_id = ${tenantId}::uuid and gm.tenant_id = ${tenantId}::uuid
+          and g.key = any(${sql.array(keys)}::text[])`;
+      await bumpConfig(sql, tenantId);
       return r.json;
     },
     addToRole: async (tenantId, role, who, key = CK) => {

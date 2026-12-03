@@ -9,7 +9,7 @@ import { type EsignCtx, HMAC_KEY, startEsign } from "./_support/esign";
 
 let c: EsignCtx;
 beforeAll(async () => {
-  c = await startEsign();
+  c = await startEsign([], { dsExplicit: true });
 }, 120_000);
 afterAll(async () => {
   await c?.stop();
@@ -66,8 +66,8 @@ describe("cf-esign · quyền + cài đặt", () => {
     expect(s.json).toMatchObject({
       configured: true,
       enabled: true,
-      provider: "docusign",
-      demo: false,
+      provider: "selfsign", // CR-182 · R3 · DocuSign ẩn khỏi danh sách ⇒ nhà cung cấp hiển thị duy nhất
+      demo: true,
     });
     expect(
       (await c.hubCall(P.tam, "POST", `${CBASE}/${id}/esign`, { signers: SIGNERS })).status,
