@@ -29,6 +29,6 @@ Không sửa code sản phẩm/migration; không đụng nhóm A/B. Chạm: test
 - `resetTestDb` gỡ thêm `contracts` thay vì sửa từng file (một chỗ, đúng với việc journal drizzle cũng bị gỡ).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-03 (đợt TD-339)
 
 Không thay đổi hành vi (lý do: chỉ sửa test)

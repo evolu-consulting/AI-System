@@ -28,4 +28,4 @@ evotest int `-Dirty`: 30 file nhóm A ⇒ 272 pass, 0 fail (đỏ trước: 50 c
 
 ## Delta (so với docs/current)
 Không thay đổi hành vi (lý do: chỉ sửa test)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-03 (đợt TD-339)

@@ -25,6 +25,6 @@ evotest int 7 file nhóm B: 29 pass / 0 fail.
 - Cách ly default tenant: đọc cột `esign_default_provider` (hiệu lực luôn selfsign vì DocuSign ẩn).
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-03 (đợt TD-339)
 
 Không thay đổi hành vi (lý do: chỉ sửa test)
