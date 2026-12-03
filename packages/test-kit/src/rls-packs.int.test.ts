@@ -1,13 +1,13 @@
 // TK1 · PK-NFR-04 · PK-AC01 · PK-AC03 · HD-NFR-04 · chứng minh bộ RLS theo hợp đồng trên gói `contracts` (thật) và `pkdemo` (mẫu).
 // Mỗi gói chỉ khai bảng + cách seed/insert; ca cách ly do `defineRlsSuite` sinh.
 
-import { describe, expect, it } from "bun:test";
 import { tenantId } from "./builders";
 import { cloneDb, openOwner, type Sql } from "./db";
 import { cksTables } from "./rls-packs-cks";
 import { one, parent, rnd, who } from "./rls-packs-helpers";
+import { signTables } from "./rls-packs-sign";
 import { taskTables } from "./rls-packs-tasks";
-import { rlsConfigOnlyTables, v2IgnoreTables, v2Tables } from "./rls-packs-v2";
+import { v2IgnoreTables, v2Tables } from "./rls-packs-v2";
 import { defineRlsSuite, type RlsTable } from "./rls-suite";
 
 const tenants = { a: tenantId(901), b: tenantId(902) };
@@ -200,7 +200,7 @@ defineRlsSuite({
   close,
   reset: async (o) => {
     await o.unsafe(
-      "truncate contracts.partner_inbox, contracts.partner_sends, contracts.esign_envelopes, contracts.contract_edit_log, contracts.product_supplier_prices, contracts.product_rules, contracts.product_components, contracts.products, contracts.partner_notes, contracts.partner_roles, contracts.partner_profiles, contracts.contract_delete_log, contracts.business_settings, contracts.company_settings, contracts.score_configs_v2, contracts.score_locks, contracts.score_lock_runs, contracts.score_ratings, contracts.milestone_items, contracts.legacy_records, contracts.followups, contracts.sourcing_choices, contracts.partner_event_voids, contracts.partner_events, contracts.obligations, contracts.cks_price_audit, contracts.cks_followups, contracts.cks_signed_docs, contracts.cks_renewals, contracts.cks_certificates, contracts.cks_lots, contracts.cks_customers, contracts.cks_market_prices, contracts.contract_items, contracts.contract_reminders, contracts.contract_events, contracts.approvals, contracts.contracts, contracts.contract_categories, contracts.files, contracts.index_outbox, contracts.approval_settings, contracts.approval_flows, contracts.approval_settings_audit, contracts.visibility_settings, contracts.score_configs, contracts.score_config_history, contracts.score_snapshots, contracts.price_quotes, contracts.market_observations, contracts.companies cascade",
+      "truncate contracts.partner_inbox, contracts.partner_sends, contracts.esign_envelopes, contracts.contract_edit_log, contracts.product_supplier_prices, contracts.product_rules, contracts.product_components, contracts.products, contracts.partner_notes, contracts.partner_roles, contracts.partner_profiles, contracts.contract_delete_log, contracts.business_settings, contracts.company_settings, contracts.score_configs_v2, contracts.score_locks, contracts.score_lock_runs, contracts.score_ratings, contracts.milestone_items, contracts.legacy_records, contracts.followups, contracts.sourcing_choices, contracts.partner_event_voids, contracts.partner_events, contracts.obligations, contracts.cks_price_audit, contracts.cks_followups, contracts.cks_signed_docs, contracts.cks_renewals, contracts.cks_certificates, contracts.cks_lots, contracts.cks_customers, contracts.cks_market_prices, contracts.contract_items, contracts.contract_reminders, contracts.contract_events, contracts.approvals, contracts.contracts, contracts.contract_categories, contracts.files, contracts.index_outbox, contracts.approval_settings, contracts.approval_flows, contracts.approval_settings_audit, contracts.visibility_settings, contracts.score_configs, contracts.score_config_history, contracts.score_snapshots, contracts.price_quotes, contracts.market_observations, contracts.companies, contracts.sign_docs, contracts.connect_settings cascade",
     );
   },
   tables: [
@@ -396,6 +396,7 @@ defineRlsSuite({
     ...ledgerTables,
     ...sourcingTables,
     ...v2Tables,
+    ...signTables,
     // Review HD3 M1 · nhật ký đổi luật duyệt (migration gói 0006, append-only).
     {
       name: "approval_settings_audit",
@@ -508,24 +509,4 @@ defineRlsSuite({
     },
     ...frameTables("contracts").slice(1),
   ],
-});
-
-// CR-196 · TD-339: bảng CR-181/182/190/191 không đi bộ ca chéo-tenant của suite (khoá ghép/RLS «người của mình») ⇒ ít nhất phải bật + FORCE RLS và có policy.
-describe("RLS gói contracts · bảng chỉ kiểm cấu hình (CR-181/182/190/191)", () => {
-  it("mỗi bảng: ENABLE + FORCE ROW LEVEL SECURITY và có ít nhất một policy", async () => {
-    const o = await open();
-    try {
-      const rows = await o<{ relname: string; on: boolean; forced: boolean; pol: number }[]>`
-        select c.relname, c.relrowsecurity as on, c.relforcerowsecurity as forced,
-               (select count(*)::int from pg_policy p where p.polrelid = c.oid) as pol
-          from pg_class c join pg_namespace n on n.oid = c.relnamespace
-         where n.nspname = 'contracts' and c.relname = any(${[...rlsConfigOnlyTables]}::text[]) order by 1`;
-      expect(rows.map((r) => r.relname)).toEqual([...rlsConfigOnlyTables].sort());
-      expect(rows.filter((r) => !r.on || !r.forced || r.pol === 0).map((r) => r.relname)).toEqual(
-        [],
-      );
-    } finally {
-      await close(o);
-    }
-  });
 });

@@ -70,6 +70,9 @@ export async function rollbackJournalFrom(
   owner: { unsafe: (q: string) => PromiseLike<unknown> },
   idx: number,
 ): Promise<number> {
+  // Như resetTestDb: các lệnh drop/delete dưới đây chỉ được chạy trên DB test.
+  const [db] = (await owner.unsafe("select current_database() as d")) as { d: string }[];
+  if (!db?.d.endsWith("_test")) throw new Error("rollbackJournalFrom: tên DB phải kết thúc _test");
   const journal = JSON.parse(
     readFileSync(new URL("../migrations-hub/meta/_journal.json", import.meta.url), "utf8"),
   ) as { entries: { idx: number; when: number; tag?: string }[] };

@@ -230,18 +230,6 @@ v2Tables.push(
       ),
   },
 );
-// CR-181/182/190/191 (0121–0129): khoá ghép/RLS «người của mình» ⇒ suite chỉ kiểm ENABLE+FORCE+policy (rls-packs.int.test.ts); ca người dùng ở test từng tính năng.
-export const rlsConfigOnlyTables = [
-  "connect_settings",
-  "msg_conv_prefs",
-  "partner_quick_signatures",
-  "partner_sign_links",
-  "sign_docs",
-  "sign_fields",
-  "sign_marks",
-  "sign_versions",
-] as const;
-
 /** Đã có ca cách ly tenant ở bộ riêng của lát: V2-B rls (stock_lots, stock_moves), V2-D rls (milestone_items, service_customers), V2-K todo (todo_dismissals). */
 export const v2IgnoreTables = [
   "milestone_items",
@@ -259,7 +247,6 @@ export const v2IgnoreTables = [
   "msg_files",
   // CR-133 (0106): tài liệu kèm HĐ — khoá ghép (contract_id, file_id), cách ly tenant kiểm ở adapters/contract-files.int.test.ts.
   "contract_files",
-  ...rlsConfigOnlyTables,
 ] as const;
 
 // D1/D2/niti-import · bảng id (product_sources, partner_contacts, price_scout_alerts) + bảng khoá ghép (dò theo một cột).
