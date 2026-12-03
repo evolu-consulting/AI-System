@@ -11,13 +11,6 @@ noSecretArtifacts();
 
 const RUN = new Date().toISOString().replace(/\D/g, "").slice(8, 14);
 const T = (n: string) => `UAT-B ${n} ${RUN}`;
-const NAME = {
-  gd: "Giám đốc Smoke A",
-  tp: "Trưởng phòng Smoke A",
-  nv: "Nhân viên Smoke A",
-  ke: "Khoa Kế toán",
-  tt: "Tùng Thực tập",
-};
 const plusDays = (n: number): string => {
   const d = new Date(Date.now() + n * 86_400_000);
   return d.toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
@@ -82,7 +75,7 @@ test.describe("CR-196B", () => {
       expect(await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(
         false,
       );
-    const big = async (p: Page, loc: import("@playwright/test").Locator, what: string) => {
+    const big = async (loc: import("@playwright/test").Locator, what: string) => {
       const b = await loc.boundingBox();
       expect(b?.height ?? 0, `${what} cao ≥ 44px`).toBeGreaterThanOrEqual(43.5);
     };
@@ -324,7 +317,7 @@ test.describe("CR-196B", () => {
         const q = await as("a", "nv", phone);
         await goWork(q);
         await noOverflow(q);
-        await big(q, q.getByRole("button", { name: "+ Giao việc" }), "+ Giao việc");
+        await big(q.getByRole("button", { name: "+ Giao việc" }), "+ Giao việc");
         const t = T("m1");
         await give(q, t, "Khoa");
         await tab(q, "Tôi đã giao");
@@ -337,12 +330,11 @@ test.describe("CR-196B", () => {
         await open(k, t);
         await noOverflow(k);
         await big(
-          k,
           sheet(k).getByRole("button", { name: "Bắt đầu làm", exact: true }),
           "Bắt đầu làm",
         );
         await sheet(k).getByRole("button", { name: "Bắt đầu làm" }).click();
-        await big(k, sheet(k).getByRole("button", { name: "Báo xong", exact: true }), "Báo xong");
+        await big(sheet(k).getByRole("button", { name: "Báo xong", exact: true }), "Báo xong");
         await sheet(k).getByRole("button", { name: "Báo xong" }).click();
         await expect(sheet(k).getByText("Đang làm → Xong")).toBeVisible();
         await noOverflow(k);
@@ -396,12 +388,12 @@ test.describe("CR-196B", () => {
         await open(b, T("p1"));
         await expect(
           sheet(b)
-            .getByText(/nghỉ việc/)
+            .getByText(/do người làm nghỉ/)
             .first(),
         ).toBeVisible();
         await snap(b, "12-tp-viec-chuyen");
         await b.goto(`${E.cw}/contracts/notifications`);
-        await expect(b.getByText(/chuyển|nghỉ việc/i).first()).toBeVisible({ timeout: 30_000 });
+        await expect(b.getByText(/Bạn nhận lại \d+ việc/).first()).toBeVisible({ timeout: 30_000 });
         await snap(b, "12-tp-chuong");
       },
     );
