@@ -98,6 +98,18 @@ export async function enableAddon(
     on conflict (feature_id, tenant_id) do update set revoked_at = null`;
 }
 
+/**
+ * TD-339 nhóm A · `PUT /admin/tenants/:id/packs/:key` (CR-196 A7) tự xếp mọi người nội bộ vào Group vai gói theo Nhóm quyền công ty
+ * («Nhân viên» ⇒ editor ⇒ ghi được). Người dựng bằng builder/fixture mặc định mang nhóm «Nhân viên» ⇒ test dựng «viewer»/«không Group»
+ * bằng `addToRole` sẽ thừa quyền ghi. Test cần vai gói TƯỜNG MINH gọi hàm này ngay sau `enable`, trước `addToRole`. 1 câu, theo tập.
+ */
+export async function dropAutoPackMembers(sql: Sql, tenant: string, key: string): Promise<void> {
+  const keys = PACK_ROLES.map((r) => `${fk(key)}-${r}`);
+  await sql`delete from admin.group_members gm using admin.groups g
+    where g.id = gm.group_id and g.tenant_id = ${tenant}::uuid and gm.tenant_id = ${tenant}::uuid
+      and g.key = any(${sql.array(keys)}::text[])`;
+}
+
 export async function enablePack(
   sql: Sql,
   tenantIds: readonly string[],

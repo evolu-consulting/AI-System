@@ -1,7 +1,9 @@
 // HD-FR-21…26 · hạ tầng int HD2: như HD1 (`startHd1`: DB sạch X2a, hub-api THẬT in-process + admin-api THẬT, FileBox giả)
 // + seam `deps.packs.contractsAi` = agent trích GIẢ tất định (không gọi AI thật) + tra MST giả + hook `onSettled` để CHỜ
 // lượt trích xong bằng tín hiệu (không sleep/poll). Không chứa `it(...)`.
+
 import { expect } from "bun:test";
+import { dropAutoPackMembers } from "@ai/test-kit/builders";
 import { createApp as createHubApp } from "../../../../apps/hub-api/src/app";
 import { connectDb, pingDb } from "../../../../apps/hub-api/src/lib/db";
 import { createRedis, pingRedis } from "../../../../apps/hub-api/src/lib/redis";
@@ -162,6 +164,8 @@ export async function startHd2(): Promise<CtxHd2> {
     enable: async (tenantId, key = CK) => {
       const r = await admin.call("PUT", packsPath(tenantId, key));
       expect({ status: r.status }).toEqual({ status: 200 });
+      await dropAutoPackMembers(sql, tenantId, key); // TD-339 A: bỏ nhóm tự xếp theo Nhóm quyền «Nhân viên»; vai gói do addToRole
+      await bumpConfig(sql, tenantId);
       return r.json;
     },
     addToRole: async (tenantId, role, who, key = CK) => {

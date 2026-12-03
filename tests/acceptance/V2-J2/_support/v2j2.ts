@@ -1,6 +1,8 @@
 // V2-J2 · hạ tầng int: hub-api THẬT + admin-api THẬT (như HD1) nhưng AI client chung dùng nhà cung cấp GIẢ tất định (seam
 // `packs.contractsAi.model`) — không gọi AI thật; ghi lại mọi lời gọi để kiểm "chỉ gửi tên SP". Không chứa `it(...)`.
+
 import { expect } from "bun:test";
+import { dropAutoPackMembers } from "@ai/test-kit/builders";
 import { createApp as createHubApp } from "../../../../apps/hub-api/src/app";
 import type {
   ModelProvider,
@@ -140,6 +142,8 @@ export async function startJ2(): Promise<CtxJ2> {
     enable: async (tenantId: string, key = CK) => {
       const r = await admin.call("PUT", packsPath(tenantId, key));
       expect({ status: r.status }).toEqual({ status: 200 });
+      await dropAutoPackMembers(sql, tenantId, key); // TD-339 A: bỏ nhóm tự xếp theo Nhóm quyền «Nhân viên»; vai gói do addToRole
+      await bumpConfig(sql, tenantId);
       return r.json;
     },
     addToRole: async (tenantId: string, role: string, who: Person[], key = CK) => {

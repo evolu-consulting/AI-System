@@ -8,6 +8,7 @@
 // filebox: { url, token } }` (cùng khuôn `pkdemo` của N1). Vắng ⇒ route `/pack/contracts/*` không có ⇒ 404 ⇒ đỏ ở expect.
 
 import { expect } from "bun:test";
+import { dropAutoPackMembers } from "@ai/test-kit/builders";
 import { literalize, type PlanNode, seqScansIn } from "@ai/test-kit/perf";
 import type postgres from "postgres";
 import { createApp as createHubApp } from "../../../../apps/hub-api/src/app";
@@ -270,6 +271,8 @@ export async function startHd1(): Promise<CtxN1> {
     enable: async (tenantId, key = CK) => {
       const r = await admin.call("PUT", packsPath(tenantId, key));
       expect({ status: r.status }).toEqual({ status: 200 });
+      await dropAutoPackMembers(sql, tenantId, key); // TD-339 A: bỏ nhóm tự xếp theo Nhóm quyền «Nhân viên»; vai gói do addToRole
+      await bumpConfig(sql, tenantId);
       return r.json;
     },
     addToRole: async (tenantId, role, who, key = CK) => {

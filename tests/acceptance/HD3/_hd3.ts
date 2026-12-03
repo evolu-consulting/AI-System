@@ -3,7 +3,9 @@
 // (`contractsAi.model`, KHÔNG AI thật) trả JSON trích như Claude và ghi lại mọi yêu cầu (kiểm không tool / lời nhắc có rào); chờ lượt
 // đọc xong bằng tín hiệu `onSettled` (không sleep/poll). Người: A lan (editor + owner, người tải lên), B hoa (editor), H q01 (owner),
 // X tam (không vai). Không `it`.
+
 import { expect } from "bun:test";
+import { dropAutoPackMembers } from "@ai/test-kit/builders";
 import { CBASE, cid, insContract } from "../HD1/_support/hd1";
 import { agentJson, C1_TEXT } from "../HD2/_support/hd2";
 import { packGroupKey, packsPath, startAdminN1 } from "../N1/_support/n1";
@@ -99,6 +101,7 @@ export async function startHd3(o: { processRunsPerTenant?: number } = {}): Promi
   } as CtxHd3;
   const r = await admin.call("PUT", packsPath(T.acme, "contracts"));
   expect({ enable: r.status }).toEqual({ enable: 200 });
+  await dropAutoPackMembers(ctx.sql, T.acme, "contracts"); // TD-339 A: bỏ nhóm tự xếp theo Nhóm quyền «Nhân viên»
   await addRole(ctx, "editor", [PA.A, PA.B]);
   await addRole(ctx, "owner", [PA.A, PA.H]);
   await untilActions(ctx, "A", ["read", "write", "admin"]);
