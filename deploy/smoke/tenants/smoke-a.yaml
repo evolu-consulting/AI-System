@@ -15,7 +15,11 @@ users:
   - { email: smoke-a-gd@smoke.invalid, name: Giám đốc Smoke A, title: Giám đốc, role: admin }
   - { email: smoke-a-tp@smoke.invalid, name: Trưởng phòng Smoke A, title: Trưởng phòng kinh doanh, role: member }
   - { email: smoke-a-nv@smoke.invalid, name: Nhân viên Smoke A, title: Nhân viên kinh doanh, role: member }
+  # CR-196 đợt B (UAT): Khoa = kế toán phòng khác; Tùng = thực tập (bài UAT đổi sang nhóm «Chỉ xem»).
+  - { email: smoke-a-ke@smoke.invalid, name: Khoa Kế toán, title: Kế toán viên, role: member }
+  - { email: smoke-a-tt@smoke.invalid, name: Tùng Thực tập, title: Thực tập, role: member }
 
 root: { key: pb-ban-giam-doc, vi: Ban Giám đốc, en: Board of Directors, head: smoke-a-gd@smoke.invalid }
 departments:
   - { key: pb-kinh-doanh, vi: Phòng Kinh doanh, en: Sales, head: smoke-a-tp@smoke.invalid, members: [smoke-a-nv@smoke.invalid] }
+  - { key: pb-ke-toan, vi: Phòng Kế toán, en: Accounting, head: smoke-a-ke@smoke.invalid, members: [smoke-a-tt@smoke.invalid] }
