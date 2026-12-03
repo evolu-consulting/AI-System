@@ -72,6 +72,20 @@ async function seedTenant(t: string, n: number): Promise<void> {
       sha256, storage_key, filebox_file_id)
     values (${att}::uuid, ${t}::uuid, ${u1}::uuid, 'upload', ${c?.id as string}::uuid, 'a.pdf', 'a.pdf', 'application/pdf', 1,
       ${"a".repeat(64)}, ${`${t}/${att}`}, ${`fb-att-${n}`})`;
+  // CR-196: nhóm quyền công ty trỏ vai app contracts (FK restrict company_roles → app_roles) + người thuộc nhóm.
+  // Vai app mặc định của contracts gắn Group gói (cascade app_roles → groups, như bật gói thật; test-kit không tạo).
+  await sql`insert into admin.app_roles (tenant_id, pack, key, name, level, group_id, is_default)
+    select g.tenant_id, 'contracts', r.k, jsonb_build_object('vi', r.k), r.lv, g.id, true
+    from admin.groups g join (values ('viewer', 'read'), ('editor', 'write'), ('owner', 'admin')) r(k, lv)
+      on g.key like '%-' || r.k and g.name ->> 'vi' like 'contracts%'
+    where g.tenant_id = ${t}::uuid on conflict do nothing`;
+  await sql`update admin.groups set updated_by = ${u1}::uuid where tenant_id = ${t}::uuid`;
+  await sql`select admin.seed_company_roles(${t}::uuid)`;
+  await sql`update admin.company_roles cr set contracts_role_id = ar.id from admin.app_roles ar
+    where cr.tenant_id = ${t}::uuid and ar.tenant_id = cr.tenant_id and ar.pack = 'contracts' and ar.is_default
+      and ar.key = case cr.key when 'manager' then 'owner' when 'staff' then 'editor' else 'viewer' end`;
+  await sql`update admin.users u set company_role_id = cr.id from admin.company_roles cr
+    where u.tenant_id = ${t}::uuid and cr.tenant_id = u.tenant_id and cr.key = 'manager'`;
   await sql`insert into community.settings (tenant_id, user_id) values (${t}::uuid, ${u1}::uuid)`;
   await sql`insert into knowledge.documents (tenant_id, title, content_hash) values (${t}::uuid, 'Tài liệu', ${String(n).padStart(64, "0")})`;
   store.files.set(`fb-att-${n}`, "hub-org");
@@ -116,6 +130,11 @@ describe("tool-tenant-purge", () => {
     expect(r.kind).toBe("dry");
     if (r.kind !== "dry") return;
     expect(r.counts["admin.users"]).toBe(3);
+    expect(r.counts["admin.company_roles"]).toBe(3);
+    expect(r.counts["admin.app_roles"]).toBe(3);
+    const [linked] = await sql<{ n: number }[]>`select count(*)::int as n from admin.company_roles
+      where tenant_id = ${A}::uuid and contracts_role_id is not null`;
+    expect(linked?.n).toBe(3);
     expect(r.counts["hub.conversations"]).toBe(1);
     expect(r.counts["admin.audit_log"]).toBe(1);
     expect(r.counts["admin.tenants"]).toBe(1);

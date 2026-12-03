@@ -220,7 +220,10 @@ function drain(nodes: Set<Rel>, edges: Fk[], order: Rel[]): void {
   }
 }
 
-/** Thứ tự xoá con trước cha. Vòng: bỏ FK cascade/set null; rồi FK nullable ⇒ preNull; deferrable ⇒ deferred; còn lại ⇒ FAIL. */
+/**
+ * Thứ tự xoá con trước cha. Vòng: bỏ FK set null/default; rồi cascade; rồi FK nullable ⇒ preNull; deferrable ⇒ deferred;
+ * còn lại ⇒ FAIL. Set null bẻ trước cascade: bẻ cạnh cascade làm cha có thể xoá trước, kéo theo con khi bảng khác còn trỏ con.
+ */
 export function orderTables(where: Record<Rel, string>, fks: readonly Fk[]): Plan {
   const nodes = new Set(Object.keys(where).filter((r) => r !== TENANTS));
   let edges = fks.filter((f) => f.child !== f.parent && nodes.has(f.child) && nodes.has(f.parent));
@@ -229,15 +232,16 @@ export function orderTables(where: Record<Rel, string>, fks: readonly Fk[]): Pla
   const deferred: Fk[] = [];
   drain(nodes, edges, order);
   const breakers: ((f: Fk) => boolean)[] = [
-    (f) => f.del === "c" || f.del === "n" || f.del === "d",
+    (f) => f.del === "n" || f.del === "d",
+    (f) => f.del === "c",
     (f) => f.nullable,
     (f) => f.deferrable,
   ];
   for (const [i, can] of breakers.entries()) {
     if (nodes.size === 0) break;
     const cut = edges.filter((e) => nodes.has(e.child) && nodes.has(e.parent) && can(e));
-    if (i === 1) preNull.push(...cut);
-    if (i === 2) deferred.push(...cut);
+    if (i === 2) preNull.push(...cut);
+    if (i === 3) deferred.push(...cut);
     edges = edges.filter((e) => !cut.includes(e));
     drain(nodes, edges, order);
   }

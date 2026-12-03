@@ -116,6 +116,27 @@ describe("tenant-purge · kế hoạch", () => {
     const def = [...base, fk("a.dept", "a.users"), fk("a.users", "a.dept", { deferrable: true })];
     expect(orderTables(where, def).deferred).toHaveLength(1);
   });
+  it("vòng có cả set null lẫn cascade ⇒ bẻ ở set null trước (cascade xoá cha không kéo theo con còn bị trỏ)", () => {
+    // Lỗi smoke 2026-12-03 (CR-196): groups→users (set null), users→company_roles→app_roles (restrict), app_roles→groups (cascade).
+    // Bẻ cả hai cùng lúc ⇒ groups xoá trước, cascade xoá app_roles khi company_roles còn trỏ ⇒ FK lỗi.
+    const tables = [
+      T("admin.tenants", null),
+      T("a.users"),
+      T("a.groups"),
+      T("a.company_roles"),
+      T("a.app_roles"),
+    ];
+    const fks = [
+      fk("a.groups", "a.users", { del: "n", nullable: true }),
+      fk("a.users", "a.company_roles"),
+      fk("a.company_roles", "a.app_roles"),
+      fk("a.app_roles", "a.groups", { del: "c" }),
+    ];
+    const o = orderTables(purgeSet(tables), fks).order;
+    expect(o.indexOf("a.users")).toBeLessThan(o.indexOf("a.company_roles"));
+    expect(o.indexOf("a.company_roles")).toBeLessThan(o.indexOf("a.app_roles"));
+    expect(o.indexOf("a.app_roles")).toBeLessThan(o.indexOf("a.groups"));
+  });
   it("bảng tenant_id thiếu trong thứ tự ⇒ FAIL", () => {
     const p = orderTables(purgeSet([T("a.x")]), []);
     expect(() => assertCovered([T("a.x"), T("a.new")], p)).toThrow(/a\.new/);
