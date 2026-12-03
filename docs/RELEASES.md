@@ -67,3 +67,19 @@ Mỗi dòng do `bun run release:log --env <staging|prod> --ref <sha>` ghi (deplo
 | 2026-11-20 | staging | 6f67a4e1e | admin 0040 · hub 0172 · community:0033 contracts:0129 dlc:0001 knowledge:0006 pkdemo:0002 | CR-195 | MSI VN |
 | 2026-11-20 | staging | e78bcaec7 | admin 0040 · hub 0172 · community:0033 contracts:0129 dlc:0001 knowledge:0006 pkdemo:0002 | CR-195, CR-194 | MSI VN |
 | 2026-11-20 | prod | cf46571c0 | admin 0040 · hub 0172 · community:0033 contracts:0129 dlc:0001 knowledge:0006 pkdemo:0002 | CR-195, CR-194 | MSI VN |
+| 2026-11-26 | staging | e40033ff4 | admin 0046 · hub 0176 · community:0033 contracts:0129 dlc:0001 knowledge:0006 pkdemo:0002 | CR-196, CR-184, CR-195 | MSI VN |
+| 2026-11-26 | staging | c2e104549 | admin 0046 · hub 0176 · community:0033 contracts:0129 dlc:0001 knowledge:0006 pkdemo:0002 | CR-196 | MSI VN |
+| 2026-11-30 | staging | 971ff705e | admin 0046 · hub 0176 · community:0033 contracts:0129 dlc:0001 knowledge:0006 pkdemo:0002 | CR-196 | MSI VN |
+| 2026-11-30 | staging | 5b6f5fbda | admin 0046 · hub 0176 · community:0033 contracts:0129 dlc:0001 knowledge:0006 pkdemo:0002 | CR-196 | MSI VN |
+| 2026-11-30 | staging | 3b2630535 | admin 0047 · hub 0176 · community:0033 contracts:0129 dlc:0001 knowledge:0006 pkdemo:0002 | CR-196 | MSI VN |
+| 2026-11-30 | staging | a2b1a7831 | admin 0047 · hub 0176 · community:0033 contracts:0129 dlc:0001 knowledge:0006 pkdemo:0002 | CR-196 | MSI VN |
+| 2026-12-01 | staging | 9576efaa9 | admin 0047 · hub 0176 · community:0033 contracts:0129 dlc:0001 knowledge:0006 pkdemo:0002 | CR-197, CR-196 | MSI VN |
+| 2026-12-01 | staging | 2809dc6c9 | admin 0047 · hub 0176 · community:0033 contracts:0129 dlc:0001 knowledge:0006 pkdemo:0002 | CR-197 | MSI VN |
+| 2026-12-01 | staging | 1b8b9fc09 | admin 0047 · hub 0176 · community:0033 contracts:0129 dlc:0001 knowledge:0006 pkdemo:0002 | CR-197 | MSI VN |
+| 2026-12-01 | staging | cd1d01b9a | admin 0047 · hub 0176 · community:0033 contracts:0129 dlc:0001 knowledge:0006 pkdemo:0002 | CR-197 | MSI VN |
+| 2026-12-01 | staging | c632665f3 | admin 0047 · hub 0176 · community:0033 contracts:0129 dlc:0001 knowledge:0006 pkdemo:0002 | CR-198, CR-196, CR-197 | MSI VN |
+| 2026-12-01 | staging | 7aef9acbb | admin 0047 · hub 0176 · community:0033 contracts:0129 dlc:0001 knowledge:0006 pkdemo:0002 | CR-199, CR-197, CR-198, CR-196 | MSI VN |
+| 2026-12-01 | staging | 37a65cdf3 | admin 0047 · hub 0176 · community:0033 contracts:0129 dlc:0001 knowledge:0006 pkdemo:0002 | CR-199, CR-196 | MSI VN |
+| 2026-12-03 | staging | 03128f650 | admin 0047 · hub 0176 · community:0033 contracts:0130 dlc:0001 knowledge:0006 pkdemo:0002 | CR-196, CR-199, CR-200 | MSI VN |
+| 2026-12-03 | staging | 005133cc8 | admin 0047 · hub 0176 · community:0033 contracts:0130 dlc:0001 knowledge:0006 pkdemo:0002 | CR-196, CR-191 | MSI VN |
+| 2026-12-03 | staging | 256e7f821 | admin 0047 · hub 0176 · community:0033 contracts:0130 dlc:0001 knowledge:0006 pkdemo:0002 | CR-196, CR-200 | MSI VN |

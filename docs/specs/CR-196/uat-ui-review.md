@@ -82,3 +82,105 @@ Kết luận: **không có lỗi nút lưu**. Dùng tài khoản `an.uat` («UAT
 - Không có Cao; không soi từng ảnh #11 riêng; #6 ca có việc, #16 trạng thái trống chưa kiểm. Chỉ giao diện sáng. N5 là số đo thô, mạng và máy chủ test có thể chậm.
 - Phiên đăng nhập: mỗi vai một lần (owner 1 + admin 1 + cuong 1 + demo-editor 1 + an.uat 1, thêm vài lần thử đầu bị lỗi script). Phiên không dùng lại được qua file (refresh xoay vòng) nên chạy trong một tiến trình duy nhất.
 - Dữ liệu tạo trên demo: nhân viên «UAT R2 An» (`an.uat`, chức danh chính Kế toán trưởng, đã có chữ ký «gõ họ tên»). Đã cho nghỉ việc qua UI (trạng thái «Đã nghỉ»). Không đổi dữ liệu có sẵn.
+
+## Lượt 3 (2026-11-30, bản test 971ff705e, Playwright thật, Công ty Demo)
+Vai: `demo-owner` (Nguyễn Văn An, Quản lý) và nhân viên mới «UAT R3 Bình» (`binh.uat`). 1440×900 và 390×844; sáng, tối ở mục a, b (và thêm ở c, e). Ảnh: `docs/specs/CR-196/uat-ui/r3-*.png`. Mật khẩu (tạm và mới) che trước khi chụp; ảnh «tạo tài khoản» và «cấp lại» chỉ còn dấu chấm. Script: `.data/r3/srv.mjs` (máy chủ lệnh một tiến trình, git bỏ qua).
+
+| Mục | Kết quả | Bằng chứng | Ảnh |
+|---|---|---|---|
+| a1 Tạo «UAT R3 Bình» | Đạt | Hộp «Đã tạo tài khoản»: tên đăng nhập, «Chỉ hiện một lần…», Chép/Đóng; đóng hộp thì chip «Chưa đăng nhập (1)» | r3-a-them-nv-desktop, r3-a-mat-khau-tam-tao-desktop, r3-a-mat-khau-tam-tao-mobile |
+| a2 Bình đăng nhập, đổi mật khẩu | Đạt | Bắt «Đặt mật khẩu mới», vào được; dòng chuyển «Đang làm» | r3-a-doi-mat-khau-bat-buoc (lần sau) |
+| a3 Hộp xác nhận | Đạt | «Cấp lại mật khẩu tạm cho UAT R3 Bình?» «Mật khẩu hiện tại của UAT R3 Bình hết hiệu lực và UAT R3 Bình bị đăng xuất mọi nơi. Ở lần đăng nhập kế … phải đổi mật khẩu. Mật khẩu tạm chỉ hiện một lần.» Nêu đúng tên và hậu quả, dễ hiểu. Sáng/tối, 1440/390 đều đọc rõ, nút «Cấp lại mật khẩu» nổi bật | r3-a-hop-xac-nhan-desktop, -mobile, -desktop-toi, -mobile-toi |
+| a4 Huỷ không đổi gì | Đạt | Hộp đóng; Bình tải lại vẫn ở trong (không bị đăng xuất); dòng vẫn «Đang làm» | r3-a-sau-huy-desktop |
+| a5 Xác nhận: hiện một lần | Đạt | Toast «Đã cấp lại mật khẩu tạm cho UAT R3 Bình.»; hộp «Mật khẩu tạm mới của UAT R3 Bình»; Đóng thì mật khẩu không còn trong trang | r3-a-mat-khau-moi-desktop/-mobile/-desktop-toi/-mobile-toi, r3-a-sau-dong-desktop |
+| a6 Phiên cũ bị đăng xuất | Đạt | Tải lại tab của Bình ⇒ `/login` | r3-a-phien-cu-bi-dang-xuat |
+| a7 Mật khẩu cũ không dùng được | Đạt | 1 lần thử: «Sai thông tin đăng nhập.» | r3-a-mat-khau-cu-khong-dung-duoc |
+| a8 Mật khẩu tạm buộc đổi | Đạt | Màn «Đặt mật khẩu mới»; không đổi tiếp | r3-a-doi-mat-khau-bat-buoc |
+| a9 Dòng chính owner không có mục này | Đạt | Menu ⋯ của owner chỉ «Chuyển phòng ban» (1440 và 390); Bình có «Chuyển phòng ban / Cấp lại mật khẩu tạm / Cho nghỉ việc…» | r3-a-menu-chinh-owner-desktop, -mobile, r3-a-menu-binh-mobile(-toi) |
+| a10 Không «Tắt 2FA» ở CÔNG TY | Đạt | Không có trong menu ⋯ | như trên |
+| a11 Cho nghỉ việc | Đạt | Hộp «Không có việc nào cần chuyển.»; toast «UAT R3 Bình đã nghỉ việc…»; chip «Đã nghỉ (3)» có Bình | r3-a-cho-nghi-viec-desktop, r3-a-sau-nghi-viec-desktop |
+| b «Phạm vi xem hợp đồng» | Đạt (có nợ đã biết) | Cài đặt › Công ty có ô, mức hiện «Theo cơ cấu (người phụ trách, cấp dưới, phòng ban)»; mô tả dễ hiểu. Không bấm đổi, đóng hộp không lưu. 390px: ô và mô tả không tràn; hộp Cài đặt rộng 406/356 và thanh nút trên cùng bị cắt («Lưu c…») = nợ TECH-DEBT #313–#317. Sáng và tối đọc rõ | r3-b-pham-vi-desktop(-toi), r3-b-pham-vi-mobile(-toi) |
+| c1 Menu tài khoản không còn «Thành viên & điểm đối tác» | Đạt | 1440: Đổi mật khẩu, Xác thực hai bước, Chữ ký của tôi, Hồ sơ của tôi, Cài đặt Sổ Hợp Tác; 390: thêm «Nhân viên & sơ đồ», «Nhóm quyền» | r3-c-menu-tai-khoan-desktop, -mobile, -mobile-toi |
+| c2 `/contracts/settings/members` | Đạt | Chuyển sang `/company/staff?tab=members`, mở tab «Nhân viên» (sáng, 1440 và 390) | r3-c-dia-chi-cu-desktop, -mobile |
+| d N1 không thoáng «Chỉ xem…» | Đạt | Theo dõi DOM từ trước khi tải (MutationObserver, 3 lần tải mới): Nhóm quyền, Chức danh, Nhân viên: 0 lần xuất hiện câu «Chỉ xem. Nhóm của bạn không có…» trong suốt quá trình | r3-d-nhom-quyen-desktop, r3-d-chuc-danh-desktop, r3-d-nhan-vien-desktop |
+| e demo-viewer | Chưa kiểm | `demo-viewer` (Phan Thị Yến) bị chặn ở màn «Tạo chữ ký của bạn» lần đầu, không vượt được nếu không lưu chữ ký (đổi dữ liệu, ngoài phép). Chưa có tài khoản `hung.dinh`/chỉ xem khác trong tệp tài khoản. Chưa soi: không thấy email, không Thêm/Sửa/⋯, Nhóm quyền chỉ xem | r3-e-viewer-chan-chu-ky-lan-dau |
+
+Đếm: Đạt 15 (a1–a11, b, c1, c2, d) · Không 0 · Chưa kiểm 1 (e).
+
+### Lỗi mới (lượt 3)
+| # | Mức | Màn | Vấn đề và bước tái hiện | Ảnh |
+|---|---|---|---|---|
+| N7 | Trung | Đăng nhập lần đầu · `demo-viewer`, `demo-editor` | Cả hai tài khoản demo bị chặn ở «Tạo chữ ký của bạn» sau đăng nhập (đi tới `/company/staff` cũng về màn này, không có «Để sau»). Không thể kiểm vai chỉ xem bằng tài khoản smoke. Tái hiện: đăng nhập `demo-viewer` mã công ty `demo` | r3-e-viewer-chan-chu-ky-lan-dau |
+| N8 | Thấp | Nhân viên · chip trạng thái | Sau «Cấp lại mật khẩu tạm» cho người đã đăng nhập, dòng vẫn «Đang làm» và chip «Chưa đăng nhập (0)» dù người đó phải đổi mật khẩu lại. Có thể là chủ ý; ghi để quyết. Tái hiện: bước a5 | r3-a-sau-dong-desktop |
+| N9 | Thấp | Cài đặt › Công ty › Phạm vi xem hợp đồng | Mô tả chỉ giải thích mức đang chọn («Theo cơ cấu: …»), không nói mức kia khi chưa chọn; nhãn và mô tả cùng cỡ chữ, dày đặc (6 dòng ở 390px) | r3-b-pham-vi-desktop, r3-b-pham-vi-mobile |
+| N10 | Thấp | Cổng vào «Tìm đường» `/contracts/settings/members` | Đích cuối là `?tab=members` (tên tab không có trên giao diện, tab «Nhân viên» vẫn sáng): không ảnh hưởng người dùng | r3-c-dia-chi-cu-desktop |
+Ghi chú (không phải lỗi): menu tài khoản của owner vẫn có «Xác thực hai bước» (2FA cá nhân của tài khoản, ngoài CÔNG TY); không đề xuất gì thêm. Đếm lỗi mới: Cao 0 · Trung 1 · Thấp 3.
+
+### Đo tải (N5, chỉ đo, ghi từ lúc `goto` tới khi có nội dung; mạng người soát, tải trực tiếp URL)
+| Trang | Lần đo (ms) |
+|---|---|
+| Nhân viên (owner) | 2674, 2621, 2654, 2834 |
+| Chức danh (owner) | 2674, 2535 |
+| Nhóm quyền (owner) | 4927, 2364, 2336 |
+
+### Giới hạn và dữ liệu (lượt 3)
+- Mục e chưa kiểm (N7). Không soi ca có việc dở ở «Cho nghỉ việc» (Bình không có việc). Tối chỉ mô phỏng bằng đặt `data-theme=dark` và class `dark` lên `<html>` (không đụng tuỳ chọn lưu của người dùng); không dùng nút giao diện của menu tài khoản.
+- Đăng nhập: owner 1, `demo-viewer` 1, `binh.uat` 3 (lần đầu, 1 sai mật khẩu cũ, 1 bằng mật khẩu tạm). Trình duyệt tắt khi xong.
+- Dữ liệu tạo trên demo: nhân viên «UAT R3 Bình» (`binh.uat`, nhóm Nhân viên, không email): trạng thái cuối «Đã nghỉ» (qua giao diện). Không đổi cài đặt, nhóm quyền, chức danh, hợp đồng hay người có sẵn.
+
+Điều phối bổ sung 2026-11-30 (lượt 3): N7 KHÔNG phải lỗi: CR-181 bắt buộc tạo chữ ký ở lần đăng nhập đầu (`docs/specs/CR-181/nghiep-vu.txt:7`, `:279`). Mục e chọn sai vai: ảnh r3-a-hop-xac-nhan-desktop cho thấy `demo-viewer` thuộc nhóm «Nhân viên», không phải «Chỉ xem»; người «Chỉ xem» là `hung.dinh` (U13). Mục e vẫn CHƯA KIỂM trên bản test. N10 không phải lỗi. Sau khi xét: Cao 0 · Trung 0 · Thấp 2 (N8, N9).
+
+## Lượt 4 (2026-11-30, bản test 5b6f5fbda, Playwright thật, Công ty Demo, CHỈ ĐỌC)
+Vai: `demo-owner` (Nguyễn Văn An, Quản lý). 1440×900 và 390×844, chế độ sáng. Một lần đăng nhập. Mọi POST/PUT/PATCH/DELETE ngoài đăng nhập bị chặn trong trình duyệt: **0 request ghi bị chặn** (không có gì cố ghi). Không lộ mật khẩu (không chụp trang đăng nhập, không trace/video/HAR; ảnh đã mở xem). Script: `.data/r4/` (git bỏ qua). Ảnh: `docs/specs/CR-196/uat-ui/r4-*.png`.
+
+| Ý | Kết quả | Bằng chứng | Ảnh |
+|---|---|---|---|
+| 1a Menu ⋯ người thường có «Cấp lại mật khẩu tạm» | Đạt | 13/13 người «Đang làm» (nhóm Nhân viên; Hợp đồng Sửa, Việc Giao việc, đã có mức cao nhất trong Demo): «Chuyển phòng ban / Cấp lại mật khẩu tạm / Cho nghỉ việc…», cả 1440 và 390 | r4-menu-desktop, r4-menu-mobile |
+| 1b Người chưa đăng nhập | Chưa kiểm | Chip «Chưa đăng nhập (0)», Demo không có | r4-nhan-vien-desktop |
+| 1c Hộp xác nhận + Huỷ | Đạt | «Cấp lại mật khẩu tạm cho Bùi Văn Khoa?» nêu tên, đăng xuất mọi nơi, phải đổi mật khẩu ở lần kế, chỉ hiện một lần; Huỷ đóng hộp, 0 request ghi | r4-hop-xac-nhan-desktop, r4-hop-xac-nhan-mobile |
+| 1d Dòng của mình | Đạt | Nguyễn Văn An: chỉ «Chuyển phòng ban» | (bảng menu trong log) |
+| 1e Quản trị công ty khác | Chưa kiểm | Demo chỉ có 1 người Quản lý (chính owner) | |
+| 1f Người đã nghỉ | Đạt | UAT R2 An, UAT R3 Bình, UAT Tạm: chỉ «Mở lại tài khoản», không có «Cấp lại…» | r4-da-nghi-desktop, r4-da-nghi-mobile |
+| 2 `hung.dinh` «Chỉ xem» | Chưa kiểm | Tệp tài khoản chỉ có demo-owner, demo-editor, demo-viewer, không có `hung.dinh`. Thấy có đúng 1 người nhóm «Chỉ xem» trong danh sách (tên không xác nhận được ở bước này); vai này không đăng nhập được | |
+| 3 Chữ dễ hiểu, không tràn, vùng bấm | Đạt | Không có từ kỹ thuật ở các màn trên; scrollWidth = clientWidth (1440, 390); 390px: nút ⋯ 44×44, nút Thêm nhân viên 44, mục menu 44, nút hộp xác nhận 44 (1440: 40) | r4-nhan-vien-mobile |
+| 4 Người chỉ có Nhân viên: Quản trị | Chưa kiểm trên bản test | Không có tài khoản phù hợp dùng được; không tạo người hay nhóm | |
+
+Đếm: Đạt 5 · Lỗi 0 · Chưa kiểm 4 (1b, 1e, 2, 4). Lỗi mới: Cao 0 · Trung 0 · Thấp 0.
+Ghi chú (không phải lỗi): cột «Chức danh» mọi người đều «Chọn chức danh» (chưa gán). Vai «Chỉ xem» (BR-NV-8 ngược, ý 2) và ý 4 vẫn cần tài khoản `hung.dinh` / người Nhân viên: Quản trị đã qua bước tạo chữ ký.
+
+## Lượt 5 (2026-11-30, bản test 3b2630535, Playwright thật, Công ty Demo, CHỈ ĐỌC)
+Vai: `demo-owner` (1440×900 và 390×844, sáng), `demo-editor`, `demo-viewer`. Mọi POST/PUT/PATCH/DELETE ngoài đăng nhập bị chặn trong trình duyệt: **0 request ghi bị chặn**. **4 request giả lập** (`page.route`, không tới máy chủ): 2 × POST tạo nhân viên trả 409 `STAFF_LEFT_EXISTS` (ý 3, 1440 và 390), 2 × POST reset-password trả 403 `ACCOUNT_ACTION_DENIED` reason `was_admin` (ý 4, 1440 và 390). Không chụp trang đăng nhập, không có mật khẩu trong ảnh. Script: `.data/r5/run.mjs`. Ảnh: `uat-ui/r5-*.png`.
+
+| Ý | Kết quả | Bằng chứng | Ảnh |
+|---|---|---|---|
+| 1 Người thường đã nghỉ | Đạt | 3 người (UAT R2 An, UAT R3 Bình, UAT Tạm): menu ⋯ chỉ «Mở lại tài khoản» (không bấm); 390px mục cao 44; không tràn | r5-y1-menu-da-nghi-desktop/-mobile, r5-y1-da-nghi-* |
+| 2 Người đang làm | Đạt | Bùi Văn Khoa: «Chuyển phòng ban / Cấp lại mật khẩu tạm / Cho nghỉ việc…»; hộp nêu tên, đăng xuất mọi nơi, đổi mật khẩu lần kế; Huỷ ⇒ 0 request ghi (cả 2 cỡ); dòng của mình chỉ «Chuyển phòng ban»; 390px nút hộp 44 | r5-y2-menu-*, r5-y2-hop-* |
+| 3 Trùng người đã nghỉ (PHẢN HỒI GIẢ) | Đạt có lỗi N11, N12 | Hiện «Tài khoản này đã nghỉ việc. Mở lại tài khoản cũ?» + nút «Mở lại tài khoản» (không bấm); không tràn; nút 44 ở 390px (1440: 32) | r5-y3-hoi-mo-lai-desktop/-mobile |
+| 4 Từng là quản trị (PHẢN HỒI GIẢ) | Đạt | Route giả chạy 1 lần mỗi cỡ, 0 request tới máy chủ; toast «Người này là hoặc từng là quản trị công ty. Nhờ đội Evolu.»; hộp đóng; không có mật khẩu; 390px toast 16–374 trong 390, không tràn | r5-y4-loi-quan-tri-desktop/-mobile |
+| 5a `demo-editor` | Đạt | `/company/staff`: «Bạn chỉ có quyền xem.», không Thêm, không ⋯, không cột Email; Nhóm quyền: «Chỉ xem. Nhóm của bạn không có Phân quyền: Quản trị.», không nút sửa (chỉ 3 thẻ nhóm, chưa bấm) | r5-y5-demo-editor-* |
+| 5b `demo-viewer` | Chưa kiểm | Bị chặn ở «Tạo chữ ký của bạn» (không làm, đổi dữ liệu); trang không có nội dung công ty | r5-y5-demo-viewer-nhan-vien-desktop |
+| 6 Chữ, tràn, vùng bấm | Đạt trừ N12 | Không từ kỹ thuật; scrollWidth = clientWidth ở mọi trang; 390px: ⋯, nút, mục menu đều 44 | như trên |
+
+Đếm: Đạt 6 · Lỗi 0 (ý) · Chưa kiểm 1 (5b).
+
+### Lỗi mới (lượt 5)
+| # | Mức | Màn | Vấn đề | Ảnh |
+|---|---|---|---|---|
+| N11 | Trung | Thêm nhân viên trùng người đã nghỉ | Cùng lúc với lời hỏi mở lại hiện thêm toast «Dữ liệu vừa được người khác cập nhật — tải lại để xem.» (khoá `contracts.errors.conflict`, không liên quan). Máy chủ thật cũng trả 409 nên có thể xảy ra thật; chưa tìm ra chỗ gắn toast, cần kiểm lại với phản hồi thật | r5-y3-hoi-mo-lai-desktop/-mobile |
+| N12 | Trung | Thêm nhân viên ở 390px | Khung lời hỏi nằm sát đáy hộp: nút «Mở lại tài khoản» bị nút «Tạo tài khoản» che nửa, hộp không tự cuộn tới | r5-y3-hoi-mo-lai-mobile |
+Đếm lỗi mới: Cao 0 · Trung 2 · Thấp 0. Ghi chú: toast ở 390px đè thanh dưới và nút trợ lý, không chặn thao tác (không tính lỗi).
+
+### Giới hạn (lượt 5)
+Ý 3, 4 dùng phản hồi giả (chỉ kiểm giao diện, không kiểm máy chủ). Không bấm «Mở lại tài khoản», không đổi nhóm. Ý 5b chưa kiểm. Đăng nhập 3 lần (owner, editor, viewer), trình duyệt đã tắt.
+
+## Lượt 6 (2026-12-01, bản test a2b1a7831, Playwright thật, Công ty Demo, CHỈ ĐỌC) — kiểm lại N11, N12
+Vai `demo-owner`. **Dùng phản hồi giả**: POST tạo nhân viên trả 409 `STAFF_LEFT_EXISTS` bằng `page.route` (3 request giả lập, không tới máy chủ). **0 request ghi bị chặn.** MutationObserver đặt trước khi gửi, ghi mọi nút/toast thêm vào trang. Không bấm «Mở lại tài khoản». Không chụp trang đăng nhập, không có mật khẩu. Script `.data/r6/run.mjs`; ảnh `uat-ui/r6-hoi-mo-lai-{desktop,mobile,ban-phim}.png`.
+
+| Lỗi | Cỡ | Kết quả | Số đo |
+|---|---|---|---|
+| N11 toast lạ | 1440 / 390 / 390×500 | Hết | Câu «Dữ liệu vừa được người khác cập nhật…» xuất hiện 0 lần ở cả 3 cỡ; không toast nào khác; lời hỏi «Tài khoản này đã nghỉ việc. Mở lại tài khoản cũ?» vẫn hiện |
+| N12 nút bị che | 390×844 | Hết | Nút top 650, bottom 694, cao 44, ngang 46–168; nút «Tạo tài khoản» top 723 ⇒ nút nằm trên chân hộp (cách 29px); trong màn hình; scrollWidth = clientWidth = 390 |
+| N12 giả lập bàn phím | 390×500 | Đạt | Viewport thu về 500 (chỉ giả lập, không phải bàn phím thật): lời hỏi top 280, nút top 306 / bottom 350 (cao 44), «Tạo tài khoản» top 379; hiện trọn, không tràn |
+| Tham chiếu | 1440×900 | Đạt | Nút cao 32 (cỡ desktop, như lượt 5), trên chân hộp, không tràn |
+
+Đếm: N11 đã hết · N12 đã hết · Lỗi mới: 0. Giới hạn: 390×500 là thu viewport, không có bàn phím ảo thật.
