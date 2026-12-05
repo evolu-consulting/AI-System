@@ -117,7 +117,14 @@
         "resetPassword": "Cấp lại mật khẩu tạm",
         "offboard": "Cho nghỉ việc…",
         "reopen": "Mở lại tài khoản",
-        "resetDenied": "Tài khoản này đang hoặc từng là quản trị công ty. Nhờ đội Evolu."
+        "resetDenied": "Tài khoản này đang hoặc từng là quản trị công ty. Nhờ đội Evolu.",
+        "delete": "Xoá (tạo nhầm)",
+        "deleteDenied": "Người này đã đăng nhập hoặc đã có dữ liệu — dùng Cho nghỉ việc"
+      },
+      "delete": {
+        "confirmTitle": "Xoá tài khoản {{name}}?",
+        "confirmBody": "Tài khoản {{name}} ({{username}}) bị xoá hẳn, không khôi phục được. Tên đăng nhập dùng lại được. Chỉ dùng khi tạo nhầm.",
+        "confirmAction": "Xoá tài khoản"
       },
       "extras": {
         "title": "Kiêm nhiệm",
@@ -183,13 +190,15 @@
         "offboarded": "{{name}} đã nghỉ việc. Đã chuyển cho {{receiver}}: {{moved}}.",
         "offboardedNone": "{{name}} đã nghỉ việc. Không có việc nào cần chuyển.",
         "reopened": "Đã mở lại tài khoản {{name}}.",
-        "passwordReset": "Đã cấp lại mật khẩu tạm cho {{name}}."
+        "passwordReset": "Đã cấp lại mật khẩu tạm cho {{name}}.",
+        "deleted": "Đã xoá tài khoản {{name}}."
       },
       "err": {
         "member_is_head": "Người này đang là trưởng phòng. Đổi trưởng phòng trước rồi chuyển.",
         "staff_left": "Tài khoản này đã nghỉ việc.",
         "self": "Không dùng được cho chính bạn. Hãy dùng Đổi mật khẩu trong menu tài khoản.",
         "not_found": "Không tìm thấy người này. Tải lại danh sách.",
+        "deleteBlocked": "Người này đã đăng nhập hoặc đã có dữ liệu — dùng Cho nghỉ việc.",
         "denied": {
           "protected": "Đây là tài khoản quản trị công ty. Nhờ đội Evolu.",
           "was_admin": "Người này là hoặc từng là quản trị công ty. Nhờ đội Evolu."

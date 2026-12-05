@@ -5,7 +5,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { createAccountRunner } from "./account-action";
-import { reopenStaff, resetStaffPassword } from "./api";
+import { deleteStaff, reopenStaff, resetStaffPassword } from "./api";
 import { staffErrorKey } from "./staff.lib";
 import type { TempPassword } from "./TempPasswordDialog";
 
@@ -13,6 +13,7 @@ export function useStaffActions(show: (t: TempPassword) => void, reload: () => v
   const { t } = useTranslation();
   const [confirm, setConfirm] = useState<StaffRow | null>(null);
   const [pending, setPending] = useState(false);
+  const [delTarget, setDelTarget] = useState<StaffRow | null>(null);
   const onError = (e: unknown) => toast.error(t(staffErrorKey(e).key));
   // Không giữ mật khẩu trong `data` của mutation (cache): chỉ đưa thẳng cho hộp hiện một lần.
   const reopen = useMutation({
@@ -52,5 +53,21 @@ export function useStaffActions(show: (t: TempPassword) => void, reload: () => v
     setPending(false);
     setConfirm(null);
   };
-  return { reopen, confirm, setConfirm, pending, confirmed };
+  // CR-201: xoá tài khoản tạo nhầm. Thành công ⇒ đóng hộp + tải lại danh sách; lỗi (đã có dữ liệu…) ⇒ báo lý do, danh sách tải lại để cờ cập nhật.
+  const del = useMutation({
+    meta: { ownConflict: true },
+    mutationFn: (a: { row: StaffRow; reason: string }) =>
+      deleteStaff(a.row.user_id, a.reason || undefined).then(() => a.row.display_name),
+    onSuccess: (name) => {
+      toast.success(t("company.staff.toast.deleted", { name }));
+      setDelTarget(null);
+      reload();
+    },
+    onError: (e) => {
+      onError(e);
+      setDelTarget(null);
+      reload();
+    },
+  });
+  return { reopen, confirm, setConfirm, pending, confirmed, del, delTarget, setDelTarget };
 }

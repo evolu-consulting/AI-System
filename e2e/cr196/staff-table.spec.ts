@@ -21,6 +21,7 @@ const fakeRow = (i: number, role: Role) => ({
   version: 1,
   can_reset_password: false,
   can_reopen: false,
+  can_delete: false,
 });
 
 /** Nhóm quyền THẬT của công ty (GET /admin/company/roles) để dòng giả có tên nhóm thật. */

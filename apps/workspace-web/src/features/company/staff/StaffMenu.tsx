@@ -17,6 +17,8 @@ const LABEL: Record<MenuAction, string> = {
   resetDenied: "company.staff.menu.resetPassword",
   offboard: "company.staff.menu.offboard",
   reopen: "company.staff.menu.reopen",
+  delete: "company.staff.menu.delete",
+  deleteDenied: "company.staff.menu.delete",
 };
 
 export function StaffMenu(p: {
@@ -45,29 +47,29 @@ export function StaffMenu(p: {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         {actions.map((a) =>
-          a === "resetDenied" ? (
+          a === "resetDenied" || a === "deleteDenied" ? (
             // aria-disabled (không dùng disabled của Radix) để bàn phím vẫn tới được và đọc được lý do.
             <DropdownMenuItem
               key={a}
               aria-disabled="true"
-              aria-describedby={`reset-denied-${p.row.user_id}`}
-              data-testid={`staff-reset-denied-${p.row.username}`}
+              aria-describedby={`${a}-${p.row.user_id}`}
+              data-testid={`staff-${a === "resetDenied" ? "reset" : "delete"}-denied-${p.row.username}`}
               className="h-auto flex-col items-start gap-0.5"
               onSelect={(e) => e.preventDefault()}
             >
               <span className="opacity-60">{t(LABEL[a])}</span>
               <span
                 aria-hidden="true"
-                id={`reset-denied-${p.row.user_id}`}
+                id={`${a}-${p.row.user_id}`}
                 className="max-w-64 whitespace-normal text-xs text-dim"
               >
-                {t("company.staff.menu.resetDenied")}
+                {t(`company.staff.menu.${a}`)}
               </span>
             </DropdownMenuItem>
           ) : (
             <DropdownMenuItem
               key={a}
-              danger={a === "offboard"}
+              danger={a === "offboard" || a === "delete"}
               onSelect={() => p.onAction(a, p.row)}
             >
               {t(LABEL[a])}

@@ -178,6 +178,8 @@ export const StaffRowSchema = z.strictObject({
   can_reset_password: z.boolean(),
   /** Q12: máy chủ tính bằng đúng `reopenDenial` của POST `/reopen`. Chỉ để hiển thị. */
   can_reopen: z.boolean(),
+  /** CR-201: «Xoá (tạo nhầm)» — máy chủ tính bằng đúng `deleteDenial` của DELETE (chưa đăng nhập, không dữ liệu, không phải quản trị/chính mình). Chỉ để hiển thị. */
+  can_delete: z.boolean(),
 });
 export type StaffRow = z.infer<typeof StaffRowSchema>;
 
@@ -227,6 +229,10 @@ export type StaffRejectReason = (typeof STAFF_REJECT_REASONS)[number];
 /** `ACCOUNT_ACTION_DENIED.details.reason` (403): `protected` = cấp lại mật khẩu bị từ chối (BR-NV-8, Q7, Q11); `was_admin` = mở lại tài khoản người đang/từng là quản trị (Q12). */
 export const ACCOUNT_DENY_REASONS = ["protected", "was_admin"] as const;
 export type AccountDenyReason = (typeof ACCOUNT_DENY_REASONS)[number];
+
+/** `STAFF_DELETE_BLOCKED.details.reason` (409, CR-201): đã đăng nhập · đang/từng là quản trị · còn quản lý/trưởng phòng/giám đốc · còn dữ liệu ở Hub/gói. */
+export const STAFF_DELETE_REASONS = ["logged_in", "admin", "has_org", "has_data"] as const;
+export type StaffDeleteReason = (typeof STAFF_DELETE_REASONS)[number];
 
 /** `PATCH /admin/company/staff/:id` (A9) — đổi phòng ban (null = ra khỏi phòng) và/hoặc cấp quản lý (null = bỏ). */
 export const StaffUpdateSchema = z
@@ -329,6 +335,8 @@ export const COMPANY_AREA_ERRORS = {
   STAFF_LEFT_EXISTS: 409,
   /** Cấp lại mật khẩu: đối tượng là quản trị công ty (BR-NV-8, Q11); `details.reason` = AccountDenyReason. */
   ACCOUNT_ACTION_DENIED: 403,
+  /** CR-201: xoá tài khoản tạo nhầm bị chặn; `details.reason` = StaffDeleteReason. */
+  STAFF_DELETE_BLOCKED: 409,
   /** CR-199 Q14: Evolu bật lại người nội bộ công ty khách đã active=false qua API cũ `/unlock` ⇒ dùng «Mở lại tài khoản» (`/staff/:id/reopen`). */
   USE_REOPEN: 409,
 } as const;

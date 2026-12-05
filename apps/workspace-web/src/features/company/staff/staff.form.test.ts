@@ -26,6 +26,7 @@ const row = (o: Partial<StaffRow>): StaffRow => ({
   version: 1,
   can_reset_password: false,
   can_reopen: false,
+  can_delete: false,
   ...o,
 });
 
@@ -106,11 +107,16 @@ describe("staffFormErrors", () => {
 
 describe("menuActions · mục «Cấp lại mật khẩu» mờ (mục 1)", () => {
   test("có Phân quyền: Quản trị, dòng khác, chưa nghỉ, máy chủ không cho ⇒ resetDenied", () => {
-    expect(menuActions(row({}), true, "x", true)).toEqual(["move", "resetDenied", "offboard"]);
+    expect(menuActions(row({}), true, "x", true)).toEqual([
+      "move",
+      "resetDenied",
+      "offboard",
+      "deleteDenied",
+    ]);
     expect(menuActions(row({}), false, "x", true)).toEqual(["resetDenied"]);
   });
   test("không có Phân quyền, dòng của mình, người đã nghỉ, hoặc máy chủ cho ⇒ như cũ", () => {
-    expect(menuActions(row({}), true, "x", false)).toEqual(["move", "offboard"]);
+    expect(menuActions(row({}), true, "x", false)).toEqual(["move", "offboard", "deleteDenied"]);
     expect(menuActions(row({}), true, "u1", true)).toEqual(["move"]);
     expect(menuActions(row({}), false, "u1", true)).toEqual([]);
     expect(menuActions(row({ status: "left" }), true, "x", true)).toEqual([]);
@@ -118,6 +124,7 @@ describe("menuActions · mục «Cấp lại mật khẩu» mờ (mục 1)", () 
       "move",
       "reset",
       "offboard",
+      "deleteDenied",
     ]);
   });
 });

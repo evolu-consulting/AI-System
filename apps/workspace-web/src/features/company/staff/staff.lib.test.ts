@@ -31,6 +31,7 @@ const row = (o: Partial<StaffRow>): StaffRow => ({
   version: 1,
   can_reset_password: false,
   can_reopen: false,
+  can_delete: false,
   ...o,
 });
 const err = (status: number, code: string, details?: unknown) =>
@@ -47,9 +48,13 @@ describe("staff.lib", () => {
   test("quyền: cột email chỉ cho Nhân viên: Quản trị; menu ⋯ theo cờ và quyền", () => {
     expect(showEmailCol(false)).toBe(false);
     expect(menuActions(row({}), false, "x")).toEqual([]);
-    expect(menuActions(row({}), true, "x")).toEqual(["move", "offboard"]);
+    expect(menuActions(row({}), true, "x")).toEqual(["move", "offboard", "deleteDenied"]);
     // cờ máy chủ quyết định, không suy từ trạng thái
-    expect(menuActions(row({ status: "locked" }), true, "x")).toEqual(["move", "offboard"]);
+    expect(menuActions(row({ status: "locked" }), true, "x")).toEqual([
+      "move",
+      "offboard",
+      "deleteDenied",
+    ]);
     expect(STATUS_META.locked.key).toBe("company.staff.status.locked");
     expect(menuActions(row({ status: "left", can_reopen: true }), true, "x")).toEqual(["reopen"]);
     expect(menuActions(row({}), true, "u1")).toEqual(["move"]);
@@ -58,8 +63,13 @@ describe("staff.lib", () => {
   test("menu ⋯ theo cờ × trạng thái", () => {
     const R = { can_reset_password: true };
     for (const status of ["active", "locked"] as const) {
-      expect(menuActions(row({ status, ...R }), true, "x")).toEqual(["move", "reset", "offboard"]);
-      expect(menuActions(row({ status }), true, "x")).toEqual(["move", "offboard"]);
+      expect(menuActions(row({ status, ...R }), true, "x")).toEqual([
+        "move",
+        "reset",
+        "offboard",
+        "deleteDenied",
+      ]);
+      expect(menuActions(row({ status }), true, "x")).toEqual(["move", "offboard", "deleteDenied"]);
     }
     // không còn mục «Tắt 2FA» ở CÔNG TY (Q6 bỏ)
     expect(menuActions(row({ ...R }), true, "x") as string[]).not.toContain("disable2fa");
@@ -78,8 +88,24 @@ describe("staff.lib", () => {
     expect(menuActions(row({ status: "locked", can_reopen: true }), true, "x")).toEqual([
       "move",
       "offboard",
+      "deleteDenied",
     ]);
     expect(menuActions(row({ ...R }), false, "u1")).toEqual([]);
+  });
+  test("CR-201: «Xoá (tạo nhầm)» theo cờ máy chủ, không cờ ⇒ mục mờ, không Nhân viên: Quản trị / dòng của mình ⇒ không có", () => {
+    expect(menuActions(row({ can_delete: true }), true, "x")).toEqual([
+      "move",
+      "offboard",
+      "delete",
+    ]);
+    expect(menuActions(row({ status: "locked", can_delete: true }), true, "x")).toContain("delete");
+    expect(menuActions(row({}), true, "x")).toContain("deleteDenied");
+    expect(menuActions(row({ can_delete: true }), false, "x")).toEqual([]);
+    expect(menuActions(row({ can_delete: true }), true, "u1")).toEqual(["move"]);
+    expect(menuActions(row({ status: "left", can_delete: true }), true, "x")).toEqual([]);
+    expect(staffErrorKey(err(409, "STAFF_DELETE_BLOCKED", { reason: "has_data" })).key).toBe(
+      "company.staff.err.deleteBlocked",
+    );
   });
   test("hộp Thêm: kiểm tra từng ô", () => {
     const ok = { name: "Trang Phạm", username: "trang.pham", email: "trang@a.vn", roleId: "r" };

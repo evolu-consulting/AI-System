@@ -108,3 +108,29 @@ export function reopenDenial(a: AccountActor, t: AccountFacts): ReopenDenial | n
   if (!a.active || a.levels?.perm !== "admin") return "no_perm_admin";
   return adminState(t) ? "was_admin" : null;
 }
+
+/** CR-201 · đối tượng của xoá tài khoản tạo nhầm: facts thường + đã từng đăng nhập + còn gắn cơ cấu + còn tham chiếu Hub/gói. */
+export type DeleteFacts = AccountFacts & { loggedIn: boolean; orgRefs: boolean; hubRefs: boolean };
+export type DeleteDenial =
+  | "not_found"
+  | "self"
+  | "no_staff_admin"
+  | "logged_in"
+  | "admin"
+  | "has_org"
+  | "has_data";
+
+/**
+ * CR-201 (ngoại lệ hẹp của BR-NG-4): xoá tài khoản tạo nhầm có được áp cho `t` không? null = được. Thứ tự cố định: không phải nội bộ (404) →
+ * chính mình → người gọi không có Nhân viên: Quản trị (người Evolu được) → đã đăng nhập → đang/từng là quản trị → còn là quản lý/trưởng phòng/giám đốc
+ * (xoá sẽ làm người khác mất quản lý) → còn dữ liệu ở Hub/gói. Đã nghỉ mà chưa từng đăng nhập vẫn xoá được.
+ */
+export function deleteDenial(a: AccountActor, t: DeleteFacts): DeleteDenial | null {
+  if (t.kind !== "internal") return "not_found";
+  if (a.id === t.id) return "self";
+  if (!a.platform && (!a.active || a.levels?.staff !== "admin")) return "no_staff_admin";
+  if (t.loggedIn) return "logged_in";
+  if (adminState(t)) return "admin";
+  if (t.orgRefs) return "has_org";
+  return t.hubRefs ? "has_data" : null;
+}

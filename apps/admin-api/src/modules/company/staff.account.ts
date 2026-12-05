@@ -13,6 +13,7 @@ import { tenantOf } from "../org/org.shared";
 import * as users from "../users/public";
 import { toUser, userAudit } from "../users/users.dto";
 import { lockAreaAdmins } from "./company.service";
+import { deleteDenials } from "./staff.delete";
 import { actorFromRows, assertAccountAllowed } from "./staff.denial";
 import * as repo from "./staff.repo";
 import { accountDenial, reopenDenial } from "./staff.rules";
@@ -35,12 +36,19 @@ export async function withAccountFlags(
   const rows = await repo.accountFacts(tx, t, isPlatform(c) ? ids : [...ids, c.actor.userId]);
   const actor = actorFromRows(who(c), rows);
   const byId = new Map(rows.map((r) => [r.id, r]));
+  const del = await deleteDenials(
+    tx,
+    t,
+    actor,
+    rows.filter((r) => ids.includes(r.id)),
+  );
   const items = list.items.map((i) => {
     const row = byId.get(i.user_id);
     return {
       ...i,
       can_reset_password: row !== undefined && accountDenial(actor, row) === null,
       can_reopen: row !== undefined && reopenDenial(actor, row) === null,
+      can_delete: row !== undefined && del.get(i.user_id) === null,
     };
   });
   return { items, total: list.total, counts: list.counts };

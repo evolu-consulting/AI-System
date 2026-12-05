@@ -156,6 +156,7 @@ const COMPANY_MESSAGES: Record<CompanyAreaErrorCode, string> = {
   REASON_REQUIRED: "A reason is required for support actions",
   STAFF_LEFT_EXISTS: "A former staff member already uses this username or email",
   ACCOUNT_ACTION_DENIED: "This account action is not allowed for this person",
+  STAFF_DELETE_BLOCKED: "This account cannot be deleted; use offboarding instead",
   USE_REOPEN: "Use reopen account (with a reason) for this person",
 };
 

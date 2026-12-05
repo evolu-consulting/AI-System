@@ -6,6 +6,8 @@ import {
   adminState,
   baseUsername,
   canSeeEmail,
+  type DeleteFacts,
+  deleteDenial,
   pickUsername,
   reopenDenial,
   resolveCreateRole,
@@ -143,5 +145,42 @@ describe("accountDenial (Q13): người từng là quản trị chỉ Evolu cấ
   test("người Evolu vẫn cấp lại được cho người từng là quản trị", () => {
     const evolu = { id: "pu", platform: true, active: true, levels: null };
     expect(accountDenial(evolu, who({ wasAdmin: true }))).toBeNull();
+  });
+});
+
+describe("staff.rules · CR-201 deleteDenial", () => {
+  const lv = (staff: "admin" | "view") =>
+    ({ contracts: "none", staff, perm: "none", task: "own" }) as AreaLevels;
+  const me = { id: "m", platform: false, active: true, levels: lv("admin") };
+  const target: DeleteFacts = {
+    id: "t",
+    active: true,
+    kind: "internal",
+    role: "member",
+    levels: lv("view"),
+    wasAdmin: false,
+    loggedIn: false,
+    orgRefs: false,
+    hubRefs: false,
+  };
+  test("được khi chưa đăng nhập, không dữ liệu, không phải quản trị", () => {
+    expect(deleteDenial(me, target)).toBeNull();
+    expect(deleteDenial(me, { ...target, active: false })).toBeNull();
+  });
+  test("thứ tự lý do cố định", () => {
+    expect(deleteDenial(me, { ...target, kind: "external" })).toBe("not_found");
+    expect(deleteDenial({ ...me, id: "t" }, target)).toBe("self");
+    expect(deleteDenial({ ...me, levels: lv("view") }, target)).toBe("no_staff_admin");
+    expect(deleteDenial({ ...me, active: false }, target)).toBe("no_staff_admin");
+    expect(deleteDenial(me, { ...target, loggedIn: true, hubRefs: true })).toBe("logged_in");
+    expect(deleteDenial(me, { ...target, wasAdmin: true, orgRefs: true })).toBe("admin");
+    expect(deleteDenial(me, { ...target, role: "tenant_admin" })).toBe("admin");
+    expect(deleteDenial(me, { ...target, orgRefs: true, hubRefs: true })).toBe("has_org");
+    expect(deleteDenial(me, { ...target, hubRefs: true })).toBe("has_data");
+  });
+  test("người Evolu không cần mức Nhân viên nhưng vẫn theo mọi điều kiện còn lại", () => {
+    const evolu = { id: "e", platform: true, active: true, levels: null };
+    expect(deleteDenial(evolu, target)).toBeNull();
+    expect(deleteDenial(evolu, { ...target, loggedIn: true })).toBe("logged_in");
   });
 });

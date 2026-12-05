@@ -21,7 +21,14 @@ export const STATUS_META: Record<StaffStatus, { key: string; badge: BadgeKind }>
 /** Email chỉ có khi là Nhân viên: Quản trị (API bỏ cột này với người khác). */
 export const showEmailCol = (canStaffAdmin: boolean) => canStaffAdmin;
 
-export type MenuAction = "move" | "reset" | "resetDenied" | "offboard" | "reopen";
+export type MenuAction =
+  | "move"
+  | "reset"
+  | "resetDenied"
+  | "offboard"
+  | "reopen"
+  | "delete"
+  | "deleteDenied";
 /**
  * Mục menu ⋯ của một dòng. «Cấp lại mật khẩu» và «Mở lại tài khoản» theo cờ máy chủ (BR-NV-8 Q11, BR-NV-2 Q12), không tự suy ra,
  * và không cần Nhân viên: Quản trị. Các mục khác cần Nhân viên: Quản trị. Dòng của mình không tự nghỉ.
@@ -43,7 +50,8 @@ export function menuActions(
       : [];
   if (!canStaffAdmin) return row.user_id === selfId ? [] : [...reset];
   if (row.user_id === selfId) return ["move"];
-  return ["move", ...reset, "offboard"];
+  // CR-201: «Xoá (tạo nhầm)» theo cờ máy chủ; không xoá được ⇒ mục mờ kèm lý do (chỉ người có Nhân viên: Quản trị, dòng khác).
+  return ["move", ...reset, "offboard", row.can_delete ? "delete" : "deleteDenied"];
 }
 
 /** Chip trạng thái → tham số `status` của API (Tất cả ⇒ không lọc). */
@@ -128,6 +136,7 @@ export function staffErrorKey(e: unknown): StaffErr {
     };
   const acc = accountErrorKey(code, e.status, d.reason);
   if (acc) return { key: acc };
+  if (code === "STAFF_DELETE_BLOCKED") return { key: "company.staff.err.deleteBlocked" };
   if (d.reason && REJECTS.test(d.reason)) return { key: `company.staff.err.${d.reason}` };
   if (DIRECT.includes(code)) return { key: `company.errors.${code}` };
   if (code === "VERSION_CONFLICT") return { key: "company.errors.VERSION_CONFLICT" };

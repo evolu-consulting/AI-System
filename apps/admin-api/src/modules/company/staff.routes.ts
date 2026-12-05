@@ -14,6 +14,7 @@ import { parseIdParam, parseJson, parseQuery } from "../../lib/http";
 import { requireSupportReason } from "../../lib/support-reason";
 import type { TestHooks } from "../../lib/test-hooks";
 import * as account from "./staff.account";
+import { deleteStaff } from "./staff.delete";
 import * as svc from "./staff.service";
 import type { StaffCall } from "./staff.types";
 
@@ -67,5 +68,8 @@ export function staffRoutes(d: Deps): Hono<AppVars> {
     const body = await parseJson(c, StaffUpdateSchema);
     return c.json(await svc.updateStaff(call(d, c), tenantQ(c), id, body));
   });
+  r.delete("/:id", guard(d, "admin"), reasonGuard, async (c) =>
+    c.json(await deleteStaff(call(d, c), tenantQ(c), parseIdParam(c))),
+  );
   return r;
 }

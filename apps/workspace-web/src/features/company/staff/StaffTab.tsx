@@ -14,6 +14,7 @@ import { useSuggestRoles, useTitles } from "../titles";
 import { localName } from "../titles/titles-logic";
 import { AccountConfirm } from "./AccountConfirm";
 import { AddStaffDialog } from "./AddStaffDialog";
+import { DeleteConfirm } from "./DeleteConfirm";
 import { MoveDialog } from "./MoveDialog";
 import { OffboardDialog } from "./OffboardDialog";
 import { StaffChips, StaffFilters } from "./StaffFilters";
@@ -73,12 +74,14 @@ export function StaffTab() {
     heads,
   };
 
-  const { reopen, confirm, setConfirm, pending, confirmed } = useStaffActions(setTemp, reload);
+  const { reopen, confirm, setConfirm, pending, confirmed, del, delTarget, setDelTarget } =
+    useStaffActions(setTemp, reload);
   const onAction = (a: MenuAction, r: StaffRow) => {
     if (a === "move") setMoving(r);
     else if (a === "offboard") setLeaving(r);
     else if (a === "reset") setConfirm(r);
     else if (a === "reopen") reopen.mutate(r);
+    else if (a === "delete") setDelTarget(r);
   };
   const Add = ICONS.add;
   const filtered = q || dept || role || chip !== "all";
@@ -171,6 +174,13 @@ export function StaffTab() {
         pending={pending}
         onCancel={() => setConfirm(null)}
         onConfirm={confirmed}
+      />
+      <DeleteConfirm
+        target={delTarget}
+        pending={del.isPending}
+        needReason={isPlatform}
+        onCancel={() => setDelTarget(null)}
+        onConfirm={(row, reason) => del.mutate({ row, reason })}
       />
       <TempPasswordDialog value={temp} onClose={() => setTemp(null)} />
     </section>

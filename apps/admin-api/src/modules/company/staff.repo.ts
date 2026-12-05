@@ -7,7 +7,10 @@ import type { AccountFacts } from "./staff.rules";
 
 /** Hàng danh sách do SQL trả (cờ `can_*` do service gắn sau, từ `accountFacts`). */
 export type StaffListRaw = Omit<StaffListResponse, "items"> & {
-  items: Omit<StaffListResponse["items"][number], "can_reset_password" | "can_reopen">[];
+  items: Omit<
+    StaffListResponse["items"][number],
+    "can_reset_password" | "can_reopen" | "can_delete"
+  >[];
 };
 
 const run = async <T>(tx: Tx, q: SQL): Promise<T[]> => (await tx.execute(q)) as unknown as T[];
@@ -201,4 +204,53 @@ export async function accountFacts(
         ? ({ contracts: r.contracts, staff: r.staff, perm: r.perm, task: r.task } as AreaLevels)
         : null,
   }));
+}
+
+/** CR-201 · MỘT câu cho cả tập `ids`: đã từng đăng nhập; còn là quản lý của người khác / trưởng phòng / giám đốc (xoá làm người khác mất quản lý). */
+export async function deleteFacts(
+  tx: Tx,
+  t: string,
+  ids: readonly string[],
+): Promise<Map<string, { loggedIn: boolean; orgRefs: boolean }>> {
+  if (ids.length === 0) return new Map();
+  const rows = await run<{ id: string; logged_in: boolean; org_refs: boolean }>(
+    tx,
+    sql`select u.id, u.last_login_at is not null as logged_in,
+        (exists (select 1 from admin.user_managers m where m.tenant_id = u.tenant_id and m.manager_id = u.id)
+          or exists (select 1 from admin.departments d where d.tenant_id = u.tenant_id and d.head_user_id = u.id)
+          or exists (select 1 from admin.tenants x where x.id = u.tenant_id and (x.ceo_user_id = u.id or x.director_user_id = u.id))) as org_refs
+      from admin.users u where u.tenant_id = ${t}::uuid and u.id = any(${pgArray(ids, "uuid")})`,
+  );
+  return new Map(rows.map((r) => [r.id, { loggedIn: r.logged_in, orgRefs: r.org_refs }]));
+}
+
+/**
+ * CR-201 · số tham chiếu Hub/gói theo người (hàm DEFINER `hub.staff_refs`, hub 0177; chỉ số đếm). Một câu kiểm hàm + một câu đếm.
+ * DB không có Hub ⇒ không có gì để mất (rỗng). Có Hub mà không gọi được hàm ⇒ `null` (fail-closed: người gọi coi như còn dữ liệu).
+ */
+export async function hubRefCounts(
+  tx: Tx,
+  t: string,
+  ids: readonly string[],
+): Promise<Map<string, number> | null> {
+  if (ids.length === 0) return new Map();
+  const [st] = await run<{ fn: boolean; real: boolean }>(
+    tx,
+    sql`select coalesce(has_function_privilege(to_regprocedure('hub.staff_refs(uuid,uuid[])'), 'EXECUTE'), false) as fn,
+      to_regclass('hub.review_tasks') is not null as real`,
+  );
+  if (!st?.fn) return st?.real ? null : new Map();
+  const rows = await run<{ user_id: string; n: number }>(
+    tx,
+    sql`select user_id, sum(n)::int as n from hub.staff_refs(${t}::uuid, ${pgArray(ids, "uuid")}) group by user_id`,
+  );
+  return new Map(rows.map((r) => [r.user_id, Number(r.n)]));
+}
+
+/** CR-201 · xoá hàng người + chức danh của họ (hub.person_titles không có FK). group_members/user_managers tự theo (CASCADE). */
+export async function deleteStaffRow(tx: Tx, t: string, id: string): Promise<void> {
+  await tx.execute(
+    sql`delete from hub.person_titles where tenant_id = ${t}::uuid and user_id = ${id}::uuid`,
+  );
+  await tx.execute(sql`delete from admin.users where tenant_id = ${t}::uuid and id = ${id}::uuid`);
 }

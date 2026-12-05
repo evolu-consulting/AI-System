@@ -117,7 +117,14 @@
         "resetPassword": "Reissue temporary password",
         "offboard": "Offboard…",
         "reopen": "Reopen account",
-        "resetDenied": "This account is or was a company administrator. Ask the Evolu team."
+        "resetDenied": "This account is or was a company administrator. Ask the Evolu team.",
+        "delete": "Delete (created by mistake)",
+        "deleteDenied": "This person has signed in or has data — use Offboard"
+      },
+      "delete": {
+        "confirmTitle": "Delete the account of {{name}}?",
+        "confirmBody": "The account {{name}} ({{username}}) is deleted for good and cannot be restored. The username can be reused. Use only for accounts created by mistake.",
+        "confirmAction": "Delete account"
       },
       "extras": {
         "title": "Additional titles",
@@ -183,13 +190,15 @@
         "offboarded": "{{name}} has left. Handed over to {{receiver}}: {{moved}}.",
         "offboardedNone": "{{name}} has left. Nothing needed to be moved.",
         "reopened": "Account {{name}} reopened.",
-        "passwordReset": "Temporary password reissued for {{name}}."
+        "passwordReset": "Temporary password reissued for {{name}}.",
+        "deleted": "Account {{name}} deleted."
       },
       "err": {
         "member_is_head": "This person heads their department. Change the head first.",
         "staff_left": "This account has already left.",
         "self": "Not available for your own account. Use Change password in the account menu.",
         "not_found": "This person was not found. Reload the list.",
+        "deleteBlocked": "This person has signed in or has data — use Offboard.",
         "denied": {
           "protected": "This is a company admin account. Ask the Evolu team.",
           "was_admin": "This person is or was a company admin. Ask the Evolu team."
