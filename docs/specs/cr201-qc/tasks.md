@@ -11,6 +11,7 @@ Soát 3 e2e CR-201 (staff-delete, mobile-more, staff-table), sửa e2e đọc ch
 
 ## Delta (so với docs/current)
 Không thay đổi hành vi (lý do: chỉ sửa/khoá test)
+Trạng thái gộp: chưa gộp
 
 ## Việc
 - [x] Soát + sửa journey-a:131, staff-table:205
