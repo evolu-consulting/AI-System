@@ -28,6 +28,6 @@ Không đụng chip lọc, menu ⋯, StaffMenu.tsx, staff.lib.ts. Chạm: StaffC
 #### Yêu cầu: Tab Nhân viên (nguồn: cr196-a14-staff-ui)
 Ô Trạng thái ở bảng và thẻ điện thoại chỉ hiện biểu tượng màu; chữ ở tooltip và nhãn truy cập.
 - Kịch bản: ô Trạng thái chỉ hiện biểu tượng màu (Đang làm xanh, Chưa đăng nhập vàng, Đã nghỉ xám), rê chuột thấy chữ, trình đọc màn hình đọc chữ; chip lọc giữ chữ [test: apps/workspace-web/src/features/company/staff/staff-table.test.tsx » CR-201]
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-05 (đợt cr201)
 
 ## Việc còn lại

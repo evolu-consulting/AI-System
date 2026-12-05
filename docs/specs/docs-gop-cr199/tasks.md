@@ -41,7 +41,7 @@ Dòng «Cập nhật: … Nguồn: …» (6 dòng, ở q13, mo-lai, tai-khoan-ui
 Không có dòng nào bị xoá mà không do Delta thay.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-05 (đợt cr201)
 
 Không thay đổi hành vi (lý do: chỉ gộp Delta đã duyệt của 4 lát CR-199 vào docs/current và đổi dòng trạng thái các lát đó)
 

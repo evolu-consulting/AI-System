@@ -28,7 +28,7 @@ unit `audience.rules.test.ts`; int `post-audience-edit.int.test.ts`, `community.
 - e2e mock không có persona quản trị ⇒ ca «quản trị thấy nút» chỉ ở int.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-05 (đợt cr201)
 
 ### MODIFIED community/nghiep-vu.md
 #### Yêu cầu: Lưu trữ, đánh dấu xong, xoá chỉ cho người đăng và quản trị công ty (mục 4)

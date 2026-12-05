@@ -23,7 +23,7 @@ Viết, chưa chạy (điều phối chạy cuối đợt).
 - Shell không lọc mục Công ty theo quyền (như thanh trái; server chặn màn) ⇒ ca nhân viên thường kiểm cùng danh sách với thanh trái, không kiểm «không thấy Nhân viên».
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-05 (đợt cr201)
 Không thay đổi hành vi (lý do: chỉ chuyển e2e)
 
 ## Việc còn lại

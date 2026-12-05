@@ -23,7 +23,7 @@ Không đổi code sản phẩm.
 - Đỏ đầu tiên chỉ do fixture (bước Duyệt còn mở ⇒ `settleStepTx` đặt `current_stage_idx` về bước Duyệt) — không phải lỗi sản phẩm.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-05 (đợt cr201)
 
 Không thay đổi hành vi (lý do: chỉ thêm int tái hiện; lỗi e2e K07 chưa tái hiện được ở tầng int).
 

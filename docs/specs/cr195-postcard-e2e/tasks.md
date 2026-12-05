@@ -25,6 +25,6 @@ e2e `community-web` (một lần).
 Ca 1 là UI thật: meta có thể rớt xuống 4 hàng khi phạm vi dài.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-05 (đợt cr201)
 
 Không thay đổi hành vi (lý do: chỉ ép dòng meta không xuống hàng, đã nằm trong Delta cr195-postcard-mobile).

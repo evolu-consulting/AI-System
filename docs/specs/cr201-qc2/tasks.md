@@ -11,7 +11,7 @@ Sửa 2 e2e đỏ trên staging: staff-delete bấm chip «Chưa đăng nhập»
 
 ## Delta (so với docs/current)
 Không thay đổi hành vi (lý do: chỉ sửa test)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-05 (đợt cr201)
 
 ## Việc
 - [x] staff-delete.spec.ts:39 bấm chip «Chưa đăng nhập»; ui-fixes.spec.ts:6 đổi sang khung «Thêm»

@@ -33,7 +33,7 @@ unit `staff.rules.test.ts`, `staff.lib.test.ts`, `staff.form.test.ts`; int `staf
 - Không đếm các cột «người làm» thuần ghi vết (updated_by…): người chưa đăng nhập không thể là người làm.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-05 (đợt cr201)
 
 ### MODIFIED company/cho-nghi-viec.md
 #### Yêu cầu: Xoá tài khoản tạo nhầm (ngoại lệ hẹp của «Không xoá tài khoản», BR-NG-4)

@@ -22,6 +22,6 @@ Giữ «chưa gộp» vì còn việc mở: `cr195-postcard-e2e` (2 việc về 
 - Tin lý do «không đổi hành vi» ghi trong Delta, không đọc lại code của từng lát.
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-05 (đợt cr201)
 
 Không thay đổi hành vi (lý do: chỉ đổi dòng trạng thái của các lát không đổi hành vi)

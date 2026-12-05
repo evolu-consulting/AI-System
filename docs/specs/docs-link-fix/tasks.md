@@ -247,7 +247,7 @@ cr136-msg-ux:34-36, cr148-messages:13, cr147b-people-profile:13, cr149-file-prev
 
 
 ## Delta (so với docs/current)
-Trạng thái gộp: chưa gộp
+Trạng thái gộp: đã gộp 2026-12-05 (đợt cr201)
 
 Không thay đổi hành vi (lý do: chỉ sửa liên kết test, dấu cảnh báo và đúng các câu được phép trong tài liệu, không đổi code)
 
