@@ -128,6 +128,41 @@ describe("CR-201 · xoá nhân viên tạo nhầm", () => {
     expect((await call(M1, "DELETE", `/staff/${v}`)).json.error.details.reason).toBe("has_data");
   });
 
+  test("từng loại tham chiếu còn lại đều chặn xoá: HĐ nhận (người phụ trách), luồng duyệt (người duyệt, người ký), agent, chữ ký xin đổi", async () => {
+    const hasData = async (u: string) => {
+      const r = await call(M1, "DELETE", `/staff/${u}`);
+      expect([r.status, r.json.error.details.reason]).toEqual([409, "has_data"]);
+      expect(await exists(u)).toBe(true);
+    };
+    // «người phụ trách HĐ nhận»: sau CR-146b nằm ở `trigger.params.owner_user_id` của quy trình (bảng `contracts.partner_settings` đã gỡ, 0111).
+    const ps = await fresh();
+    const trig = JSON.stringify({ event: "contract.received", params: { owner_user_id: ps } });
+    await owner`insert into hub.process_defs (tenant_id, key, name, stages, trigger)
+      values (${A}, 'nhan-hd-cr201', 'Nhận HĐ', '[{}]'::jsonb, ${trig}::text::jsonb)`;
+    await hasData(ps);
+    await owner`delete from hub.process_defs where tenant_id = ${A} and key = 'nhan-hd-cr201'`;
+    for (const step of [
+      { approver_user_id: "" },
+      { company_signer: { mode: "user", user_id: "" } },
+    ]) {
+      const u = await fresh();
+      const steps = JSON.stringify([JSON.parse(JSON.stringify(step).replace('""', `"${u}"`))]);
+      await owner`insert into contracts.approval_flows (tenant_id, steps) values (${A}, ${steps}::text::jsonb)`;
+      await hasData(u);
+      await owner`delete from contracts.approval_flows where tenant_id = ${A}`;
+    }
+    const ag = await fresh();
+    const agent = (await owner`select id from hub.agents limit 1`)[0]?.id ?? id(900);
+    await owner.begin(async (tx) => {
+      await tx`set local session_replication_role = replica`; // không phụ thuộc có sẵn agent nào
+      await tx`insert into hub.agent_grants (agent_id, tenant_id, subject_type, subject_id) values (${agent}, ${A}, 'user', ${ag})`;
+    });
+    await hasData(ag);
+    const sg = await fresh();
+    await owner`insert into hub.signature_change_grants (tenant_id, user_id) values (${A}, ${sg})`;
+    await hasData(sg);
+  });
+
   test("đang quản lý người khác ⇒ 409 has_org (xoá sẽ làm người khác mất quản lý)", async () => {
     const boss = await fresh();
     const sub = await fresh();
@@ -162,6 +197,21 @@ describe("CR-201 · xoá nhân viên tạo nhầm", () => {
     expect((await rowOf(HR, uid)).can_delete).toBe(true);
     expect((await call(HR, "DELETE", `/staff/${uid}`)).status).toBe(200);
     expect(await exists(uid)).toBe(false);
+  });
+
+  test("người Evolu (platform_admin + ?tenant_id): thiếu lý do ⇒ từ chối, có lý do ⇒ xoá được", async () => {
+    const u = await fresh();
+    const path = `/staff/${u}?tenant_id=${A}`;
+    const no = await client.asEvolu({ method: "DELETE", path });
+    expect(no.status).toBe(422);
+    expect(await exists(u)).toBe(true);
+    const ok = await client.asEvolu({
+      method: "DELETE",
+      path,
+      reason: "Khách tạo nhầm, yêu cầu xoá",
+    });
+    expect(ok.status).toBe(200);
+    expect(await exists(u)).toBe(false);
   });
 
   test("người đang/từng là quản trị ⇒ 409 admin (kể cả chưa đăng nhập)", async () => {

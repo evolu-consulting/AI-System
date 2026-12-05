@@ -225,7 +225,7 @@ export async function deleteFacts(
 }
 
 /**
- * CR-201 · số tham chiếu Hub/gói theo người (hàm DEFINER `hub.staff_refs`, hub 0177; chỉ số đếm). Một câu kiểm hàm + một câu đếm.
+ * CR-201 · số tham chiếu Hub/gói theo người (hàm DEFINER `hub.staff_refs`, hub 0177; n = số nguồn còn tham chiếu, chỉ cần > 0). Một câu kiểm hàm + một câu đếm.
  * DB không có Hub ⇒ không có gì để mất (rỗng). Có Hub mà không gọi được hàm ⇒ `null` (fail-closed: người gọi coi như còn dữ liệu).
  */
 export async function hubRefCounts(
