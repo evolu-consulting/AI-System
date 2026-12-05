@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luật chọn component</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work — sổ luật cho người code và agent: câu hỏi → luật → ví dụ Đúng/Sai
+   IDEA trang luật của chính web-kit: ví dụ vẽ bằng token hiện tại (Inter, --primary, --input, --card) để ai đọc cũng nhận ra component thật
+   PICTURE cây quyết định «chọn kiểu nút» ngay màn đầu, 6 kiểu nút thật đứng cạnh
+   COLOUR token sản phẩm: nền #f4f4f9, thẻ trắng, mực #0a0a0a, primary #4f46e5 (màu đổi theo tính năng chuyển màu nên không bàn)
+   TYPE Inter như sản phẩm
+   LAYOUT mỗi luật một khối: trái là luật, phải là Đúng/Sai; điện thoại xếp dọc */
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f9,#0e0f1c);--card:light-dark(#fff,#17182a);--fg:light-dark(#0a0a0a,#ececf4);--dim:light-dark(#6b6b6b,#9a9bb0);--line:light-dark(#e5e5e5,#2a2b40);--input:light-dark(#d4d4d8,#3a3b55);--muted:light-dark(#f5f5f5,#1f2035);--pri:light-dark(#4f46e5,#8b85ff);--pri-ink:light-dark(#fff,#0e0f1c);--accent:light-dark(#eef2ff,#24254a);--danger:light-dark(#9b1c1c,#ff8a8a);--ok:light-dark(#15803d,#6ee7a0);--bad:light-dark(#b91c1c,#ff8a8a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(4vw,16px)}
+.wrap{max-width:1160px;margin:0 auto}
+h1{font-size:clamp(28px,3.6vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0 0 10px}
+h2{font-size:22px;line-height:1.25;margin:0 0 4px;letter-spacing:-.01em}
+p{margin:0 0 10px;max-width:72ch}
+.dim{color:var(--dim)}
+.toc{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:14px}
+.toc a{color:var(--fg);text-underline-offset:4px;text-decoration-color:var(--input);padding:6px 0}
+@media(min-width:900px){.toc{position:sticky;top:0;background:var(--bg);z-index:4;padding-block:6px}}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:8px;font:600 14px Inter,sans-serif;white-space:nowrap;border:0;background:none;color:var(--fg)}
+.b.sm{height:30px;padding:0 10px;font-size:13px}
+.b.ic{width:36px;padding:0}.b.sm.ic{width:30px}
+.primary{background:var(--pri);color:var(--pri-ink)}
+.outline{border:1.5px solid var(--pri);color:var(--pri);background:var(--card)}
+.quiet{border:1px solid var(--input);background:var(--card);font-weight:500}
+.danger{border:1.5px solid var(--danger);color:var(--danger);background:var(--card)}
+.link{color:var(--pri);padding:0;height:auto;text-decoration:underline;text-underline-offset:3px;font-weight:500}
+.ghost{color:var(--dim)}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;margin-top:22px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.tree{list-style:none;margin:0;padding:0;counter-reset:t}
+.tree li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.tree li:first-child{border-top:0}
+.tree .q{font-weight:600}.tree .q small{display:block;font-weight:400;color:var(--dim);font-size:13px}
+.kinds{display:grid;gap:12px}
+.kind{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;align-items:center}
+.kind p{margin:0;font-size:13.5px}
+.kind code{font-size:12px;color:var(--dim)}
+.rule{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;padding:22px 0;border-top:1px solid var(--line)}
+.rule:first-of-type{border-top:0}
+.rule ul{margin:8px 0 0;padding-left:18px}.rule li{margin-bottom:6px}
+.rule li b{font-weight:600}
+.ex{display:grid;gap:10px}
+.do,.dont{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;position:relative}
+.do{box-shadow:inset 3px 0 0 var(--ok)}.dont{box-shadow:inset 3px 0 0 var(--bad)}
+.tag{font-size:12px;font-weight:700;margin-bottom:8px;display:block}
+.do .tag{color:var(--ok)}.dont .tag{color:var(--bad)}
+.why{font-size:12.5px;color:var(--dim);margin-top:8px}
+.row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.row:first-of-type{border-top:0}
+.row .t{flex:1}.row .t small{display:block;color:var(--dim);font-size:12px}
+.acts{display:flex;gap:6px;align-items:center}
+.hdr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hdr b{font-size:17px;flex:1}
+.chip{height:30px;padding:0 10px;border-radius:7px;font:500 13px Inter;border:1px solid var(--input);background:var(--card);color:var(--fg);display:inline-flex;align-items:center}
+.chip.on{background:var(--accent);border-color:var(--pri);color:var(--pri);font-weight:600}
+.segc{display:inline-flex;border:1px solid var(--input);border-radius:8px;padding:2px;background:var(--card)}
+.segc span{padding:4px 10px;border-radius:6px;font-size:13px}
+.segc .on{background:var(--muted);font-weight:600}
+.menu{border:1px solid var(--line);border-radius:8px;padding:4px;background:var(--card);width:220px;font-size:13.5px;margin-top:6px}
+.menu div{padding:6px 8px;border-radius:5px}.menu .r{color:var(--danger)}.menu hr{border:0;border-top:1px solid var(--line);margin:3px 0}
+.inp{border:1px solid var(--input);border-radius:8px;height:34px;padding:0 10px;display:flex;align-items:center;font-size:14px;background:var(--card)}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;color:var(--dim);font-weight:600;border-top:0}
+td:first-child{font-weight:600;white-space:nowrap}
+.cnt{font-variant-numeric:tabular-nums}
+.next{background:var(--fg);color:var(--bg)}
+.next .panel{background:transparent;border-color:color-mix(in srgb,var(--bg) 25%,transparent)}
+.next .dim{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.next ol{margin:8px 0 0;padding-left:20px}.next li{margin-bottom:6px}
+.mt{width:100%;border-collapse:collapse;font-size:13.5px}
+.mt th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--dim);font-weight:600;padding:6px 8px;border-top:0;white-space:nowrap}
+.mt td{padding:8px;border-top:1px solid var(--line);font-weight:400;white-space:nowrap;vertical-align:middle}
+.mt td:first-child{font-weight:600;white-space:normal}
+.mt .r{text-align:right;font-variant-numeric:tabular-nums}
+.mt small{display:block;color:var(--dim);font-size:12px;font-weight:400}
+.mt tr.sel td{background:var(--accent)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.d-ok{background:var(--ok)}.d-w{background:#b7791f}.d-b{background:var(--bad)}.d-n{background:var(--pri)}.d-x{background:var(--dim)}
+.bulk{display:flex;align-items:center;gap:8px;background:var(--fg);color:var(--bg);border-radius:8px;padding:6px 8px 6px 12px;font-size:13.5px;margin-bottom:8px;flex-wrap:wrap}
+.bulk .b{height:30px;font-size:13px}
+.bulk .quiet{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 40%,transparent)}
+.foot{display:flex;justify-content:space-between;color:var(--dim);font-size:12px;padding-top:8px;border-top:1px solid var(--line);margin-top:2px}
+.fld{margin-bottom:10px}.fld label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}.fld label span{font-weight:400;color:var(--dim)}
+.fld .err{color:var(--bad);font-size:12.5px;margin-top:4px}
+.mcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;max-width:340px}
+.mcard .l1{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.mcard .l2{display:flex;justify-content:space-between;gap:8px;color:var(--dim);margin-top:4px}
+.aibox{border:1px dashed var(--pri);border-radius:10px;padding:10px 12px;font-size:13.5px}
+.aibox .src{color:var(--dim);font-size:12.5px;margin:4px 0 8px}
+.banner{background:#b7791f;color:#fff;border-radius:8px;padding:8px 12px;font-size:13.5px;font-weight:500}
+.emp{text-align:center;padding:18px 10px}.emp b{display:block;font-size:15px;margin-bottom:2px}.emp p{margin:0 auto 10px;color:var(--dim);font-size:13.5px}
+.wbar{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center;font-size:13px;margin:6px 0}
+.wbar i{display:block;height:14px;border-radius:4px;background:var(--accent);border:1px solid var(--pri)}
+.sc{border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12.5px;display:grid;gap:6px}
+.sc .z{border:1px dashed var(--input);border-radius:6px;padding:6px 8px;color:var(--dim)}
+.sc .z b{color:var(--fg);font-weight:600}
+.later{columns:2;column-gap:28px;margin:6px 0 0;padding-left:18px}.later li{break-inside:avoid}
+@media(max-width:860px){.hero,.rule{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.later{columns:1}}
+@media(max-width:520px){.kind{grid-template-columns:minmax(0,1fr)}.tree li{grid-template-columns:minmax(0,1fr)}td:first-child{white-space:normal}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="dots" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+<symbol id="dl" viewBox="0 0 24 24"><path d="M12 4v11m-4-4 4 4 4-4M5 20h14"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
+</svg>
+
+<header class="band">
+<div class="wrap">
+<h1>Luật chọn component: khi nào có viền, khi nào hiện, khi nào giấu</h1>
+<p>Web-kit đã có đủ component. Cái đang thiếu là luật <b>chọn</b>: nút có 6 kiểu nhưng chưa có luật nào nói khi nào dùng kiểu nào. Trong workspace-web, <code>quiet</code> (viền xám) dùng 115 lần và <code>outline</code> (viền màu) dùng 65 lần, hai kiểu này đang bị dùng lẫn cho cùng một loại việc. Trang này gom 19 nhóm luật, mỗi luật trả lời một câu hỏi «khi nào». Màu không bàn tới vì sản phẩm đã có tính năng chuyển màu. Nguồn luật: <code>packages/web-kit/src/ui/kit/RULES.md</code>.</p>
+<nav class="toc" aria-label="Mục lục"><a href="#nut">1. Kiểu nút</a><a href="#hien-giau">2. Hiện hay vào ⋯</a><a href="#chu">3. Chữ hay biểu tượng</a><a href="#vien">4. Viền</a><a href="#rut-gon">5. Rút gọn</a><a href="#sua">6. Sửa ở đâu</a><a href="#bao">7. Báo kết quả</a><a href="#bang">8. Bảng</a><a href="#form">9. Form</a><a href="#dinh-dang">10. Định dạng</a><a href="#cau-chu">11. Câu chữ</a><a href="#trang-thai">12. Trạng thái</a><a href="#loc">13. Tìm và lọc</a><a href="#ai">14. Trợ lý AI</a><a href="#vai">15. Đang làm với tư cách nào</a><a href="#lich-su">16. Lịch sử</a><a href="#rong">17. Không có dữ liệu</a><a href="#do-rong">18. Độ rộng</a><a href="#cuon">19. Cuộn</a><a href="#chot">Chốt</a></nav>
+
+<div class="hero" id="nut">
+<div class="panel">
+<h2>1. Chọn kiểu nút: hỏi lần lượt, dừng ở câu «có» đầu tiên</h2>
+<ol class="tree">
+<li><span class="q">Bấm vào chỉ để đi tới chỗ khác, không đổi dữ liệu?<small>«Xem tất cả», «Mở hợp đồng», tên người trong câu</small></span><span class="b link">link</span></li>
+<li><span class="q">Nút lặp lại ở mỗi dòng, mỗi thẻ, hoặc chỉ là biểu tượng trên thanh?<small>⋯ mỗi dòng, đóng, sửa nhanh, chuông</small></span><span class="b ghost ic"><svg class="i"><use href="#dots"/></svg></span></li>
+<li><span class="q">Là việc chính của màn, hộp thoại hoặc sheet?<small>Một chỗ chỉ một nút này</small></span><span class="b primary">Gửi duyệt</span></li>
+<li><span class="q">Xoá hoặc mất dữ liệu, và đang ở hộp xác nhận?<small>Trong menu thì chỉ là dòng chữ đỏ, không phải nút</small></span><span class="b danger">Xoá hợp đồng</span></li>
+<li><span class="q">Cần nổi bật trong một khối con, khi màn đã có nút chính ở đầu?<small>Trạng thái rỗng, panel chi tiết, thẻ Tổng quan</small></span><span class="b outline">Tạo hợp đồng đầu tiên</span></li>
+<li><span class="q">Còn lại: mọi nút phụ<small>Huỷ, Lưu nháp, Xuất file, Lọc</small></span><span class="b quiet">Lưu nháp</span></li>
+</ol>
+</div>
+<div class="panel kinds">
+<div class="kind"><span class="b primary">Gửi duyệt</span><p><b>primary</b>: nền đặc. Một chỗ một nút. Luôn có chữ.</p></div>
+<div class="kind"><span class="b quiet">Lưu nháp</span><p><b>quiet</b>: viền xám. Nút phụ mặc định, đứng cạnh primary hoặc trên thanh công cụ.</p></div>
+<div class="kind"><span class="b outline">Xem và ký</span><p><b>outline</b>: viền màu. Chỉ cho «việc chính của khối con». Không đặt cạnh primary.</p></div>
+<div class="kind"><span class="b ghost ic"><svg class="i"><use href="#pen"/></svg></span><p><b>ghost</b>: không viền, không nền. Nút lặp lại hoặc chỉ biểu tượng. Bắt buộc tooltip.</p></div>
+<div class="kind"><span class="b danger">Xoá</span><p><b>danger</b>: viền đỏ. Chỉ trong hộp xác nhận mất dữ liệu hoặc vùng «Nguy hiểm» cuối trang cài đặt.</p></div>
+<div class="kind"><span class="b link">Xem tất cả</span><p><b>link</b>: chỉ điều hướng. Không dùng để lưu, xoá hay gửi.</p></div>
+</div>
+</div>
+</div>
+</header>
+
+<main class="band" style="padding-top:0">
+<div class="wrap">
+
+<section class="rule">
+<div><h2>Hai nút cạnh nhau</h2><p>Ghép đôi luôn là <b>primary + quiet</b>. Hai nút ngang hàng mà không cái nào là việc chính ⇒ cả hai quiet.</p>
+<ul><li>Thứ tự: nút phụ bên trái, nút chính ngoài cùng bên phải (máy tính); điện thoại thì nút chính rộng hết ở dưới.</li><li>Hàng nút cùng cỡ; cùng có hoặc cùng không biểu tượng (đã có trong RULES.md).</li></ul></div>
+<div class="ex">
+<div class="do"><span class="tag">Đúng</span><div class="acts" style="justify-content:flex-end"><span class="b quiet">Lưu nháp</span><span class="b primary">Gửi duyệt</span></div></div>
+<div class="dont"><span class="tag">Sai</span><div class="acts" style="justify-content:flex-end"><span class="b outline">Lưu nháp</span><span class="b primary">Gửi duyệt</span></div><p class="why">Viền màu cạnh nền màu: mắt thấy hai việc chính, phải đọc chữ mới biết bấm cái nào.</p></div>
+</div>
+</section>
+
+<section class="rule" id="hien-giau">
+<div><h2>2. Hiện ra hay giấu vào ⋯</h2><p>Câu hỏi quyết định: <b>người dùng cần làm việc này ngay bây giờ không?</b></p>
+<ul>
+<li><b>Luôn hiện:</b> việc kế tiếp theo trạng thái («Duyệt», «Ký», «Gửi lại»). Không bao giờ giấu việc này.</li>
+<li><b>Hiện được:</b> tối đa <b>2 nút mỗi dòng</b> trên máy tính, <b>1 nút</b> trên điện thoại. Chỉ cho việc làm hằng ngày.</li>
+<li><b>Vào ⋯:</b> việc hiếm, việc quản trị, việc thứ 3 trở đi, mọi việc xoá/nghỉ việc/huỷ.</li>
+<li><b>Chỉ có 1 việc phụ</b> ⇒ hiện thẳng nút, không làm ⋯ chỉ chứa một mục.</li>
+<li><b>Bấm cả dòng = mở chi tiết.</b> Không thêm nút «Xem» trùng việc đó.</li>
+<li><b>Hiện khi rê chuột:</b> chỉ cho việc phụ trên máy tính, phải hiện cả khi focus bằng bàn phím. Điện thoại không có rê chuột ⇒ việc đó vào ⋯.</li>
+<li><b>Đầu trang:</b> 1 primary + tối đa 2 quiet; còn lại vào ⋯ (điện thoại đã có <code>pinMobile</code>).</li>
+</ul></div>
+<div class="ex">
+<div class="do"><span class="tag">Đúng — dòng hợp đồng chờ bạn</span>
+<div class="row"><span class="t">HĐ-2026-117 · Mầm non Hoa Mai<small>Chờ bạn ký</small></span><span class="acts"><span class="b sm quiet">Ký</span><span class="b sm ghost ic"><svg class="i"><use href="#dots"/></svg></span></span></div>
+<div class="row"><span class="t">HĐ-2026-115 · Cửa hàng Minh Châu<small>Đang hiệu lực</small></span><span class="acts"><span class="b sm ghost ic"><svg class="i"><use href="#dots"/></svg></span></span></div>
+<p class="why">Dòng cần ký thì có nút «Ký». Dòng không cần làm gì thì chỉ có ⋯. Nút lặp ở mỗi dòng dùng quiet cỡ nhỏ, không dùng primary.</p></div>
+<div class="dont"><span class="tag">Sai</span>
+<div class="row"><span class="t">HĐ-2026-115 · Cửa hàng Minh Châu</span><span class="acts"><span class="b sm quiet">Xem</span><span class="b sm quiet">Sửa</span><span class="b sm quiet">Sao chép</span><span class="b sm danger">Xoá</span></span></div>
+<p class="why">4 nút mỗi dòng, «Xem» trùng việc bấm dòng, nút xoá đứng ngoài: dễ bấm nhầm và bảng rối.</p></div>
+<div class="do"><span class="tag">Đúng — menu ⋯</span><div class="menu"><div>Sao chép hợp đồng</div><div>Tải PDF</div><hr><div class="r">Huỷ hợp đồng</div></div><p class="why">Việc nguy hiểm đứng cuối, ngăn bằng đường kẻ, chữ đỏ. Không có nút trong menu.</p></div>
+</div>
+</section>
+
+<section class="rule" id="chu">
+<div><h2>3. Có chữ hay chỉ biểu tượng</h2>
+<ul>
+<li><b>Chỉ biểu tượng</b> khi nghĩa ai cũng biết: tìm, đóng, thông báo, ⋯, sửa (bút), tải xuống, sao chép. Luôn có tooltip và <code>aria-label</code>.</li>
+<li><b>Có chữ</b> cho mọi việc nghiệp vụ: Duyệt, Ký, Chuyển phòng ban, Cho nghỉ việc. Biểu tượng là tuỳ chọn.</li>
+<li><b>Nút chính luôn có chữ.</b></li>
+<li><b>Thanh công cụ ≥ 4 nút</b> ⇒ nút ít dùng chỉ còn biểu tượng; 2 nút đầu giữ chữ.</li>
+<li><b>Trạng thái</b> có chữ kèm chấm màu. Ngoại lệ: cột trạng thái của bảng dày được chỉ dùng chấm, nếu chip lọc phía trên đã có tên các trạng thái (CR-201).</li>
+</ul></div>
+<div class="ex">
+<div class="do"><span class="tag">Đúng</span><div class="hdr"><b>Hợp đồng</b><span class="b ghost ic" title="Tải xuống"><svg class="i"><use href="#dl"/></svg></span><span class="b quiet"><svg class="i"><use href="#filter"/></svg>Lọc</span><span class="b primary"><svg class="i"><use href="#plus"/></svg>Tạo hợp đồng</span></div></div>
+<div class="dont"><span class="tag">Sai</span><div class="hdr"><b>Hợp đồng</b><span class="b ghost ic"><svg class="i"><use href="#plus"/></svg></span><span class="b quiet ic"><svg class="i"><use href="#filter"/></svg></span></div><p class="why">Việc chính chỉ còn dấu «+»: người dùng mới không biết nó tạo cái gì.</p></div>
+</div>
+</section>
+
+<section class="rule" id="vien">
+<div><h2>4. Khung và ô: khi nào có viền</h2>
+<ul>
+<li><b>Có viền:</b> thứ người dùng gõ hoặc chọn vào (ô nhập, ô chọn); thẻ chứa danh sách hoặc bảng chính; chip lọc chọn nhiều.</li>
+<li><b>Không viền:</b> nút lặp lại, mục menu, mục thanh trái, tab, phần bên trong thẻ (ngăn bằng đường kẻ mảnh hoặc khoảng trống 16px).</li>
+<li><b>Chọn một trong vài giá trị (≤ 4)</b> ⇒ ô chia đoạn: viền ở khung ngoài, mục bên trong không viền.</li>
+<li><b>Chọn nhiều</b> hoặc chip đếm số ⇒ chip có viền; đang chọn thì tô nền nhạt và viền màu.</li>
+<li><b>Không thẻ trong thẻ</b> (đã có trong RULES.md).</li>
+</ul></div>
+<div class="ex">
+<div class="do"><span class="tag">Đúng — chọn một (kiểu xem)</span><span class="segc"><span class="on">Bảng</span><span>Thẻ</span><span>Lịch</span></span></div>
+<div class="do"><span class="tag">Đúng — lọc theo trạng thái (chọn nhiều, có số)</span><div class="acts" style="flex-wrap:wrap"><span class="chip on">Chờ duyệt <span class="cnt">&nbsp;2</span></span><span class="chip">Chờ ký <span class="cnt">&nbsp;1</span></span><span class="chip">Hiệu lực <span class="cnt">&nbsp;12</span></span></div></div>
+<div class="dont"><span class="tag">Sai</span><div class="acts"><span class="b sm quiet">Bảng</span><span class="b sm primary">Thẻ</span><span class="b sm quiet">Lịch</span></div><p class="why">Dùng nút để chọn chế độ xem: trông như ba việc, và primary bị dùng cho trạng thái «đang chọn».</p></div>
+</div>
+</section>
+
+<section class="rule" id="rut-gon">
+<div><h2>5. Hiện hết hay rút gọn</h2>
+<div class="tbl"><table><thead><tr><th>Trường hợp</th><th>Luật</th></tr></thead><tbody>
+<tr><td>Chữ dài trong bảng</td><td>1 dòng + «…»; rê hoặc chạm thấy đủ. Trang chi tiết hiện đủ.</td></tr>
+<tr><td>Mô tả trong thẻ</td><td>2 dòng; dài hơn 3 dòng thì thêm «Xem thêm».</td></tr>
+<tr><td>Nhãn trên một dòng</td><td>Tối đa 2, còn lại «+N».</td></tr>
+<tr><td>Avatar nhóm</td><td>Tối đa 5, còn lại «+N» (đã có).</td></tr>
+<tr><td>Cột bảng</td><td>Tối đa 7 cột. Dư thì đưa vào dòng phụ dưới tên hoặc panel chi tiết.</td></tr>
+<tr><td>Giá trị lọc</td><td>≤ 5 và hay dùng ⇒ chip hiện sẵn. &gt; 5 ⇒ ô chọn. Ít dùng ⇒ vào «Lọc».</td></tr>
+<tr><td>Danh sách dài</td><td>20 mục mỗi lần, tải dần (đã có).</td></tr>
+<tr><td>Trường trong form</td><td>Hiện trường bắt buộc và hay dùng. Trường hiếm vào «Thêm chi tiết» (thu gọn).</td></tr>
+</tbody></table></div></div>
+<div class="ex">
+<div class="do"><span class="tag">Đúng</span><div class="row"><span class="t">Cung cấp thiết bị lọc nước cho chuỗi cửa hàng khu vực…<small>Nitigroup · 486.500.000 ₫ · <span style="color:var(--pri)">Pháp lý</span>, <span style="color:var(--pri)">Ưu tiên</span> +2</small></span></div></div>
+<div class="dont"><span class="tag">Sai</span><div class="row"><span class="t">Cung cấp thiết bị lọc nước cho chuỗi cửa hàng khu vực phía Nam giai đoạn 2026–2027 theo phụ lục giá đã thống nhất…</span></div><p class="why">Một ô chữ đẩy dòng cao gấp ba: bảng mất nhịp, mắt không quét được.</p></div>
+</div>
+</section>
+
+<section class="rule" id="sua">
+<div><h2>6. Sửa ở đâu</h2>
+<ul>
+<li><b>1 trường</b> ⇒ sửa tại chỗ: bấm vào giá trị, Enter để lưu, Esc để huỷ.</li>
+<li><b>2–6 trường</b> ⇒ hộp thoại (máy tính) hoặc sheet từ dưới lên (điện thoại).</li>
+<li><b>Hơn 6 trường, có nhiều bước hoặc soạn văn bản dài</b> ⇒ trang riêng.</li>
+<li><b>Cần so với danh sách</b> (xem nhanh, duyệt hàng loạt) ⇒ panel bên phải, danh sách vẫn còn.</li>
+<li><b>Không mở hộp thoại chỉ để có một ô nhập</b> ⇒ <code>InlineConfirm</code> (đã có).</li>
+</ul></div>
+<div class="ex">
+<div class="do"><span class="tag">Đúng — đổi một trường</span><div class="row"><span class="t">Hạn hợp đồng</span><span class="inp" style="width:150px;border-color:var(--pri)">31/05/2027</span></div></div>
+<div class="dont"><span class="tag">Sai</span><div class="row"><span class="t">Hạn hợp đồng: 31/05/2027</span><span class="b sm quiet">Sửa</span></div><p class="why">Bấm «Sửa» mở hộp thoại 1 ô rồi «Lưu»: ba thao tác cho một ngày.</p></div>
+</div>
+</section>
+
+<section class="rule" id="bao">
+<div><h2>7. Báo kết quả và lỗi</h2>
+<div class="tbl"><table><thead><tr><th>Chuyện gì</th><th>Báo bằng</th></tr></thead><tbody>
+<tr><td>Thành công, đổi lại được</td><td>Toast 6 giây + «Hoàn tác» (đã có).</td></tr>
+<tr><td>Thành công, có người làm tiếp</td><td>Toast nói ai làm tiếp: «Đã gửi. Chờ Quỳnh Anh duyệt.»</td></tr>
+<tr><td>Ô nhập sai</td><td>Chữ đỏ ngay dưới ô, mọi ô sai cùng lúc (đã có).</td></tr>
+<tr><td>Không lưu được cả form</td><td>Dải báo đầu khung; giữ nguyên dữ liệu đã nhập.</td></tr>
+<tr><td>Không có quyền</td><td>Vai không bao giờ có ⇒ ẩn. Có thể có ⇒ khoá + lý do (đã có).</td></tr>
+<tr><td>Đang tải</td><td>Dưới 300 ms không hiện gì. Lâu hơn ⇒ khung chờ đúng cỡ (đã có).</td></tr>
+<tr><td>Danh sách rỗng</td><td>Nói vì sao rỗng + một nút làm việc đầu tiên (outline).</td></tr>
+</tbody></table></div></div>
+<div class="ex">
+<div class="do"><span class="tag">Đúng — rỗng vì bộ lọc</span><p style="margin:4px 0"><b>Không có hợp đồng «Chờ ký»</b></p><p class="dim" style="font-size:13.5px">Mọi hợp đồng đã ký xong.</p><span class="b sm link">Xem tất cả hợp đồng</span></div>
+<div class="do"><span class="tag">Đúng — rỗng vì chưa có gì</span><p style="margin:4px 0"><b>Chưa có hợp đồng nào</b></p><p class="dim" style="font-size:13.5px">Tạo hợp đồng đầu tiên, hoặc tải lên một hợp đồng đã ký.</p><span class="b sm outline">Tạo hợp đồng đầu tiên</span></div>
+</div>
+</section>
+
+<section class="rule" id="bang">
+<div><h2>8. Bảng</h2><p>Hiện có 83 file tự dựng bảng. Đề xuất một <code>DataTable</code> chung trong web-kit làm sẵn các luật dưới đây; bảng chỉ khai báo cột, kiểu cột và thứ tự ưu tiên.</p>
+<ul>
+<li><b>Cột:</b> tối đa 7 cột hiện. Thứ tự: cái gì → với ai → bao nhiêu → khi nào → tình trạng → thao tác. Cột đầu giãn hết chỗ còn lại, cột khác co theo nội dung.</li>
+<li><b>Màn hẹp:</b> ẩn cột theo thứ tự ưu tiên khai báo trước; cột bị ẩn chuyển thành dòng phụ dưới tên. Không mỗi bảng tự đặt mốc riêng.</li>
+<li><b>Canh lề:</b> chữ canh trái; số và tiền canh phải, chữ số đều nhau, không xuống dòng; ô trống ghi «—».</li>
+<li><b>Một ô một dòng</b>, dài thì «…» + rê/chạm thấy đủ. Chỉ cột đầu được có dòng phụ.</li>
+<li><b>Dòng:</b> cao 52px, có dòng phụ 60px. Ngăn bằng đường kẻ mảnh, không tô xen kẽ. Dòng đang mở chi tiết tô nền nhạt.</li>
+<li><b>Bấm cả dòng = mở chi tiết.</b> Dòng không có chi tiết thì không bấm được, con trỏ không đổi.</li>
+<li><b>Sắp xếp:</b> mỗi bảng có thứ tự mặc định có lý do (việc cần làm trước, rồi mới nhất). Chỉ cho sắp những cột hay sắp. Thứ tự lưu trên địa chỉ trang.</li>
+<li><b>Tiêu đề cột</b> dính khi cuộn; IN HOA nhỏ: 12px (<code>text-xs</code>, mức nhỏ nhất luật điện thoại cho phép), đậm 600, giãn chữ 0.04em, màu xám — tách rõ khỏi dữ liệu. Áp cho mọi bảng.</li>
+<li><b>Thao tác:</b> cột ghim mép phải; tối đa 2 nút + ⋯ (nhóm 2).</li>
+<li><b>Chọn nhiều:</b> ô chọn chỉ có khi có việc hàng loạt. Đã chọn ⇒ thanh «Đã chọn 3 · [việc] · Bỏ chọn» thay chỗ bộ lọc. Chọn ở tiêu đề = chọn trang này; chọn hết kết quả phải bấm thêm. Xoá hàng loạt luôn hỏi lại kèm số lượng.</li>
+<li><b>Tải, rỗng, lỗi:</b> khung chờ đúng số cột; đổi lọc thì giữ dữ liệu cũ và làm mờ; rỗng do lọc ⇒ «Xoá lọc»; rỗng do chưa có ⇒ nút tạo cái đầu tiên; lỗi ⇒ báo trong khung bảng + «Thử lại», giữ bộ lọc.</li>
+<li><b>Phân trang:</b> 20 dòng. Danh sách để làm việc (hợp đồng, việc) tải dần khi cuộn; danh sách để tra (nhân viên, nhật ký) có số trang. Chân bảng luôn ghi tổng: «18 hợp đồng».</li>
+<li><b>Dòng tổng:</b> chỉ khi cộng lại có nghĩa; nằm cuối, đậm, tính trên toàn bộ kết quả lọc.</li>
+<li><b>Sửa trong bảng:</b> chỉ trường đơn và hay đổi (nhóm quyền, chức danh, hạn). Lưu xong báo tại ô; lỗi thì trả giá trị cũ kèm lý do.</li>
+<li><b>Điện thoại:</b> không dùng bảng mà dùng thẻ 3 dòng: tên + tình trạng · hai thông tin chính · thao tác. Ngoại lệ: bảng số thuần ≤ 4 cột ngắn (bảng giá) giữ bảng, cuộn ngang.</li>
+<li><b>Kiểu cột dựng sẵn:</b> người (avatar + tên + dòng phụ) · tiền · ngày · tình trạng (chấm + chữ; bảng dày chỉ chấm, theo CR-201) · nhãn (tối đa 2 + «+N»).</li>
+</ul></div>
+<div class="ex">
+<div class="do"><span class="tag">Đúng — máy tính</span>
+<div class="tbl"><table class="mt"><thead><tr><th>Hợp đồng</th><th>Đối tác</th><th class="r">Giá trị</th><th>Hạn</th><th>Tình trạng</th><th></th></tr></thead><tbody>
+<tr><td>HĐ-2026-117<small>Gói tư vấn vận hành</small></td><td>Mầm non Hoa Mai</td><td class="r">120.000.000 ₫</td><td>08/12</td><td><span class="dot d-w"></span>Chờ bạn ký</td><td><span class="acts"><span class="b sm quiet">Ký</span><span class="b sm ghost ic"><svg class="i"><use href="#dots"/></svg></span></span></td></tr>
+<tr class="sel"><td>HĐ-2026-118<small>Phân phối thiết bị lọc nước</small></td><td>Nitigroup</td><td class="r">486.500.000 ₫</td><td>12/12</td><td><span class="dot d-n"></span>Chờ Quỳnh Anh duyệt</td><td><span class="b sm ghost ic"><svg class="i"><use href="#dots"/></svg></span></td></tr>
+<tr><td>HĐ-2026-109<small>Ấn phẩm quý I</small></td><td>Nhà sách Phương Nam</td><td class="r">212.400.000 ₫</td><td>—</td><td><span class="dot d-x"></span>Nháp</td><td><span class="b sm ghost ic"><svg class="i"><use href="#dots"/></svg></span></td></tr>
+</tbody></table></div>
+<div class="foot"><span>18 hợp đồng · tổng 1.284.900.000 ₫</span><span>Việc cần bạn làm lên trước</span></div>
+<p class="why">Tiền canh phải, ô trống có «—», chỉ dòng cần ký mới có nút, dòng đang mở tô nền nhạt, chân bảng ghi tổng.</p></div>
+<div class="do"><span class="tag">Đúng — đang chọn nhiều</span><div class="bulk"><b style="flex:1">Đã chọn 3</b><span class="b quiet">Gửi duyệt</span><span class="b quiet">Bỏ chọn</span></div></div>
+<div class="do"><span class="tag">Đúng — điện thoại</span><div class="mcard"><div class="l1"><span>Mầm non Hoa Mai</span><span><span class="dot d-w"></span>Chờ bạn ký</span></div><div class="l2"><span>HĐ-2026-117 · hạn 08/12</span><span>120.000.000 ₫</span></div><div style="margin-top:8px"><span class="b sm quiet" style="width:100%">Ký</span></div></div></div>
+<div class="dont"><span class="tag">Sai</span><div class="tbl"><table class="mt"><thead><tr><th>Mã HĐ</th><th>Giá trị</th><th>Trạng thái</th></tr></thead><tbody><tr><td>HĐ-2026-117</td><td>120000000</td><td>pending_sign</td></tr><tr><td>HĐ-2026-109</td><td></td><td>draft</td></tr></tbody></table></div><p class="why">Tiền canh trái không định dạng, ô trống bỏ trắng, trạng thái là mã kỹ thuật, không nói ai làm tiếp.</p></div>
+</div>
+</section>
+
+<section class="rule" id="form">
+<div><h2>9. Form nhập liệu</h2>
+<ul>
+<li><b>Nhãn luôn nằm trên ô.</b> Placeholder chỉ để gợi ý ví dụ, không thay nhãn.</li>
+<li><b>Ghi «không bắt buộc»</b> cạnh trường tuỳ chọn, thay vì gắn dấu sao cho trường bắt buộc (đa số trường là bắt buộc).</li>
+<li><b>Độ rộng ô theo nội dung:</b> ngày, số tiền, số lượng hẹp; tên, địa chỉ rộng. Không kéo mọi ô rộng hết khung.</li>
+<li><b>Mặc định hợp lý:</b> người phụ trách là chính mình, ngày bắt đầu là hôm nay, phòng ban theo người tạo.</li>
+<li><b>Một cột</b> cho form thường. Hai cột chỉ cho cặp trường đi đôi (từ ngày – đến ngày, tỉnh – huyện).</li>
+<li><b>Lưu:</b> sửa tại chỗ một trường thì tự lưu; form nhiều trường thì bấm nút. Rời trang khi chưa lưu ⇒ hỏi lại.</li>
+<li><b>Lỗi:</b> báo dưới ô khi rời ô hoặc khi bấm gửi, mọi ô sai cùng lúc (đã có); con trỏ nhảy tới ô sai đầu tiên.</li>
+<li><b>Trường hiếm</b> vào phần «Thêm chi tiết» thu gọn.</li>
+</ul></div>
+<div class="ex">
+<div class="do"><span class="tag">Đúng</span>
+<div class="fld"><label>Đối tác</label><div class="inp">Công ty Nitigroup</div></div>
+<div class="acts" style="gap:10px;align-items:flex-start"><div class="fld"><label>Giá trị</label><div class="inp" style="width:170px">486.500.000 ₫</div></div><div class="fld"><label>Hạn ký</label><div class="inp" style="width:130px;border-color:var(--bad)">31/02/2027</div><div class="err">Ngày không có thật</div></div></div>
+<div class="fld"><label>Ghi chú <span>không bắt buộc</span></label><div class="inp" style="color:var(--dim)">Ví dụ: giao hàng theo đợt</div></div></div>
+<div class="dont"><span class="tag">Sai</span><div class="fld"><div class="inp" style="color:var(--dim)">Nhập giá trị hợp đồng *</div></div><div class="fld"><div class="inp" style="color:var(--dim)">Nhập hạn ký *</div></div><p class="why">Gõ vào là mất nhãn, không biết ô đang nhập là gì; ô ngày rộng như ô tên.</p></div>
+</div>
+</section>
+
+<section class="rule" id="dinh-dang">
+<div><h2>10. Định dạng dữ liệu</h2>
+<div class="tbl"><table><thead><tr><th>Loại</th><th>Cách viết</th></tr></thead><tbody>
+<tr><td>Tiền</td><td>12.500.000 ₫ — không xuống dòng. Chỗ chật: 12,5 tr ₫, rê chuột thấy số đủ.</td></tr>
+<tr><td>Ngày</td><td>Hôm nay 14:30 · Hôm qua 09:10 · 05/12 (năm nay) · 05/12/2025 (năm khác).</td></tr>
+<tr><td>Thời hạn</td><td>«Hết hạn sau 9 ngày», «Quá hạn 2 ngày» thay cho chỉ ghi ngày, khi người dùng cần hành động.</td></tr>
+<tr><td>Người</td><td>Bảng và chi tiết: họ tên đầy đủ. Chỗ chật, câu thông báo: tên gọi («Chờ Quỳnh Anh duyệt»).</td></tr>
+<tr><td>Số lượng</td><td>Có đơn vị: «3 hợp đồng», «12 người». Không «3 item».</td></tr>
+<tr><td>Trống</td><td>«—». Không để ô trắng, không «null», «N/A».</td></tr>
+<tr><td>Phần trăm</td><td>«12,5%», dấu phẩy thập phân.</td></tr>
+</tbody></table></div>
+<p class="dim" style="margin-top:8px;font-size:13.5px">Mọi định dạng đi qua một bộ hàm chung; máy kiểm chặn tự ghép chuỗi tiền và ngày.</p></div>
+<div class="ex">
+<div class="do"><span class="tag">Đúng</span><div class="row"><span class="t">Hết hạn sau 9 ngày<small>14/12 · Công ty Sao Việt</small></span><span class="cnt">36.000.000 ₫</span></div></div>
+<div class="dont"><span class="tag">Sai</span><div class="row"><span class="t">2026-12-14T00:00:00Z<small>Sao Viet</small></span><span>36000000 VND</span></div><p class="why">Ngày dạng máy, tiền không ngăn số, tên không dấu.</p></div>
+</div>
+</section>
+
+<section class="rule" id="cau-chu">
+<div><h2>11. Câu chữ</h2>
+<ul>
+<li><b>Nút = động từ + đối tượng:</b> «Gửi duyệt», «Xoá hợp đồng», «Thêm nhân viên». Không «OK», «Có», «Xác nhận» trơn.</li>
+<li><b>Báo lỗi hai phần:</b> chuyện gì xảy ra · giờ làm gì. «Không gửi được vì thiếu người duyệt. Chọn người duyệt rồi gửi lại.»</li>
+<li><b>Viết hoa chữ đầu câu</b>, không viết hoa mọi chữ. IN HOA chỉ dùng cho nhãn nhỏ: tiêu đề cột bảng, tên nhóm ở thanh trái. Không in hoa nút, tiêu đề màn, câu báo.</li>
+<li><b>Không từ kỹ thuật:</b> không «tenant», «slot», «status», «pending», mã lỗi.</li>
+<li><b>Độ dài:</b> tiêu đề màn ≤ 5 từ, nút ≤ 3 từ, toast ≤ 1 câu, mô tả dưới tiêu đề ≤ 1 câu.</li>
+<li><b>Một khái niệm một tên</b> trên toàn sản phẩm (luật G2): đã gọi «Nhóm quyền» thì không nơi nào gọi «Vai trò».</li>
+</ul></div>
+<div class="ex">
+<div class="do"><span class="tag">Đúng — hộp xác nhận</span><p style="margin:0 0 4px"><b>Xoá hợp đồng HĐ-2026-109?</b></p><p class="dim" style="font-size:13.5px">Hợp đồng nháp này chưa gửi cho ai. Xoá rồi không lấy lại được.</p><div class="acts" style="justify-content:flex-end"><span class="b sm quiet">Giữ lại</span><span class="b sm danger">Xoá hợp đồng</span></div></div>
+<div class="dont"><span class="tag">Sai</span><p style="margin:0 0 4px"><b>Xác nhận</b></p><p class="dim" style="font-size:13.5px">Bạn có chắc chắn muốn thực hiện thao tác này?</p><div class="acts" style="justify-content:flex-end"><span class="b sm quiet">Không</span><span class="b sm primary">OK</span></div><p class="why">Không nói xoá cái gì, mất gì; nút «OK» không cho biết bấm vào sẽ làm gì.</p></div>
+</div>
+</section>
+
+<section class="rule" id="trang-thai">
+<div><h2>12. Trạng thái và quy trình</h2>
+<ul>
+<li><b>Mỗi trạng thái một tên, một màu, một câu «ai làm tiếp»</b>, khai báo một chỗ dùng chung cho mọi module.</li>
+<li><b>Bảng màu trạng thái chung:</b> xanh = xong/đang chạy tốt · vàng = chờ người · đỏ = quá hạn/lỗi · màu chính = chờ người khác trong quy trình · xám = nháp/đã đóng.</li>
+<li><b>Hiện «ai làm tiếp»</b> thay cho tên trạng thái trơn: «Chờ Quỳnh Anh duyệt» hơn «Chờ duyệt».</li>
+<li><b>Từ 3 bước trở lên</b> ⇒ trang chi tiết có dải các bước: đã xong (ai, khi nào) · đang chờ · chưa tới.</li>
+<li><b>Chờ chính người đang xem</b> ⇒ ghi «Chờ bạn …», vào số đỏ của «Chờ tôi».</li>
+</ul></div>
+<div class="ex">
+<div class="do"><span class="tag">Đúng</span>
+<div class="row"><span class="dot d-ok"></span><span class="t">Soạn<small>Lê Văn Phúc · 01/12</small></span></div>
+<div class="row"><span class="dot d-n"></span><span class="t"><b>Kế toán duyệt</b><small>Phạm Quỳnh Anh · đang chờ 2 ngày</small></span></div>
+<div class="row"><span class="dot d-x"></span><span class="t">Giám đốc ký<small>Trần Minh</small></span></div></div>
+<div class="dont"><span class="tag">Sai</span><div class="row"><span class="t">Trạng thái: <b>Đang xử lý</b></span></div><p class="why">Không biết ai đang giữ, chờ bao lâu, ai làm tiếp.</p></div>
+</div>
+</section>
+
+<section class="rule" id="loc">
+<div><h2>13. Tìm và lọc</h2>
+<ul>
+<li><b>Bộ lọc, ô tìm, sắp xếp lưu trên địa chỉ trang:</b> tải lại hoặc gửi link vẫn giữ.</li>
+<li><b>Ô tìm nói rõ tìm theo gì:</b> «Tìm theo tên hoặc tên đăng nhập».</li>
+<li><b>Có lọc đang bật ⇒ hiện số và nút «Xoá lọc».</b> Nút «Lọc» ghi «Lọc · 2».</li>
+<li><b>Chip đếm số</b> đếm trên toàn bộ dữ liệu, không chỉ trang đang xem (đã có BR-QV-6).</li>
+<li><b>Gõ để tìm</b> chờ người dùng ngừng gõ một nhịp rồi mới tìm; không cần bấm Enter.</li>
+<li><b>Rỗng do lọc khác rỗng do chưa có</b> (nhóm 7).</li>
+</ul></div>
+<div class="ex">
+<div class="do"><span class="tag">Đúng</span><div class="acts" style="flex-wrap:wrap"><span class="inp" style="flex:1;min-width:180px;color:var(--dim)">Tìm theo số HĐ hoặc đối tác</span><span class="b quiet"><svg class="i"><use href="#filter"/></svg>Lọc · 2</span><span class="b sm link">Xoá lọc</span></div></div>
+<div class="dont"><span class="tag">Sai</span><div class="acts"><span class="inp" style="flex:1;color:var(--dim)">Tìm kiếm…</span><span class="b quiet ic"><svg class="i"><use href="#filter"/></svg></span></div><p class="why">Không biết tìm theo gì, không biết đang có lọc nào bật nên tưởng mất dữ liệu.</p></div>
+</div>
+</section>
+
+<section class="rule" id="ai">
+<div><h2>14. Trợ lý AI</h2>
+<ul>
+<li><b>Ghi rõ là gợi ý của trợ lý</b>, viền đứt hoặc nhãn riêng; không trộn lẫn với dữ liệu thật.</li>
+<li><b>Không bao giờ tự áp dụng.</b> Người dùng bấm «Dùng gợi ý» hoặc «Bỏ qua».</li>
+<li><b>Nói dựa vào đâu:</b> «Dựa trên 3 hợp đồng cùng đối tác».</li>
+<li><b>Sửa được trước khi dùng</b>; dùng rồi thì hoàn tác được như việc thường.</li>
+<li><b>Đang nghĩ</b> ⇒ hiện tiến độ thật và cho dừng; không quay vòng vô hạn.</li>
+</ul></div>
+<div class="ex">
+<div class="do"><span class="tag">Đúng</span><div class="aibox"><b>Gợi ý của trợ lý: người duyệt là Phạm Quỳnh Anh</b><div class="src">Dựa trên 3 hợp đồng gần nhất với Nitigroup.</div><div class="acts"><span class="b sm quiet">Dùng gợi ý</span><span class="b sm ghost">Bỏ qua</span></div></div></div>
+<div class="dont"><span class="tag">Sai</span><div class="fld"><label>Người duyệt</label><div class="inp">Phạm Quỳnh Anh</div></div><p class="why">Trợ lý tự điền, người dùng không biết đây là máy chọn hay chính họ chọn.</p></div>
+</div>
+</section>
+
+<section class="rule" id="vai">
+<div><h2>15. Đang làm với tư cách nào</h2>
+<ul>
+<li><b>Thanh trái và thanh dưới:</b> mọi mục luôn có biểu tượng + chữ; tên nhóm IN HOA nhỏ. Mỗi mục cao 44px (bằng vùng chạm tối thiểu), cách nhau 4px, chữ 15px, biểu tượng 20px; không thu nhỏ cho vừa màn, màn thấp thì danh sách cuộn (CR-196). Thu gọn thanh trái thì còn biểu tượng, rê chuột hiện tên.</li><li><b>Luôn thấy mình đang ở công ty nào:</b> tên công ty ở đầu thanh trái (máy tính) và đầu trang (điện thoại).</li>
+<li><b>Người của công ty đối tác</b> thấy rõ «Bạn đang xem với tư cách đối tác của …» ở những màn dùng chung.</li>
+<li><b>Đội Evolu hỗ trợ khách</b> ⇒ dải cảnh báo dính đầu trang suốt phiên, ghi công ty và lý do; mọi việc ghi nhật ký.</li>
+<li><b>Có nhiều công ty</b> ⇒ đổi công ty bằng một chỗ duy nhất, đổi xong về trang đầu của công ty đó.</li>
+</ul></div>
+<div class="ex">
+<div class="do"><span class="tag">Đúng</span><div class="banner">Đang hỗ trợ công ty Mầm non Hoa Mai · lý do: khôi phục tài khoản · <u>Kết thúc hỗ trợ</u></div></div>
+</div>
+</section>
+
+<section class="rule" id="lich-su">
+<div><h2>16. Lịch sử và ai sửa</h2>
+<ul>
+<li><b>Trang chi tiết</b> có một dòng nhỏ: «Sửa lần cuối bởi An · 14:30».</li>
+<li><b>Việc quan trọng</b> (hợp đồng, quyền, nhân viên) mở xem được lịch sử: ai, làm gì, lúc nào, giá trị cũ → mới.</li>
+<li><b>Lịch sử viết bằng câu nghiệp vụ:</b> «An đổi hạn từ 31/12 sang 31/05/2027», không «updated field due_date».</li>
+<li><b>Việc do hệ thống hoặc trợ lý làm</b> ghi rõ «Hệ thống» / «Trợ lý (An đồng ý)».</li>
+</ul></div>
+<div class="ex">
+<div class="do"><span class="tag">Đúng</span><div class="row"><span class="t">An đổi hạn từ 31/12 sang 31/05/2027<small>Hôm nay 14:30</small></span></div><div class="row"><span class="t">Hệ thống chuyển việc từ Linh sang Quỳnh Anh (nghỉ việc)<small>01/11</small></span></div></div>
+</div>
+</section>
+
+<section class="rule" id="rong">
+<div><h2>17. Không có dữ liệu và không tìm thấy</h2><p>Năm tình huống, năm cách nói khác nhau. Không bao giờ để một khung trắng.</p>
+<div class="tbl"><table><thead><tr><th>Tình huống</th><th>Nói gì · nút gì</th></tr></thead><tbody>
+<tr><td>Chưa có gì (lần đầu)</td><td>Đây là gì + vì sao nên tạo · nút tạo cái đầu tiên (outline).</td></tr>
+<tr><td>Lọc hoặc tìm không ra</td><td>«Không có kết quả cho «Hoa Mai»» + gợi ý tìm theo gì · «Xoá lọc» (link).</td></tr>
+<tr><td>Hết việc</td><td>Câu tích cực: «Không còn việc chờ bạn». Không nút.</td></tr>
+<tr><td>Không tìm thấy (link hỏng, đã xoá, không có quyền)</td><td>Một câu chung: «Không tìm thấy hợp đồng này» + «Về danh sách hợp đồng». <b>Không nói</b> là đã xoá hay không có quyền, để không lộ dữ liệu (giống API trả 404).</td></tr>
+<tr><td>Không tải được</td><td>«Không tải được danh sách» · «Thử lại». Khác hẳn với rỗng; giữ bộ lọc.</td></tr>
+</tbody></table></div>
+<ul>
+<li><b>Cỡ theo phạm vi:</b> cả trang rỗng ⇒ khối giữa khung nội dung. Một phần trong trang chi tiết rỗng ⇒ một dòng chữ xám («Chưa có tệp đính kèm · Thêm tệp»), không khung lớn.</li>
+<li><b>Ô chọn tìm không ra</b> ⇒ «Không có ai tên «Lan»»; nếu được tạo mới thì thêm dòng «Thêm «Lan»».</li>
+<li><b>Khuôn cố định:</b> biểu tượng nét 22px trong vòng tròn nhạt (theo màu chữ, đổi màu theo giao diện) + một câu ≤ 6 từ + một nút. Chỉ «Chưa có gì» được thêm một dòng ≤ 10 từ nói vì sao nên tạo.</li><li><b>Không dùng tranh minh hoạ lớn:</b> lệch khi đổi màu giao diện, nặng trang, và là dấu hiệu «AI làm» dễ nhận ra nhất.</li>
+</ul></div>
+<div class="ex">
+<div class="do"><span class="tag">Đúng — không tìm thấy</span><div class="emp"><b>Không tìm thấy hợp đồng</b><span class="b sm quiet">Về danh sách</span></div></div>
+<div class="do"><span class="tag">Đúng — tìm không ra</span><div class="emp"><b>Không có kết quả cho «Hoa Mai»</b><span class="b sm link">Xoá lọc</span></div></div>
+<div class="do"><span class="tag">Đúng — một phần trong trang chi tiết</span><div class="row"><span class="t dim">Chưa có tệp đính kèm</span><span class="b sm link">Thêm tệp</span></div></div>
+<div class="dont"><span class="tag">Sai</span><div class="emp"><b>404</b><p>Resource not found.</p></div><p class="why">Mã kỹ thuật, tiếng Anh, không có đường quay về.</p></div>
+</div>
+</section>
+
+<section class="rule" id="do-rong">
+<div><h2>18. Độ rộng khung nội dung</h2><p>Độ rộng chọn theo <b>loại trang</b>, không theo danh sách đường dẫn. Hiện màn Nhân viên rơi vào bố cục «đọc» (tối đa 1100px, còn 900px khi mở trợ lý) chỉ vì chưa có trong danh sách — nên bảng chật và phải ẩn cột.</p>
+<ul>
+<li><b>Danh sách, bảng</b> ⇒ rộng hết khung, tối đa 1600px.</li>
+<li><b>Chi tiết</b> ⇒ nội dung + cột phụ 320px, tối đa 1280px; có khung xem PDF cạnh bên thì rộng hết.</li>
+<li><b>Form</b> ⇒ một cột 720px. Kéo rộng hơn làm mắt phải chạy xa giữa nhãn và ô.</li>
+<li><b>Văn bản để đọc</b> (hướng dẫn, điều khoản) ⇒ 760px, khoảng 70 ký tự một dòng.</li>
+<li><b>Cài đặt</b> ⇒ 960px.</li>
+<li><b>Mở trợ lý hoặc thu thanh trái</b> làm khung đổi bề rộng ⇒ bảng ẩn/hiện cột theo <b>bề rộng khung</b>, không theo bề rộng màn hình.</li>
+</ul>
+<p style="margin-top:10px"><b>Chống cuộn ngang, theo thứ tự:</b> (1) trang danh sách dùng khung rộng · (2) ẩn cột theo ưu tiên · (3) đưa thông tin xuống dòng phụ · (4) chỉ khi vẫn không đủ — bảng số nhiều cột — mới cho cuộn ngang, cột đầu dính.</p></div>
+<div class="ex">
+<div class="do"><span class="tag">Đúng — bề rộng tối đa theo loại trang</span>
+<div class="wbar"><span>Danh sách</span><i style="width:100%"></i></div>
+<div class="wbar"><span>Chi tiết</span><i style="width:80%"></i></div>
+<div class="wbar"><span>Cài đặt</span><i style="width:60%"></i></div>
+<div class="wbar"><span>Văn bản</span><i style="width:47.5%"></i></div>
+<div class="wbar"><span>Form</span><i style="width:45%"></i></div>
+<p class="why">Thanh dài nhất = 1600px. Hiện có 4 bố cục (1560, 1600, 1680, 1100) gần trùng nhau; gom về 5 loại có tên theo việc.</p></div>
+<div class="dont"><span class="tag">Sai</span><div class="wbar"><span>Nhân viên</span><i style="width:69%;background:var(--muted);border-color:var(--bad)"></i></div><p class="why">Bảng 7 cột trong khung «đọc» 1100px: thiếu chỗ, phải ẩn Email, tên bị cắt, dễ sinh cuộn ngang.</p></div>
+</div>
+</section>
+
+<section class="rule" id="cuon">
+<div><h2>19. Cuộn cả trang hay cuộn trong khung</h2><p>Mặc định <b>cuộn cả trang</b>. Khung riêng chỉ cuộn khi có lý do dưới đây. Luật cũ CR-187 (không lồng cùng chiều, giữ chỗ thanh cuộn) giữ nguyên.</p>
+<ul>
+<li><b>Cuộn cả trang:</b> danh sách, bảng, chi tiết, form, cài đặt. Tiêu đề bảng và thanh lọc <b>dính theo trang</b>, nên bảng không cần cuộn riêng.</li>
+<li><b>Trang đứng yên, khung con cuộn</b> chỉ khi:
+  <ul><li>màn làm việc liên tục: tin nhắn, sơ đồ tổ chức, màn ký;</li>
+  <li>hai vùng cạnh nhau phải cùng thấy: danh sách + chi tiết, các cột kanban;</li>
+  <li>hộp thoại, sheet, menu thả xuống: thân cuộn, đầu và chân đứng yên.</li></ul></li>
+<li><b>Thẻ trong trang</b> (Tổng quan) không cuộn riêng: tối đa 5 mục + «Xem tất cả (12)».</li>
+<li><b>Cuộn ngang</b> chỉ cho: bảng số nhiều cột (cột đầu dính, bóng mờ ở mép báo còn nữa), hàng chip trên điện thoại, dòng thời gian, ảnh.</li>
+<li><b>Thanh dính đáy:</b> form dài hơn một màn ⇒ hàng nút lưu dính đáy; đang chọn nhiều ⇒ thanh «Đã chọn» dính.</li>
+<li><b>Điện thoại:</b> chỉ cuộn trang. Không khung con cuộn dọc, trừ sheet và màn tin nhắn.</li>
+<li><b>Quay lại trang trước</b> ⇒ về đúng chỗ đã cuộn (đã có BR-193-7).</li>
+</ul></div>
+<div class="ex">
+<div class="do"><span class="tag">Đúng — trang danh sách: cả trang cuộn</span><div class="sc"><div class="z"><b>Đầu trang + lọc</b> · dính khi cuộn</div><div class="z"><b>Tiêu đề bảng</b> · dính khi cuộn</div><div class="z" style="height:70px">Dòng bảng… <b>trang cuộn</b>, bảng không có thanh cuộn riêng</div></div></div>
+<div class="do"><span class="tag">Đúng — danh sách + chi tiết: hai khung cuộn riêng</span><div class="sc" style="grid-template-columns:1fr 1.4fr"><div class="z" style="height:90px"><b>Danh sách</b> · cuộn riêng</div><div class="z" style="height:90px"><b>Chi tiết</b> · cuộn riêng</div></div></div>
+<div class="dont"><span class="tag">Sai</span><div class="sc"><div class="z">Trang cuộn</div><div class="z" style="height:80px"><b>Thẻ «Việc của tôi»</b> cao cố định 200px, cuộn riêng bên trong — 2 thanh cuộn chồng nhau</div></div><p class="why">Lăn chuột lúc thì cuộn thẻ, lúc thì cuộn trang; trên điện thoại kẹt ngón tay.</p></div>
+</div>
+</section>
+
+</div>
+</main>
+
+<section class="band next" id="chot">
+<div class="wrap">
+<h2>Đã chốt (CR-202, 2026-12-05)</h2>
+<p class="dim">Luật đã ghi vào <code>packages/web-kit/src/ui/kit/RULES.md</code> — đó là nguồn duy nhất; trang này là bản có hình. Áp cho code viết hoặc sửa từ nay; màn cũ đồng bộ theo đợt A/B/C.</p>
+<h3 style="margin:16px 0 4px">Các điểm đã chốt theo mặc định</h3>
+<ol>
+<li>Tối đa 2 nút mỗi dòng trên máy tính, 1 trên điện thoại? (Có.)</li>
+<li>Giữ ngoại lệ «cột trạng thái chỉ chấm màu» cho bảng dày như CR-201? (Có.)</li>
+<li>Danh sách để làm việc tải dần khi cuộn, danh sách để tra có số trang? (Có.)</li>
+<li>Làm một <code>DataTable</code> chung thay cho 83 bảng tự dựng? (Có, chuyển dần từ 3 bảng hay dùng nhất.)</li>
+<li>Ghi «không bắt buộc» thay cho dấu sao trường bắt buộc? (Có.)</li>
+<li>Độ rộng theo 5 loại trang (danh sách 1600 · chi tiết 1280 · cài đặt 960 · văn bản 760 · form 720), thay cho danh sách đường dẫn? (Có. Màn Nhân viên chuyển sang «danh sách».)</li>
+<li>«Không tìm thấy» dùng một câu chung cho cả đã xoá và không có quyền? (Có.)</li>
+</ol>
+<h3 style="margin:16px 0 4px">Việc tiếp theo (đợt A/B/C, chưa làm)</h3>
+<ol>
+<li>Ghi 16 nhóm luật vào <code>RULES.md</code> của web-kit.</li>
+<li>Thêm máy kiểm vào <code>check:ui-kit</code> cho luật kiểm được bằng code: viền màu cạnh nền đặc, hơn 1 nút chính mỗi màn, nút «OK», placeholder thay nhãn, tự ghép chuỗi tiền/ngày. Vi phạm cũ làm mốc «chỉ giảm».</li>
+<li>Làm <code>DataTable</code> chung, chuyển Hợp đồng, Nhân viên, Đối tác trước.</li>
+<li>Rà và sửa dần các màn theo luật, có ảnh trước/sau.</li>
+</ol>
+<h3 style="margin:16px 0 4px">So với RULES.md hiện có (72 dòng, CR-177…195)</h3>
+<ul>
+<li><b>Đã có, giữ nguyên:</b> 4 mức xác nhận · nút (3 dạng, 1 primary, <code>disabledReason</code>) · avatar · cỡ chữ/bo góc · 8 luật điện thoại (vùng bấm 44px, chữ ≥ 12px, thanh dưới 5 mục, chừa chỗ nút trợ lý) · cuộn · chống nháy · thẻ · hộp thoại.</li>
+<li><b>Sửa:</b> «Badge luôn icon + chữ» thêm ngoại lệ chấm màu cho bảng dày (CR-201) · luật nút thêm cây chọn kiểu (khi nào viền màu, viền xám, không viền).</li>
+<li><b>Ghi rõ cái đang có trong code mà luật chưa nói:</b> thanh trái (mục 44px, cách 4px, biểu tượng + chữ) · tên nhóm thanh trái IN HOA 11px — thêm vào ngoại lệ chữ &lt; 12px cạnh số trong badge · nút trợ lý tròn góc phải dưới, ẩn khi khung trợ lý mở.</li>
+<li><b>Thêm mới:</b> các nhóm 2–19 của trang này (bảng, form, định dạng, câu chữ, trạng thái, lọc, trợ lý, lịch sử, rỗng, độ rộng…).</li>
+<li><b>Vi phạm cũ cần sửa dần</b> (đã thấy ở Danh sách hợp đồng): cỡ chữ tự đặt <code>text-[13.5px]</code>, <code>[12.5px]</code>; nút tự dựng bằng lớp <code>btn</code>.</li>
+</ul>
+<h3 style="margin:16px 0 4px">Để đợt sau</h3>
+<ul class="later"><li>Việc chạy lâu: tiến độ thật, rời trang được, xong thì báo</li><li>Bàn phím: «/», «N», Esc, Enter, thứ tự Tab</li><li>Ba mốc bề ngang dùng chung cho mọi màn</li><li>Chuyển động: khi nào có, thời gian cố định</li></ul>
+</div>
+</section>
+</body>
+</html>

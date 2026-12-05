@@ -1,4 +1,6 @@
-# Luật dùng bộ component chung (CR-177)
+# Luật dùng bộ component chung (CR-177, mở rộng CR-202)
+
+Bản có hình Đúng/Sai: `docs/ui/rules.html`. Áp cho code viết hoặc sửa **từ nay**; màn cũ chỉ đổi phần lát đang sửa (không sửa ngoài phạm vi), đồng bộ dần theo đợt CR-202 A/B/C. Thành phần chung chưa có (`DataTable`, khuôn màn rỗng) ⇒ dùng cái đang có, **không tự dựng riêng**.
 
 Máy chặn: `bun run check:ui-kit` (số `<button>`/`<select>`/`<input>` trần, `title=`, `components/ui` riêng, `text-[13px]`/`rounded-[9px]` chỉ được giảm).
 
@@ -17,6 +19,14 @@ Máy chặn: `bun run check:ui-kit` (số `<button>`/`<select>`/`<input>` trần
 - Không có quyền ⇒ khoá + lý do: `<Button disabledReason="Chỉ Giám đốc duyệt được">`. Vai không bao giờ có ⇒ ẩn hẳn.
 - Dùng `Button`/`Select`/`Input` của kit. Sai: `<button className="…">` trần.
 - Tooltip bằng `Tooltip` của kit. Sai: `title="…"` trên thẻ HTML.
+- Chọn kiểu (CR-202), hỏi theo thứ tự, gặp câu đúng thì dừng:
+  1. Đi tới trang khác, nằm trong câu chữ ⇒ `link`.
+  2. Lặp trên mỗi dòng/thẻ, hoặc chỉ biểu tượng (⋯, đóng, sửa) ⇒ `ghost` (không viền, không nền). Sai: `quiet` rồi tự gỡ viền bằng `border-0 bg-transparent`.
+  3. Việc chính của màn/hộp thoại/sheet ⇒ `primary` (một cái).
+  4. Xoá, mất dữ liệu ⇒ `danger`, chỉ trong hộp xác nhận. Sai: nút đỏ nằm sẵn trên trang.
+  5. Việc chính của một khối con khi màn đã có `primary` ⇒ `outline`. Không bao giờ đứng cạnh `primary`.
+  6. Còn lại ⇒ `quiet`. Hai nút cạnh nhau luôn là `primary` + `quiet`.
+- Hiện ra hay vào ⋯: việc kế tiếp của người đang xem luôn hiện («Ký», «Duyệt»); mỗi dòng tối đa 2 nút (điện thoại 1) + ⋯; việc hiếm/quản trị/xoá vào ⋯; chỉ 1 việc thì không dùng ⋯; bấm cả dòng = mở chi tiết, nên ⋯ không có «Xem». Đầu trang: 1 `primary` + tối đa 2 `quiet` + ⋯.
 
 ## Avatar
 - Người ⇒ tròn; công ty ⇒ vuông bo. Cỡ chỉ 24/32/40.
@@ -24,7 +34,7 @@ Máy chặn: `bun run check:ui-kit` (số `<button>`/`<select>`/`<input>` trần
 - Nhóm tối đa 5 + «+N»; bấm nhóm ⇒ danh sách thả xuống (avatar, họ tên, chức vụ; cuộn khi > 8). Đúng: `<PersonAvatarGroup people={[{ name, id, src, jobTitle }]} />` (người), `<AvatarGroup>` (công ty). Sai: tự xếp avatar chồng nhau, tự làm danh sách.
 
 ## Badge
-- 1–2 badge mỗi dòng; luôn có icon + chữ (không chỉ màu). Đúng: `<Badge status="ok" icon={<Check/>}>Đã duyệt</Badge>`.
+- 1–2 badge mỗi dòng; luôn có icon + chữ (không chỉ màu). Ngoại lệ (CR-201): cột trạng thái của bảng dày chỉ biểu tượng/chấm màu, có `role="img"` + `aria-label` + tooltip chữ. Đúng: `<Badge status="ok" icon={<Check/>}>Đã duyệt</Badge>`.
 - Bảng màu cố định `ok|warn|bad|info|idle`. Sai: tự đặt `bg-green-100`.
 
 ## Cỡ chữ, bo góc
@@ -33,7 +43,7 @@ Máy chặn: `bun run check:ui-kit` (số `<button>`/`<select>`/`<input>` trần
 ## Mobile (≤ 640px) — CR-180
 Tám luật; mỗi luật một dòng + cái dùng. Máy kiểm: e2e `cr180-mobile-audit`.
 1. Vùng bấm ≥ 44px, mọi cỡ. `Button` (md/sm/icon), `Tabs`, `ToggleGroup`, `Select`, `Input`, mục menu đã tự có (`max-sm:min-h-11`, token `--control-*` = 44). Link chữ đứng riêng: thêm lớp `tap-target`. Sai: `<a className="text-xs">` trần.
-2. Chữ ≥ 12px (`text-xs`). Ngoại lệ: (a) số trong badge tròn nhỏ (`text-micro` 11px, ví dụ `UnreadBadge`, số «Chờ tôi»); (b) chữ trong sơ đồ phóng to/thu nhỏ/kéo được (vd Sơ đồ tổ chức — người dùng chốt 2026-11-16 giữ sơ đồ trên điện thoại) — e2e ngoại lệ `zoomCanvas`. Không thêm cỡ `text-[10px]`/`text-[11px]`. Thanh dưới: nhãn `text-xs`, 5 mục ở 360px = 72px/mục, nhãn dài bị cắt «…» (dùng `shortLabelKey`).
+2. Chữ ≥ 12px (`text-xs`). Ngoại lệ: (a) số trong badge tròn nhỏ (`text-micro` 11px, ví dụ `UnreadBadge`, số «Chờ tôi»); (b) chữ trong sơ đồ phóng to/thu nhỏ/kéo được (vd Sơ đồ tổ chức — người dùng chốt 2026-11-16 giữ sơ đồ trên điện thoại) — e2e ngoại lệ `zoomCanvas`; (c) tên nhóm thanh trái IN HOA `text-micro` (giữ như hiện tại, người dùng chốt 2026-12-05). Không thêm cỡ `text-[10px]`/`text-[11px]`. Thanh dưới: nhãn `text-xs`, 5 mục ở 360px = 72px/mục, nhãn dài bị cắt «…» (dùng `shortLabelKey`).
 3. Đầu trang: `PageHeader` — tiêu đề 1 hàng, nút chính rộng hết ngay dưới, nút phụ vào «⋯» (riêng thao tác chính của trang đánh dấu `pinMobile` hiện thành nút, không giấu). Sai: 3 nút xếp hàng cạnh tiêu đề.
 4. Bộ lọc: `FilterBar` — chip 1 hàng cuộn ngang (mờ mép), nâng cao vào nút «Lọc» → Sheet dưới. Sai: chip xuống 3 hàng, ô lọc chiếm nửa màn.
 5. Dòng thông tin: `MetaList` — «A · B · C» ở desktop, «nhãn: giá trị» mỗi dòng ở điện thoại; không dấu «·» đầu/cuối dòng. Sai: nối chuỗi bằng `join(" · ")`.
@@ -70,3 +80,60 @@ Tám luật; mỗi luật một dòng + cái dùng. Máy kiểm: e2e `cr180-mobi
 2. Lề ngang 24px (điện thoại 16px), đầu cách trên 20px, đầu–nội dung 16px (`gap-4`), nội dung–chân 24px. Đã nằm sẵn trong `DialogContent`; không tự thêm `p-*` cho hộp.
 3. Không thẻ trong hộp: nội dung đứng thẳng trên nền hộp, ngăn bằng khoảng trống 16px hoặc đường kẻ mảnh. Sai: bọc cả form trong khung nền xám + viền + bóng; «Ai thấy bài» lồng thêm khung. Ngoại lệ: ô nhập liệu.
 4. Điện thoại: hộp toàn màn, ô nhập chính giãn hết chỗ trống, nút hành động dính đáy, chừa `env(safe-area-inset-bottom)`.
+
+## Khung ứng dụng — giữ như hiện tại (CR-202, người dùng chốt 2026-12-05)
+1. Thanh trái: mục cao 44px (`h-11`), cách nhau 4px, chữ `text-body`, biểu tượng 20px + chữ; tên nhóm IN HOA nhỏ. Không thu nhỏ cho vừa màn — màn thấp thì danh sách cuộn.
+2. Thanh dưới điện thoại: ≤ 5 ô, biểu tượng + chữ; «Việc của tôi» có số đỏ; ô cuối «Thêm» mở đủ mục thanh trái (CR-201).
+3. Nút trợ lý: tròn, góc phải dưới; ẩn khi khung trợ lý đang mở. Không chuyển lên thanh đầu.
+
+## Bảng — CR-202
+1. Tối đa 7 cột hiện. Thứ tự: cái gì → với ai → bao nhiêu → khi nào → tình trạng → thao tác. Cột đầu giãn, cột khác co theo nội dung.
+2. Khung hẹp ⇒ ẩn cột theo ưu tiên khai báo, cột bị ẩn xuống dòng phụ dưới tên. Ẩn theo **bề rộng khung**, không theo bề rộng màn hình. Sai: `minWidth` cứng ép cuộn ngang.
+3. Chữ canh trái; số/tiền canh phải, `tabular-nums`, không xuống dòng; ô trống «—». Một ô một dòng («…» + tooltip); chỉ cột đầu có dòng phụ.
+4. Dòng 52px, có dòng phụ 60px; ngăn bằng kẻ mảnh, không tô xen kẽ.
+5. Tiêu đề cột dính khi cuộn, IN HOA `text-xs` đậm 600 giãn chữ nhẹ, màu `dim`.
+6. Sắp xếp mặc định có lý do; chỉ cho sắp cột hay sắp; thứ tự, lọc, ô tìm lưu trên URL.
+7. Cột thao tác ghim phải, theo luật «Hiện ra hay vào ⋯».
+8. Ô chọn chỉ khi có việc hàng loạt; đã chọn ⇒ thanh «Đã chọn N · [việc] · Bỏ chọn» thay chỗ bộ lọc.
+9. Phân trang 20 dòng; chân bảng luôn ghi tổng («18 hợp đồng»). Dòng tổng chỉ khi cộng lại có nghĩa, tính trên toàn kết quả lọc.
+10. Sửa trong bảng chỉ cho trường đơn, hay đổi; lỗi thì trả giá trị cũ kèm lý do.
+11. Điện thoại: thẻ 3 dòng (tên + tình trạng · hai thông tin chính · việc kế tiếp). Ngoại lệ: bảng số ≤ 4 cột ngắn giữ bảng, cuộn ngang.
+12. Cả trang cuộn; bảng không có thanh cuộn riêng (xem Thẻ L3).
+
+## Màn rỗng, không tìm thấy, lỗi — CR-202
+Khuôn: biểu tượng nét 22px trong vòng tròn nhạt + một câu ≤ 6 từ + một nút. Không tranh minh hoạ lớn.
+- Chưa có gì ⇒ thêm một dòng ≤ 10 từ vì sao nên tạo + nút tạo cái đầu tiên (người không có quyền tạo: không có nút).
+- Lọc/tìm không ra ⇒ «Không có kết quả cho «…»» + «Xoá lọc».
+- Hết việc ⇒ câu tích cực, không nút.
+- Không tìm thấy (link hỏng, đã xoá, không có quyền) ⇒ một câu chung «Không tìm thấy <thứ>» + «Về danh sách». Không nói là đã xoá hay không có quyền.
+- Không tải được ⇒ «Không tải được …» + «Thử lại», giữ bộ lọc.
+- Một phần trong trang chi tiết rỗng ⇒ một dòng chữ xám + link, không khung lớn.
+
+## Độ rộng nội dung — CR-202
+Chọn theo loại trang, không theo danh sách đường dẫn: danh sách/bảng 1600px · chi tiết 1280px (có khung PDF cạnh: rộng hết) · cài đặt 960px · văn bản đọc 760px · form 720px. Chống cuộn ngang theo thứ tự: khung rộng → ẩn cột → dòng phụ → (chỉ bảng số) cuộn ngang, cột đầu dính.
+
+## Cuộn — bổ sung CR-202
+Khung con chỉ cuộn riêng khi: màn làm việc liên tục (tin nhắn, sơ đồ, ký) · hai vùng cạnh nhau phải cùng thấy (danh sách + chi tiết, kanban) · hộp thoại/sheet/menu. Thẻ trong trang không cuộn riêng: tối đa 5 mục + «Xem tất cả (N)». Form dài hơn một màn ⇒ hàng nút lưu dính đáy.
+
+## Form — CR-202
+Nhãn luôn trên ô (placeholder chỉ là ví dụ) · ghi «không bắt buộc» cạnh trường tuỳ chọn, không dấu sao · ô rộng theo nội dung (ngày, tiền hẹp) · một cột, hai cột chỉ cho cặp đi đôi · mặc định hợp lý (người phụ trách = mình, ngày = hôm nay) · lỗi dưới ô, mọi ô cùng lúc, nhảy tới ô sai đầu · rời trang khi chưa lưu ⇒ hỏi · trường hiếm vào «Thêm chi tiết». Sửa: 1 trường tại chỗ, 2–6 trường hộp thoại/sheet, > 6 trang riêng.
+
+## Định dạng — CR-202
+Qua hàm chung, không tự ghép chuỗi. Tiền «12.500.000 ₫» (chỗ chật «12,5 tr ₫» + tooltip) · ngày «Hôm nay 14:30», «05/12», «05/12/2025» (năm khác) · hạn cần hành động «Hết hạn sau 9 ngày», «Quá hạn 2 ngày» · người: họ tên đầy đủ, trong câu dùng tên gọi · số lượng có đơn vị · phần trăm «12,5%» · trống «—».
+
+## Câu chữ — CR-202
+Nút = động từ + đối tượng («Gửi duyệt»), không «OK»/«Có»/«Xác nhận» trơn · lỗi = chuyện gì + làm gì tiếp · viết hoa chữ đầu câu; IN HOA chỉ cho tiêu đề cột và tên nhóm thanh trái · không từ kỹ thuật · tiêu đề màn ≤ 5 từ, nút ≤ 3 từ, toast 1 câu · một khái niệm một tên (G2).
+
+## Trạng thái và quy trình — CR-202
+Mỗi trạng thái một tên, một màu, khai báo một chỗ: xanh xong/tốt · vàng chờ người · đỏ quá hạn/lỗi · màu chính chờ người khác trong quy trình · xám nháp/đóng. Ghi «ai làm tiếp» («Chờ Quỳnh Anh duyệt»; chờ chính mình ⇒ «Chờ bạn …»). Từ 3 bước ⇒ chi tiết có dải bước (xong: ai, khi nào · đang chờ · chưa tới).
+
+## Tìm và lọc — CR-202
+Lọc/tìm/sắp lưu trên URL · ô tìm nói tìm theo gì · có lọc ⇒ «Lọc · N» + «Xoá lọc» · chip đếm trên toàn dữ liệu · gõ là tìm (chờ ngừng gõ), không cần Enter.
+
+## Báo kết quả — CR-202
+Việc nhỏ đổi lại được ⇒ toast + «Hoàn tác» · lỗi lưu một ô ⇒ báo tại ô · lỗi cả trang ⇒ dải trên nội dung kèm cách sửa · việc chạy lâu ⇒ tiến độ thật, rời trang được, xong thì báo. Không toast cho việc người dùng đã thấy kết quả ngay trên màn.
+
+## Trợ lý AI, vai, lịch sử — CR-202
+- Gợi ý của trợ lý ghi rõ là gợi ý (viền đứt/nhãn), nói dựa vào đâu, không tự áp dụng: «Dùng gợi ý» / «Bỏ qua»; dùng rồi hoàn tác được.
+- Luôn thấy đang ở công ty nào; người đối tác thấy «với tư cách đối tác của …»; Evolu hỗ trợ khách ⇒ dải cảnh báo dính đầu trang suốt phiên.
+- Chi tiết có «Sửa lần cuối bởi An · 14:30»; lịch sử viết câu nghiệp vụ («An đổi hạn từ 31/12 sang 31/05/2027»); việc của hệ thống/trợ lý ghi rõ.
