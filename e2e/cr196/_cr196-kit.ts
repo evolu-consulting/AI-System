@@ -113,9 +113,12 @@ export async function goCompany(page: Page, url: string): Promise<void> {
   }
   const phone = (page.viewportSize()?.width ?? 1440) < 768;
   if (phone) {
-    // Điện thoại: thanh bên ẩn, lối vào CÔNG TY nằm trong menu «Tài khoản».
-    await page.getByRole("button", { name: "Tài khoản" }).click();
-    await page.getByRole("menuitem", { name: "Nhân viên & sơ đồ" }).click();
+    // Điện thoại (CR-201): thanh bên ẩn, lối vào CÔNG TY nằm trong khung «Thêm» của thanh dưới.
+    await page.getByTestId("bottom-more").click();
+    await page
+      .getByTestId("bottom-more-sheet")
+      .getByRole("link", { name: "Nhân viên & sơ đồ", exact: true })
+      .click();
   } else {
     await nav.getByRole("link", { name: "Nhân viên & sơ đồ", exact: true }).click();
   }
