@@ -202,7 +202,7 @@ for (const [width, height] of [
     await openStaff(page);
     const row = page.getByTestId("staff-row-bang.1");
     await expect(row).toContainText(role.name);
-    await expect(row).toContainText("Chưa đăng nhập");
+    await expect(row.getByRole("img", { name: "Chưa đăng nhập" })).toBeVisible(); // ô Trạng thái chỉ còn biểu tượng (CR-201)
     const region = page.getByRole("region", { name: "Bảng nhân viên" });
     const over = await region.evaluate((el) => el.scrollWidth - el.clientWidth);
     expect(over).toBeLessThanOrEqual(1);

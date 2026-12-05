@@ -128,7 +128,7 @@ test("A5 · Trang đăng nhập bằng email + mật khẩu tạm, đổi mật 
   await expect(trang).not.toHaveURL(/change-password|\/login/);
   await an.reload(); // danh sách đã tải lúc thêm Trang: tải lại để thấy người mới
   await members(an);
-  await expect(row(an, TRANG.username)).toContainText("Đang làm");
+  await expect(row(an, TRANG.username).getByRole("img", { name: "Đang làm" })).toBeVisible();
   await trang.context().close();
 });
 
