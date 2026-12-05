@@ -30,21 +30,5 @@ export const companyManifest: ModuleManifest = {
       bottom: false,
     },
   ],
-  // Điện thoại không có thanh bên: hai màn CÔNG TY vào qua menu tài khoản (nhãn trùng thanh bên).
-  accountMenu: [
-    {
-      to: `${B}/staff`,
-      labelKey: "company.nav.staff",
-      icon: Network,
-      testId: "acct-company-staff",
-      mobileOnly: true,
-    },
-    {
-      to: `${B}/roles`,
-      labelKey: "company.nav.roles",
-      icon: ShieldCheck,
-      testId: "acct-company-roles",
-      mobileOnly: true,
-    },
-  ],
+  // CR-201: điện thoại vào hai màn này qua ô «Thêm» của thanh dưới (cùng nguồn `nav`), không còn ở menu tài khoản.
 };

@@ -66,14 +66,10 @@ describe("buildAccountEntries", () => {
     expect(buildAccountEntries(MODULES, partner, true).map((e) => e.labelKey)).toEqual([
       "contracts.shell.menuProfile",
     ]);
-    expect(buildAccountEntries(MODULES, contractsOnly).filter((e) => !e.mobileOnly)).toEqual([]);
+    expect(buildAccountEntries(MODULES, contractsOnly)).toEqual([]);
   });
-  test("CR-196 · nhân viên nội bộ có hai lối CÔNG TY (chỉ điện thoại), nhãn trùng thanh bên; đối tác không có", () => {
-    const co = buildAccountEntries(MODULES, nobody).filter((e) => e.mobileOnly);
-    expect(co.map((e) => [e.to, e.labelKey])).toEqual([
-      ["/company/staff", "company.nav.staff"],
-      ["/company/roles", "company.nav.roles"],
-    ]);
+  test("CR-201 · hai lối CÔNG TY không còn ở menu tài khoản (vào qua ô «Thêm» thanh dưới, một chỗ vào)", () => {
+    expect(buildAccountEntries(MODULES, nobody)).toEqual([]);
     expect(buildAccountEntries(MODULES, nobody, true)).toEqual([]);
   });
 });

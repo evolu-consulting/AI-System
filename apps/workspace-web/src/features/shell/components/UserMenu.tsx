@@ -64,7 +64,7 @@ function MenuBody({ user, role, name, company, close, onLogout }: BodyProps) {
           role="menuitem"
           data-testid={e.testId}
           onClick={close}
-          className={`flex items-center gap-2.5 px-4 py-2.5 text-label hover:bg-sunk ${e.mobileOnly ? "md:hidden" : ""}`}
+          className="flex items-center gap-2.5 px-4 py-2.5 text-label hover:bg-sunk"
         >
           <e.icon width={18} height={18} /> {t(e.labelKey)}
         </Link>

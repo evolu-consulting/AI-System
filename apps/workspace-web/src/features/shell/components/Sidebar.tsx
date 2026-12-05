@@ -101,7 +101,7 @@ function UnreadLink(p: { n: NavEntry; wide: boolean; current: boolean }) {
   return <SideLink {...p} count={useUnreadTotal()} />;
 }
 
-function Group({
+export function Group({
   g,
   wide,
   pathname,
