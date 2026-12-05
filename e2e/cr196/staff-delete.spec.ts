@@ -36,6 +36,7 @@ test("xoá người tạo nhầm: hộp ghi tên + tên đăng nhập, xoá xong
   await createMistake();
   await loginAs(page, CO.slice, WHO.an);
   await goCompany(page, "/company/staff?tab=members");
+  await page.getByRole("button", { name: /^Chưa đăng nhập/ }).click(); // người mới chưa đăng nhập; mặc định lọc «Đang làm»
   await page.getByTestId(`staff-menu-${USER}`).click();
   await page.getByRole("menuitem", { name: "Xoá (tạo nhầm)" }).click();
   const dlg = page.getByTestId("staff-delete-dialog");
