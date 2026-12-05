@@ -90,3 +90,23 @@ describe("Hộp Thêm/Sửa chức danh", () => {
     expect(dlg).toMatch(/<form\s+className="flex min-h-0 flex-1 flex-col gap-4"/);
   });
 });
+
+describe("CR-201 · ô Trạng thái chỉ biểu tượng", () => {
+  const cases = [
+    ["active", "Đang làm", "text-success"],
+    ["locked", "Chưa đăng nhập", "text-warning"],
+    ["left", "Đã nghỉ", "text-muted-foreground"],
+  ] as const;
+  for (const [status, label, tone] of cases) {
+    test(`${status}: nhãn truy cập «${label}», không chữ thấy được, có màu`, async () => {
+      const { StatusCell } = await import("./StaffCells");
+      const out = renderToStaticMarkup(
+        <StatusCell r={{ status } as Parameters<typeof StatusCell>[0]["r"]} />,
+      );
+      expect(out).toContain(`aria-label="${label}"`);
+      expect(out).toContain(`title="${label}"`);
+      expect(out).toContain(tone);
+      expect(out).not.toMatch(new RegExp(`>s*${label}s*<`));
+    });
+  }
+});

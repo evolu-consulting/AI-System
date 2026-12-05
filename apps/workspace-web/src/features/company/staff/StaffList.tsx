@@ -80,7 +80,7 @@ export function StaffList(p: Props) {
           <th className={th}>{t("company.staff.col.title")}</th>
           <th className={th}>{t("company.staff.col.manager")}</th>
           <th className={th}>{t("company.staff.col.role")}</th>
-          <th className={th}>{t("company.staff.col.status")}</th>
+          <th className={`${th} w-16 text-center`}>{t("company.staff.col.status")}</th>
           <th className={`${th} ${pin} z-20`}>
             <span className="sr-only">{t("company.staff.col.actions")}</span>
           </th>
@@ -113,7 +113,7 @@ export function StaffList(p: Props) {
             <td className={`${td} min-w-40`}>
               <RoleCol r={r} c={p.ctx} />
             </td>
-            <td className={td}>
+            <td className={`${td} w-16 text-center`}>
               <StatusCell r={r} />
             </td>
             <td className={`${td} ${pin} text-right`}>{menu(r)}</td>

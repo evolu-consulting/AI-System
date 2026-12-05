@@ -1,6 +1,5 @@
 // CR-196 A14a · ô dùng chung của bảng (desktop) và thẻ (điện thoại): người, phòng, chức danh, nhóm quyền, trạng thái.
 import type { JobTitle, StaffRow } from "@ai/contracts/company";
-import { Badge } from "@ai/web-kit/ui/kit/badge";
 import { ICONS } from "@ai/web-kit/ui/kit/icons";
 import { PersonAvatar } from "@ai/web-kit/ui/kit/person-avatar";
 import { TruncText } from "@ai/web-kit/ui/kit/trunc-text";
@@ -39,15 +38,29 @@ export function PersonCell({ r, you }: { r: StaffRow; you: boolean }) {
   );
 }
 
+/** CR-201 · chỉ biểu tượng màu; chữ ở tooltip (title) và nhãn truy cập. Vùng chạm 44px trên điện thoại. */
+const STATUS_TONE = {
+  active: "text-success",
+  locked: "text-warning",
+  left: "text-muted-foreground",
+} as const;
+
 export function StatusCell({ r }: { r: StaffRow }) {
   const { t } = useTranslation();
-  const m = STATUS_META[r.status];
   const Icon =
     r.status === "active" ? ICONS.success : r.status === "locked" ? ICONS.locked : ICONS.neutral;
+  const label = t(STATUS_META[r.status].key);
   return (
-    <Badge status={m.badge} icon={<Icon className="size-3.5" />}>
-      {t(m.key)}
-    </Badge>
+    <span
+      role="img"
+      aria-label={label}
+      title={label}
+      data-testid="staff-status"
+      data-status={r.status}
+      className={`inline-flex size-11 items-center justify-center md:size-8 ${STATUS_TONE[r.status]}`}
+    >
+      <Icon className="size-5" aria-hidden="true" />
+    </span>
   );
 }
 
