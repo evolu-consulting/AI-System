@@ -9,7 +9,7 @@ phụ thuộc:
 ## Plan (ngắn)
 Soát 3 e2e CR-201 (staff-delete, mobile-more, staff-table), sửa e2e đọc chữ ô Trạng thái sang biểu tượng (role img + aria-label), khoá lại.
 
-## Delta
+## Delta (so với docs/current)
 Không thay đổi hành vi (lý do: chỉ sửa/khoá test)
 
 ## Việc
