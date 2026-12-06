@@ -29,21 +29,23 @@ s2_render() {
       -e "s/__BASE__/$2/g" -e "s/listen 80;/listen $4;/" "$1" | s2_stitch_filter
 }
 
-# CR-202 · Stitch (app ngoai, cung host app): S2_STITCH_UPSTREAM (env, hoac dong trong .env cua kit; chi TEN o repo, gia tri dat tay tren server)
-# = https://<host|ip>[:cong]. Co gia tri => thay __STITCH_UPSTREAM__; trong => GO khoi STITCH-BEGIN..STITCH-END (nginx -t khong loi, /stitch/ roi ve SPA).
-# Gia tri sai dang => loi (khong render conf hong; set -e/pipefail cua script goi se dung).
-s2_stitch_upstream() {
-  local v="${S2_STITCH_UPSTREAM-}"
-  [ -n "$v" ] || v="$(grep -m1 '^S2_STITCH_UPSTREAM=' .env 2>/dev/null | cut -d= -f2- || true)"
+# CR-202 · Stitch (app ngoai, cung host app): 3 bien, doc tu env hoac dong trong .env (chi TEN o repo, gia tri dat tay tren server):
+#   S2_STITCH_UPSTREAM = https://<host|ip>[:cong] (CHI https, khong duong dan); S2_STITCH_CA_FILE = duong dan file CA/chung chi cua Stitch TRONG container
+#   edge-proxy (mount chi-doc); S2_STITCH_SSL_NAME = ten trong chung chi (CN/SAN). Upstream trong => GO khoi STITCH-BEGIN..STITCH-END. Co upstream ma thieu
+#   CA/ten hoac sai dang => LOI (khong bao gio ket noi khong xac minh; set -e/pipefail cua script goi se dung).
+s2_stitch_kv() {
+  local v="${!1-}"
+  [ -n "$v" ] || v="$(grep -m1 "^$1=" .env 2>/dev/null | cut -d= -f2- || true)"
   echo "$v"
 }
 s2_stitch_filter() {
-  local up; up="$(s2_stitch_upstream)"
+  local up ca nm; up="$(s2_stitch_kv S2_STITCH_UPSTREAM)"; ca="$(s2_stitch_kv S2_STITCH_CA_FILE)"; nm="$(s2_stitch_kv S2_STITCH_SSL_NAME)"
   if [ -z "$up" ]; then sed -e '/# STITCH-BEGIN/,/# STITCH-END/d'; return; fi
-  [[ "$up" =~ ^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?$ ]] || { echo "edge-lib: S2_STITCH_UPSTREAM khong hop le (can https://host[:cong], khong co duong dan)" >&2; return 2; }
-  sed -e "s|__STITCH_UPSTREAM__|$up|g"
+  [[ "$up" =~ ^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?$ ]] || { echo "S2_STITCH_UPSTREAM khong hop le (chi https://host[:cong], khong duong dan)" >&2; return 2; }
+  [[ "$ca" =~ ^/[A-Za-z0-9._/-]+$ ]] || { echo "S2_STITCH_CA_FILE bat buoc (duong dan tuyet doi trong container edge) - khong render conf khong xac minh chung chi" >&2; return 2; }
+  [[ "$nm" =~ ^[A-Za-z0-9.-]+$ ]] || { echo "S2_STITCH_SSL_NAME bat buoc (ten trong chung chi cua Stitch)" >&2; return 2; }
+  sed -e "s|__STITCH_UPSTREAM__|$up|g" -e "s|__STITCH_CA_FILE__|$ca|g" -e "s|__STITCH_SSL_NAME__|$nm|g"
 }
-
 # s2_restore_confd <backup_dir> <confd>: dua noi dung conf.d ve dung ban sao luu (giu inode thu muc: co the la bind mount).
 s2_restore_confd() {
   local bak="$1" dst="$2" f

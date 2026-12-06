@@ -59,6 +59,16 @@
       "name": "S2_STITCH_UPSTREAM",
       "kits": ["prod-sohoptac2", "stg-test"],
       "note": "CR-202: https://<ip>:<cong> cua may chu Stitch (chung chi tu ky) cho edge-proxy; DAT TAY tren server (chi ten o repo). Vang => edge go /stitch/"
+    },
+    {
+      "name": "S2_STITCH_CA_FILE",
+      "kits": ["prod-sohoptac2", "stg-test"],
+      "note": "CR-202: duong dan file CA/chung chi Stitch TRONG container edge (mount chi-doc, dat tay); thieu khi co upstream => edge KHONG render"
+    },
+    {
+      "name": "S2_STITCH_SSL_NAME",
+      "kits": ["prod-sohoptac2", "stg-test"],
+      "note": "CR-202: ten trong chung chi Stitch (proxy_ssl_name); thieu khi co upstream => edge KHONG render"
     }
   ],
   "optional": [

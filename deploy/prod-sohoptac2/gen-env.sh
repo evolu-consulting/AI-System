@@ -105,6 +105,7 @@ if [ "$MODE" != keep ]; then
   setkv S2_PUBLIC_CONTRACTS_URL "$U_C"; setkv S2_PUBLIC_ADMIN_URL "$U_A"; setkv S2_PUBLIC_CHAT_URL "$U_CH"; setkv S2_PUBLIC_HUB_URL "$U_H"; setkv S2_PUBLIC_COMMUNITY_URL "$U_CM"
   # CR-202: Stitch (app ngoai) = <host app>/stitch, CHI khi da dat S2_STITCH_UPSTREAM (tay, trong .env) va o che do domain; khong thi de trong.
   grep -q '^S2_STITCH_UPSTREAM=' .env || setkv S2_STITCH_UPSTREAM ""
+  grep -q '^S2_STITCH_CA_FILE=' .env || setkv S2_STITCH_CA_FILE ""; grep -q '^S2_STITCH_SSL_NAME=' .env || setkv S2_STITCH_SSL_NAME ""
   if [ "$MODE" = domain ] && [ -n "$(envget S2_STITCH_UPSTREAM)" ]; then setkv S2_PUBLIC_STITCH_URL "$U_C/stitch"; else setkv S2_PUBLIC_STITCH_URL ""; fi
   # CR-104: hub tu kiem URL cong khai CHI o che do domain (tunnel/localhost la chinh container hub => khong kiem; de trong = "chua cau hinh").
   if [ "$MODE" = domain ]; then setkv OPS_PUBLIC_URLS "$U_C,$U_CH,$U_A,$U_H,$U_CM"; else setkv OPS_PUBLIC_URLS ""; fi
