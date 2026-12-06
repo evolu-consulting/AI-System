@@ -2,7 +2,7 @@
 
 Bản có hình Đúng/Sai: `docs/ui/rules.html`. Áp cho code viết hoặc sửa **từ nay**; màn cũ chỉ đổi phần lát đang sửa (không sửa ngoài phạm vi), đồng bộ dần theo đợt CR-202 A/B/C. Thành phần chung chưa có (`DataTable`, khuôn màn rỗng) ⇒ dùng cái đang có, **không tự dựng riêng**.
 
-Máy chặn: `bun run check:ui-kit` (số `<button>`/`<select>`/`<input>` trần, `title=`, `components/ui` riêng, `text-[13px]`/`rounded-[9px]` chỉ được giảm).
+Máy chặn: `bun run check:ui-kit` (số `<button>`/`<select>`/`<input>` trần, `title=`, `components/ui` riêng, `text-[13px]`/`rounded-[9px]` chỉ được giảm). Đợt A thêm (mốc vi phạm cũ, chỉ được giảm): `text-[Npx]` mọi giá trị · tên màu bị cấm (mục Token) · `lucide-react` gọi thẳng · import bản trùng ở cột phải bảng «Một cửa» · `confirm(` · `toLocale…`/tự ghép tiền ngày ngoài `format.ts`.
 
 ## Xác nhận — 4 mức
 - Đổi lại được ⇒ làm ngay + `toastUndo` 6 s. Đúng: xoá ghi chú rồi «Hoàn tác». Sai: hỏi «Bạn chắc chứ?».
@@ -29,16 +29,50 @@ Máy chặn: `bun run check:ui-kit` (số `<button>`/`<select>`/`<input>` trần
 - Hiện ra hay vào ⋯: việc kế tiếp của người đang xem luôn hiện («Ký», «Duyệt»); mỗi dòng tối đa 2 nút (điện thoại 1) + ⋯; việc hiếm/quản trị/xoá vào ⋯; chỉ 1 việc thì không dùng ⋯; bấm cả dòng = mở chi tiết, nên ⋯ không có «Xem». Đầu trang: 1 `primary` + tối đa 2 `quiet` + ⋯.
 
 ## Avatar
-- Người ⇒ tròn; công ty ⇒ vuông bo. Cỡ chỉ 24/32/40.
+- Người ⇒ tròn; công ty ⇒ vuông bo (`Avatar kind="company"`). Cỡ chỉ 24/32/40/72 — 72 chỉ cho đầu trang hồ sơ; 44 ⇒ 40. Cỡ 24 hiện 1 chữ cái, chữ 12px.
+- Không tự vẽ chữ viết tắt trong `div` tròn; Tin nhắn và Cộng đồng cũng theo kit. `ui/PersonAvatar` cũ bị gộp vào `kit/person-avatar`; người đang đăng nhập dùng `UserAvatar`.
 - Mọi avatar NGƯỜI dùng `PersonAvatar` (CR-185); tooltip (rê/focus/chạm) CHỈ là họ tên. Đúng: `<PersonAvatar name={n} src={a} ring="ring-act" badge={dấuĐãKý} />`; trạng thái («Bên A», «Đã ký») = viền / dấu / chữ cạnh avatar. Sai: tooltip «Phụ trách: An», tự ghép `Avatar` + `Tooltip`. Avatar nằm trong nút/mục menu đã có tên bên cạnh ⇒ `interactive={false}`. Tooltip chạm cho phần tử khác: `TouchTip`.
 - Nhóm tối đa 5 + «+N»; bấm nhóm ⇒ danh sách thả xuống (avatar, họ tên, chức vụ; cuộn khi > 8). Đúng: `<PersonAvatarGroup people={[{ name, id, src, jobTitle }]} />` (người), `<AvatarGroup>` (công ty). Sai: tự xếp avatar chồng nhau, tự làm danh sách.
 
 ## Badge
 - 1–2 badge mỗi dòng; luôn có icon + chữ (không chỉ màu). Ngoại lệ (CR-201): cột trạng thái của bảng dày chỉ biểu tượng/chấm màu, có `role="img"` + `aria-label` + tooltip chữ. Đúng: `<Badge status="ok" icon={<Check/>}>Đã duyệt</Badge>`.
 - Bảng màu cố định `ok|warn|bad|info|idle`. Sai: tự đặt `bg-green-100`.
+- `Badge` là nhãn duy nhất: nhận thêm các tông của `Tag` (`act|ok|soon|late|grey`), rồi gỡ `components/shared/tag.tsx`. Không dùng `Tag` mới.
+- Tên + màu + biểu tượng của mỗi trạng thái khai báo **một file** cho cả app; màn hình chỉ tra từ đó. Sai: bảng màu riêng ở `status-view.ts`, `staff.lib.ts`, `StaffCells.tsx` như hiện nay.
 
-## Cỡ chữ, bo góc
-- Cỡ chữ chỉ `text-xs … text-2xl`; bo góc chỉ `rounded-sm|md|lg`. Đúng: `text-sm rounded-md`. Sai: `text-[13px] rounded-[9px]`.
+## Token — CR-202 (nguồn: `packages/web-kit/src/styles/tokens.css`)
+1. Cỡ chữ chỉ dùng tên theo nghĩa: `text-micro` 11 · `caption` 12 · `label` 13 · `body` 14 · `card-title` 16 · `dialog-title` 18 · `page-title` 24 · `kpi` 28 · `display` 40. Code cũ `text-xs … text-2xl` còn chạy, đổi dần. Sai: `text-[13px]`, `text-[13.5px]` (giá trị lẻ làm tròn về token gần nhất).
+2. Màu: một hệ tên — `ink`, `dim`, `sunk`, `panel`, `rule`, `late`, `ok`, `soon`, `act`. Cấm ngoài kit: `text-muted-foreground`, `bg-muted`, `bg-card`, `text-danger`, `text-destructive`, `text-success`, `text-warning`, `text-primary`, `border-border` (tên kiểu shadcn chỉ nằm trong component kit).
+3. Không viết màu cứng (`#…`, `bg-orange-500`, `bg-white`, `bg-black`). Ngoại lệ có ghi chú một dòng tại chỗ: bảng màu chọn giao diện `brand.ts`, khung vẽ chữ ký, nền màn đăng nhập (`.auth-show`).
+4. Bo góc chỉ `rounded-sm` 6 · `md` 10 · `lg` 16 · `full` (avatar, nhãn tròn). Sai: `rounded-[9px]`, `rounded-xl/2xl/3xl` (đổi về `lg`).
+5. Bóng chỉ `shadow-toast | dialog | drawer`. Lớp chồng (z-index) dùng token (thêm ở đợt A), không số lẻ `z-[60]`.
+6. CSS riêng (Cộng đồng): màu và cỡ chữ đi qua biến `var(--text-…)`, không `font-size: 13px`.
+
+## Một cửa — mỗi khái niệm một component (CR-202)
+Viết mới chỉ dùng cột giữa. Cột phải là bản trùng: không dùng thêm chỗ mới, gỡ dần khi sửa tới. Áp cả Tin nhắn (`messages-web`).
+
+| Khái niệm | Dùng | Không dùng mới |
+|---|---|---|
+| Nút | `kit/button` | `Btn`, lớp `btn btn-…`, `<button>` trần |
+| Menu thả | `DropdownMenu` | `PopMenu`, `Pop`, menu tự dựng |
+| Popover | `kit/popover` | `shell/Popover`, `Pop` |
+| Hỏi xác nhận | `toastUndo` / `InlineConfirm` / `Dialog` / `AlertDialog` (xem «Xác nhận») | `components/ui/dialog`, `dialog-bus`, `confirm()` |
+| Nhãn, trạng thái | `Badge` | `Tag` |
+| Tabs, chọn chế độ | `Tabs` (đổi view) · `ToggleGroup` (chọn chế độ) | `SegButton`, `PillRadio`, `Chips`, `DockTabs` |
+| Ô nhập | `kit/input`, `textarea`, `select`, `field` | `components/ui/input`, `label` |
+| Chọn người | `PersonSelect` | `PeoplePicker`, `ChatPick` |
+| Đầu trang | `PageHeader` | `PageHead`, `<h1>` tự dựng |
+| Thanh lọc | `FilterBar` | `ListFilter`, `FindBar` |
+| Màn rỗng, lỗi, không tìm thấy | `EmptyState`, `NotFoundPage` | `Empty`, `ErrorLine`, câu «Không tìm thấy» riêng |
+| Đang tải | `Skeleton`; `Spinner` (thêm vào kit ở đợt A) | skeleton chép, `Loader2` gọi thẳng, `Refreshing` |
+| Thẻ, dòng thông tin | `Card`, `MetaList` | `Panel`, `MetaLine` |
+| Bảng | `DataTable` (thêm ở đợt A; trước đó `kit/table`) | `<table>` tự dựng |
+| Biểu tượng | `ICONS` (`icons.ts`) | `lucide-react` gọi thẳng, `components/icons.tsx`, `<svg>` trần (trừ logo) |
+| Tiền, ngày, số | hàm trong `format.ts` (đợt A chuyển lên web-kit) | hàm `vnd`/`fmt` riêng, `toLocale…` gọi thẳng, tự ghép `+ "đ"` |
+| Avatar | `PersonAvatar`, `UserAvatar`, `Avatar kind="company"` | `ui/PersonAvatar`, `Avatar` trần cho người, chữ viết tắt tự vẽ |
+| Cắt chữ, đính kèm | `TruncText` của kit, thành phần đính kèm của kit | `shared/TruncText`, `AttachField`, `FileUploadField` |
+
+Ngoài phạm vi hiện tại: `chat-web`, `studio-web` có bộ `components/ui` chép riêng — theo bảng này khi có việc chạm vào.
 
 ## Mobile (≤ 640px) — CR-180
 Tám luật; mỗi luật một dòng + cái dùng. Máy kiểm: e2e `cr180-mobile-audit`.
