@@ -49,3 +49,5 @@ Mục «Ứng dụng và gói»: sửa câu Seed thành «Seed: chat, contracts,
 - Kịch bản: khi bật S2_STITCH_UPSTREAM thì edge chuyển /stitch/ và /stitch/api/ sang Stitch, trống thì bỏ khối [test: thủ công — nginx -t và bấm switcher cần edge-proxy thật trên server, kiểm bằng smoke staging sau deploy]
 ## Việc còn lại
 - Người dùng/ops: đặt `S2_STITCH_UPSTREAM` trong `.env` server, chạy lại `gen-env.sh` (domain) + `up`, chạy `enable-domain.sh`/`edge.sh` để dựng lại conf, thêm hàng `stitch` + feature `stitch-app` ở Admin; rồi smoke.
+
+- 2026-12-06 Chủ dự án («Chấp nhận, merge») giữ Stitch cùng origin pp.<d>/stitch như Sổ Hợp Tác, chấp nhận rủi ro review Opus mục 2 (XSS/máy chủ Stitch bị chiếm ⇒ chạy như app.<d>). Giảm thiểu đã làm: bỏ Cookie, Authorization chỉ ở /stitch/api/, ẩn Set-Cookie, X-Frame-Options DENY, nosniff, ghim chứng chỉ upstream. Việc sau: CSP chặt cho /stitch/.
