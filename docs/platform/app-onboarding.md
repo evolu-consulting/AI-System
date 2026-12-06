@@ -14,7 +14,7 @@ Một gói = một schema Postgres riêng (tên = khoá gói, vd `contracts`) + 
 App chạy ngoài (web riêng, backend riêng, DB riêng). Nền tảng chỉ biết nó như một mục trong danh mục app (`admin.app_catalog`, có URL) và nó gọi API của nền tảng bằng token của người dùng. Ví dụ gần nhất: `apps/dlc-workspace` (nhưng phần DLC của Rowan cũng có một gói trong repo — xem `docs/platform/dlc-integration.md`; nó chủ yếu nói ai sở hữu đường nào, không phải khuôn tích hợp).
 Dùng chung đăng nhập, dữ liệu chung (CDM), schema/DB và việc nền tảng phải làm cho app ngoài: xem `docs/platform/app-ngoai-auth-du-lieu.md`.
 **Giới hạn thật của cách B hôm nay** (đã kiểm trong code):
-- Không có «đăng ký app ngoài» tự phục vụ. SSO chỉ cho tập app cố định: `WEB_APPS = ["admin","chat","studio","contracts","community"]` (`packages/contracts/src/auth.ts:27`). App ngoài muốn SSO phải để nhóm nền tảng sửa enum này.
+- Không có «đăng ký app ngoài» tự phục vụ. SSO chỉ cho tập app cố định: `WEB_APPS = ["admin","chat","studio","contracts","community","stitch"]` (`packages/contracts/src/auth.ts:27`). App ngoài muốn SSO phải để nhóm nền tảng sửa enum này.
 - `/mcp` của hub-api không dùng JWT người dùng; nó dùng token gắn với một job agent (`apps/hub-api/src/modules/mcp/mcp.routes.ts`, `mcp.service.ts`). App ngoài không tự gọi `/mcp` được.
 - Không có API key theo app/dịch vụ. Gọi API bằng Bearer JWT của người dùng đã đăng nhập (hub-api kiểm bằng `JWT_PUBLIC_KEY`, `apps/hub-api/src/lib/auth.middleware.ts`) — chưa kiểm có đường token máy-máy nào khác.
 

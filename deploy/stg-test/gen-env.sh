@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 # .env da co: giu nguyen khoa/mat khau, chi BO SUNG khoa cau hinh moi (idempotent).
 ensure() { grep -q "^$1=" .env || { echo "$1=$2" >> .env; echo "gen-env: them $1=$2"; }; }
 # Module quy trinh mo cho MOI nguoi dung (Yeu cau, Viec cua toi, duyet/ky): vang => `off` (HUB_FROZEN_MODULES mac dinh off) => 404.
-[ -f .env ] && { ensure HUB_PROCESS_ROUTES all; ensure REPUTATION_ENGINE v2e; ensure AI_SUB_CLI_PATH /opt/claude/claude; echo "gen-env: .env da co - giu nguyen"; exit 0; }
+[ -f .env ] && { ensure HUB_PROCESS_ROUTES all; ensure REPUTATION_ENGINE v2e; ensure AI_SUB_CLI_PATH /opt/claude/claude; ensure S2_STITCH_UPSTREAM ""; ensure S2_PUBLIC_STITCH_URL ""; echo "gen-env: .env da co - giu nguyen"; exit 0; }
 [ "${1:-}" = "--dry-run" ] && { echo "gen-env[dry-run]: se tao .env (600) + ADMIN.pw + DEMO_OWNER.pw (600) + data/ out/; cong 127.0.0.1:28541..28544; URL https://{app-test,ai-test,ai-test-admin,ai-test-hub}.<domain>"; exit 0; }
 umask 077
 D="${S2_BASE_DOMAIN:-evoluconsulting.com}"
@@ -34,6 +34,8 @@ S2_PUBLIC_ADMIN_URL=$U_A
 S2_PUBLIC_CHAT_URL=$U_CH
 S2_PUBLIC_HUB_URL=$U_H
 S2_PUBLIC_COMMUNITY_URL=$U_C/community
+S2_STITCH_UPSTREAM=
+S2_PUBLIC_STITCH_URL=
 PG_OWNER_PASSWORD=$OWNER_PW
 APP_ENV=development
 LOG_LEVEL=info

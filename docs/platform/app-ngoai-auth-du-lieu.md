@@ -56,9 +56,9 @@ Hồ sơ người đăng nhập: `GET /auth/me` ở admin-api trả `MeSchema` (
 
 | # | Việc | File | Trạng thái |
 |---|---|---|---|
-| 1 | Thêm khoá app vào `WEB_APPS` (SSO code, redeem, cookie `ai_rt_<app>` đều dựa vào enum này) | `packages/contracts/src/auth.ts:27` | Cần sửa code, mỗi app một lần |
-| 2 | Thêm hàng `admin.app_catalog` (`key`, `url` HTTPS, `sso=true`, `required_feature`, `audience`) | `POST /admin/apps` hoặc `apps/admin-api/src/modules/app-catalog/app-catalog.seed.ts` (`DEFAULT_APPS`, `APP_URL_<KEY>`) | Có sẵn cơ chế |
-| 3 | Thêm origin của app ngoài vào CORS admin-api và hub-api (`credentials: true`, header `X-App`, `X-Client` đã cho phép) | env `CORS_ORIGINS` (`apps/admin-api/src/config/env.ts:21`), `HUB_CORS_ORIGINS` (`apps/hub-api/src/config/env.ts:39`); deploy ghi ở `deploy/env-contract.json` | Cấu hình |
+| 1 | Thêm khoá app vào `WEB_APPS` (SSO code, redeem, cookie `ai_rt_<app>` đều dựa vào enum này) | `packages/contracts/src/auth.ts:27` | Cần sửa code, mỗi app một lần. **Đã làm cho `stitch` (CR-202)** |
+| 2 | Thêm hàng `admin.app_catalog` (`key`, `url` HTTPS, `sso=true`, `required_feature`, `audience`) | `POST /admin/apps` hoặc `apps/admin-api/src/modules/app-catalog/app-catalog.seed.ts` (`DEFAULT_APPS`, `APP_URL_<KEY>`) | Có sẵn cơ chế. **Đã làm cho `stitch` (CR-202)**: seed `DEFAULT_APPS` + `APP_URL_STITCH`, `required_feature=stitch-app` (platform_admin tạo feature ở Quản trị › Tính năng); môi trường đã chạy thêm hàng ở Quản trị › Ứng dụng |
+| 3 | Thêm origin của app ngoài vào CORS admin-api và hub-api (`credentials: true`, header `X-App`, `X-Client` đã cho phép) | env `CORS_ORIGINS` (`apps/admin-api/src/config/env.ts:21`), `HUB_CORS_ORIGINS` (`apps/hub-api/src/config/env.ts:39`); deploy ghi ở `deploy/env-contract.json` | Cấu hình. **Đã làm cho `stitch` (CR-202)**: không cần thêm origin vì app chạy cùng host `app.<d>/stitch` (đã nằm trong CORS); edge-proxy `/stitch/` + `/stitch/api/` theo env `S2_STITCH_UPSTREAM` (ghi ở `deploy/env-contract.json`, kèm `APP_URL_STITCH`, `S2_PUBLIC_STITCH_URL`) |
 | 4 | Cấp feature `required_feature` cho Group/vai của công ty | `PUT /admin/tenants/:id/packs/:k` hoặc `/admin/app-roles*` | Có sẵn (chỉ chắc cho gói nghiệp vụ, xem `app-onboarding.md` mục 9) |
 | 5 | Domain cookie: SameSite=Strict + Path=/auth cố định, không cấu hình được | `apps/admin-api/src/lib/cookie.ts:9-10` | Hạn chế; app ngoài khác site phải dùng BFF |
 
@@ -250,9 +250,9 @@ Cần dựng: outbox công khai `ext_events` (id bigint tăng, `tenant_id`, `ent
 ## 6. Việc phải làm
 
 ### 6.1 Nền tảng (đề xuất, chưa làm; mỗi dòng một việc + file)
-1. Thêm khoá app mới vào `WEB_APPS`, rồi (đề xuất) chuyển `WEB_APPS` sang đọc catalog: `packages/contracts/src/auth.ts:27`, `apps/admin-api/src/lib/http.ts:69-72`.
-2. Seed/tạo hàng `admin.app_catalog` cho app ngoài (`url` HTTPS, `sso=true`): `apps/admin-api/src/modules/app-catalog/app-catalog.seed.ts`.
-3. Thêm origin app ngoài vào `CORS_ORIGINS` và `HUB_CORS_ORIGINS`; ghi ở `deploy/env-contract.json`, `deploy/prod-sohoptac2`, `deploy/stg-test`.
+1. Thêm khoá app mới vào `WEB_APPS`, rồi (đề xuất) chuyển `WEB_APPS` sang đọc catalog: `packages/contracts/src/auth.ts:27`, `apps/admin-api/src/lib/http.ts:69-72`. (Đã làm cho `stitch`, CR-202; phần «đọc từ catalog» vẫn đề xuất.)
+2. Seed/tạo hàng `admin.app_catalog` cho app ngoài (`url` HTTPS, `sso=true`): `apps/admin-api/src/modules/app-catalog/app-catalog.seed.ts`. (Đã làm cho `stitch`, CR-202.)
+3. Thêm origin app ngoài vào `CORS_ORIGINS` và `HUB_CORS_ORIGINS`; ghi ở `deploy/env-contract.json`, `deploy/prod-sohoptac2`, `deploy/stg-test`. (Đã làm cho `stitch`, CR-202: cùng host nên không cần origin mới; thêm edge `/stitch/` + biến `S2_STITCH_UPSTREAM`.)
 4. Cung cấp JWKS `GET /.well-known/jwks.json`: `apps/admin-api/src/lib/jwt.ts` (xuất khoá công khai theo `kid`, hỗ trợ nhiều khoá).
 5. Token máy-máy có phạm vi (client credentials) thay `/internal/tokens` cho job của app ngoài: `apps/admin-api/src/modules/internal-tokens/`.
 6. Claim/audience theo app (`app`), kiểm ở hub: `apps/admin-api/src/lib/jwt.ts:74-78`, `apps/hub-api/src/lib/jwt.ts:45-72`.

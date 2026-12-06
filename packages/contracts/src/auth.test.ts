@@ -10,6 +10,7 @@ import {
   RefreshRequestSchema,
   RefreshResponseSchema,
   refreshCookieName,
+  SsoCodeRequestSchema,
   TokenGrantSchema,
   WEB_APPS,
   X_APP_HEADER,
@@ -91,8 +92,16 @@ describe("ADM-FR-02 · refresh / logout", () => {
       "ai_rt_studio",
       "ai_rt_contracts",
       "ai_rt_community",
+      "ai_rt_stitch",
     ]);
     expect(refreshCookieName()).toBe("ai_rt");
+  });
+
+  test("CR-202 · WEB_APPS có stitch ⇒ cookie ai_rt_stitch, mã SSO cho stitch hợp lệ", () => {
+    expect(WEB_APPS).toContain("stitch");
+    expect(refreshCookieName("stitch")).toBe("ai_rt_stitch");
+    expect(SsoCodeRequestSchema.safeParse({ app: "stitch" }).success).toBe(true);
+    expect(SsoCodeRequestSchema.safeParse({ app: "stitch2" }).success).toBe(false);
   });
 
   test("hằng header/cookie", () => {

@@ -44,6 +44,21 @@
       "name": "DIFY_CONSOLE_URL",
       "kits": ["prod-sohoptac2"],
       "note": "vang => khong co nut Mo trong Dify o Admin > Workflows"
+    },
+    {
+      "name": "APP_URL_STITCH",
+      "kits": ["prod-sohoptac2", "stg-test"],
+      "note": "CR-202: URL app Stitch cho catalog (admin-api); vang => hang stitch khong co URL, khong mo duoc tu Apps switcher"
+    },
+    {
+      "name": "S2_PUBLIC_STITCH_URL",
+      "kits": ["prod-sohoptac2", "stg-test"],
+      "note": "CR-202: = <host app>/stitch khi da co S2_STITCH_UPSTREAM; nguon cua APP_URL_STITCH trong compose"
+    },
+    {
+      "name": "S2_STITCH_UPSTREAM",
+      "kits": ["prod-sohoptac2", "stg-test"],
+      "note": "CR-202: https://<ip>:<cong> cua may chu Stitch (chung chi tu ky) cho edge-proxy; DAT TAY tren server (chi ten o repo). Vang => edge go /stitch/"
     }
   ],
   "optional": [
