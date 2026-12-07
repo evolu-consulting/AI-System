@@ -15,6 +15,7 @@ Gắn app ngoài «Stitch – Kế toán» (cách B, `docs/platform/app-onboardi
 - [x] Cổng quyền = feature `stitch-app` (xem Quyết định).
 - [x] Edge: khối `STITCH-BEGIN..END` ở host app của `sohoptac2-staging.conf` + `sohoptac2.conf`: `/stitch/api/` → `/api/` của Stitch, `/stitch/` → `/stitch/`; `proxy_ssl_verify off` chỉ ở hai location; render thay `__STITCH_UPSTREAM__` bằng `S2_STITCH_UPSTREAM`, trống ⇒ gỡ khối.
 - [x] env-contract + `env.template`/gen-env/compose hai kit; docs.
+- [x] Seed STAGING (`deploy/stg-test/stg-seed.ts` → `tools/scripts/src/stg-seed-stitch.ts`): sau `up.sh` có feature `stitch-app`, hàng catalog `stitch` (bật, SSO, URL = `S2_PUBLIC_STITCH_URL`), entitlement tenant `demo`, nhóm `stitch-users` (thành viên `demo-owner`); `demo-editor`, `demo-viewer` KHÔNG có quyền (ca âm). `gen-env.sh` suy `S2_PUBLIC_STITCH_URL` = `<app-test>/stitch` khi đã đặt `S2_STITCH_UPSTREAM`. Test: `stg-seed-stitch.test.ts` (unit), `stg-seed-stitch.int.test.ts` (int, xanh trên evotest).
 
 ## Không làm / Chạm
 - Không migration, không đổi CORS (host app đã có trong `CORS_ORIGINS`/`HUB_CORS_ORIGINS`; Stitch gọi `/auth/*` cùng origin qua `web` nginx).
@@ -47,6 +48,7 @@ Mục «Ứng dụng và gói»: sửa câu Seed thành «Seed: chat, contracts,
 - Kịch bản: khi đặt APP_URL_STITCH thì hàng catalog stitch có URL khởi tạo bỏ `/` cuối [test: apps/admin-api/src/modules/app-catalog/app-catalog.seed.test.ts » CR-202 · APP_URL_STITCH ⇒ URL khởi tạo bỏ dấu / cuối, vắng hoặc rỗng ⇒ không điền]
 - Kịch bản: khi xem catalog mặc định thì hàng stitch bật SSO và đòi feature `stitch-app` [test: apps/admin-api/src/modules/app-catalog/app-catalog.seed.test.ts » CR-202 · hàng stitch: SSO bật, đối tượng all, đòi feature riêng stitch-app, đứng sau Cộng đồng]
 - Kịch bản: khi bật S2_STITCH_UPSTREAM thì edge chuyển /stitch/ và /stitch/api/ sang Stitch, trống thì bỏ khối [test: thủ công — nginx -t và bấm switcher cần edge-proxy thật trên server, kiểm bằng smoke staging sau deploy]
+- Seed staging dùng đúng đường nền tảng, không cơ chế thứ hai: feature = `createFeature` (service Quản trị › Tính năng), entitlement/nhóm/grant = `packs.repo` (như `enablePack`, kèm audit để giữ bất biến sự kiện ⇔ audit), thành viên = `grantGroup` (như `contracts-owner`), catalog = `app-catalog.repo` insert/update (chỉ sửa khi lệch). Chỉ chạy khi stack có URL Stitch hợp lệ (https, path `/stitch`); chưa đặt upstream ⇒ bỏ qua, không tạo gì. Chỉ `demo-owner` vào nhóm (một người có quyền, hai người không) — chọn tối thiểu, mở rộng sau nếu cần. Không đổi `DEFAULT_APPS` hay prod (prod vẫn do platform_admin thêm tay).
 ## Việc còn lại
 - Người dùng/ops: đặt `S2_STITCH_UPSTREAM` trong `.env` server, chạy lại `gen-env.sh` (domain) + `up`, chạy `enable-domain.sh`/`edge.sh` để dựng lại conf, thêm hàng `stitch` + feature `stitch-app` ở Admin; rồi smoke.
 

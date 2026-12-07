@@ -7,7 +7,16 @@ cd "$(dirname "$0")"
 # .env da co: giu nguyen khoa/mat khau, chi BO SUNG khoa cau hinh moi (idempotent).
 ensure() { grep -q "^$1=" .env || { echo "$1=$2" >> .env; echo "gen-env: them $1=$2"; }; }
 # Module quy trinh mo cho MOI nguoi dung (Yeu cau, Viec cua toi, duyet/ky): vang => `off` (HUB_FROZEN_MODULES mac dinh off) => 404.
-[ -f .env ] && { ensure HUB_PROCESS_ROUTES all; ensure REPUTATION_ENGINE v2e; ensure AI_SUB_CLI_PATH /opt/claude/claude; ensure S2_STITCH_UPSTREAM ""; ensure S2_STITCH_CA_FILE ""; ensure S2_STITCH_SSL_NAME ""; ensure S2_PUBLIC_STITCH_URL ""; echo "gen-env: .env da co - giu nguyen"; exit 0; }
+# CR-202: S2_PUBLIC_STITCH_URL = <host app-test>/stitch khi S2_STITCH_UPSTREAM da dat tay trong .env, khong thi trong (nguon cua APP_URL_STITCH va cua stg-seed).
+derive_stitch() {
+  local up app want
+  up=$(grep -m1 '^S2_STITCH_UPSTREAM=' .env | cut -d= -f2-); app=$(grep -m1 '^S2_PUBLIC_CONTRACTS_URL=' .env | cut -d= -f2-)
+  want=""; [ -n "$up" ] && [ -n "$app" ] && want="${app%/}/stitch"
+  if [ "$(grep -m1 '^S2_PUBLIC_STITCH_URL=' .env | cut -d= -f2-)" != "$want" ]; then
+    sed -i "s|^S2_PUBLIC_STITCH_URL=.*|S2_PUBLIC_STITCH_URL=$want|" .env; echo "gen-env: S2_PUBLIC_STITCH_URL=$want"
+  fi
+}
+[ -f .env ] && { ensure HUB_PROCESS_ROUTES all; ensure REPUTATION_ENGINE v2e; ensure AI_SUB_CLI_PATH /opt/claude/claude; ensure S2_STITCH_UPSTREAM ""; ensure S2_STITCH_CA_FILE ""; ensure S2_STITCH_SSL_NAME ""; ensure S2_PUBLIC_STITCH_URL ""; derive_stitch; echo "gen-env: .env da co - giu nguyen"; exit 0; }
 [ "${1:-}" = "--dry-run" ] && { echo "gen-env[dry-run]: se tao .env (600) + ADMIN.pw + DEMO_OWNER.pw (600) + data/ out/; cong 127.0.0.1:28541..28544; URL https://{app-test,ai-test,ai-test-admin,ai-test-hub}.<domain>"; exit 0; }
 umask 077
 D="${S2_BASE_DOMAIN:-evoluconsulting.com}"
