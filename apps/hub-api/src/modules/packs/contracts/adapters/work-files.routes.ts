@@ -1,5 +1,5 @@
 // CR-196 · lát (11) · `POST /work-items/files` (multipart `file`): tải byte tệp đính kèm cho «Giao việc». Lưu `contracts.files` với `created_by` = người tải
-// (lát 10: `knownFiles` chỉ nhận tệp do chính người gắn tải lên). Chỉ nhân viên nội bộ của công ty có gói (đối tác 403); ≤ 20 MB; đuôi theo danh sách nhận của tệp kèm HĐ.
+// (lát 10: `knownFiles` chỉ nhận tệp do chính người gắn tải lên). Chỉ nhân viên nội bộ của công ty có gói (đối tác 403); ≤ 40 MB; đuôi theo danh sách nhận của tệp kèm HĐ.
 import { WORK_FILE_MAX_BYTES } from "@ai/contracts/pack-contracts";
 import { type Context, Hono, type MiddlewareHandler } from "hono";
 import { bodyLimit } from "hono/body-limit";

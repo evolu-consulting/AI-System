@@ -8,7 +8,7 @@ export const WORK_TITLE_MAX = 200;
 export const WORK_DESCRIPTION_MAX = 2000;
 export const WORK_FILES_MAX = 5;
 /** Mỗi tệp đính kèm việc tối đa 20 MB (hộp «Giao việc», lát 11). */
-export const WORK_FILE_MAX_BYTES = 20 * 1024 * 1024;
+export const WORK_FILE_MAX_BYTES = 40 * 1024 * 1024;
 /** BR-QV-6 · CR-151: danh sách tải dần 20 việc. */
 export const WORK_PAGE_SIZE = 20;
 /** BR-QV-3: mỗi việc tối đa 1 lần nhắc mỗi 4 giờ. */

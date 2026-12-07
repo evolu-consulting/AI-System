@@ -1,4 +1,4 @@
-// CR-196 · lát (11) · phần «Tệp đính kèm» của hộp «Giao việc»: chọn tệp ⇒ kiểm ngay (≤ 5, ≤ 20 MB) ⇒ tải lên ngay; bỏ được từng tệp; tệp lỗi nói rõ để chọn lại.
+// CR-196 · lát (11) · phần «Tệp đính kèm» của hộp «Giao việc»: chọn tệp ⇒ kiểm ngay (≤ 5, ≤ 40 MB) ⇒ tải lên ngay; bỏ được từng tệp; tệp lỗi nói rõ để chọn lại.
 import { Button } from "@ai/web-kit/ui/kit/button";
 import { Paperclip, X } from "lucide-react";
 import { useRef, useState } from "react";

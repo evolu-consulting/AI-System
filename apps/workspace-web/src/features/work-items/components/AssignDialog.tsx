@@ -1,4 +1,4 @@
-// CR-196 · lát (11) · hộp «Giao việc»: việc cần làm · người làm (máy chủ trả danh sách ĐƯỢC PHÉP) · hạn (mặc định +3 ngày, giờ VN) · mô tả · ≤ 5 tệp ≤ 20 MB.
+// CR-196 · lát (11) · hộp «Giao việc»: việc cần làm · người làm (máy chủ trả danh sách ĐƯỢC PHÉP) · hạn (mặc định +3 ngày, giờ VN) · mô tả · ≤ 5 tệp ≤ 40 MB.
 // Tệp tải lên NGAY khi chọn (POST /work-items/files) rồi gửi `file_ids` cùng việc. Lỗi nói bằng tiếng nghiệp vụ, hộp giữ nguyên dữ liệu đã nhập.
 
 import { todayVn } from "@ai/web-kit/date-math";

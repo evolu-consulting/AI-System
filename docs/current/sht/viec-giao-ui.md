@@ -10,9 +10,9 @@ Danh sách 20 việc/lần, nút «Tải thêm» theo con trỏ; «Tôi đã gia
 #### Yêu cầu: Hộp «Giao việc» theo quyền
 - Kịch bản: khi người dùng chỉ có mức «Việc của mình» mở hộp thì ô Người làm chỉ có chính mình [test: e2e/contracts-web/cr196-work-ui.cw.ts » B2 · người không có quyền giao người khác: ô Người làm chỉ có chính mình]
 - Kịch bản: khi thiếu việc cần làm hoặc người làm thì báo lỗi, không gửi [test: e2e/contracts-web/cr196-work-ui.cw.ts » B1 · thiếu việc cần làm hoặc chưa chọn người ⇒ báo lỗi, không gửi]
-- Kịch bản: khi chọn tệp > 20 MB hoặc quá 5 tệp thì chặn ngay [test: apps/workspace-web/src/features/work-items/lib/work-view.test.ts » ≤ 5 tệp, mỗi tệp ≤ 20 MB]
+- Kịch bản: khi chọn tệp > 40 MB hoặc quá 5 tệp thì chặn ngay [test: apps/workspace-web/src/features/work-items/lib/work-view.test.ts » ≤ 5 tệp, mỗi tệp ≤ 40 MB]
 #### Yêu cầu: Tải tệp đính kèm việc
-- Kịch bản: khi nhân viên tải tệp thì lưu với người tải là chính họ; đối tác 403; > 20 MB 413; tệp người khác/công ty khác không gắn được [test: apps/hub-api/src/modules/packs/contracts/work-files.int.test.ts » CR-196 · việc · tải tệp đính kèm]
+- Kịch bản: khi nhân viên tải tệp thì lưu với người tải là chính họ; đối tác 403; > 40 MB 413; tệp người khác/công ty khác không gắn được [test: apps/hub-api/src/modules/packs/contracts/work-files.int.test.ts » CR-196 · việc · tải tệp đính kèm]
 - Kịch bản: khi người dùng 390px mở «Tôi đã giao» thì không tràn ngang, vùng bấm ≥ 44px [test: e2e/contracts-web/cr196-work-ui.cw.ts » Tôi đã giao: không tràn ngang, ô tick và nút đủ 44px]
 
 #### Yêu cầu: Chi tiết việc, thao tác trạng thái, Lịch sử
@@ -34,6 +34,7 @@ Danh sách 20 việc/lần, nút «Tải thêm» theo con trỏ; «Tôi đã gia
 - Kịch bản: khi máy chủ không trả tab thì không có hai tab này [test: e2e/contracts-web/cr196-work-detail.cw.ts » B6 · không có tab «Việc của phòng» / «Việc cả công ty» khi máy chủ không trả]
 #### Yêu cầu: Tải tệp đính kèm của việc
 - Kịch bản: khi người làm (khác người tải) bấm tệp thì nhận link; tệp không gắn / công ty khác 404; đối tác 403 [test: apps/hub-api/src/modules/packs/contracts/work-files.int.test.ts » link tải tệp đính kèm]
+- Kịch bản: khi bấm tên tệp trong chi tiết việc thì mở hộp «Xem» dùng chung (ảnh/PDF/Word/chữ xem ngay, loại khác chỉ tên) có «Tải về» đúng tên tệp; không mở tab mới (2026-12-07, lỗi tab tải ngầm bị Chrome chặn trên prod) [test: e2e/contracts-web/cr196-work-file.cw.ts » bấm tệp đính kèm của việc]
 #### Yêu cầu: Điện thoại 390px
 - Kịch bản: khi người dùng 390px mở chi tiết việc thì không tràn ngang, nút ≥ 44px [test: e2e/contracts-web/cr196-work-detail.cw.ts » B8 · B3 trên điện thoại: chi tiết không tràn ngang, nút đủ 44px]
 

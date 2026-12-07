@@ -43,7 +43,7 @@ export const pruneSelection = (sel: ReadonlySet<string>, rows: readonly Work[]):
 };
 
 export type FileProblem = { key: "fileBig" | "fileCount"; name: string } | null;
-/** Kiểm tệp mới chọn: tối đa 5 tệp (tính cả tệp đã chọn), mỗi tệp ≤ 20 MB. */
+/** Kiểm tệp mới chọn: tối đa 5 tệp (tính cả tệp đã chọn), mỗi tệp ≤ 40 MB. */
 export function fileProblem(
   have: number,
   add: readonly { name: string; size: number }[],

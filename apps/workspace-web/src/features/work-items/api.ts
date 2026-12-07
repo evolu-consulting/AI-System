@@ -68,6 +68,16 @@ export const cancelWork = (id: string, version: number) =>
   api<WorkDetail>(`${BASE}/${id}/cancel`, { method: "POST", body: { version } });
 export const remindWork = (id: string) =>
   api<RemindWorkResponse>(`${BASE}/${id}/remind`, { method: "POST" });
-/** Link tải ngắn hạn của tệp đính kèm (mở tab mới). */
-export const fetchWorkFileLink = (id: string, fileId: string) =>
-  api<{ url: string }>(`${BASE}/${id}/files/${fileId}/link`);
+/** Byte tệp đính kèm cho hộp «Xem» chung: xin link ngắn hạn (server kiểm quyền) rồi tải về Blob — không mở tab (FileBox trả `attachment`). */
+export async function fetchWorkFileBlob(
+  id: string,
+  fileId: string,
+  mime: string,
+  signal?: AbortSignal,
+): Promise<Blob> {
+  const { url } = await api<{ url: string }>(`${BASE}/${id}/files/${fileId}/link`, { signal });
+  if (!/^https?:\/\//.test(url) && !/^\/(?!\/)/.test(url)) throw new Error("bad link");
+  const res = await fetch(url, { signal, credentials: "omit" });
+  if (!res.ok) throw new Error(`file ${res.status}`);
+  return new Blob([await res.arrayBuffer()], { type: mime });
+}

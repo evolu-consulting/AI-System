@@ -40,7 +40,7 @@ describe("chọn nhiều để Nhắc", () => {
 });
 
 describe("tệp đính kèm", () => {
-  it("≤ 5 tệp, mỗi tệp ≤ 20 MB", () => {
+  it("≤ 5 tệp, mỗi tệp ≤ 40 MB", () => {
     expect(fileProblem(0, [{ name: "a.pdf", size: WORK_FILE_MAX_BYTES }])).toBeNull();
     expect(fileProblem(0, [{ name: "to.pdf", size: WORK_FILE_MAX_BYTES + 1 }])).toEqual({
       key: "fileBig",

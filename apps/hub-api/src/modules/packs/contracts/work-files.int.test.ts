@@ -1,4 +1,4 @@
-// CR-196 · lát (11) · `POST /work-items/files` — DB thật + FileBox giả: lưu `contracts.files` với `created_by` = người tải; đối tác 403; > 20 MB 413;
+// CR-196 · lát (11) · `POST /work-items/files` — DB thật + FileBox giả: lưu `contracts.files` với `created_by` = người tải; đối tác 403; > 40 MB 413;
 // đuôi lạ 415; tệp rỗng 415; tệp của công ty khác / của người khác KHÔNG gắn được vào việc (N2: người gắn khác người tải); `/work-items/assignees` theo mức.
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { WORK_FILE_MAX_BYTES } from "@ai/contracts/pack-contracts";
@@ -92,7 +92,7 @@ describe("CR-196 · việc · tải tệp đính kèm", () => {
     expect([row?.t, row?.u]).toEqual([w.T1, w.Q]);
   });
 
-  it("đối tác 403; tệp > 20 MB 413; đuôi lạ 415; tệp rỗng 415; thiếu tệp 400", async () => {
+  it("đối tác 403; tệp > 40 MB 413; đuôi lạ 415; tệp rỗng 415; thiếu tệp 400", async () => {
     expect((await upload(app(w.T1, w.X, "external"), "a.pdf", "abc")).status).toBe(403);
     const big = await upload(app(w.T1, w.Q), "to.pdf", new Uint8Array(WORK_FILE_MAX_BYTES + 1));
     expect(big.status).toBe(413);

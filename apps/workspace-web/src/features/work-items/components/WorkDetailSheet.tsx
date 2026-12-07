@@ -11,12 +11,11 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@ai/web-kit/ui/kit/sheet";
-import { toast } from "@ai/web-kit/ui/toast";
 import { Paperclip } from "lucide-react";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Skeleton } from "~/components/ui/skeleton";
-import { fetchWorkFileLink } from "../api";
+import { fetchWorkFileBlob } from "../api";
 import { fmtDate } from "../lib/work-detail";
 import { dueView } from "../lib/work-view";
 import { useWorkDetail } from "../use-work";
@@ -29,15 +28,16 @@ function Person({ p }: { p: WorkDetail["assigner"] }) {
   return <>{p.left ? t("contracts.workItems.row.left", { name: p.name }) : p.name}</>;
 }
 
+// Hộp «Xem» dùng chung (như tệp HĐ) nạp lười: chỉ tải khi bấm tệp lần đầu.
+const FileViewerDialog = lazy(() =>
+  import("~/components/shared/file-viewer/FileViewerDialog").then((m) => ({
+    default: m.FileViewerDialog,
+  })),
+);
+
 function Files({ d }: { d: WorkDetail }) {
   const { t } = useTranslation();
-  const open = async (fileId: string) => {
-    try {
-      window.open((await fetchWorkFileLink(d.id, fileId)).url, "_blank", "noopener");
-    } catch {
-      toast.error(t("contracts.workItems.detail.err.file"));
-    }
-  };
+  const [viewing, setViewing] = useState<WorkDetail["files"][number] | null>(null);
   if (d.files.length === 0) return null;
   return (
     <section aria-labelledby="wk-files">
@@ -50,7 +50,7 @@ function Files({ d }: { d: WorkDetail }) {
             <Button
               variant="link"
               className="h-auto max-w-full justify-start gap-2 px-0 max-sm:min-h-11"
-              onClick={() => void open(f.id)}
+              onClick={() => setViewing(f)}
             >
               <Paperclip className="size-4 shrink-0" aria-hidden="true" />
               <span className="truncate">{f.name}</span>
@@ -58,6 +58,18 @@ function Files({ d }: { d: WorkDetail }) {
           </li>
         ))}
       </ul>
+      {viewing && (
+        <Suspense fallback={null}>
+          <FileViewerDialog
+            open
+            onClose={() => setViewing(null)}
+            name={viewing.name}
+            mime={viewing.mime}
+            cacheKey={["work-file", d.id, viewing.id]}
+            load={(signal) => fetchWorkFileBlob(d.id, viewing.id, viewing.mime, signal)}
+          />
+        </Suspense>
+      )}
     </section>
   );
 }

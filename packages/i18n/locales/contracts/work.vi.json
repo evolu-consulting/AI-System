@@ -675,7 +675,7 @@
         "due": "Chọn hạn",
         "duePast": "Hạn không được trước hôm nay",
         "descLong": "Mô tả tối đa 2000 ký tự",
-        "fileBig": "Tệp «{{name}}» lớn hơn 20 MB",
+        "fileBig": "Tệp «{{name}}» lớn hơn 40 MB",
         "fileCount": "Tối đa 5 tệp",
         "upload": "Không tải được tệp «{{name}}». Thử lại",
         "assigneeInvalid": "Người làm đã nghỉ hoặc không thuộc công ty",

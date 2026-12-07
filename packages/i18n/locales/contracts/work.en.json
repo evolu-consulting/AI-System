@@ -675,7 +675,7 @@
         "due": "Choose a due date",
         "duePast": "Due date cannot be before today",
         "descLong": "Description is limited to 2000 characters",
-        "fileBig": "File “{{name}}” is larger than 20 MB",
+        "fileBig": "File “{{name}}” is larger than 40 MB",
         "fileCount": "Up to 5 files",
         "upload": "Could not upload “{{name}}”. Try again",
         "assigneeInvalid": "The assignee has left or is not in this company",
