@@ -101,6 +101,8 @@ services:
       APP_URL_ADMIN: ${S2_PUBLIC_ADMIN_URL:-http://localhost:18432}
       # CR-118: Community nằm trong web gộp ⇒ URL = <host app>/community (gen-env.sh đặt S2_PUBLIC_COMMUNITY_URL).
       APP_URL_COMMUNITY: ${S2_PUBLIC_COMMUNITY_URL:-http://localhost:18431/community}
+      # CR-202: Stitch (app ngoài) = <host app>/stitch (gen-env.sh đặt S2_PUBLIC_STITCH_URL khi có S2_STITCH_UPSTREAM); trống ⇒ chưa mở được.
+      APP_URL_STITCH: ${S2_PUBLIC_STITCH_URL:-}
     command: ["bun", "--env-file=/run/s2/app.env", "apps/admin-api/src/server.ts"]
     volumes:
       - ./.env:/run/s2/app.env:ro

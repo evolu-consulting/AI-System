@@ -29,6 +29,8 @@ Cap nhat ban moi: push → `build.sh` → `up.sh` (khong can lai `edge.sh`, tru 
 
 Du lieu demo (13 nguoi + phong ban + quy trinh duyet HD / mua hang): `bash seed-demo.sh` (chay trong container `tool`, idempotent; xem dau file).
 
+Stitch (CR-202, tuy chon): dat tay `S2_STITCH_UPSTREAM` (+ `S2_STITCH_CA_FILE`, `S2_STITCH_SSL_NAME`) trong `.env` roi `bash gen-env.sh` (suy ra `S2_PUBLIC_STITCH_URL` = `<app-test>/stitch`) → `bash up.sh`: `stg-seed` tao feature `stitch-app`, hang catalog `stitch`, cap cho tenant `demo` + nhom `stitch-users` (thanh vien: `demo-owner`; `demo-editor`/`demo-viewer` KHONG co quyen). Chua dat upstream ⇒ stg-seed bo qua buoc nay.
+
 Mat khau tai khoan: `ADMIN.pw` (platform admin `admin`), `DEMO_OWNER.pw` (`demo-owner`) trong thu muc kit (600); doi tac demo trong `out/partners.json`. Doc bang `cat` tren host, khong dan vao chat/commit.
 
 ## Edge (edge.sh) va hoan tac (rollback.sh)
