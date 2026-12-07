@@ -89,3 +89,4 @@ Mỗi dòng do `bun run release:log --env <staging|prod> --ref <sha>` ghi (deplo
 | 2026-12-07 | staging | 83c5a9075 | admin 0047 · hub 0177 · community:0033 contracts:0130 dlc:0001 knowledge:0006 pkdemo:0002 | CR-202, CR-201 | Admin |
 | 2026-12-07 | prod | 70b864fa6 | admin 0047 · hub 0177 · community:0033 contracts:0130 dlc:0001 knowledge:0006 pkdemo:0002 | CR-202, CR-201 | Admin |
 | 2026-12-07 | staging | 1c82f50c2 | admin 0047 · hub 0177 · community:0033 contracts:0130 dlc:0001 knowledge:0006 pkdemo:0002 | CR-202, CR-203, CR-196, CR-201 | MSI VN |
+| 2026-12-07 | prod | bb378410c | admin 0047 · hub 0177 · community:0033 contracts:0130 dlc:0001 knowledge:0006 pkdemo:0002 | CR-196, CR-202, CR-203, CR-201 | MSI VN |
