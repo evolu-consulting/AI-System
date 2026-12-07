@@ -61,7 +61,7 @@ for h in $HOSTS; do sed -i -E "/^[[:space:]]*server_name/ s/[[:space:]]+$h\\.$BA
 grep -qE "[[:space:]](app|ai|ai-admin|ai-hub)\\.$BASE_RE;" "$tmp" || { echo "edge: mat ten prod?"; grep -n server_name "$tmp"; exit 3; }
 if grep -E '^[[:space:]]*server_name' "$tmp" | grep -qE "(app|ai)-test"; then echo "edge: van con ten -test trong server_name:"; grep -n server_name "$tmp"; exit 3; fi
 [ "$had_test" = 1 ] && cp "$tmp" "$PROD_CONF"
-sed -e "s/__BASE__/$BASE/g" "$SRC" > "$STG_CONF"
+if ! sed -e "s/__BASE__/$BASE/g" "$SRC" | stitch_filter > "$STG_CONF"; then undo; echo "edge: render conf loi (xem S2_STITCH_UPSTREAM) - da khoi phuc conf cu"; exit 1; fi
 
 if docker exec "$EDGE_CTR" nginx -t; then
   docker exec "$EDGE_CTR" nginx -s reload

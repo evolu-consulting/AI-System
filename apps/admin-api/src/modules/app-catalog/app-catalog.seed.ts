@@ -35,6 +35,18 @@ export const DEFAULT_APPS: readonly repo.DefaultApp[] = [
     sortOrder: 25,
   },
   {
+    // CR-202: Stitch = app NGOÀI repo (cách B, docs/platform/app-ngoai-auth-du-lieu.md), không phải gói ⇒ feature riêng `stitch-app`
+    // (platform_admin tạo ở Quản trị › Tính năng, cấp cho nhóm). Chưa có feature ⇒ chỉ platform_admin thấy. Hàng này chỉ tự chèn
+    // khi bảng catalog rỗng; môi trường đã chạy: platform_admin thêm ở Quản trị › Ứng dụng (cùng giá trị).
+    key: "stitch",
+    name: { vi: "Stitch – Kế toán", en: "Stitch – Accounting" },
+    icon: "calculator",
+    audience: "all",
+    requiredFeature: "stitch-app",
+    sso: true,
+    sortOrder: 26,
+  },
+  {
     key: "studio",
     name: { vi: "Studio", en: "Studio" },
     icon: "wand",
@@ -60,6 +72,7 @@ export type AppUrlEnv = {
   APP_URL_STUDIO?: string;
   APP_URL_ADMIN?: string;
   APP_URL_COMMUNITY?: string;
+  APP_URL_STITCH?: string;
 };
 
 /** `key` catalog ↔ biến env; bỏ `/` cuối, bỏ giá trị rỗng. */
@@ -70,6 +83,7 @@ export function seedUrlsFromEnv(env: AppUrlEnv): Record<string, string> {
     ["studio", env.APP_URL_STUDIO],
     ["admin", env.APP_URL_ADMIN],
     ["community", env.APP_URL_COMMUNITY],
+    ["stitch", env.APP_URL_STITCH],
   ];
   const out: Record<string, string> = {};
   for (const [k, v] of pairs) {

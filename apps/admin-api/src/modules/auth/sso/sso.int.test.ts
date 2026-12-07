@@ -98,6 +98,54 @@ describe("sso-switch · chuyển phiên chat → contracts", () => {
   });
 });
 
+describe("CR-202 · Stitch (app ngoài) vào bằng SSO, cùng domain app.<d>/stitch", () => {
+  const STITCH = "https://app.example.com/stitch";
+  const ORIGIN = "https://app.example.com";
+  beforeEach(async () => {
+    await seedAppUrls(db, { APP_URL_STITCH: STITCH });
+  });
+
+  it("CR-202 · platform_admin xin mã ⇒ target_url là URL catalog, đổi mã ở Origin đúng ⇒ cookie ai_rt_stitch, refresh X-App stitch được", async () => {
+    const s = await env.session("platform", "admin2", PW, { headers: app("admin") });
+    const res = await env.post("/auth/sso/code", { token: s.token, body: { app: "stitch" } });
+    expect(res.status).toBe(200);
+    const g = SsoCodeResponseSchema.parse(res.json);
+    expect(g.target_url).toBe(STITCH);
+    const ok = await redeem(g.code, "stitch", {}, { Origin: ORIGIN });
+    expect(ok.status).toBe(200);
+    expect(TokenGrantSchema.parse(ok.json).user.id).toBe(USER_ID.admin2);
+    const set = ok.cookies.find((c) => c.startsWith("ai_rt_stitch="));
+    expect(set).toMatch(/HttpOnly/i);
+    expect(set).toMatch(/Path=\/auth/i);
+    const again = await env.post("/auth/refresh", {
+      cookie: cookieNamed(ok, "ai_rt_stitch"),
+      headers: { ...app("stitch"), Origin: ORIGIN },
+    });
+    expect(again.status).toBe(200);
+  });
+
+  it("CR-202 · Origin lạ (web khác đánh cắp mã) ⇒ 401, mã dùng lại ⇒ 401", async () => {
+    const s = await env.session("platform", "admin2", PW, { headers: app("admin") });
+    const ask = () => env.post("/auth/sso/code", { token: s.token, body: { app: "stitch" } });
+    const code = SsoCodeResponseSchema.parse((await ask()).json).code;
+    expectErr(
+      await redeem(code, "stitch", {}, { Origin: "https://evil.example.com" }),
+      "UNAUTHORIZED",
+    );
+    const code2 = SsoCodeResponseSchema.parse((await ask()).json).code;
+    expect((await redeem(code2, "stitch", {}, { Origin: ORIGIN })).status).toBe(200);
+    expectErr(await redeem(code2, "stitch", {}, { Origin: ORIGIN }), "UNAUTHORIZED");
+  });
+
+  it("CR-202 · thành viên thường khi feature stitch-app chưa cấp ⇒ 403 xin mã, bỏ yêu cầu feature ⇒ 200", async () => {
+    const s = await env.session("acme", "an", PW, { headers: app("chat") });
+    const ask = () => env.post("/auth/sso/code", { token: s.token, body: { app: "stitch" } });
+    expectErr(await ask(), "FORBIDDEN");
+    await env.owner`update admin.app_catalog set required_feature = null where key = 'stitch'`;
+    expect((await ask()).status).toBe(200);
+  });
+});
+
 describe("admin-sso-bounce · Evolu Control (admin-web) → Sổ Hợp Tác", () => {
   it("platform_admin đăng nhập admin-web ⇒ mã cho contracts ⇒ phiên contracts (không về form đăng nhập)", async () => {
     const s = await env.session("platform", "admin2", PW, { headers: app("admin") });

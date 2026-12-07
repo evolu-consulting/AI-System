@@ -13,6 +13,7 @@ import {
   ensureOwnerInGroup,
 } from "./seed-community-demo.dev-fixture";
 import { grantGroup } from "./seed-community-demo.grant";
+import { STITCH_GROUP, seedStitch, stitchSeedUrl } from "./stg-seed-stitch";
 
 const need = (n: string): string => {
   const v = process.env[n];
@@ -71,6 +72,24 @@ try {
     hubDb,
   });
   console.log(`[stg-seed] demo-owner ∈ contracts-owner: ${await ensureOwnerInGroup(db)}`);
+  // CR-202: Stitch (app ngoài). Chỉ khi stack có S2_PUBLIC_STITCH_URL (gen-env đặt từ S2_STITCH_UPSTREAM). Có quyền: demo-owner;
+  // KHÔNG quyền (ca âm): demo-editor, demo-viewer.
+  const stitchUrl = stitchSeedUrl(process.env);
+  if (!stitchUrl)
+    console.log("[stg-seed] stitch: bỏ qua (chưa đặt S2_STITCH_UPSTREAM / S2_PUBLIC_STITCH_URL)");
+  else {
+    const s = await seedStitch({
+      db,
+      tenantId: r.tid,
+      tenantKey: "demo",
+      actorId: r.uid,
+      url: stitchUrl,
+      members: [DEMO_OWNER.username],
+    });
+    console.log(
+      `[stg-seed] stitch: feature ${s.featureCreated ? "mới" : "đã có"}, catalog ${s.catalog}, ${STITCH_GROUP} += ${s.membersAdded.join(",") || "(đã có)"}`,
+    );
+  }
 } finally {
   await hubDb.close();
   await db.close();
