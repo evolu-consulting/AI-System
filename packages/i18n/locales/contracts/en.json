@@ -289,7 +289,8 @@
       "myProfile": "My profile",
       "group": {
         "contracts": "Contract Ledger",
-        "community": "Community"
+        "community": "Community",
+        "tools": "Support tools"
       },
       "review": "Posts to review",
       "join": "Join requests",

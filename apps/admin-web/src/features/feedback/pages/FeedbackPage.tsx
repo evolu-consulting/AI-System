@@ -22,7 +22,7 @@ import { type FeedbackFilters, PAGE_SIZE, useFeedbackList } from "../api";
 import { FeedbackDetail } from "../components/FeedbackDetail";
 import { TrelloConfigCard } from "../components/TrelloConfigCard";
 
-const APPS = ["chat", "contracts", "studio", "admin"] as const;
+const APPS = ["chat", "contracts", "stitch", "studio", "admin"] as const;
 const SELECT = "h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground";
 const TONE = { new: "info", in_progress: "warn", done: "ok" } as const;
 

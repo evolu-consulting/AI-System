@@ -57,6 +57,7 @@ const DESCRIPTIONS: Record<string, { vi: string; en: string }> = {
   contracts: { vi: "Hợp đồng, đối tác, thanh toán", en: "Contracts, partners, payments" },
   studio: { vi: "Thiết kế agent và quy trình", en: "Design agents and workflows" },
   admin: { vi: "Người dùng, phân quyền, quota", en: "Users, permissions, quota" },
+  stitch: { vi: "Đối chiếu, định khoản, hoá đơn", en: "Reconciliation, bookkeeping, invoices" },
 };
 
 export function appDescription(app: MeApp, locale: string | undefined): string {

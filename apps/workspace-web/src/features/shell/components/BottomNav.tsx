@@ -19,6 +19,7 @@ import { useFlowCaps } from "~/shell/use-flow-caps";
 import { useNavPath } from "~/shell/use-nav-path";
 import { useIsExternal, useShellPacks } from "~/shell/use-shell-packs";
 import { Group } from "./Sidebar";
+import { ToolLinks } from "./ToolLinks";
 
 const ITEM =
   "relative flex h-14 flex-col items-center justify-center gap-0.5 px-0.5 text-xs text-dim aria-[current=page]:font-semibold aria-[current=page]:text-act";
@@ -95,6 +96,7 @@ function MoreItem({
           {groups.map((g, i) => (
             <Group key={g.key} g={g} wide pathname={pathname} first={i === 0} badgeOf={badgeOf} />
           ))}
+          <ToolLinks wide first={groups.length === 0} />
         </div>
       </SheetContent>
     </Sheet>

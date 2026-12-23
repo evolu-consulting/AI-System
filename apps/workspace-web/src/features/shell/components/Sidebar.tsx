@@ -17,6 +17,8 @@ import { useNavPath } from "~/shell/use-nav-path";
 import { useIsExternal, useShellPacks } from "~/shell/use-shell-packs";
 import type { Role } from "../lib/nav";
 import { BrandMark } from "./BrandMark";
+import { GroupHeading, SideItem } from "./SideItem";
+import { ToolLinks } from "./ToolLinks";
 import { type ShellUser, UserMenu } from "./UserMenu";
 
 /** CR-121 C-6 · cỡ + nét biểu tượng menu do Sidebar quyết định (module không tự chọn): mọi module cùng 20 px / 1.8. */
@@ -72,22 +74,23 @@ function SideLink({
     activeOptions: { exact: n.exact === true },
   }) as React.ComponentProps<"a">;
   return (
-    <a
+    <SideItem
       {...linkProps}
       aria-current={current ? "page" : undefined}
       data-status={current ? "active" : undefined}
       data-testid={n.testId}
       data-nav-item={n.to}
-      title={wide ? undefined : t(n.labelKey)}
-      className="flex h-11 items-center gap-3 overflow-hidden rounded-[10px] px-3 text-body whitespace-nowrap text-ink-2 transition-colors hover:bg-sunk aria-[current=page]:bg-act-soft aria-[current=page]:font-semibold aria-[current=page]:text-act"
+      wide={wide}
+      label={t(n.labelKey)}
+      icon={
+        <>
+          <NavIcon icon={n.icon} />
+          {!wide && <NavBadge count={count} className="absolute -top-1.5 -right-1.5" />}
+        </>
+      }
     >
-      <span className="relative shrink-0">
-        <NavIcon icon={n.icon} />
-        {!wide && <NavBadge count={count} className="absolute -top-1.5 -right-1.5" />}
-      </span>
-      <span className={wide ? "" : "sr-only"}>{t(n.labelKey)}</span>
       {wide && <NavBadge count={count} className="ml-auto" />}
-    </a>
+    </SideItem>
   );
 }
 
@@ -118,18 +121,7 @@ export function Group({
   const on = activeEntry(g, pathname);
   return (
     <div data-testid={`nav-group-${g.key}`} className="flex flex-col gap-1">
-      {wide ? (
-        <p
-          className={cn(
-            "px-3 pt-3 pb-1 text-micro font-semibold tracking-wide text-dim uppercase",
-            first && "pt-1",
-          )}
-        >
-          {t(g.labelKey)}
-        </p>
-      ) : (
-        !first && <hr className="mx-3 my-1.5 border-rule-soft" />
-      )}
+      <GroupHeading label={t(g.labelKey)} wide={wide} first={first} />
       {g.items.map((n) =>
         n.inbox ? (
           <InboxLink key={n.to} n={n} wide={wide} current={on === n} />
@@ -223,6 +215,7 @@ export function Sidebar({
             badgeOf={badgeOf}
           />
         ))}
+        <ToolLinks wide={pinned} first={groups.length === 0} />
       </div>
       <div data-testid="shell-foot" className="flex shrink-0 flex-col gap-1 pt-2">
         <UserMenu user={user} role={role} onLogout={onLogout} side wide={pinned} />

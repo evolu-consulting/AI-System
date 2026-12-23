@@ -73,3 +73,13 @@ describe("withCurrent (switcher liệt kê cả app hiện tại)", () => {
     expect(appDescription({ ...(apps[0] as MeApp), key: "zzz" }, "vi")).toBe("");
   });
 });
+
+describe("CR-204 · Stitch trong danh sách ứng dụng", () => {
+  const stitch = { key: "stitch", name: { vi: "Stitch" }, icon: "calculator", url: "", sso: true };
+  it("có mô tả vi/en như app khác, không nằm trong danh sách dự phòng (quyền do máy chủ lọc)", () => {
+    expect(appDescription(stitch, "vi")).toBe("Đối chiếu, định khoản, hoá đơn");
+    expect(appDescription(stitch, "en")).toBe("Reconciliation, bookkeeping, invoices");
+    const all = fallbackApps({ ...urls, stitch: "https://app.x/stitch" }, "platform_admin");
+    expect(all.map((a) => a.key)).not.toContain("stitch");
+  });
+});
